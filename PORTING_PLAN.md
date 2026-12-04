@@ -46,3 +46,9 @@ No C# implementation yet; no unreviewed API unification; no version collapsing; 
 ## QA approach
 
 Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity.
+
+
+## License readiness proposal
+
+Working profile: Apache-2.0, matching both pinned Cargo manifests. The 0.3.1 manifest declares Apache-2.0, but its published source listing has no bundled license text; include the standard Apache-2.0 text in target notice materials and record package/source commit provenance. Keep 0.3.1 and 0.8.0 provenance distinct.
+Pinned evidence: [0.3.1 manifest](https://github.com/Logicalshift/flo_curves/blob/fccd933942532562557be2a61a706ebc0a1f1888/Cargo.toml), [0.8.0 manifest](https://github.com/Logicalshift/flo_curves/blob/59e235e20cf1d2de919d257a9eead53f49671128/Cargo.toml), [0.8.0 license](https://github.com/Logicalshift/flo_curves/blob/59e235e20cf1d2de919d257a9eead53f49671128/LICENSE), [0.3.1 package file listing](https://docs.rs/crate/flo_curves/0.3.1/source/). This is a proposal, not a legal conclusion.
