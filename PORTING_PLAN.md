@@ -26,8 +26,9 @@ Use each release's own Rust tests as behavioral QA. Keep baseline-specific fixtu
 Version 0.3.1 depends on roots 0.0.6 and older itertools/smallvec ranges. Version 0.8.0 depends on roots 0.0.8, changes dependency ranges, and adds ouroboros. VTracer uses 0.8.0 directly while VisionCortex brings in 0.3.1. Preserve both API/behavior baselines; decide later whether the target uses separate namespaces, packages, or versioned branches after an API comparison.
 
 ## Licensing and attribution
-Both manifests declare Apache-2.0. The 0.8.0 source contains a root LICENSE with Apache 2.0 terms. The 0.3.1 tagged tree has no root license text file, although its manifest declares Apache-2.0. Record this gap and review package/source attribution before selecting or copying a license. This is not a legal conclusion.
+The target applies Apache-2.0, matching both pinned manifests. flo_curves 0.3.1 has no bundled license text in its source tree or published package file listing; its manifest declares Apache-2.0, and the target LICENSE includes the standard text. THIRD_PARTY_NOTICES.md preserves the two flo_curves and roots baselines separately.
 
+## Proposed C# structure
 ## Proposed C# structure
 - src/FloCurves/: numeric/geometry abstractions, curves, paths, lines, and arcs.
 - tests/FloCurves.Tests/: shared harness with baseline-specific fixtures and suites.
@@ -42,13 +43,12 @@ Both manifests declare Apache-2.0. The 0.8.0 source contains a root LICENSE with
 5. Run baseline-specific parity suites and review numerical edge cases.
 
 ## First-phase non-goals
-No C# implementation yet; no unreviewed API unification; no version collapsing; no benchmark-driven optimization; no license choice before review; no upstream changes.
+No C# implementation yet; no unreviewed API unification; no version collapsing; no benchmark-driven optimization; no additional license changes without source and attribution review; no upstream changes.
 ## QA approach
 
 Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity.
 
 
-## License readiness proposal
+## License and notice files applied
 
-Working profile: Apache-2.0, matching both pinned Cargo manifests. The 0.3.1 manifest declares Apache-2.0, but its published source listing has no bundled license text; include the standard Apache-2.0 text in target notice materials and record package/source commit provenance. Keep 0.3.1 and 0.8.0 provenance distinct.
-Pinned evidence: [0.3.1 manifest](https://github.com/Logicalshift/flo_curves/blob/fccd933942532562557be2a61a706ebc0a1f1888/Cargo.toml), [0.8.0 manifest](https://github.com/Logicalshift/flo_curves/blob/59e235e20cf1d2de919d257a9eead53f49671128/Cargo.toml), [0.8.0 license](https://github.com/Logicalshift/flo_curves/blob/59e235e20cf1d2de919d257a9eead53f49671128/LICENSE), [0.3.1 package file listing](https://docs.rs/crate/flo_curves/0.3.1/source/). This is a proposal, not a legal conclusion.
+Applied profile: Apache-2.0. The repository now contains LICENSE and THIRD_PARTY_NOTICES.md. The notice file records the pinned source evidence and third-party material that must be carried forward. No C# implementation has been added.
