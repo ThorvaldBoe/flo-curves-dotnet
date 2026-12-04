@@ -9,7 +9,16 @@ Required baselines:
 A geometry library focused on Bézier curves and paths: coordinates and geometry traits, Bézier evaluation and fitting, line and arc utilities, curve intersections, path construction and path arithmetic, and debug helpers. Both baselines expose bezier, line, arc, and geo areas; 0.8.0 adds substantial APIs and dependencies and is a distinct behavioral baseline.
 
 ## Initial source scope
-Source-code snapshots (recheck each against its recorded commit): 0.3.1 — 4,018 production LOC, 6,182 test LOC, 331 tests; 0.8.0 — 9,068 production LOC, 1,823 test LOC, 77 tests.
+Original supplied snapshots (counting method unspecified): 0.3.1 — 4,018 production LOC, 6,182 test LOC, 331 tests; 0.8.0 — 9,068 production LOC, 1,823 test LOC, 77 tests. The 77 count matches only test attributes embedded under `src/` in 0.8.0.
+
+Rechecked Rust source inventory at each pinned commit using raw physical line counts:
+
+| Baseline | `src/` Rust files / physical lines | `tests/` Rust files / physical lines | Static test attributes (`src/` + `tests/`) |
+|---|---:|---:|---:|
+| 0.3.1 | 63 / 8,939 | 40 / 6,528 | 331 (58 + 273) |
+| 0.8.0 | 106 / 17,893 | 67 / 14,629 | 690 (77 + 613) |
+
+Physical lines include blank lines, comments, documentation, and inline unit tests; they are a transparent file-line inventory, not normalized production/test SLOC. Test attributes were counted statically; the Rust suites were not run. Preserve the 0.8.0 integration-test scope when building C# behavioral QA.
 
 Use each release's own Rust tests as behavioral QA. Keep baseline-specific fixtures and test groups; compare curve evaluation, subdivision, nearest points, intersections, path operations, and degenerate cases with explicit tolerances. Differences between suites are evidence to investigate, not permission to collapse versions. Passing Rust tests alone does not establish C# parity.
 
