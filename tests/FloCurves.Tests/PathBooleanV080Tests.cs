@@ -15,6 +15,53 @@ public class PathBooleanV080Tests
         return builder.Build();
     }
 
+    private static BezierPath<Coord2> NarrowJitteredSpike(int numPoints, double xBand)
+    {
+        ulong state = 0x2545_F491_4F6C_DD1D;
+        double NextJitter()
+        {
+            var value = state;
+            value ^= value << 13;
+            value ^= value >> 7;
+            value ^= value << 17;
+            state = value;
+            return (value >> 11) / (double)(1UL << 53);
+        }
+
+        var builder = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d));
+        for (var index = 0; index < numPoints; index++)
+            builder.LineTo(new Coord2(NextJitter() * xBand, index * 0.5d + 1d));
+
+        return builder.LineTo(new Coord2(xBand + 5d, numPoints * 0.5d + 1d))
+            .LineTo(new Coord2(xBand + 5d, 0d))
+            .LineTo(new Coord2(0d, 0d))
+            .Build();
+    }
+
+    [Fact]
+    public void PathAdditionHandlesManyNearAlignedJitteredPoints()
+    {
+        var spike = NarrowJitteredSpike(120, 0.05d);
+        var other = Polygon(new Coord2(-1d, -1d), new Coord2(2d, -1d), new Coord2(2d, 70d),
+            new Coord2(-1d, 70d), new Coord2(-1d, -1d));
+
+        var combined = PathBooleanOperations.PathAdd<Coord2>([spike], [other], 0.01d);
+
+        Assert.NotEmpty(combined);
+    }
+
+    [Fact]
+    public void PathSubtractionHandlesManyNearAlignedJitteredPoints()
+    {
+        var spike = NarrowJitteredSpike(120, 0.05d);
+        var other = Polygon(new Coord2(-1d, 10d), new Coord2(2d, 10d), new Coord2(2d, 40d),
+            new Coord2(-1d, 40d), new Coord2(-1d, 10d));
+
+        var combined = PathBooleanOperations.PathSubtract<Coord2>([spike], [other], 0.01d);
+
+        Assert.NotEmpty(combined);
+    }
+
     private static void AssertPathStarts(BezierPath<Coord2> path, Coord2[] expected)
     {
         var actual = path.ToCurves().Select(curve => curve.StartPoint).ToArray();
