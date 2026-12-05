@@ -122,6 +122,40 @@ public class CurveCurveClipTests
         Assert.True(firstSection.PointAtPos(1d - reverseFirst.FirstT).DistanceTo(secondSection.PointAtPos(reverseFirst.SecondT)) < 0.02d);
     }
 
+    [Fact]
+    public void NearbySourceCurvesStayWithinTheUpstreamIntersectionBoundInBothBaselines()
+    {
+        CheckNearbyFixtures(
+            (start, c1, c2, end) => V031.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V031.BezierAlgorithms.CurveIntersectsCurveClip);
+        CheckNearbyFixtures(
+            (start, c1, c2, end) => V080.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V080.BezierAlgorithms.CurveIntersectsCurveClip);
+    }
+
+    [Fact]
+    public void FindsBoundariesForReparameterizedAndVerticalCollinearOverlapsInV080()
+    {
+        var diagonal1 = V080.Curve<Coord2>.FromPoints(new(522.6328510802869, 613.7830260553299),
+            (new(516.1288877500185, 581.0853943497335), new(509.6251664511383, 548.3889794180926)),
+            new(503.12144515225805, 515.6925644864517));
+        var diagonal2 = V080.Curve<Coord2>.FromPoints(new(503.12144515225805, 515.6925644864517),
+            (new(521.5936893465483, 608.5588072325999), new(540.0603929756934, 701.3971956767845)),
+            new(558.5270966048384, 794.2355841209692));
+        CheckCollinearPair(diagonal1, diagonal2, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+        CheckCollinearPair(diagonal2, diagonal1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+
+        var vertical1 = V080.Curve<Coord2>.FromPoints(new(384d, 352d), (new(384d, 394.68d), new(384d, 437.34d)), new(384d, 480d));
+        var vertical2 = V080.Curve<Coord2>.FromPoints(new(384d, 496d), (new(384d, 450.66d), new(384d, 421.33d)), new(384d, 392d));
+        CheckCollinearPair(vertical1, vertical2, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+        CheckCollinearPair(vertical2, vertical1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+
+        var verticalSameDirection = V080.Curve<Coord2>.FromPoints(new(384d, 392d), (new(384d, 421.33d), new(384d, 450.66d)), new(384d, 496d));
+        CheckCollinearPair(verticalSameDirection, vertical1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+        var verticalOverlapReverse = V080.Curve<Coord2>.FromPoints(new(384d, 460d), (new(384d, 450.66d), new(384d, 421.33d)), new(384d, 392d));
+        CheckCollinearPair(verticalOverlapReverse, vertical1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+    }
+
     [Theory]
     [MemberData(nameof(UpstreamClipFixtures))]
     public void MatchesPinnedDenseAndNearTangentFixtures(ClipFixture fixture)
@@ -232,6 +266,39 @@ public class CurveCurveClipTests
         var reversed = intersect(second, first, 0.01d);
         Assert.Equal(fixture.ReverseCount, reversed.Count);
         foreach (var hit in reversed) Assert.True(evaluate(second, hit.FirstT).DistanceTo(evaluate(first, hit.SecondT)) < 0.02d);
+    }
+
+    private static void CheckNearbyFixtures<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
+        Func<TCurve, TCurve, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect)
+    {
+        var fixtures = new[]
+        {
+            new ClipFixture(new(346.69864, 710.2048), new(350.41446, 706.8076), new(353.61026, 702.4266), new(356.28525, 698.20306), new(350.22574, 706.551), new(354.72943, 701.2933), new(358.0882, 695.26), new(361.0284, 690.2511), 0, 0),
+            new ClipFixture(new(305.86907958984375, 882.2529296875), new(305.41015625, 880.7345581054688), new(303.0707092285156, 879.744140625), new(298.0640869140625, 875.537353515625), new(302.7962341308594, 879.1681518554688), new(299.5769348144531, 876.8582763671875), new(297.1976318359375, 874.7939453125), new(301.4282531738281, 878.26220703125), 0, 0),
+            new ClipFixture(new(304.6919250488281, 880.6288452148438), new(304.2330017089844, 879.1104736328125), new(301.8935546875, 878.1200561523438), new(296.8869323730469, 873.9132690429688), new(301.61907958984375, 877.5440673828125), new(300.2510986328125, 876.6381225585938), new(298.3997802734375, 875.2341918945313), new(296.0204772949219, 873.1698608398438), 0, 0),
+            new ClipFixture(new(436.15716552734375, 869.3236083984375), new(444.5263671875, 869.2921752929688), new(480.9628601074219, 854.3709106445313), new(490.6786804199219, 849.5614624023438), new(462.5539855957031, 861.322021484375), new(462.4580078125, 861.4293823242188), new(462.3710021972656, 861.5908813476563), new(462.3448486328125, 861.8137817382813), 0, 0)
+        };
+        foreach (var fixture in fixtures)
+        {
+            var first = create(fixture.FirstStart, fixture.FirstControl1, fixture.FirstControl2, fixture.FirstEnd);
+            var second = create(fixture.SecondStart, fixture.SecondControl1, fixture.SecondControl2, fixture.SecondEnd);
+            Assert.InRange(intersect(first, second, 0.01d).Count, 0, 9);
+        }
+    }
+
+    private static void CheckCollinearPair(V080.Curve<Coord2> first, V080.Curve<Coord2> second,
+        Func<V080.Curve<Coord2>, V080.Curve<Coord2>, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect)
+    {
+        var hits = intersect(first, second, 0.01d);
+        Assert.Equal(2, hits.Count);
+        var first0 = first.PointAtPos(hits[0].FirstT);
+        var second0 = second.PointAtPos(hits[0].SecondT);
+        var first1 = first.PointAtPos(hits[1].FirstT);
+        var second1 = second.PointAtPos(hits[1].SecondT);
+        Assert.True(first0.DistanceTo(second0) <= 0.1d);
+        Assert.True(first1.DistanceTo(second1) <= 0.1d);
+        Assert.True(first0.DistanceTo(second1) > 0.1d);
+        Assert.True(first1.DistanceTo(second0) > 0.1d);
     }
 
     private static void CheckSingleIntersection<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
