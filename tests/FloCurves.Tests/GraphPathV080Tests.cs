@@ -348,4 +348,55 @@ public class GraphPathV080Tests
         Assert.InRange(hits[0].Position.DistanceTo(new Coord2(5d, 3d)), 0d, 0.1d);
         Assert.InRange(hits[1].Position.DistanceTo(new Coord2(5d, 7d)), 0d, 0.1d);
     }
+
+    [Fact]
+    public void RayClassificationMarksASinglePerimeterExterior()
+    {
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(Square(), new PathLabel(0));
+
+        graph.SetEdgeKindsByRayCasting(crossings => crossings.Any(count => count != 0));
+
+        Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Exterior, edge.Kind));
+    }
+
+    [Fact]
+    public void RayClassificationHandlesSeparateLabeledPerimeters()
+    {
+        IBezierPath<Coord2> first = Square();
+        IBezierPath<Coord2> second = BezierPathBuilder<Coord2>.Start(new(10d, 10d))
+            .LineTo(new(10d, 12d)).LineTo(new(12d, 12d)).LineTo(new(12d, 10d)).LineTo(new(10d, 10d)).Build();
+        var graph = GraphPath<Coord2, PathLabel>.FromMergedPaths(new[] { (first, new PathLabel(0)), (second, new PathLabel(1)) });
+
+        graph.SetEdgeKindsByRayCasting(crossings => crossings.Take(2).Any(count => (count & 1) != 0));
+
+        Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Exterior, edge.Kind));
+    }
+
+    [Fact]
+    public void RayClassificationFindsUnionBoundaryAndInteriorOverlapEdges()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(4d, 4d))
+            .LineTo(new(9d, 4d)).LineTo(new(9d, 9d)).LineTo(new(4d, 9d)).LineTo(new(4d, 4d)).Build();
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(firstPath, new PathLabel(0))
+            .Collide(GraphPath<Coord2, PathLabel>.FromPath(secondPath, new PathLabel(1)), 0.1d);
+
+        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 || (crossings[1] & 1) != 0);
+
+        Assert.Contains(graph.AllEdges(), edge => edge.Kind == GraphPathEdgeKind.Exterior);
+        Assert.Contains(graph.AllEdges(), edge => edge.Kind == GraphPathEdgeKind.Interior);
+    }
+
+    [Fact]
+    public void RayClassificationOrdersCoincidentEdgesConsistentlyForUnion()
+    {
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(Square(), new PathLabel(0))
+            .Collide(GraphPath<Coord2, PathLabel>.FromPath(Square(), new PathLabel(1)), 0.1d);
+
+        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 || (crossings[1] & 1) != 0);
+
+        Assert.Contains(graph.AllEdges(), edge => edge.Kind == GraphPathEdgeKind.Exterior);
+        Assert.Contains(graph.AllEdges(), edge => edge.Kind == GraphPathEdgeKind.Interior);
+    }
 }

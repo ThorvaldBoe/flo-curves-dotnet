@@ -169,7 +169,7 @@ internal static class GraphPathRayCollisions
         return direction < 0d ? -edgeOrder : edgeOrder;
     }
 
-    private static bool EdgesOverlap<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, GraphEdgeRef firstRef, GraphEdgeRef secondRef)
+    internal static bool EdgesOverlap<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, GraphEdgeRef firstRef, GraphEdgeRef secondRef)
         where TPoint : ICoordinate2D<TPoint>
     {
         var first = graph.GetEdge(firstRef);

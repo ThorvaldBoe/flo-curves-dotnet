@@ -1,0 +1,110 @@
+using FloCurves.Geometry;
+
+namespace FloCurves.V0_8_0.Bezier.Path;
+
+/// <summary>Label identifying an input perimeter when classifying a merged graph.</summary>
+public readonly record struct PathLabel(uint Number);
+
+/// <summary>Ray-based edge classification operations for 0.8.0 graph paths.</summary>
+public static class GraphPathRayCasting
+{
+    /// <summary>
+    /// Marks graph edges as interior or exterior by casting a ray at each uncategorised edge.
+    /// The predicate receives the signed crossing count for each path label encountered.
+    /// </summary>
+    public static void SetEdgeKindsByRayCasting<TPoint>(this GraphPath<TPoint, PathLabel> graph,
+        Func<IReadOnlyList<int>, bool> isInside)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(isInside);
+
+        for (var pointIndex = 0; pointIndex < graph.NumPoints; pointIndex++)
+        {
+            foreach (var targetEdge in graph.EdgeRefsForPoint(pointIndex))
+            {
+                if (graph.EdgeKind(targetEdge) != GraphPathEdgeKind.Uncategorised) continue;
+                var edge = graph.GetEdge(targetEdge);
+                var target = edge.PointAtPos(0.5d);
+                var tangent = edge.ToCurve().TangentAtPos(0.5d);
+                var normal = TPoint.FromComponents([-tangent.Y, tangent.X]);
+                graph.SetEdgeKind(targetEdge, GraphPathEdgeKind.Visited);
+
+                var rayStart = target - normal;
+                var rayDirection = target - rayStart;
+                var collisions = graph.RayCollisions(rayStart, target);
+                var groups = GroupOverlappingCollisions(graph, collisions);
+                var pathCrossings = new List<int> { 0, 0 };
+
+                foreach (var sourceGroup in groups)
+                {
+                    var group = sourceGroup;
+                    if (group.Count > 1)
+                    {
+                        var firstShape = new[] { pathCrossings[0], 0 };
+                        var ascending = isInside(firstShape);
+                        group = ascending
+                            ? group.OrderBy(hit => hit.Collision.Edge.EdgeIndex).ToList()
+                            : group.OrderByDescending(hit => hit.Collision.Edge.EdgeIndex).ToList();
+                    }
+
+                    var wasInside = isInside(pathCrossings);
+                    foreach (var hit in group)
+                    {
+                        var hitEdge = graph.GetEdge(hit.Collision.Edge);
+                        var hitTangent = hitEdge.ToCurve().TangentAtPos(hit.CurveT);
+                        var hitNormal = TPoint.FromComponents([-hitTangent.Y, hitTangent.X]);
+                        var side = Math.Sign(CoordinateOperations.Dot(rayDirection, hitNormal));
+                        var pathNumber = checked((int)hitEdge.Label.Number);
+                        while (pathCrossings.Count <= pathNumber) pathCrossings.Add(0);
+                        pathCrossings[pathNumber] += side;
+                    }
+
+                    var nowInside = isInside(pathCrossings);
+                    var edgesToSet = group
+                        .Where(hit => !hit.Collision.IsIntersection && hit.CurveT >= 0.01d && hit.CurveT <= 0.99d)
+                        .Select(hit => hit.Collision.Edge).ToArray();
+
+                    if (wasInside != nowInside)
+                    {
+                        if (edgesToSet.Length > 0)
+                            graph.SetEdgeKindConnected(edgesToSet[0], GraphPathEdgeKind.Exterior);
+                        for (var index = 1; index < edgesToSet.Length; index++)
+                            graph.SetEdgeKindConnected(edgesToSet[index], GraphPathEdgeKind.Interior);
+                    }
+                    else
+                    {
+                        foreach (var edgeRef in edgesToSet)
+                            if (graph.EdgeKind(edgeRef) != GraphPathEdgeKind.Exterior)
+                                graph.SetEdgeKindConnected(edgeRef, GraphPathEdgeKind.Interior);
+                    }
+                }
+            }
+        }
+    }
+
+    private static List<List<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)>>
+        GroupOverlappingCollisions<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph,
+            IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> hits)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var groups = new List<List<(GraphRayCollision, double, double, TPoint)>>();
+        foreach (var hit in hits)
+        {
+            if (groups.Count == 0)
+            {
+                groups.Add(new() { hit });
+                continue;
+            }
+
+            var previous = groups[^1][^1];
+            var samePosition = Math.Abs(previous.Item4.X - hit.Position.X) < 0.001d
+                && Math.Abs(previous.Item4.Y - hit.Position.Y) < 0.001d;
+            if (samePosition && GraphPathRayCollisions.EdgesOverlap(graph, previous.Item1.Edge, hit.Collision.Edge))
+                groups[^1].Add(hit);
+            else
+                groups.Add(new() { hit });
+        }
+        return groups;
+    }
+}
