@@ -1,0 +1,298 @@
+using FloCurves;
+using FloCurves.Geometry;
+using FloCurves.V0_3_1.Bezier;
+
+namespace FloCurves.V0_3_1.Bezier.Path;
+
+/// <summary>Classification assigned to a 0.3.1 graph edge.</summary>
+public enum GraphPathEdgeKind { Uncategorised, Visited, Exterior, Interior }
+
+/// <summary>A directed reference to an edge in a 0.3.1 graph path.</summary>
+public readonly record struct GraphEdgeRef(int StartIndex, int EdgeIndex, bool IsReversed = false)
+{
+    public GraphEdgeRef Reversed() => this with { IsReversed = !IsReversed };
+}
+
+/// <summary>
+/// A directed Bézier graph using the 0.3.1 construction and traversal rules.
+/// Input winding is retained; unlike 0.8.0, construction does not normalize it.
+/// </summary>
+public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint> where TLabel : struct
+{
+    private const double CloseDistance = 0.01d;
+    private readonly List<Node> points = new();
+    private int nextPathIndex;
+
+    private sealed class Node(TPoint position)
+    {
+        public TPoint Position { get; set; } = position;
+        public List<EdgeData> ForwardEdges { get; } = new();
+        public List<int> ConnectedFrom { get; } = new();
+    }
+
+    internal sealed class EdgeData(TPoint control1, TPoint control2, int endIndex, TLabel label, int followingEdgeIndex)
+    {
+        public TPoint Control1 { get; set; } = control1;
+        public TPoint Control2 { get; set; } = control2;
+        public int EndIndex { get; set; } = endIndex;
+        public TLabel Label { get; set; } = label;
+        public int FollowingEdgeIndex { get; set; } = followingEdgeIndex;
+        public GraphPathEdgeKind Kind { get; set; } = GraphPathEdgeKind.Uncategorised;
+    }
+
+    public GraphPath() { }
+
+    /// <summary>Builds graph edges in input order and closes non-empty paths, matching the 0.3.1 source.</summary>
+    public static GraphPath<TPoint, TLabel> FromPath<TPath>(TPath path, TLabel label)
+        where TPath : FloCurves.V0_3_1.Bezier.Path.IBezierPath<TPoint>
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var graph = new GraphPath<TPoint, TLabel>();
+        var startPoint = path.StartPoint;
+        graph.points.Add(new Node(startPoint));
+        var lastPoint = startPoint;
+        var lastIndex = 0;
+
+        foreach (var segment in path.Segments)
+        {
+            if (segment.EndPoint.IsNearTo(lastPoint, CloseDistance)
+                && segment.Control1.IsNearTo(lastPoint, CloseDistance)
+                && segment.Control2.IsNearTo(segment.Control1, CloseDistance))
+                continue;
+
+            var nextIndex = graph.points.Count;
+            graph.points.Add(new Node(segment.EndPoint));
+            graph.points[lastIndex].ForwardEdges.Add(new EdgeData(segment.Control1, segment.Control2, nextIndex, label, 0));
+            lastIndex = nextIndex;
+            lastPoint = segment.EndPoint;
+        }
+
+        if (lastIndex > 0)
+        {
+            if (startPoint.DistanceTo(graph.points[lastIndex].Position) < CloseDistance)
+            {
+                graph.points.RemoveAt(lastIndex);
+                graph.points[lastIndex - 1].ForwardEdges[0].EndIndex = 0;
+            }
+            else
+            {
+                var closeVector = graph.points[lastIndex].Position - startPoint;
+                graph.points[lastIndex].ForwardEdges.Add(new EdgeData(
+                    startPoint + closeVector * 0.33d,
+                    startPoint + closeVector * 0.66d,
+                    0, label, 0));
+            }
+        }
+        else
+        {
+            graph.points.Clear();
+        }
+
+        graph.nextPathIndex = 1;
+        graph.RecalculateReverseConnections();
+        return graph;
+    }
+
+    /// <summary>Merges paths without collision detection, preserving input path winding.</summary>
+    public static GraphPath<TPoint, TLabel> FromMergedPaths(
+        IEnumerable<(FloCurves.V0_3_1.Bezier.Path.IBezierPath<TPoint> Path, TLabel Label)> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        var merged = new GraphPath<TPoint, TLabel>();
+        foreach (var (path, label) in paths)
+            merged = merged.Merge(FromPath(path, label));
+        return merged;
+    }
+
+    /// <summary>Appends all points and edges from another graph, adjusting indices only.</summary>
+    public GraphPath<TPoint, TLabel> Merge(GraphPath<TPoint, TLabel> mergePath)
+    {
+        ArgumentNullException.ThrowIfNull(mergePath);
+        var result = Clone();
+        var offset = result.points.Count;
+        foreach (var source in mergePath.points)
+        {
+            var node = new Node(source.Position);
+            node.ConnectedFrom.AddRange(source.ConnectedFrom.Select(index => index + offset));
+            foreach (var edge in source.ForwardEdges)
+                node.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex + offset,
+                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+            result.points.Add(node);
+        }
+        result.nextPathIndex += mergePath.nextPathIndex;
+        return result;
+    }
+
+    public int NumPoints => points.Count;
+    public TPoint PointPosition(int pointIndex) => points[pointIndex].Position;
+
+    public IReadOnlyList<GraphEdgeRef> AllEdgeRefs()
+        => points.SelectMany((point, pointIndex) => point.ForwardEdges
+            .Select((_, edgeIndex) => new GraphEdgeRef(pointIndex, edgeIndex))).ToArray();
+
+    public IEnumerable<GraphEdge<TPoint, TLabel>> AllEdges()
+        => AllEdgeRefs().Select(GetEdge);
+
+    public IReadOnlyList<GraphEdgeRef> EdgeRefsForPoint(int pointIndex)
+        => points[pointIndex].ForwardEdges.Select((_, edgeIndex) => new GraphEdgeRef(pointIndex, edgeIndex)).ToArray();
+
+    public IEnumerable<GraphEdge<TPoint, TLabel>> EdgesForPoint(int pointIndex)
+        => EdgeRefsForPoint(pointIndex).Select(GetEdge);
+
+    public IEnumerable<GraphEdge<TPoint, TLabel>> ReverseEdgesForPoint(int pointIndex)
+    {
+        foreach (var sourceIndex in points[pointIndex].ConnectedFrom)
+            for (var edgeIndex = 0; edgeIndex < points[sourceIndex].ForwardEdges.Count; edgeIndex++)
+                if (points[sourceIndex].ForwardEdges[edgeIndex].EndIndex == pointIndex)
+                    yield return GetEdge(new GraphEdgeRef(sourceIndex, edgeIndex, true));
+    }
+
+    public GraphEdge<TPoint, TLabel> GetEdge(GraphEdgeRef edge)
+    {
+        _ = points[edge.StartIndex].ForwardEdges[edge.EdgeIndex];
+        return new GraphEdge<TPoint, TLabel>(this, edge);
+    }
+
+    public GraphPathEdgeKind EdgeKind(GraphEdgeRef edge) => GetEdgeData(edge).Kind;
+    public TLabel EdgeLabel(GraphEdgeRef edge) => GetEdgeData(edge).Label;
+    public void SetEdgeKind(GraphEdgeRef edge, GraphPathEdgeKind kind) => GetEdgeData(edge).Kind = kind;
+    public void SetEdgeLabel(GraphEdgeRef edge, TLabel label) => GetEdgeData(edge).Label = label;
+
+    public void ResetEdgeKinds()
+    {
+        foreach (var point in points)
+            foreach (var edge in point.ForwardEdges)
+                edge.Kind = GraphPathEdgeKind.Uncategorised;
+    }
+
+    /// <summary>Rounds graph points and control points to the supplied accuracy grid.</summary>
+    public void Round(double accuracy)
+    {
+        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+        foreach (var point in points)
+        {
+            point.Position = CoordinateOperations.Round(point.Position, accuracy);
+            foreach (var edge in point.ForwardEdges)
+            {
+                edge.Control1 = CoordinateOperations.Round(edge.Control1, accuracy);
+                edge.Control2 = CoordinateOperations.Round(edge.Control2, accuracy);
+            }
+        }
+    }
+
+    /// <summary>Marks a connected run of edges until a branch, in both directions from the given edge.</summary>
+    public void SetEdgeKindConnected(GraphEdgeRef edge, GraphPathEdgeKind kind)
+    {
+        var visited = new bool[points.Count];
+        var current = edge;
+        while (true)
+        {
+            SetEdgeKind(current, kind);
+            visited[current.StartIndex] = true;
+            var endIndex = GetEdgeData(current).EndIndex;
+            if (points[endIndex].ForwardEdges.Count != 1) break;
+            current = new GraphEdgeRef(endIndex, 0);
+            if (visited[current.StartIndex]) break;
+        }
+
+        current = edge;
+        while (true)
+        {
+            visited[current.StartIndex] = true;
+            var incomingPoints = points[current.StartIndex].ConnectedFrom;
+            if (incomingPoints.Count != 1) break;
+            var previousPoint = incomingPoints[0];
+            var previousEdges = Enumerable.Range(0, points[previousPoint].ForwardEdges.Count)
+                .Where(index => points[previousPoint].ForwardEdges[index].EndIndex == current.StartIndex).ToArray();
+            if (previousEdges.Length != 1) break;
+            current = new GraphEdgeRef(previousPoint, previousEdges[0]);
+            SetEdgeKind(current, kind);
+            if (visited[current.StartIndex]) break;
+        }
+    }
+
+    public GraphEdgeRef FollowingEdgeRef(GraphEdgeRef edge)
+    {
+        if (edge.IsReversed)
+        {
+            foreach (var sourceIndex in points[edge.StartIndex].ConnectedFrom)
+                for (var edgeIndex = 0; edgeIndex < points[sourceIndex].ForwardEdges.Count; edgeIndex++)
+                    if (points[sourceIndex].ForwardEdges[edgeIndex].EndIndex == edge.StartIndex)
+                        return new GraphEdgeRef(sourceIndex, edgeIndex, true);
+            throw new InvalidOperationException("Reverse edge could not be found.");
+        }
+
+        var data = points[edge.StartIndex].ForwardEdges[edge.EdgeIndex];
+        return new GraphEdgeRef(data.EndIndex, data.FollowingEdgeIndex);
+    }
+
+    internal TPoint PointAt(int pointIndex) => points[pointIndex].Position;
+    internal (TPoint Control1, TPoint Control2) Controls(GraphEdgeRef edge)
+    {
+        var data = GetEdgeData(edge);
+        return edge.IsReversed ? (data.Control2, data.Control1) : (data.Control1, data.Control2);
+    }
+
+    internal EdgeData GetEdgeData(GraphEdgeRef edge) => points[edge.StartIndex].ForwardEdges[edge.EdgeIndex];
+
+    private GraphPath<TPoint, TLabel> Clone()
+    {
+        var result = new GraphPath<TPoint, TLabel> { nextPathIndex = nextPathIndex };
+        foreach (var source in points)
+        {
+            var node = new Node(source.Position);
+            node.ConnectedFrom.AddRange(source.ConnectedFrom);
+            foreach (var edge in source.ForwardEdges)
+                node.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex,
+                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+            result.points.Add(node);
+        }
+        return result;
+    }
+
+    private void RecalculateReverseConnections()
+    {
+        foreach (var point in points) point.ConnectedFrom.Clear();
+        for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
+            foreach (var edge in points[pointIndex].ForwardEdges)
+                points[edge.EndIndex].ConnectedFrom.Add(pointIndex);
+        foreach (var point in points)
+        {
+            point.ConnectedFrom.Sort();
+            for (var index = point.ConnectedFrom.Count - 1; index > 0; index--)
+                if (point.ConnectedFrom[index] == point.ConnectedFrom[index - 1]) point.ConnectedFrom.RemoveAt(index);
+        }
+    }
+}
+
+/// <summary>A directed view of one 0.3.1 graph edge.</summary>
+public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint> where TLabel : struct
+{
+    private readonly GraphPath<TPoint, TLabel> graph;
+    public GraphEdgeRef EdgeRef { get; }
+    internal GraphEdge(GraphPath<TPoint, TLabel> graph, GraphEdgeRef edgeRef) => (this.graph, EdgeRef) = (graph, edgeRef);
+    public bool IsReversed => EdgeRef.IsReversed;
+    public GraphPathEdgeKind Kind => graph.EdgeKind(EdgeRef);
+    public TLabel Label => graph.EdgeLabel(EdgeRef);
+    public int StartPointIndex => IsReversed ? graph.GetEdgeData(EdgeRef).EndIndex : EdgeRef.StartIndex;
+    public int EndPointIndex => IsReversed ? EdgeRef.StartIndex : graph.GetEdgeData(EdgeRef).EndIndex;
+    public TPoint StartPoint => graph.PointAt(StartPointIndex);
+    public TPoint EndPoint => graph.PointAt(EndPointIndex);
+    public (TPoint Control1, TPoint Control2) ControlPoints => graph.Controls(EdgeRef);
+    public GraphEdgeRef Reversed() => EdgeRef.Reversed();
+    public Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
+    public TPoint PointAtPos(double t) => ToCurve().PointAtPos(t);
+    public TPoint TangentAtPos(double t) => ToCurve().TangentAtPos(t);
+    public (TPoint Min, TPoint Max) BoundingBox() => ToCurve().BoundingBox();
+    public (TPoint Min, TPoint Max) FastBoundingBox()
+    {
+        var controls = ControlPoints;
+        var min = TPoint.FromSmallestComponents(StartPoint, EndPoint);
+        min = TPoint.FromSmallestComponents(min, controls.Control1);
+        min = TPoint.FromSmallestComponents(min, controls.Control2);
+        var max = TPoint.FromBiggestComponents(StartPoint, EndPoint);
+        max = TPoint.FromBiggestComponents(max, controls.Control1);
+        max = TPoint.FromBiggestComponents(max, controls.Control2);
+        return (min, max);
+    }
+}
