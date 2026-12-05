@@ -52,6 +52,21 @@ public class CircularBrushStressV080Tests
     }
 
     [Fact]
+    public void PinnedCounters370Through389RemainSmoothThroughPathInterceptPipeline()
+    {
+        for (var counter = 370; counter < 390; counter++)
+        {
+            var curve = ScaledDistanceFieldV080Tests.SourceBrushCurve(counter);
+            var path = BezierPathBuilder<Coord3>.Start(curve.StartPoint)
+                .CurveTo(curve.ControlPoints, curve.EndPoint).Build();
+            var paths = BrushStrokeSampling.TracePathsFromPathUsingIntercepts<Coord3, Coord2, CircularDistanceField>(
+                new CircularBrush(), path, 0.5d, 0.25d);
+            Assert.NotEmpty(paths);
+            Assert.All(paths, result => Assert.True(ScaledDistanceFieldV080Tests.IsSmooth(result), $"Counter {counter}"));
+        }
+    }
+
+    [Fact]
     public void PinnedCounter463IsSmoothWithInterceptTracing()
     {
         var field = FieldFromCurve(463);
