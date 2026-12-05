@@ -50,6 +50,24 @@ public class PathBooleanV080Tests
         return BezierPath<Coord2>.FromPoints(startPoint, segments);
     }
 
+    private static GraphPath<Coord2, PathLabel> BuildOffsetCrossbarGraph(double right = 3.8d)
+    {
+        var outer = Circle(2d, 2d, 2d);
+        var inner = Circle(2d, 2d, 1.7d);
+        var crossbar = BezierPathBuilder<Coord2>.Start(new(0.2d, 0.9d))
+            .LineTo(new(0.2d, 1.1d)).LineTo(new(right, 1.1d))
+            .LineTo(new(right, 0.9d)).LineTo(new(0.2d, 0.9d)).Build();
+        var graph = GraphPath<Coord2, PathLabel>.FromMergedPaths(
+        [
+            (outer, new PathLabel(0)),
+            (inner, new PathLabel(0)),
+            (crossbar, new PathLabel(0))
+        ]);
+        graph.SelfCollide(0.01d);
+        graph.Round(0.01d);
+        return graph;
+    }
+
     [Fact]
     public void PathCutSplitsOverlappingRectanglesIntoInteriorAndExteriorLoops()
     {
@@ -246,6 +264,46 @@ public class PathBooleanV080Tests
             BezierPathBuilder<Coord2>.Start(new(0.2d, 0.9d))
                 .LineTo(new(0.2d, 1.1d)).LineTo(new(3.8d, 1.1d))
                 .LineTo(new(3.8d, 0.9d)).LineTo(new(0.2d, 0.9d)).Build()
+        ];
+
+        Assert.Single(PathBooleanOperations.PathRemoveInteriorPoints<Coord2>(shapes, 0.01d));
+    }
+
+    [Fact]
+    public void OffsetCrossbarGraphRoundKeepsDistinctPointsAtTheAccuracyBoundary()
+    {
+        var graph = BuildOffsetCrossbarGraph();
+        var points = Enumerable.Range(0, graph.NumPoints).Select(graph.PointPosition).ToArray();
+        var minimumSeparation = double.PositiveInfinity;
+        for (var first = 0; first < points.Length; first++)
+        for (var second = first + 1; second < points.Length; second++)
+            minimumSeparation = Math.Min(minimumSeparation, points[first].DistanceTo(points[second]));
+
+        Assert.InRange(minimumSeparation, 0.01d - 3e-14d, 0.01d + 3e-14d);
+    }
+
+    [Fact]
+    public void OffsetCrossbarRayCaseKeepsSixIntersectionsAfterGraphRounding()
+    {
+        var graph = BuildOffsetCrossbarGraph();
+
+        var hits = graph.RayCollisions(
+            new(0.3853378796624052d, 0.7560017173290998d),
+            new(0.385337879662404d, 1.0999999999999999d));
+
+        Assert.Equal(6, hits.Count);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsHandlesLongerOffsetCrossbar()
+    {
+        IBezierPath<Coord2>[] shapes =
+        [
+            Circle(2d, 2d, 2d),
+            Circle(2d, 2d, 1.7d),
+            BezierPathBuilder<Coord2>.Start(new(0.2d, 0.9d))
+                .LineTo(new(0.2d, 1.1d)).LineTo(new(4d, 1.1d))
+                .LineTo(new(4d, 0.9d)).LineTo(new(0.2d, 0.9d)).Build()
         ];
 
         Assert.Single(PathBooleanOperations.PathRemoveInteriorPoints<Coord2>(shapes, 0.01d));
