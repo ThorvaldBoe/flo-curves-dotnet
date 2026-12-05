@@ -40,7 +40,7 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
         public TPoint Control1 { get; set; } = control1;
         public TPoint Control2 { get; set; } = control2;
         public int EndIndex { get; set; } = endIndex;
-        public TLabel Label { get; } = label;
+        public TLabel Label { get; set; } = label;
         public int FollowingEdgeIndex { get; set; } = followingEdgeIndex;
         public GraphPathEdgeKind Kind { get; set; } = GraphPathEdgeKind.Uncategorised;
     }
@@ -557,6 +557,54 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     {
         Validate(edge);
         return new GraphEdge<TPoint, TLabel>(this, edge);
+    }
+
+    public GraphPathEdgeKind EdgeKind(GraphEdgeRef edge) => GetEdgeData(edge).Kind;
+
+    public TLabel EdgeLabel(GraphEdgeRef edge) => GetEdgeData(edge).Label;
+
+    public void SetEdgeKind(GraphEdgeRef edge, GraphPathEdgeKind kind) => GetEdgeData(edge).Kind = kind;
+
+    public void SetEdgeLabel(GraphEdgeRef edge, TLabel label) => GetEdgeData(edge).Label = label;
+
+    public void ResetEdgeKinds()
+    {
+        foreach (var point in points)
+            foreach (var edge in point.ForwardEdges)
+                edge.Kind = GraphPathEdgeKind.Uncategorised;
+    }
+
+    /// <summary>Marks a connected, non-branching run of edges in both directions from the given edge.</summary>
+    public void SetEdgeKindConnected(GraphEdgeRef edge, GraphPathEdgeKind kind)
+    {
+        Validate(edge);
+        var visited = new bool[points.Count];
+        var current = edge;
+
+        while (true)
+        {
+            SetEdgeKind(current, kind);
+            visited[current.StartIndex] = true;
+            var endIndex = GetEdgeData(current).EndIndex;
+            if (points[endIndex].ForwardEdges.Count != 1) break;
+            current = new GraphEdgeRef(endIndex, 0);
+            if (visited[current.StartIndex]) break;
+        }
+
+        current = edge;
+        while (true)
+        {
+            visited[current.StartIndex] = true;
+            var connectedFrom = points[current.StartIndex].ConnectedFrom;
+            if (connectedFrom.Count != 1) break;
+            var previousPoint = connectedFrom[0];
+            var previousEdges = Enumerable.Range(0, points[previousPoint].ForwardEdges.Count)
+                .Where(index => points[previousPoint].ForwardEdges[index].EndIndex == current.StartIndex).ToArray();
+            if (previousEdges.Length != 1) break;
+            current = new GraphEdgeRef(previousPoint, previousEdges[0]);
+            SetEdgeKind(current, kind);
+            if (visited[current.StartIndex]) break;
+        }
     }
 
     public GraphEdgeRef FollowingEdgeRef(GraphEdgeRef edge)

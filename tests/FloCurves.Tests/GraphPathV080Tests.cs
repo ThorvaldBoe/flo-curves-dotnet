@@ -237,4 +237,40 @@ public class GraphPathV080Tests
             Assert.Equal(edge.EndPointIndex, graph.GetEdge(graph.FollowingEdgeRef(edgeRef)).StartPointIndex);
         }
     }
+
+    [Fact]
+    public void SetEdgeKindConnectedMarksAWholeSimpleLoopAndResetClearsIt()
+    {
+        var graph = GraphPath<Coord2, string>.FromPath(Square(), "outline");
+        var edgeRefs = graph.AllEdgeRefs();
+
+        graph.SetEdgeKindConnected(edgeRefs[0], GraphPathEdgeKind.Interior);
+        Assert.All(edgeRefs, edge => Assert.Equal(GraphPathEdgeKind.Interior, graph.EdgeKind(edge)));
+        graph.SetEdgeLabel(edgeRefs[2], "updated");
+        Assert.Equal("updated", graph.GetEdge(edgeRefs[2]).Label);
+        Assert.Equal("outline", graph.GetEdge(edgeRefs[0].Reversed()).Label);
+
+        graph.ResetEdgeKinds();
+        Assert.All(edgeRefs, edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, graph.EdgeKind(edge)));
+    }
+
+    [Fact]
+    public void SetEdgeKindConnectedStopsAtIntersectionBranches()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(4d, 4d))
+            .LineTo(new(9d, 4d)).LineTo(new(9d, 9d)).LineTo(new(4d, 9d)).LineTo(new(4d, 4d)).Build();
+        var graph = GraphPath<Coord2, string>.FromPath(firstPath, "first")
+            .Collide(GraphPath<Coord2, string>.FromPath(secondPath, "second"), 0.1d);
+
+        graph.SetEdgeKindConnected(new GraphEdgeRef(0, 0), GraphPathEdgeKind.Exterior);
+
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(0, 0)));
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(1, 0)));
+        var collisionPoint = Enumerable.Range(0, graph.NumPoints)
+            .Single(index => graph.PointPosition(index).DistanceTo(new Coord2(5d, 4d)) < 0.1d);
+        Assert.Contains(graph.EdgesForPoint(collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Uncategorised);
+        Assert.Contains(graph.EdgesForPoint(collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Exterior);
+    }
 }
