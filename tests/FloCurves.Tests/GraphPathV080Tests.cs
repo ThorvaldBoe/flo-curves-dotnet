@@ -350,6 +350,46 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void RayFromOriginThroughRectangleCornersStartsAtTheNearCorner()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(rectangle, 0);
+        var hits = graph.RayCollisions(new(0d, 0d), new(6d, 6d));
+
+        Assert.NotEmpty(hits);
+        var firstEdge = graph.GetEdge(hits[0].Collision.Edge);
+        Assert.Equal(new Coord2(1d, 1d), firstEdge.StartPoint);
+        Assert.InRange(hits[0].CurveT, 0d, 0.01d);
+    }
+
+    [Fact]
+    public void RayFromFarCornerBackwardsStartsAtTheNearFarCorner()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(rectangle, 0);
+        var hits = graph.RayCollisions(new(6d, 6d), new(0d, 0d));
+
+        Assert.NotEmpty(hits);
+        var firstEdge = graph.GetEdge(hits[0].Collision.Edge);
+        Assert.InRange(firstEdge.StartPoint.DistanceTo(new Coord2(5d, 5d)), 0d, 0.1d);
+        Assert.InRange(hits[0].CurveT, 0d, 0.01d);
+    }
+
+    [Fact]
+    public void RayThroughExactRectangleCornerReportsThatVertexOnce()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(rectangle, 0);
+        var hits = graph.RayCollisions(new(0d, 0d), new(1d, 1d));
+        var cornerHits = hits.Where(hit => hit.Position.DistanceTo(new Coord2(1d, 1d)) < 0.1d).ToArray();
+
+        Assert.Single(cornerHits);
+    }
+
+    [Fact]
     public void RayCollisionsAreOrderedAlongTheLineAndTaggedAsSingleEdges()
     {
         var graph = GraphPath<Coord2, int>.FromPath(Square(), 1);
