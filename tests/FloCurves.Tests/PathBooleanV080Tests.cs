@@ -471,6 +471,17 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void PathAddOfTwoDoughnutsProducesFourBoundaryLoops()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d), Circle(5d, 5d, 3.9d)];
+        IBezierPath<Coord2>[] second = [Circle(9d, 5d, 4d), Circle(9d, 5d, 3.9d)];
+
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.09d);
+
+        Assert.Equal(4, result.Count);
+    }
+
+    [Fact]
     public void ChainAddOfNestedCirclesKeepsTheOuterBoundary()
     {
         IEnumerable<IBezierPath<Coord2>>[] pathSets =
