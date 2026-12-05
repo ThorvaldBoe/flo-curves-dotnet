@@ -30,7 +30,7 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
     private sealed class Node(TPoint position)
     {
-        public TPoint Position { get; } = position;
+        public TPoint Position { get; set; } = position;
         public List<EdgeData> ForwardEdges { get; } = new();
         public List<int> ConnectedFrom { get; } = new();
     }
@@ -181,7 +181,177 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
         }
 
         if (collisions.Count > 0) merged.SplitEdgesAt(collisions);
+        merged.CombineOverlappingPoints(accuracy);
+        merged.RemoveAllVeryShortEdges();
         return new GraphPathCollisionResult<TPoint, TLabel>(merged, collisions.Count > 0);
+    }
+
+    /// <summary>Finds and splits crossings between edges in this graph, then joins nearby graph points.</summary>
+    public void SelfCollide(double accuracy)
+    {
+        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+        var edges = AllEdgeRefs();
+        var collisions = new List<CollisionEvent>();
+
+        for (var firstIndex = 0; firstIndex < edges.Count; firstIndex++)
+        {
+            var firstRef = edges[firstIndex];
+            var firstCurve = GetEdge(firstRef).ToCurve();
+            for (var secondIndex = firstIndex + 1; secondIndex < edges.Count; secondIndex++)
+            {
+                var secondRef = edges[secondIndex];
+                var secondCurve = GetEdge(secondRef).ToCurve();
+                var firstBounds = firstCurve.BoundingBox();
+                var secondBounds = secondCurve.BoundingBox();
+                if (firstBounds.Min.X > secondBounds.Max.X || secondBounds.Min.X > firstBounds.Max.X
+                    || firstBounds.Min.Y > secondBounds.Max.Y || secondBounds.Min.Y > firstBounds.Max.Y) continue;
+
+                var hits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
+                    .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
+                RemoveAndRoundCloseCollisions(hits, firstCurve, secondCurve);
+                foreach (var (firstT, secondT) in hits)
+                {
+                    // At the end of either curve the same vertex is represented by its following edge.
+                    // The adjacent edge pair will report it at t=0, so discard end-point reports here.
+                    if (firstT >= 1d || secondT >= 1d || (firstT <= 0d && secondT <= 0d)) continue;
+                    var pointIndex = firstT <= 0d ? firstRef.StartIndex
+                        : secondT <= 0d ? secondRef.StartIndex
+                        : points.Count;
+                    if (pointIndex == points.Count) points.Add(new Node(firstCurve.PointAtPos(firstT)));
+                    collisions.Add(new CollisionEvent(firstRef, secondRef, firstT, secondT, pointIndex));
+                }
+            }
+
+            if (FloCurves.V0_8_0.Bezier.BezierAlgorithms.FindSelfIntersectionPoint(firstCurve, accuracy) is { } loop
+                && !(loop.FirstT <= 0d && loop.SecondT >= 1d) && !(loop.FirstT >= 1d && loop.SecondT <= 0d))
+            {
+                var pointIndex = points.Count;
+                points.Add(new Node(firstCurve.PointAtPos(loop.FirstT)));
+                collisions.Add(new CollisionEvent(firstRef, firstRef, loop.FirstT, loop.SecondT, pointIndex));
+            }
+        }
+
+        if (collisions.Count > 0) SplitEdgesAt(collisions);
+        CombineOverlappingPoints(accuracy);
+        RemoveAllVeryShortEdges();
+    }
+
+    /// <summary>Snaps connected nearby endpoints and joins graph nodes closer than the supplied accuracy.</summary>
+    public bool CombineOverlappingPoints(double accuracy)
+    {
+        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+        for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
+        {
+            foreach (var edge in points[pointIndex].ForwardEdges)
+            {
+                if (edge.EndIndex != pointIndex && points[pointIndex].Position.IsNearTo(points[edge.EndIndex].Position, accuracy))
+                    points[edge.EndIndex].Position = points[pointIndex].Position;
+            }
+        }
+
+        var roots = Enumerable.Range(0, points.Count).ToArray();
+        var positions = points.Select(point => point.Position).ToArray();
+        var moved = new bool[points.Count];
+        var order = Enumerable.Range(0, points.Count).OrderBy(index => positions[index].X).ToArray();
+        var combined = false;
+        var maxDistanceSquared = accuracy * accuracy;
+        for (var orderIndex = 0; orderIndex < order.Length; orderIndex++)
+        {
+            var firstOriginal = order[orderIndex];
+            for (var nextIndex = orderIndex + 1; nextIndex < order.Length; nextIndex++)
+            {
+                var secondOriginal = order[nextIndex];
+                if (positions[secondOriginal].X - positions[firstOriginal].X >= accuracy) break;
+                var firstRoot = roots[firstOriginal];
+                var secondRoot = roots[secondOriginal];
+                if (firstRoot == secondRoot) continue;
+                var firstPos = positions[firstRoot];
+                var secondPos = positions[secondRoot];
+                if ((moved[firstRoot] || moved[secondRoot]) && !PointIsNear(firstPos, secondPos, maxDistanceSquared)) continue;
+                if (!PointIsNear(firstPos, secondPos, maxDistanceSquared)) continue;
+
+                var root = Math.Min(firstRoot, secondRoot);
+                var other = Math.Max(firstRoot, secondRoot);
+                var average = TPoint.FromComponents([(firstPos.X + secondPos.X) / 2d, (firstPos.Y + secondPos.Y) / 2d]);
+                positions[root] = average;
+                moved[root] = true;
+                for (var index = 0; index < roots.Length; index++)
+                    if (roots[index] == other || roots[index] == firstRoot || roots[index] == secondRoot)
+                        roots[index] = root;
+                combined = true;
+            }
+        }
+
+        if (!combined) return false;
+
+        var offsets = new int[points.Count];
+        for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
+        {
+            if (roots[pointIndex] == pointIndex) continue;
+            var target = roots[pointIndex];
+            points[pointIndex].Position = positions[target];
+            offsets[pointIndex] = points[target].ForwardEdges.Count;
+            points[target].ForwardEdges.AddRange(points[pointIndex].ForwardEdges);
+            points[pointIndex].ForwardEdges.Clear();
+        }
+        for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
+        {
+            points[pointIndex].Position = positions[roots[pointIndex]];
+            foreach (var edge in points[pointIndex].ForwardEdges)
+            {
+                var oldEnd = edge.EndIndex;
+                var newEnd = roots[oldEnd];
+                if (newEnd != oldEnd)
+                {
+                    edge.EndIndex = newEnd;
+                    edge.FollowingEdgeIndex += offsets[oldEnd];
+                }
+            }
+        }
+        RecalculateReverseConnections();
+        return true;
+    }
+
+    private static bool PointIsNear(TPoint first, TPoint second, double maxDistanceSquared)
+    {
+        var offset = first - second;
+        return offset.Dot(offset) <= maxDistanceSquared;
+    }
+
+    private bool EdgeIsVeryShort(int pointIndex, int edgeIndex)
+    {
+        var edge = points[pointIndex].ForwardEdges[edgeIndex];
+        if (pointIndex != edge.EndIndex) return false;
+        var start = points[pointIndex].Position;
+        return start.IsNearTo(edge.Control1, 0.01d) && edge.Control1.IsNearTo(edge.Control2, 0.01d)
+            && edge.Control2.IsNearTo(points[edge.EndIndex].Position, 0.01d);
+    }
+
+    private void RemoveAllVeryShortEdges()
+    {
+        for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
+        {
+            var edgeIndex = 0;
+            while (edgeIndex < points[pointIndex].ForwardEdges.Count)
+            {
+                if (!EdgeIsVeryShort(pointIndex, edgeIndex)) { edgeIndex++; continue; }
+                var edge = points[pointIndex].ForwardEdges[edgeIndex];
+                var previous = points[pointIndex].ConnectedFrom
+                    .SelectMany(source => points[source].ForwardEdges.Select((candidate, candidateIndex) => (source, candidate, candidateIndex)))
+                    .FirstOrDefault(item => item.candidate.EndIndex == pointIndex && item.candidate.FollowingEdgeIndex == edgeIndex);
+                if (previous.candidate is null || (previous.source == pointIndex && previous.candidateIndex == edgeIndex))
+                { edgeIndex++; continue; }
+
+                previous.candidate.EndIndex = edge.EndIndex;
+                previous.candidate.FollowingEdgeIndex = edge.FollowingEdgeIndex;
+                points[pointIndex].ForwardEdges.RemoveAt(edgeIndex);
+                foreach (var source in points[pointIndex].ConnectedFrom)
+                    foreach (var incoming in points[source].ForwardEdges)
+                        if (incoming.EndIndex == pointIndex && incoming.FollowingEdgeIndex > edgeIndex)
+                            incoming.FollowingEdgeIndex--;
+                RecalculateReverseConnections();
+            }
+        }
     }
 
     private readonly record struct CollisionEvent(GraphEdgeRef FirstEdge, GraphEdgeRef SecondEdge, double FirstT, double SecondT, int PointIndex);

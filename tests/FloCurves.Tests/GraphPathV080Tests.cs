@@ -121,4 +121,67 @@ public class GraphPathV080Tests
         Assert.Equal(8, result.Graph.NumPoints);
         Assert.Equal(8, result.Graph.AllEdgeRefs().Count);
     }
+
+    [Fact]
+    public void SelfCollideFindsInteriorPathCrossing()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(2d, 2d))
+            .LineTo(new(4d, 2d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        graph.SelfCollide(0.01d);
+
+        Assert.Equal(7, graph.NumPoints);
+        Assert.Single(Enumerable.Range(0, graph.NumPoints).Where(index => graph.EdgesForPoint(index).Count() > 1));
+        foreach (var edgeRef in graph.AllEdgeRefs())
+        {
+            var edge = graph.GetEdge(edgeRef);
+            var following = graph.GetEdge(graph.FollowingEdgeRef(edgeRef));
+            Assert.Equal(edge.EndPointIndex, following.StartPointIndex);
+        }
+    }
+
+    [Fact]
+    public void CollideJoinsCoincidentEndpointNodesAndKeepsTheirOriginalSlots()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(3d, 5d))
+            .LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(3d, 3d))
+            .LineTo(new(7d, 3d)).LineTo(new(7d, 7d)).LineTo(new(3d, 7d))
+            .LineTo(new(3d, 5d)).LineTo(new(3d, 3d)).Build();
+
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var slots = Enumerable.Range(0, graph.NumPoints)
+            .Where(index => graph.PointPosition(index).DistanceTo(new Coord2(3d, 5d)) < 0.01d).ToArray();
+        Assert.Equal(2, slots.Length);
+        var outgoing = slots.SelectMany(index => graph.EdgesForPoint(index)).ToArray();
+        Assert.Equal(2, outgoing.Length);
+        Assert.Single(outgoing.Select(edge => edge.StartPointIndex).Distinct());
+        Assert.Equal(new[] { 1, 2 }, outgoing.Select(edge => edge.Label).Order());
+    }
+
+    [Fact]
+    public void SelfCollideSplitsMultipleCrossingsAndCollapsesNearCoincidentEnds()
+    {
+        static GraphPath<Coord2, int> Build(double lowPoint)
+        {
+            var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+                .LineTo(new(1d, 5d)).LineTo(new(3d, lowPoint)).LineTo(new(5d, 5d))
+                .LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+            return GraphPath<Coord2, int>.FromPath(path, 1);
+        }
+
+        var crossing = Build(0d);
+        crossing.SelfCollide(0.01d);
+        Assert.Equal(9, crossing.AllEdgeRefs().Count);
+
+        var nearTouching = Build(0.999d);
+        nearTouching.SelfCollide(0.01d);
+        Assert.Equal(6, nearTouching.AllEdgeRefs().Count);
+        Assert.DoesNotContain(nearTouching.AllEdges(), edge => edge.StartPoint.DistanceTo(edge.EndPoint) < 0.001d);
+    }
 }
