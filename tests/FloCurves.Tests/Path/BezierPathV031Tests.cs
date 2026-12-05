@@ -150,10 +150,17 @@ public class BezierPathV031Tests
         });
         Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(5d, 5d)));
         Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(7.5d, 7.5d)));
-        Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(8.8d, 5d)));
-        Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(8.999d, 5d)));
+        foreach (var point in new[]
+        {
+            new Coord2(8.8d, 5d), new(8.9d, 5d), new(8.99d, 5d), new(8.999d, 5d),
+            new(5d, 8.8d), new(5d, 8.9d), new(5d, 8.99d),
+            new(1.2d, 5d), new(1.1d, 5d), new(1.01d, 5d),
+            new(5d, 1.2d), new(5d, 1.1d), new(5d, 1.01d)
+        })
+            Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, point), $"Expected {point} to be inside the pinned near-edge region.");
         Assert.False(Path031.PathAlgorithms.ContainsPoint(circle, new(8.5d, 8.5d)));
         Assert.False(Path031.PathAlgorithms.ContainsPoint(circle, new(1.4d, 1.5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(circle, new(1.5d, 1.5d)));
     }
 
 }
