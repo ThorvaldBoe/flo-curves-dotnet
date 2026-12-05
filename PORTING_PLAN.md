@@ -24,13 +24,13 @@ The supplied scope figures are an initial source-code snapshot and must be reche
 
 A static inventory at the pinned commits counted test attributes in both source and integration-test files. For 0.3.1 it found 58 inline and 273 integration tests (331 total). For 0.8.0 it found 77 inline and 613 integration tests (690 total); therefore the supplied count of 77 describes only inline tests, not the full Rust QA suite. Raw physical line counts are 8,939 across 63 `src/` files and 6,528 across 40 `tests/` files for 0.3.1; and 17,893 across 106 `src/` files and 14,629 across 67 `tests/` files for 0.8.0. Physical lines are not normalized production/test LOC. The Rust suites have not yet been run.
 
-Use each pinned Rust test suite as a behavioral reference. Translate assertions and fixtures into version-labelled C# tests, preserve numerical tolerances and degenerate cases, and compare outputs for algorithms with source-informed fixtures. Current C# tests exercise shared coordinate operations, cubic evaluation/subdivision/reversal for both baselines, and each baseline-specific length estimator; 11 C# tests pass. This is an initial slice, not parity completion.
+Use each pinned Rust test suite as a behavioral reference. Translate assertions and fixtures into version-labelled C# tests, preserve numerical tolerances and degenerate cases, and compare outputs for algorithms with source-informed fixtures. Current C# tests exercise coordinate operations; cubic evaluation, subdivision, and reversal; derivatives, tangents, normals, and bounds; and both baseline-specific length estimators. 20 C# tests pass. The current pinned-module differences are recorded in `docs/API_DIFFERENCES.md`; the full crate audit is not complete.
 
 ## Dependencies and duplicated versions
 
 The 0.3.1 manifest depends on `roots` 0.0.6 and older `itertools`/`smallvec` ranges. The 0.8.0 manifest depends on `roots` 0.0.8, newer ranges, and `ouroboros`. VTracer directly consumes flo_curves 0.8.0, while VisionCortex 0.9.3 brings in 0.3.1; those versions in turn require roots 0.0.8 and 0.0.6. Keep both flo_curves API and behavior baselines distinct. The C# code currently uses `FloCurves.V0_3_1` and `FloCurves.V0_8_0` namespaces for curve types and algorithm wrappers. Do not collapse shared-looking methods without comparing signatures, edge cases, and behavior.
 
-Known difference preserved in the initial C# slice: 0.3.1 curve length estimation samples fixed parameter intervals up to (but not including) `max_t`; 0.8.0 uses adaptive full-curve length estimation with an error tolerance. Other API differences still need inventory and tests.
+Known differences preserved in the current C# slice: 0.3.1 curve length estimation samples fixed parameter intervals up to (but not including) `max_t`; 0.8.0 uses adaptive full-curve length estimation with an error tolerance. Other API differences still need inventory and tests.
 
 ## Licensing and attribution findings
 
@@ -47,7 +47,7 @@ Both pinned Cargo manifests declare Apache-2.0. The 0.8.0 source tree contains A
 ## Milestones
 
 1. **Repository and baseline audit:** pin release commits, inventory modules, dependencies, API differences, tests, and license evidence. Baselines are pinned; API inventory and differences remain in progress.
-2. **Foundational geometry:** coordinate primitives and operations, cubic basis evaluation, curve creation, reverse, subdivision, and the two baseline-specific length estimators. The initial slice is implemented and its 11 C# tests pass; broaden it with more baseline fixtures and version-specific differences.
+2. **Foundational geometry:** coordinate primitives and operations, cubic basis evaluation, curve creation, reverse, subdivision, both length estimators, derivatives, tangents/normals, and bounds. This slice is implemented with 20 passing C# tests; broaden it with more upstream fixtures and version-specific differences.
 3. **Core curve algorithms:** translate derivatives, tangents/normals, bounds, length, walk, solve/search, intersections, nearest-point, offsets, and deformation, keeping version-specific semantics.
 4. **Path and geometry surface:** lines/arcs, paths, boolean/path arithmetic, rasterization/vectorization, and remaining modules in their baseline-specific order.
 5. **Parity review:** recheck the supplied source counts, run every feasible upstream suite at the pinned commits, complete translated behavioral tests, inspect numerical edge cases, and publish a module-by-module coverage report.

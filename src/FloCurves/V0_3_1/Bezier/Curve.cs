@@ -17,6 +17,12 @@ public sealed class Curve<TPoint> where TPoint : ICoordinate<TPoint>
 
     public TPoint PointAtPos(double t) => CubicBezierCore.Basis(t, StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
 
+    public TPoint TangentAtPos(double t) => CubicBezierGeometry.TangentAt(t, StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
+
+    public IReadOnlyList<double> FindExtremities() => CubicBezierGeometry.FindExtremities(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
+
+    public (TPoint Min, TPoint Max) BoundingBox() => CubicBezierGeometry.BoundingBox4(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
+
     public Curve<TPoint> Reverse() => FromPoints(EndPoint, (ControlPoints.Control2, ControlPoints.Control1), StartPoint);
 
     public (Curve<TPoint> Left, Curve<TPoint> Right) Subdivide(double t)

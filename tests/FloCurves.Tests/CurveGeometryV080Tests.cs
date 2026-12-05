@@ -1,0 +1,57 @@
+using FloCurves.V0_8_0.Bezier;
+
+namespace FloCurves.Tests;
+
+public class CurveGeometryV080Tests
+{
+    [Fact]
+    public void DerivativesAndTangentMatchTheRustFixtures()
+    {
+        var first = BezierAlgorithms.Derivative4(new Coord2(1d, 1d), new Coord2(2d, 2d), new Coord2(3d, 3d), new Coord2(4d, 4d));
+        Assert.Equal(new Coord2(3d, 3d), first.First);
+        Assert.Equal(new Coord2(3d, 3d), first.Second);
+        Assert.Equal(new Coord2(3d, 3d), first.Third);
+
+        var derivativeN = BezierAlgorithms.DerivativeN(new[] { new Coord2(0d, 0d), new Coord2(1d, 1d), new Coord2(2d, 2d) });
+        Assert.Equal(new[] { new Coord2(2d, 2d), new Coord2(2d, 2d) }, derivativeN);
+
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(0.5d, 1.5d), new Coord2(1.5d, 2.5d)), new Coord2(2d, 3d));
+        Assert.Equal(new Coord2(2.25d, 2.25d), Tangent<Coord2>.From(curve).At(0.5d));
+        Assert.Equal(new Coord2(2.25d, 2.25d), curve.TangentAtPos(0.5d));
+    }
+
+    [Fact]
+    public void NormalIsTheUnnormalizedCounterclockwisePerpendicular()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(3d, 0d), new Coord2(7d, 0d)), new Coord2(10d, 0d));
+        var normal = curve.NormalAtPos(0.5d);
+        Assert.True(Math.Abs(normal.X) < 0.01d);
+        Assert.True(normal.Y > 0.01d);
+    }
+
+    [Fact]
+    public void BoundsFindTheInteriorCurveExtremum()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(-1.1875291d, 1.5d), new Coord2(1.5d, 2.5d)), new Coord2(2d, 3d));
+        var (min, max) = curve.BoundingBox();
+        Assert.True(min.DistanceTo(new Coord2(-0.3d, 1d)) < 0.0001d);
+        Assert.True(max.DistanceTo(new Coord2(2d, 3d)) < 0.0001d);
+    }
+
+    [Fact]
+    public void EndpointNormalUsesThe080TangentEpsilonAdjustment()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(0d, 0d), new Coord2(1e-9d, 0d)), new Coord2(1e-9d, 0d));
+        var normal = curve.NormalAtPos(0d).ToUnitVector();
+        Assert.True(Math.Abs(normal.X) < 0.01d);
+        Assert.True(normal.Y > 0.01d);
+    }
+
+    [Fact]
+    public void EndpointTangentUsesThe080EpsilonAdjustment()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(0d, 0d), new Coord2(1e-9d, 0d)), new Coord2(1e-9d, 0d));
+        Assert.True(curve.TangentAtPos(0d).X > 0d);
+        Assert.Equal(new Coord2(0d, 0d), Tangent<Coord2>.From(curve).At(0d));
+    }
+}
