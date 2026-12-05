@@ -118,6 +118,24 @@ public class NearestPointV080Tests
             BezierAlgorithms.NearestPointOnCurveNewtonRaphson);
     }
 
+    [Fact]
+    public void FeatureSeededNewtonHandlesPinnedLoopQueries()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(549.2899780273438d, 889.4202270507813d),
+            (new(553.4288330078125d, 893.8638305664063d), new(542.5203247070313d, 889.04931640625d)),
+            new(548.051025390625d, 891.1853637695313d));
+
+        for (var y = 887d; y <= 895d; y += 2d)
+        for (var x = 540d; x <= 556d; x += 2d)
+        {
+            var point = new Coord2(x, y);
+            var actual = curve.PointAtPos(BezierAlgorithms.NearestPointOnCurveNewtonRaphson(curve, point));
+            var walked = FindNearestPointByWalking(curve, point);
+            Assert.True(actual.DistanceTo(point) <= walked.DistanceTo(point) + 0.1d,
+                $"Loop nearest result was worse than the walked reference at ({x}, {y})");
+        }
+    }
+
     private static void AssertNearestPointIsWithinSamplingTolerance(Curve<Coord2> curve, Coord2 point)
     {
         var t = BezierAlgorithms.NearestPointOnCurve(curve, point);

@@ -66,6 +66,10 @@ public static class BezierAlgorithms
     }
     public static IReadOnlyList<double> SearchBounds4<TPoint>(double minSize, TPoint w1, TPoint w2, TPoint w3, TPoint w4, Func<TPoint, TPoint, bool> match) where TPoint : ICoordinate<TPoint> => CubicBezierSearch.SearchBounds4(minSize, w1, w2, w3, w4, match);
     public static IReadOnlyList<double> SearchBounds4(double minSize, double w1, double w2, double w3, double w4, Func<double, double, bool> match) => CubicBezierSearch.SearchBounds4(minSize, w1, w2, w3, w4, match);
+    public static CurveCategory CharacterizeCurve<TPoint>(Curve<TPoint> curve) where TPoint : ICoordinate2D<TPoint>
+        => CurveCharacteristics.Characterize(curve);
+    public static CurveFeatures FeaturesForCurve<TPoint>(Curve<TPoint> curve, double accuracy) where TPoint : ICoordinate2D<TPoint>
+        => CurveCharacteristics.Features(curve, accuracy);
     public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsRay<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : ICoordinate2D<TPoint> => BezierLineIntersection.IntersectsRay(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 0.001d);
     public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsLine<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : ICoordinate2D<TPoint> => BezierLineIntersection.IntersectsLine(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 0.001d);
     public static IReadOnlyList<double> FindExtremities<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.FindExtremities(w1, w2, w3, w4);
@@ -85,7 +89,21 @@ public static class BezierAlgorithms
     {
         var bestT = 0d;
         var bestDistance = double.PositiveInfinity;
-        foreach (var seed in new[] { 0d, 0.5d, 1d })
+        var features = FeaturesForCurve(curve, 0.01d);
+        var seeds = features.Kind switch
+        {
+            CurveFeatureKind.SingleInflectionPoint => new[] { 0d, features.FirstT / 2d, (1d + features.FirstT) / 2d, 1d },
+            CurveFeatureKind.DoubleInflectionPoint or CurveFeatureKind.Loop => new[]
+            {
+                0d,
+                features.FirstT / 2d,
+                (features.FirstT + features.SecondT) / 2d,
+                (1d + features.SecondT) / 2d,
+                1d
+            },
+            _ => new[] { 0d, 0.5d, 1d }
+        };
+        foreach (var seed in seeds)
         {
             var t = NearestPointOnCurveNewtonRaphsonWithEstimate(curve, point, seed, 12);
             var delta = curve.PointAtPos(t) - point;
