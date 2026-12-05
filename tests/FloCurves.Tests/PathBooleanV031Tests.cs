@@ -47,6 +47,18 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void PathAddChainCombinesASeriesOfOverlappingCircles()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets = Enumerable.Range(0, 4)
+            .Select(index => (IEnumerable<IBezierPath<Coord2>>)[Circle(5d + index * 2d, 4d, 4d)])
+            .ToArray();
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+    }
+
+    [Fact]
     public void UnionNormalizesMixedInputWindingUsingEachSourceDirection()
     {
         IBezierPath<Coord2>[] first = [Rectangle(5d, 5d, 10d, 10d)];
@@ -185,6 +197,24 @@ public class PathBooleanV031Tests
             Assert.Contains(actual, candidate => candidate.DistanceTo(point) < 0.1d);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void OverlappingRectangleUnionIsStableAcrossBothInputWindings(bool reverseFirst, bool reverseSecond)
+    {
+        BezierPath<Coord2> firstPath = Rectangle(1d, 1d, 5d, 5d);
+        BezierPath<Coord2> secondPath = Rectangle(3d, 3d, 7d, 7d);
+        if (reverseFirst) firstPath = firstPath.Reversed();
+        if (reverseSecond) secondPath = secondPath.Reversed();
+
+        var result = PathBooleanOperations.PathAdd<Coord2>([firstPath], [secondPath], 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(8, result[0].Segments.Count);
+    }
+
     [Fact]
     public void RemoveInteriorPointsCleansSelfIntersectingPolygon()
     {
@@ -255,6 +285,44 @@ public class PathBooleanV031Tests
             new Coord2(0.385337879662404d, 1.0999999999999999d));
 
         Assert.Equal(6, hits.Count);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsKeepsTheOuterRingAcrossCrossingCrossbars()
+    {
+        var outer = Circle(2d, 2d, 2d);
+        var inner = Circle(2d, 2d, 1.5d);
+        var horizontal = BezierPathBuilder<Coord2>.Start(new Coord2(0.2d, 1.9d))
+            .LineTo(new(0.2d, 2.1d)).LineTo(new(3.8d, 2.1d)).LineTo(new(3.8d, 1.9d))
+            .Build();
+        var vertical = BezierPathBuilder<Coord2>.Start(new Coord2(1.9d, 0.2d))
+            .LineTo(new(2.1d, 0.2d)).LineTo(new(2.1d, 3.8d)).LineTo(new(1.9d, 3.8d))
+            .Build();
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([outer, inner, horizontal, vertical], 0.01d);
+
+        Assert.Single(result);
+    }
+
+    [Fact]
+    public void RemoveOverlappedPointsPreservesCrossbarAndFloatingCrossbarLoops()
+    {
+        var outer = Circle(2d, 2d, 2d);
+        var inner = Circle(2d, 2d, 1.5d);
+        var crossingCrossbar = BezierPathBuilder<Coord2>.Start(new Coord2(0.2d, 1.9d))
+            .LineTo(new(0.2d, 2.1d)).LineTo(new(3.8d, 2.1d)).LineTo(new(3.8d, 1.9d))
+            .LineTo(new(0.2d, 1.9d)).Build();
+        var floatingCrossbar = BezierPathBuilder<Coord2>.Start(new Coord2(1.6d, 0.9d))
+            .LineTo(new(1.6d, 1.1d)).LineTo(new(2.4d, 1.1d)).LineTo(new(2.4d, 0.9d))
+            .Build();
+
+        var overlapping = PathBooleanOperations.PathRemoveOverlappedPoints<Coord2>(
+            [outer, inner, crossingCrossbar], 0.01d);
+        var floating = PathBooleanOperations.PathRemoveOverlappedPoints<Coord2>(
+            [outer, inner, floatingCrossbar], 0.01d);
+
+        Assert.Equal(5, overlapping.Count);
+        Assert.Equal(3, floating.Count);
     }
 
     [Fact]
