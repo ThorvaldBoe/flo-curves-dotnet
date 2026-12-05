@@ -1,0 +1,48 @@
+using FloCurves;
+using FloCurves.Geometry;
+
+namespace FloCurves.Tests;
+
+public class LineV031Tests
+{
+    [Fact]
+    public void CoefficientsProjectPointsAndReportDistance()
+    {
+        var line = new FloCurves.V0_3_1.Line.Line<Coord2>(new(0d, 0d), new(10d, 0d));
+        var coeff = line.Coefficients();
+        Assert.Equal(0d, coeff.DistanceTo(new Coord2(4d, 0d)), 10);
+        Assert.Equal(3d, coeff.DistanceTo(new Coord2(4d, 3d)), 10);
+        Assert.Equal(new Coord2(4d, 0d), coeff.NearestPoint(new Coord2(4d, 3d)));
+        Assert.Equal(0.4d, line.PosForPoint(new Coord2(4d, 3d)), 10);
+        Assert.True(double.IsPositiveInfinity(coeff.XForY(3d)));
+        Assert.Equal(0d, coeff.YForX(4d));
+    }
+
+    [Fact]
+    public void SegmentIntersectionAndRectangleClippingRespectBounds()
+    {
+        Assert.True(FloCurves.V0_3_1.Line.LineOperations.TrySegmentIntersection(
+            new Coord2(0d, 0d), new Coord2(4d, 4d), new Coord2(0d, 4d), new Coord2(4d, 0d), out var hit));
+        Assert.Equal(new Coord2(2d, 2d), hit);
+        Assert.False(FloCurves.V0_3_1.Line.LineOperations.TrySegmentIntersection(
+            new Coord2(0d, 0d), new Coord2(1d, 0d), new Coord2(2d, -1d), new Coord2(2d, 1d), out _));
+        Assert.True(FloCurves.V0_3_1.Line.LineOperations.TryClipToBounds(
+            new Coord2(-1d, 2d), new Coord2(5d, 2d), new Coord2(0d, 0d), new Coord2(4d, 4d), out var clipped));
+        Assert.Equal(new Coord2(0d, 2d), clipped.Start);
+        Assert.Equal(new Coord2(4d, 2d), clipped.End);
+    }
+
+    [Fact]
+    public void SegmentConvertsToCubicWithExpectedControls()
+    {
+        var curve = new FloCurves.V0_3_1.Line.Line<Coord2>(new(10d, 20d), new(40d, 30d)).ToBezierCurve();
+        Assert.Equal(new Coord2(10d, 20d), curve.StartPoint);
+        Assert.Equal(new Coord2(40d, 30d), curve.EndPoint);
+        Assert.InRange(curve.ControlPoints.Control1.DistanceTo(new Coord2(19.999d, 23.333d)), 0d, 0.00001d);
+        Assert.InRange(curve.ControlPoints.Control2.DistanceTo(new Coord2(29.998d, 26.666d)), 0d, 0.00001d);
+    }
+}
+
+
+
+
