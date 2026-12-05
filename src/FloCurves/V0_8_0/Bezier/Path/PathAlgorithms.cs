@@ -1,4 +1,5 @@
 using FloCurves.Geometry;
+using FloCurves.Internal;
 
 namespace FloCurves.V0_8_0.Bezier.Path;
 
@@ -9,7 +10,7 @@ public static class PathAlgorithms
     {
         var curveIndex = 0;
         var bestT = 0d;
-        var minimumDistanceSquared = double.PositiveInfinity;
+        var minimumDistanceSquared = double.MaxValue;
         var closestPoint = TPoint.Origin;
         var curves = path.ToCurves();
         for (var index = 0; index < curves.Length; index++)
@@ -61,15 +62,18 @@ public static class PathAlgorithms
 
         var rayStart = max + TPoint.FromComponents([0.01d, 0.01d]);
         var rayDirection = point - rayStart;
+        var curves = path.ToCurves();
+        var segments = curves.Select(curve => new BezierPathRayCollisions.Segment<TPoint>(curve.StartPoint,
+            curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint)).ToArray();
+        var collisions = BezierPathRayCollisions.Find(segments, rayStart, point,
+            index => FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsRay(curves[index], (rayStart, point)),
+            (index, t) => FloCurves.V0_8_0.Bezier.Tangent<TPoint>.From(curves[index]).At(t));
         var totalDirection = 0;
-        foreach (var curve in path.ToCurves())
+        foreach (var collision in collisions)
         {
-            foreach (var hit in FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsRay(curve, (rayStart, point)))
-            {
-                if (hit.LineT < 0d || hit.LineT > 1d) continue;
-                var normal = FloCurves.V0_8_0.Bezier.CurveGeometryExtensions.NormalAtPos(curve, hit.CurveT);
-                totalDirection += Math.Sign(rayDirection.X * normal.X + rayDirection.Y * normal.Y);
-            }
+            if (collision.LineT > 1d) break;
+            var normal = FloCurves.V0_8_0.Bezier.CurveGeometryExtensions.NormalAtPos(curves[collision.SegmentIndex], collision.CurveT);
+            totalDirection += Math.Sign(rayDirection.X * normal.X + rayDirection.Y * normal.Y);
         }
 
         return totalDirection != 0;

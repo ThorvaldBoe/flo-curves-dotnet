@@ -193,6 +193,15 @@ public class BezierPathV080Tests
     }
 
     [Fact]
+    public void HandlesContainmentRayCollinearWithAPathEdge()
+    {
+        var triangle = Path080.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(2d, 2d)).LineTo(new(4d, 4d)).LineTo(new(0d, 4d)).LineTo(new(0d, 0d)).Build();
+        Assert.True(Path080.PathAlgorithms.ContainsPoint(triangle, new(1d, 3d)));
+        Assert.False(Path080.PathAlgorithms.ContainsPoint(triangle, new(2d, 2d)));
+    }
+
+    [Fact]
     public void FindsClosestPointAcrossPathSectionsAndPreservesEmptyPathResult()
     {
         var path = Path080.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
@@ -207,7 +216,7 @@ public class BezierPathV080Tests
         var emptyResult = Path080.PathAlgorithms.ClosestPoint(empty, new Coord2(1d, 2d));
         Assert.Equal(0, emptyResult.CurveIndex);
         Assert.Equal(0d, emptyResult.T);
-        Assert.True(double.IsPositiveInfinity(emptyResult.Distance));
+        Assert.Equal(Math.Sqrt(double.MaxValue), emptyResult.Distance);
         Assert.Equal(Coord2.Origin, emptyResult.Point);
     }
 }

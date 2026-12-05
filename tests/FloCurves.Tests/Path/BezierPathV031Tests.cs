@@ -174,4 +174,13 @@ public class BezierPathV031Tests
         Assert.False(Path031.PathAlgorithms.ContainsPoint(figureEight, new(0d, 3d)));
     }
 
+    [Fact]
+    public void HandlesContainmentRayCollinearWithAPathEdge()
+    {
+        var triangle = Path031.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(2d, 2d)).LineTo(new(4d, 4d)).LineTo(new(0d, 4d)).LineTo(new(0d, 0d)).Build();
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(triangle, new(1d, 3d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(triangle, new(2d, 2d)));
+    }
+
 }
