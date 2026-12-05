@@ -180,4 +180,23 @@ public class BezierPathV080Tests
         Assert.False(Path080.PathAlgorithms.ContainsPoint(circle, new(1.4d, 1.5d)));
         Assert.False(Path080.PathAlgorithms.ContainsPoint(circle, new(1.5d, 1.5d)));
     }
+
+    [Fact]
+    public void FindsClosestPointAcrossPathSectionsAndPreservesEmptyPathResult()
+    {
+        var path = Path080.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(2d, 0d)).LineTo(new(4d, 0d)).Build();
+        var closest = Path080.PathAlgorithms.ClosestPoint(path, new Coord2(3.5d, 2d));
+        Assert.Equal(1, closest.CurveIndex);
+        Assert.InRange(closest.T, 0.74d, 0.76d);
+        Assert.InRange(Math.Abs(closest.Distance - 2d), 0d, 1e-8d);
+        Assert.InRange(closest.Point.DistanceTo(new Coord2(3.5d, 0d)), 0d, 1e-8d);
+
+        var empty = Path080.BezierPath<Coord2>.FromPoints(new(5d, 6d), Array.Empty<Path080.PathSegment<Coord2>>());
+        var emptyResult = Path080.PathAlgorithms.ClosestPoint(empty, new Coord2(1d, 2d));
+        Assert.Equal(0, emptyResult.CurveIndex);
+        Assert.Equal(0d, emptyResult.T);
+        Assert.True(double.IsPositiveInfinity(emptyResult.Distance));
+        Assert.Equal(Coord2.Origin, emptyResult.Point);
+    }
 }

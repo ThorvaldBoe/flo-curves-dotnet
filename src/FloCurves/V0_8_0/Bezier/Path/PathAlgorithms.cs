@@ -4,6 +4,26 @@ namespace FloCurves.V0_8_0.Bezier.Path;
 
 public static class PathAlgorithms
 {
+    public static (int CurveIndex, double T, double Distance, TPoint Point) ClosestPoint<TPoint>(
+        BezierPath<TPoint> path, TPoint referencePoint) where TPoint : ICoordinate2D<TPoint>
+    {
+        var curveIndex = 0;
+        var bestT = 0d;
+        var minimumDistanceSquared = double.PositiveInfinity;
+        var closestPoint = TPoint.Origin;
+        var curves = path.ToCurves();
+        for (var index = 0; index < curves.Length; index++)
+        {
+            var t = FloCurves.V0_8_0.Bezier.BezierAlgorithms.NearestPointOnCurve(curves[index], referencePoint);
+            var position = curves[index].PointAtPos(t);
+            var delta = referencePoint - position;
+            var distanceSquared = FloCurves.CoordinateOperations.Dot(delta, delta);
+            if (distanceSquared < minimumDistanceSquared)
+                (curveIndex, bestT, minimumDistanceSquared, closestPoint) = (index, t, distanceSquared, position);
+        }
+        return (curveIndex, bestT, Math.Sqrt(minimumDistanceSquared), closestPoint);
+    }
+
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
         BezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
         => IntersectsPathLine(path, lineStart, lineEnd);
