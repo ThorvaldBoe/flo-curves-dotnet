@@ -255,6 +255,41 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void HealExteriorGapsFillsOneMissingLoopEdge()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        var edges = graph.AllEdgeRefs().ToArray();
+
+        graph.SetEdgeKind(edges[0], GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(edges[2], GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(edges[3], GraphPathEdgeKind.Exterior);
+
+        Assert.Equal(GraphPathEdgeKind.Uncategorised, graph.EdgeKind(edges[1]));
+        Assert.True(graph.HealExteriorGaps());
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(edges[1]));
+    }
+
+    [Fact]
+    public void HealExteriorGapsFillsTwoAdjacentMissingLoopEdges()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        var edges = graph.AllEdgeRefs().ToArray();
+
+        graph.SetEdgeKind(edges[0], GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(edges[3], GraphPathEdgeKind.Exterior);
+
+        Assert.Equal(GraphPathEdgeKind.Uncategorised, graph.EdgeKind(edges[1]));
+        Assert.Equal(GraphPathEdgeKind.Uncategorised, graph.EdgeKind(edges[2]));
+        Assert.True(graph.HealExteriorGaps());
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(edges[1]));
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(edges[2]));
+    }
+
+    [Fact]
     public void SetEdgeKindConnectedStopsAtIntersectionBranches()
     {
         var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
