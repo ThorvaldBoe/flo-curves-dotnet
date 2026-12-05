@@ -305,6 +305,34 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void PathAddCollapsesIdenticalCirclesToOneFourSegmentBoundary()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(5d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(4, result[0].Segments.Count);
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+            Assert.True(Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d) < 0.01d);
+    }
+
+    [Fact]
+    public void PathAddMergesNearlyCoincidentCircleBoundaries()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(5.01d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d);
+
+        Assert.Single(result);
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+            Assert.True(Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d) < 0.1d
+                || Math.Abs(point.DistanceTo(new Coord2(5.01d, 5d)) - 4d) < 0.1d);
+    }
+
+    [Fact]
     public void BooleanOperationsKeepDisjointRectanglesSeparate()
     {
         IBezierPath<Coord2>[] first = [Rectangle(0d, 0d, 2d, 2d)];
