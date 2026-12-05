@@ -184,4 +184,57 @@ public class GraphPathV080Tests
         Assert.Equal(6, nearTouching.AllEdgeRefs().Count);
         Assert.DoesNotContain(nearTouching.AllEdges(), edge => edge.StartPoint.DistanceTo(edge.EndPoint) < 0.001d);
     }
+
+    [Fact]
+    public void CollideIdenticalRectanglesRetainsFourMergedAndFourOrphanedPoints()
+    {
+        var first = GraphPath<Coord2, int>.FromPath(Square(), 1);
+        var second = GraphPath<Coord2, int>.FromPath(Square(), 2);
+
+        var graph = first.Collide(second, 0.1d);
+
+        Assert.Equal(8, graph.NumPoints);
+        Assert.Equal(new[] { 2, 2, 2, 2, 0, 0, 0, 0 },
+            Enumerable.Range(0, graph.NumPoints).Select(index => graph.EdgesForPoint(index).Count()));
+    }
+
+    [Fact]
+    public void CollideSplitsSeveralCrossingsOnTheSameEdgesInParameterOrder()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(2d, 0d))
+            .LineTo(new(2d, 6d)).LineTo(new(4d, 6d)).LineTo(new(4d, 0d)).LineTo(new(2d, 0d)).Build();
+
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
+
+        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal(16, graph.AllEdgeRefs().Count);
+        foreach (var edgeRef in graph.AllEdgeRefs())
+        {
+            var edge = graph.GetEdge(edgeRef);
+            Assert.Equal(edge.EndPointIndex, graph.GetEdge(graph.FollowingEdgeRef(edgeRef)).StartPointIndex);
+        }
+    }
+
+    [Fact]
+    public void CollideSplitsMultipleCrossingsWhenPathDirectionsAreOpposed()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(4d, 0d))
+            .LineTo(new(4d, 6d)).LineTo(new(2d, 6d)).LineTo(new(2d, 0d)).LineTo(new(4d, 0d)).Build();
+
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
+
+        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal(16, graph.AllEdgeRefs().Count);
+        foreach (var edgeRef in graph.AllEdgeRefs())
+        {
+            var edge = graph.GetEdge(edgeRef);
+            Assert.Equal(edge.EndPointIndex, graph.GetEdge(graph.FollowingEdgeRef(edgeRef)).StartPointIndex);
+        }
+    }
 }

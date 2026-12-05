@@ -143,40 +143,34 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
         var firstPointCount = points.Count;
         var merged = Merge(collidePath);
         var collisions = new List<CollisionEvent>();
-        var firstEdges = AllEdgeRefs();
-        var secondEdges = collidePath.AllEdgeRefs().Select(edge => edge with { StartIndex = edge.StartIndex + firstPointCount }).ToArray();
+        var firstEdges = CreateEdgeCandidates(merged.AllEdgeRefs().Where(edge => edge.StartIndex < firstPointCount));
+        var secondEdges = CreateEdgeCandidates(collidePath.AllEdgeRefs().Select(edge => edge with { StartIndex = edge.StartIndex + firstPointCount }), merged);
 
-        foreach (var firstRef in firstEdges)
+        foreach (var (firstCandidate, secondCandidate) in SweepAgainst(firstEdges, secondEdges))
         {
-            var firstCurve = merged.GetEdge(firstRef).ToCurve();
-            var firstBounds = firstCurve.BoundingBox();
-            foreach (var secondRef in secondEdges)
+            var firstRef = firstCandidate.Edge;
+            var secondRef = secondCandidate.Edge;
+            var firstCurve = firstCandidate.Curve;
+            var secondCurve = secondCandidate.Curve;
+            var curveHits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
+                .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
+            RemoveAndRoundCloseCollisions(curveHits, firstCurve, secondCurve);
+            foreach (var (firstT, secondT) in curveHits)
             {
-                var secondCurve = merged.GetEdge(secondRef).ToCurve();
-                var secondBounds = secondCurve.BoundingBox();
-                if (firstBounds.Min.X > secondBounds.Max.X || secondBounds.Min.X > firstBounds.Max.X
-                    || firstBounds.Min.Y > secondBounds.Max.Y || secondBounds.Min.Y > firstBounds.Max.Y) continue;
+                if (firstT <= 0d && secondT <= 0d) continue;
+                var firstEdge = firstRef;
+                var secondEdge = secondRef;
+                var t1 = firstT;
+                var t2 = secondT;
+                if (t1 >= 1d) { firstEdge = merged.FollowingEdgeRef(firstEdge); t1 = 0d; }
+                if (t2 >= 1d) { secondEdge = merged.FollowingEdgeRef(secondEdge); t2 = 0d; }
 
-                var curveHits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
-                    .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
-                RemoveAndRoundCloseCollisions(curveHits, firstCurve, secondCurve);
-                foreach (var (firstT, secondT) in curveHits)
-                {
-                    if (firstT <= 0d && secondT <= 0d) continue;
-                    var firstEdge = firstRef;
-                    var secondEdge = secondRef;
-                    var t1 = firstT;
-                    var t2 = secondT;
-                    if (t1 >= 1d) { firstEdge = merged.FollowingEdgeRef(firstEdge); t1 = 0d; }
-                    if (t2 >= 1d) { secondEdge = merged.FollowingEdgeRef(secondEdge); t2 = 0d; }
-
-                    var pointIndex = t1 <= 0d ? firstEdge.StartIndex
-                        : t2 <= 0d ? secondEdge.StartIndex
-                        : merged.points.Count;
-                    if (pointIndex == merged.points.Count)
-                        merged.points.Add(new Node(merged.GetEdge(firstRef).PointAtPos(firstT)));
-                    collisions.Add(new CollisionEvent(firstEdge, secondEdge, t1, t2, pointIndex));
-                }
+                var pointIndex = t1 <= 0d ? firstEdge.StartIndex
+                    : t2 <= 0d ? secondEdge.StartIndex
+                    : merged.points.Count;
+                if (pointIndex == merged.points.Count)
+                    merged.points.Add(new Node(firstCurve.PointAtPos(firstT)));
+                collisions.Add(new CollisionEvent(firstEdge, secondEdge, t1, t2, pointIndex));
             }
         }
 
@@ -190,44 +184,40 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     public void SelfCollide(double accuracy)
     {
         if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
-        var edges = AllEdgeRefs();
+        var edges = CreateEdgeCandidates(AllEdgeRefs());
         var collisions = new List<CollisionEvent>();
 
-        for (var firstIndex = 0; firstIndex < edges.Count; firstIndex++)
+        foreach (var (firstCandidate, secondCandidate) in SweepSelf(edges))
         {
-            var firstRef = edges[firstIndex];
-            var firstCurve = GetEdge(firstRef).ToCurve();
-            for (var secondIndex = firstIndex + 1; secondIndex < edges.Count; secondIndex++)
+            var firstRef = firstCandidate.Edge;
+            var secondRef = secondCandidate.Edge;
+            var firstCurve = firstCandidate.Curve;
+            var secondCurve = secondCandidate.Curve;
+            var hits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
+                .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
+            RemoveAndRoundCloseCollisions(hits, firstCurve, secondCurve);
+            foreach (var (firstT, secondT) in hits)
             {
-                var secondRef = edges[secondIndex];
-                var secondCurve = GetEdge(secondRef).ToCurve();
-                var firstBounds = firstCurve.BoundingBox();
-                var secondBounds = secondCurve.BoundingBox();
-                if (firstBounds.Min.X > secondBounds.Max.X || secondBounds.Min.X > firstBounds.Max.X
-                    || firstBounds.Min.Y > secondBounds.Max.Y || secondBounds.Min.Y > firstBounds.Max.Y) continue;
-
-                var hits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
-                    .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
-                RemoveAndRoundCloseCollisions(hits, firstCurve, secondCurve);
-                foreach (var (firstT, secondT) in hits)
-                {
-                    // At the end of either curve the same vertex is represented by its following edge.
-                    // The adjacent edge pair will report it at t=0, so discard end-point reports here.
-                    if (firstT >= 1d || secondT >= 1d || (firstT <= 0d && secondT <= 0d)) continue;
-                    var pointIndex = firstT <= 0d ? firstRef.StartIndex
-                        : secondT <= 0d ? secondRef.StartIndex
-                        : points.Count;
-                    if (pointIndex == points.Count) points.Add(new Node(firstCurve.PointAtPos(firstT)));
-                    collisions.Add(new CollisionEvent(firstRef, secondRef, firstT, secondT, pointIndex));
-                }
+                // At the end of either curve the same vertex is represented by its following edge.
+                // The adjacent edge pair will report it at t=0, so discard end-point reports here.
+                if (firstT >= 1d || secondT >= 1d || (firstT <= 0d && secondT <= 0d)) continue;
+                var pointIndex = firstT <= 0d ? firstRef.StartIndex
+                    : secondT <= 0d ? secondRef.StartIndex
+                    : points.Count;
+                if (pointIndex == points.Count) points.Add(new Node(firstCurve.PointAtPos(firstT)));
+                collisions.Add(new CollisionEvent(firstRef, secondRef, firstT, secondT, pointIndex));
             }
+        }
 
+        foreach (var edgeCandidate in edges)
+        {
+            var firstCurve = edgeCandidate.Curve;
             if (FloCurves.V0_8_0.Bezier.BezierAlgorithms.FindSelfIntersectionPoint(firstCurve, accuracy) is { } loop
                 && !(loop.FirstT <= 0d && loop.SecondT >= 1d) && !(loop.FirstT >= 1d && loop.SecondT <= 0d))
             {
                 var pointIndex = points.Count;
                 points.Add(new Node(firstCurve.PointAtPos(loop.FirstT)));
-                collisions.Add(new CollisionEvent(firstRef, firstRef, loop.FirstT, loop.SecondT, pointIndex));
+                collisions.Add(new CollisionEvent(edgeCandidate.Edge, edgeCandidate.Edge, loop.FirstT, loop.SecondT, pointIndex));
             }
         }
 
@@ -355,6 +345,73 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     }
 
     private readonly record struct CollisionEvent(GraphEdgeRef FirstEdge, GraphEdgeRef SecondEdge, double FirstT, double SecondT, int PointIndex);
+
+    private sealed record EdgeCandidate(GraphEdgeRef Edge, Curve<TPoint> Curve, TPoint Min, TPoint Max, int OriginalOrder);
+
+    private EdgeCandidate[] CreateEdgeCandidates(IEnumerable<GraphEdgeRef> refs, GraphPath<TPoint, TLabel>? source = null)
+    {
+        var graph = source ?? this;
+        return refs.Select((edgeRef, order) =>
+        {
+            var edge = graph.GetEdge(edgeRef);
+            var controls = edge.ControlPoints;
+            var min = TPoint.FromSmallestComponents(edge.StartPoint, edge.EndPoint);
+            min = TPoint.FromSmallestComponents(min, controls.Control1);
+            min = TPoint.FromSmallestComponents(min, controls.Control2);
+            var max = TPoint.FromBiggestComponents(edge.StartPoint, edge.EndPoint);
+            max = TPoint.FromBiggestComponents(max, controls.Control1);
+            max = TPoint.FromBiggestComponents(max, controls.Control2);
+            return new EdgeCandidate(edgeRef, edge.ToCurve(), min, max, order);
+        }).OrderBy(candidate => candidate.Min.X).ThenBy(candidate => candidate.OriginalOrder).ToArray();
+    }
+
+    private static IEnumerable<(EdgeCandidate First, EdgeCandidate Second)> SweepAgainst(
+        IReadOnlyList<EdgeCandidate> source, IReadOnlyList<EdgeCandidate> target)
+    {
+        var active = new List<EdgeCandidate>();
+        var nextSource = 0;
+        foreach (var targetEdge in target)
+        {
+            while (active.Count > 0 && active[^1].Max.X < targetEdge.Min.X) active.RemoveAt(active.Count - 1);
+            while (nextSource < source.Count && source[nextSource].Min.X <= targetEdge.Max.X)
+                InsertByDescendingMaxX(active, source[nextSource++]);
+
+            // Rust stores active items in descending max-X order, pushes matches to
+            // a stack, then pops them. Iterating from the end preserves that order.
+            for (var index = active.Count - 1; index >= 0; index--)
+            {
+                var sourceEdge = active[index];
+                if (sourceEdge.Min.X <= targetEdge.Max.X && sourceEdge.Min.Y <= targetEdge.Max.Y && sourceEdge.Max.Y >= targetEdge.Min.Y)
+                    yield return (sourceEdge, targetEdge);
+            }
+        }
+    }
+
+    private static IEnumerable<(EdgeCandidate First, EdgeCandidate Second)> SweepSelf(IReadOnlyList<EdgeCandidate> edges)
+    {
+        var active = new List<EdgeCandidate>();
+        for (var secondIndex = 0; secondIndex < edges.Count; secondIndex++)
+        {
+            var second = edges[secondIndex];
+            while (active.Count > 0 && active[^1].Max.X < second.Min.X) active.RemoveAt(active.Count - 1);
+            for (var index = active.Count - 1; index >= 0; index--)
+            {
+                var first = active[index];
+                if (first.Min.Y <= second.Max.Y && first.Max.Y >= second.Min.Y)
+                    yield return (first, second);
+            }
+            InsertByDescendingMaxX(active, second);
+        }
+    }
+
+    private static void InsertByDescendingMaxX(List<EdgeCandidate> active, EdgeCandidate candidate)
+    {
+        var index = 0;
+        while (index < active.Count && (active[index].Max.X > candidate.Max.X
+            || (active[index].Max.X == candidate.Max.X && active[index].OriginalOrder < candidate.OriginalOrder)))
+            index++;
+        active.Insert(index, candidate);
+    }
 
     private void SplitEdgesAt(IReadOnlyList<CollisionEvent> collisions)
     {
