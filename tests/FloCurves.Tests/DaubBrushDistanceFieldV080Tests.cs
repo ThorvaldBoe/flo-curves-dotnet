@@ -1,5 +1,7 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Bezier;
+using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.Geometry;
 
 namespace FloCurves.Tests;
@@ -131,5 +133,73 @@ public class DaubBrushDistanceFieldV080Tests
             Assert.True(Math.Abs(minDistance - 25d) <= 1d || Math.Abs(minDistance - 35d) <= 1d);
             Assert.True(Math.Abs(maxDistance - 25d) <= 1d || Math.Abs(maxDistance - 35d) <= 1d);
         }
+    }
+
+    [Fact]
+    public void PinnedSingleDaubSampleTraceStaysNearItsCircle()
+    {
+        var brush = CircularDistanceField.WithRadius(10d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs([(brush, new ContourPosition(5, 5))]);
+        var paths = ContourTracing.TracePathsFromSamples<Coord2>(field, 0.1d);
+
+        AssertSingleDaubCircleTrace(paths, maximumError: 2d);
+    }
+
+    [Fact]
+    public void PinnedSingleDaubDistanceTraceUsesItsSignedDistanceBoundary()
+    {
+        var brush = CircularDistanceField.WithRadius(10d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs([(brush, new ContourPosition(5, 5))]);
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d);
+
+        AssertSingleDaubCircleTrace(paths, maximumError: 1d);
+    }
+
+    [Fact]
+    public void PinnedDuplicateCircleDaubsStillTraceAsOneAccurateLoop()
+    {
+        var brush = CircularDistanceField.WithRadius(10d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(
+        [
+            (brush, new ContourPosition(5, 5)),
+            (CircularDistanceField.WithRadius(10d), new ContourPosition(5, 5))
+        ]);
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d);
+
+        AssertSingleDaubCircleTrace(paths, maximumError: 1d);
+    }
+
+    [Fact]
+    public void PinnedVariableRadiusBrushStrokeKeepsInterceptsConsistent()
+    {
+        var angle = 0.3d * 2d * Math.PI;
+        var radius = (Math.Sin(angle) + 1d) * 200d;
+        var startRadius = 200d - radius / 2d;
+        var endRadius = radius / 2d;
+        const double t = 0.4d;
+        var origin = new Coord2(500d, 500d);
+        var p0 = new Coord2(-Math.Cos(t / 2d) * 400d, Math.Sin(t / 3d) * 500d) + origin;
+        var p1 = new Coord2(-Math.Cos(t * 2d / 3d) * 400d, Math.Sin(t / 4d) * 200d) + origin;
+        var p2 = new Coord2(Math.Cos(t / 4d) * 200d, -Math.Sin(t * 2d / 3d) * 400d) + origin;
+        var p3 = new Coord2(Math.Cos(t / 3d) * 500d, -Math.Sin(t / 2d) * 200d) + origin;
+        var curve = Curve<Coord3>.FromPoints(new Coord3(p0, startRadius),
+            (new Coord3(p1, (endRadius - startRadius) / 3d + startRadius),
+             new Coord3(p2, 2d * (endRadius - startRadius) / 3d + startRadius)),
+            new Coord3(p3, endRadius));
+        var daubs = BrushStrokeSampling.DaubsFromCurve(new CircularBrush(), curve, 0.5d, 0.25d).Daubs;
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(daubs);
+
+        Assert.True(daubs.Count() > 1);
+        ScaledDistanceFieldV080Tests.CheckContourAgainstBitmap(field);
+    }
+
+    private static void AssertSingleDaubCircleTrace(IReadOnlyList<BezierPath<Coord2>> paths, double maximumError)
+    {
+        var path = Assert.Single(paths);
+        var expectedCenter = new Coord2(17.5d, 17.5d);
+        var maximumObservedError = path.ToCurves().SelectMany(curve => Enumerable.Range(0, 100)
+            .Select(step => Math.Abs(curve.PointAtPos(step / 100d).DistanceTo(expectedCenter) - 10d))).Max();
+        Assert.True(maximumObservedError <= maximumError,
+            $"Maximum radial error {maximumObservedError} exceeds {maximumError}.");
     }
 }
