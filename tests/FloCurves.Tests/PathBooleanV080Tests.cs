@@ -398,6 +398,19 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void PathFullIntersectAssignsNestedCircleRemainderToSecondInput()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 3.5d)];
+        IBezierPath<Coord2>[] second = [Circle(5d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.1d);
+
+        Assert.Single(result.IntersectingPath);
+        Assert.Empty(result.ExteriorPath1);
+        Assert.Equal(2, result.ExteriorPath2.Count);
+    }
+
+    [Fact]
     public void PathAddKeepsOnlyTheOuterArcsOfOverlappingCircles()
     {
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
