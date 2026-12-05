@@ -17,6 +17,11 @@ public sealed class Curve<TPoint> where TPoint : ICoordinate<TPoint>
 
     public TPoint PointAtPos(double t) => CubicBezierCore.Basis(t, StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
 
+    public double? TForPoint(TPoint point) => TForPointAlongAxis(point, 0.05d);
+
+    public double? TForPointAlongAxis(TPoint point, double accuracy)
+        => BezierPointSolver.SolveCurveForT(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint, point, PointAtPos, accuracy, false);
+
     public TPoint TangentAtPos(double t)
     {
         const double machineEpsilon = 2.2204460492503131e-16;
