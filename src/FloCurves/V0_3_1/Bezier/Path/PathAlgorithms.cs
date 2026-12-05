@@ -4,6 +4,36 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 
 public static class PathAlgorithms
 {
+    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
+        BezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
+        => IntersectsPathLine(path, lineStart, lineEnd);
+
+    /// <summary>Matches the pinned Rust path wrapper, which currently uses the finite-line routine.</summary>
+    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
+        BezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : ICoordinate2D<TPoint>
+        => IntersectsPathLine(path, rayStart, rayEnd);
+
+    public static IReadOnlyList<((int SegmentIndex, double CurveT) First, (int SegmentIndex, double CurveT) Second)> IntersectsPath<TPoint>(
+        BezierPath<TPoint> first, BezierPath<TPoint> second, double accuracy) where TPoint : ICoordinate2D<TPoint>
+    {
+        var firstCurves = first.ToCurves();
+        var secondCurves = second.ToCurves();
+        var secondBounds = secondCurves.Select(curve => curve.BoundingBox()).ToArray();
+        var intersections = new List<((int, double), (int, double))>();
+        for (var firstIndex = 0; firstIndex < firstCurves.Length; firstIndex++)
+        {
+            var firstBounds = firstCurves[firstIndex].BoundingBox();
+            for (var secondIndex = 0; secondIndex < secondCurves.Length; secondIndex++)
+            {
+                if (!Overlaps(firstBounds, secondBounds[secondIndex])) continue;
+                var curveIntersections = FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(
+                    firstCurves[firstIndex], secondCurves[secondIndex], accuracy);
+                intersections.AddRange(curveIntersections.Select(hit => ((firstIndex, hit.FirstT), (secondIndex, hit.SecondT))));
+            }
+        }
+        return intersections;
+    }
+
     public static bool IsClockwise<TPoint>(this BezierPath<TPoint> path) where TPoint : ICoordinate2D<TPoint>
         => PointsAreClockwise(path.Segments.Select(segment => segment.EndPoint));
 
@@ -24,4 +54,20 @@ public static class PathAlgorithms
         total += (first.X - previous.X) * (first.Y + previous.Y);
         return total >= 0d;
     }
+
+    private static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsPathLine<TPoint>(
+        BezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
+    {
+        var result = new List<(int, double, double)>();
+        var curves = path.ToCurves();
+        for (var segmentIndex = 0; segmentIndex < curves.Length; segmentIndex++)
+            result.AddRange(FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsLine(curves[segmentIndex], (lineStart, lineEnd))
+                .Select(hit => (segmentIndex, hit.CurveT, hit.LineT)));
+        return result;
+    }
+
+    private static bool Overlaps<TPoint>((TPoint Min, TPoint Max) first, (TPoint Min, TPoint Max) second)
+        where TPoint : ICoordinate2D<TPoint>
+        => first.Min.X <= second.Max.X && second.Min.X <= first.Max.X
+            && first.Min.Y <= second.Max.Y && second.Min.Y <= first.Max.Y;
 }
