@@ -381,4 +381,55 @@ public class PathBooleanV080Tests
 
         Assert.Equal(4, result.Count);
     }
+
+    [Fact]
+    public void ChainAddOfNestedCirclesKeepsTheOuterBoundary()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) },
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 3.9d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(4, result[0].Segments.Count);
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+            Assert.InRange(Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d), 0d, 0.01d);
+    }
+
+    [Fact]
+    public void ChainAddKeepsSeparatedCirclesAsTwoComponents()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) },
+            new IBezierPath<Coord2>[] { Circle(20d, 5d, 4d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.1d);
+
+        Assert.Equal(2, result.Count);
+        Assert.All(result, path => Assert.Equal(4, path.Segments.Count));
+        foreach (var path in result)
+        foreach (var point in path.Segments.Select(segment => segment.EndPoint))
+            Assert.True(Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d) < 0.1d
+                || Math.Abs(point.DistanceTo(new Coord2(20d, 5d)) - 4d) < 0.1d);
+    }
+
+    [Fact]
+    public void ChainAddNormalizesAnInputWithReversedWinding()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) },
+            new IBezierPath<Coord2>[] { Circle(7d, 5d, 4d).Reversed() }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(6, result[0].Segments.Count);
+    }
 }
