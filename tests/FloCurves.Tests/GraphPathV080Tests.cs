@@ -396,6 +396,37 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void RayAlongAConcaveBoundarySeamStillEntersTheShape()
+    {
+        var concavePath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(6d, 7d))
+            .LineTo(new(3d, 7d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(concavePath, 0);
+
+        var seamHits = graph.RayCollisions(new(5d, 0d), new(5d, 5d));
+        var nearbyHits = graph.RayCollisions(new(4.9d, 0d), new(4.9d, 5d));
+
+        Assert.Equal(2, seamHits.Count);
+        Assert.Equal(2, nearbyHits.Count);
+    }
+
+    [Fact]
+    public void RayCollisionsMarkBothSelfIntersectionVerticesInsideCrossingShape()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(2d, 2d))
+            .LineTo(new(4d, 2d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        graph.SelfCollide(0.01d);
+
+        var hits = graph.RayCollisions(new(0d, 3d), new(1d, 3d));
+
+        Assert.Equal(4, hits.Count);
+        Assert.True(hits[1].Collision.IsIntersection);
+        Assert.True(hits[2].Collision.IsIntersection);
+    }
+
+    [Fact]
     public void RayCrossingAGraphIntersectionKeepsSingleEdgeBeforeIntersectionHit()
     {
         var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
