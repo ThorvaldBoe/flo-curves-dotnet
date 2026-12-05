@@ -75,6 +75,49 @@ public class NearestPointV080Tests
         Assert.True(nearest.DistanceTo(point) <= sampledMinimum + 0.1d);
     }
 
+    [Fact]
+    public void RootFinderPassesPinnedPointGridFixture()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(613.1741629120686d, 691.31977047597d),
+            (new(666.1741629120686d, 709.31977047597d), new(678.1381074976954d, 703.253746282104d)),
+            new(684.1381074976954d, 728.253746282104d));
+
+        for (var y = 0d; y < 1000d; y += 10d)
+        for (var x = 0d; x < 1000d; x += 10d)
+        {
+            var point = new Coord2(x, y);
+            var actual = curve.PointAtPos(BezierAlgorithms.NearestPointOnCurve(curve, point));
+            var walked = FindNearestPointByWalking(curve, point);
+            Assert.True(actual.DistanceTo(point) <= walked.DistanceTo(point) + 1e-12d,
+                $"Nearest point at ({x}, {y}) was farther than the walked reference: actual={actual.DistanceTo(point)}, walked={walked.DistanceTo(point)}");
+        }
+    }
+
+    [Fact]
+    public void RootFinderPassesPinnedFarAwayPointSweeps()
+    {
+        AssertFarAwayPointSweep(
+            Curve<Coord2>.FromPoints(new(10d, 100d), (new(90d, 30d), new(40d, 140d)), new(220d, 220d)),
+            BezierAlgorithms.NearestPointOnCurve);
+        AssertFarAwayPointSweep(
+            Curve<Coord2>.FromPoints(new(259d, 322d), (new(272d, 329d), new(297d, 341d)), new(350d, 397d)),
+            BezierAlgorithms.NearestPointOnCurve);
+        AssertFarAwayPointSweep(
+            Curve<Coord2>.FromPoints(new(269.1d, 317.7d), (new(280.1d, 332.7d), new(316.4d, 414.1d)), new(322.4d, 415d)),
+            BezierAlgorithms.NearestPointOnCurve);
+    }
+
+    [Fact]
+    public void NewtonRefinementPassesPinnedFarAwayPointSweeps()
+    {
+        AssertFarAwayPointSweep(
+            Curve<Coord2>.FromPoints(new(10d, 100d), (new(90d, 30d), new(40d, 140d)), new(220d, 220d)),
+            BezierAlgorithms.NearestPointOnCurveNewtonRaphson);
+        AssertFarAwayPointSweep(
+            Curve<Coord2>.FromPoints(new(259d, 322d), (new(272d, 329d), new(297d, 341d)), new(350d, 397d)),
+            BezierAlgorithms.NearestPointOnCurveNewtonRaphson);
+    }
+
     private static void AssertNearestPointIsWithinSamplingTolerance(Curve<Coord2> curve, Coord2 point)
     {
         var t = BezierAlgorithms.NearestPointOnCurve(curve, point);
@@ -84,5 +127,48 @@ public class NearestPointV080Tests
             .Min();
 
         Assert.True(nearest.DistanceTo(point) <= sampledMinimum + 0.1d);
+    }
+
+    private static Coord2 FindNearestPointByWalking(Curve<Coord2> curve, Coord2 point)
+    {
+        var nearest = curve.StartPoint;
+        var minDistance = double.PositiveInfinity;
+        foreach (var section in CurveWalking.WalkCurveEvenly(curve, 0.1d, 0.01d))
+        {
+            var candidate = curve.PointAtPos(section.TForT(0.5d));
+            var distance = candidate.DistanceTo(point);
+            if (distance < minDistance) (nearest, minDistance) = (candidate, distance);
+        }
+        return nearest;
+    }
+
+    private static void AssertFarAwayPointSweep(Curve<Coord2> curve, Func<Curve<Coord2>, Coord2, double> nearestParameter)
+    {
+        var start = curve.StartPoint;
+        var end = curve.EndPoint;
+        var (control1, control2) = curve.ControlPoints;
+        var qn1 = (control1 - start) * 3d;
+        var qn2 = (control2 - control1) * 3d;
+        var qn3 = (end - control2) * 3d;
+        var baseline = end - start;
+        var offset = new Coord2(100d, 0d);
+
+        for (var index = 0; index <= 100; index++)
+        {
+            var t = index / 100d;
+            var testPoint = start + baseline * t + offset;
+            var nearestT = nearestParameter(curve, testPoint);
+            var nearest = curve.PointAtPos(nearestT);
+            var iterNearest = FindNearestPointByWalking(curve, testPoint);
+
+            if (iterNearest.DistanceTo(nearest) < 0.1d) continue;
+
+            var tangent = BezierAlgorithms.DeCasteljau3(nearestT, qn1, qn2, qn3).ToUnitVector();
+            var pointOffset = (testPoint - nearest).ToUnitVector();
+            Assert.True(Math.Abs(tangent.Dot(pointOffset)) < 0.001d || nearestT <= 0d || nearestT >= 1d,
+                $"Nearest result was not perpendicular at sweep t={t}, curve parameter={nearestT}");
+            Assert.True(nearest.DistanceTo(testPoint) < iterNearest.DistanceTo(testPoint) + 0.001d,
+                $"Nearest result was worse than the walked reference at sweep t={t}");
+        }
     }
 }
