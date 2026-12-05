@@ -120,4 +120,40 @@ public class BezierPathV031Tests
         Assert.InRange(firstPoint.DistanceTo(secondPoint), 0d, 0.01d);
     }
 
+    [Fact]
+    public void ContainsInteriorPointsButExcludesSquareEdgesAndOutsidePoints()
+    {
+        var square = Path031.BezierPathBuilder<Coord2>.Start(new(1d, 2d))
+            .LineTo(new(9d, 2d)).LineTo(new(9d, 8d)).LineTo(new(1d, 8d)).LineTo(new(1d, 2d)).Build();
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(square, new(5d, 5d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(square, new(3d, 4d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(square, new(1.001d, 2.001d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(square, new(8.999d, 2.001d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(square, new(1.001d, 7.999d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(square, new(8.999d, 7.999d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(5d, 2d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(1d, 4d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(5d, 20d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(-5d, 5d)));
+    }
+
+    [Fact]
+    public void ContainsPointsInCubicCircleApproximationAndRejectsExteriorPoints()
+    {
+        const double handle = 2.2091389993231738d;
+        var circle = Path031.BezierPath<Coord2>.FromPoints(new(9d, 5d), new[]
+        {
+            new Path031.PathSegment<Coord2>(new(9d, 5d + handle), new(5d + handle, 9d), new(5d, 9d)),
+            new Path031.PathSegment<Coord2>(new(5d - handle, 9d), new(1d, 5d + handle), new(1d, 5d)),
+            new Path031.PathSegment<Coord2>(new(1d, 5d - handle), new(5d - handle, 1d), new(5d, 1d)),
+            new Path031.PathSegment<Coord2>(new(5d + handle, 1d), new(9d, 5d - handle), new(9d, 5d))
+        });
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(5d, 5d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(7.5d, 7.5d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(8.8d, 5d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(circle, new(8.999d, 5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(circle, new(8.5d, 8.5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(circle, new(1.4d, 1.5d)));
+    }
+
 }

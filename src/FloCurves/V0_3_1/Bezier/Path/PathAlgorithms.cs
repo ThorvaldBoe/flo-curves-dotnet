@@ -34,6 +34,27 @@ public static class PathAlgorithms
         return intersections;
     }
 
+    public static bool ContainsPoint<TPoint>(BezierPath<TPoint> path, TPoint point) where TPoint : ICoordinate2D<TPoint>
+    {
+        var (min, max) = path.BoundingBox();
+        if (min.X > point.X || max.X < point.X || min.Y > point.Y || max.Y < point.Y) return false;
+
+        var rayStart = max + TPoint.FromComponents([0.01d, 0.01d]);
+        var rayDirection = point - rayStart;
+        var totalDirection = 0;
+        foreach (var curve in path.ToCurves())
+        {
+            foreach (var hit in FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsRay(curve, (rayStart, point)))
+            {
+                if (hit.LineT < 0d || hit.LineT > 1d) continue;
+                var normal = FloCurves.V0_3_1.Bezier.CurveGeometryExtensions.NormalAtPos(curve, hit.CurveT);
+                totalDirection += Math.Sign(rayDirection.X * normal.X + rayDirection.Y * normal.Y);
+            }
+        }
+
+        return totalDirection != 0;
+    }
+
     public static bool IsClockwise<TPoint>(this BezierPath<TPoint> path) where TPoint : ICoordinate2D<TPoint>
         => PointsAreClockwise(path.Segments.Select(segment => segment.EndPoint));
 
