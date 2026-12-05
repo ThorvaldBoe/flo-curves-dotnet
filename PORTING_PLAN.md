@@ -66,11 +66,11 @@ At the pinned 0.8.0 baseline, path stroking now exposes version-scoped join/cap 
 
 ## Curve flatness parity
 
-The 0.8.0 source exposes `BezierCurve2D::flatness()` as the maximum absolute signed distance of the two control points from the endpoint baseline. `CurveGeometryExtensions.Flatness` now provides the corresponding 2D-only API, with both pinned line-flatness fixtures translated into tests. Inspection of the pinned 0.3.1 `src/bezier/curve.rs` confirms that baseline does not expose this method, so the API remains version-specific. The C# suite currently passes 599 tests.
+The 0.8.0 source exposes `BezierCurve2D::flatness()` as the maximum absolute signed distance of the two control points from the endpoint baseline. `CurveGeometryExtensions.Flatness` now provides the corresponding 2D-only API, with both pinned line-flatness fixtures translated into tests. Inspection of the pinned 0.3.1 `src/bezier/curve.rs` confirms that baseline does not expose this method, so the API remains version-specific. The C# suite currently passes 600 tests.
 
 ## Adaptive curve-length parity
 
-The 0.8.0 `length.rs` fixtures now all compare adaptive curve length against 1,000 unevenly walked chord sections: the stationary point and four pinned cubic curves. The point case also retains the source's near-zero length bound. The C# suite currently passes 599 test cases.
+The 0.8.0 `length.rs` fixtures now all compare adaptive curve length against 1,000 unevenly walked chord sections: the stationary point and four pinned cubic curves. The point case also retains the source's near-zero length bound. The C# suite currently passes 600 test cases.
 
 ## Near-aligned path arithmetic parity
 
@@ -79,6 +79,10 @@ The 0.8.0 `exterior_paths_ordering.rs` regression fixtures are translated using 
 ## 0.3.1 rectangle subtraction parity
 
 The pinned `arithmetic_sub.rs::cut_corners` fixture is translated with its exact rectangle coordinates and ordered six-vertex result contour, including the clipped corner's two intersection points.
+
+## 0.3.1 complex self-overlap parity
+
+The `arithmetic_complicated_paths.rs::remove_interior_points_4` cubic-path regression is translated with its pinned control points and endpoint data. It verifies that interior-point removal returns an exterior path for this dense, self-overlapping input.
 
 ## First-phase non-goals
 
