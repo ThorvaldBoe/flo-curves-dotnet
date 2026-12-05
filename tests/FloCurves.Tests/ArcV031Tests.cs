@@ -1,0 +1,73 @@
+using FloCurves;
+using FloCurves.V0_3_1.Bezier.Path;
+
+namespace FloCurves.Tests;
+
+public class ArcV0_3_1Tests
+{
+    [Fact]
+    public void QuarterCircleArcHasTheExpectedEndpoints()
+    {
+        var arc = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new(0d, 0d), 1d)
+            .Arc(0d, Math.PI / 2d).ToBezierCurve();
+
+        Assert.InRange(arc.StartPoint.DistanceTo(new Coord2(0d, 1d)), 0d, 0.01d);
+        Assert.InRange(arc.EndPoint.DistanceTo(new Coord2(1d, 0d)), 0d, 0.01d);
+    }
+
+    [Theory]
+    [InlineData(0d, 0d, 1d)]
+    [InlineData(0d, 0d, 2d)]
+    [InlineData(2d, 3d, 1d)]
+    public void CircleCurvesStayNearTheRequestedRadius(double centerX, double centerY, double radius)
+    {
+        var center = new Coord2(centerX, centerY);
+        var curves = new FloCurves.V0_3_1.Arc.Circle<Coord2>(center, radius).ToCurves();
+
+        Assert.Equal(4, curves.Length);
+        foreach (var curve in curves)
+        for (var step = 0; step <= 10; step++)
+        {
+            var point = curve.PointAtPos(step / 10d);
+            Assert.InRange(Math.Abs(point.DistanceTo(center) - radius), 0d, 0.01d);
+        }
+    }
+
+    [Fact]
+    public void CircularArcSweepMatrixStaysNearTheRequestedRadius()
+    {
+        var center = new Coord2(4d, 3d);
+        var circle = new FloCurves.V0_3_1.Arc.Circle<Coord2>(center, 3d);
+
+        for (var startIndex = 0; startIndex < 10; startIndex++)
+        {
+            var startDegrees = startIndex * 9d;
+            for (var endIndex = 0; endIndex < 10; endIndex++)
+            {
+                var endDegrees = startDegrees + endIndex * 9d;
+                var curve = circle.Arc(startDegrees / 360d * 2d * Math.PI,
+                    endDegrees / 360d * 2d * Math.PI).ToBezierCurve();
+                for (var step = 0; step <= 10; step++)
+                {
+                    var point = curve.PointAtPos(step / 10d);
+                    Assert.InRange(Math.Abs(point.DistanceTo(center) - 3d), 0d, 0.01d);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void CirclePathContainsFourCircularSegments()
+    {
+        var center = new Coord2(5d, 5d);
+        var path = new FloCurves.V0_3_1.Arc.Circle<Coord2>(center, 4d).ToPath();
+
+        Assert.Equal(4, path.Segments.Count);
+        foreach (var curve in path.ToCurves())
+        for (var step = 0; step <= 10; step++)
+        {
+            var point = curve.PointAtPos(step / 10d);
+            Assert.InRange(Math.Abs(point.DistanceTo(center) - 4d), 0d, 0.01d);
+        }
+    }
+}

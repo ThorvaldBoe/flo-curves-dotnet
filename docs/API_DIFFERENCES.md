@@ -1,6 +1,6 @@
-# flo_curves API differences: pinned Bézier core
+# flo_curves API differences: pinned geometry core
 
-This is a partial, source-based inventory for Bézier derivatives, tangents/normals, bounds, sections, search, parameter solving, curve-line intersections, nearest-point behavior, and curve-overlap detection at the pinned commits. It does not claim full crate API coverage.
+This is a partial, source-based inventory for Bézier derivatives, tangents/normals, bounds, sections, search, parameter solving, curve-line intersections, nearest-point behavior, curve-overlap detection, and circular arc conversion at the pinned commits. It does not claim full crate API coverage. The upstream Circle and CircularArc APIs are implemented in both C# version namespaces; source fixtures cover circular arcs, four-curve circles, and circle paths.
 
 | Surface | 0.3.1 | 0.8.0 | C# handling |
 |---|---|---|---|
