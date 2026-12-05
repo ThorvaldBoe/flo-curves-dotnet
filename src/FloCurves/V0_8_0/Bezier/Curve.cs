@@ -43,6 +43,14 @@ public sealed class Curve<TPoint> where TPoint : ICoordinate<TPoint>
             FromPoints(pieces.Right.Start, (pieces.Right.Control1, pieces.Right.Control2), pieces.Right.End));
     }
 
+    public double ChordLength() => StartPoint.DistanceTo(EndPoint);
+
+    public double ControlPolygonLength() => StartPoint.DistanceTo(ControlPoints.Control1)
+        + ControlPoints.Control1.DistanceTo(ControlPoints.Control2)
+        + ControlPoints.Control2.DistanceTo(EndPoint);
+
+    public double CurveLength(double maxError) => EstimateLength(maxError);
+
     public double EstimateLength() => EstimateLength(0.01d);
 
     public double EstimateLength(double maxError)

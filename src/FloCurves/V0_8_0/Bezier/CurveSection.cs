@@ -19,6 +19,12 @@ public sealed class CurveSection<TPoint> where TPoint : ICoordinate<TPoint>
     public TPoint EndPoint => curve.PointAtPos(TForT(1d));
     public TPoint PointAtPos(double t) => curve.PointAtPos(TForT(t));
 
+    public double ChordLength() => StartPoint.DistanceTo(EndPoint);
+
+    public double ControlPolygonLength() => StartPoint.DistanceTo(ControlPoints.Control1)
+        + ControlPoints.Control1.DistanceTo(ControlPoints.Control2)
+        + ControlPoints.Control2.DistanceTo(EndPoint);
+
     public (TPoint Control1, TPoint Control2) ControlPoints
     {
         get

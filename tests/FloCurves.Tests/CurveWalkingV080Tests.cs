@@ -1,0 +1,92 @@
+using FloCurves.V0_8_0.Bezier;
+
+namespace FloCurves.Tests;
+
+public class CurveWalkingV080Tests
+{
+    [Fact]
+    public void UnevenWalkDividesTheParameterIntervalAndSupportsMappedResults()
+    {
+        var curve = FixtureOne();
+        var sections = CurveWalking.WalkCurveUnevenly(curve, 10).ToArray();
+        Assert.Equal(10, sections.Length);
+        Assert.Equal((0d, 0.1d), sections[0].OriginalCurveTValues());
+        for (var index = 0; index < sections.Length; index++)
+        {
+            var range = sections[index].OriginalCurveTValues();
+            Assert.InRange(Math.Abs(range.Min - index / 10d), 0d, 0.0001d);
+            Assert.InRange(Math.Abs(range.Max - (index + 1) / 10d), 0d, 0.0001d);
+        }
+        Assert.Empty(CurveWalking.WalkCurveUnevenly(curve, 0));
+        var mapped = CurveWalking.WalkCurveEvenlyMap(curve, 1d, 0.1d, section => section.OriginalCurveTValues()).ToArray();
+        Assert.True(mapped.Length > 1);
+        Assert.Equal(1d, mapped[^1].Max);
+    }
+
+    [Theory]
+    [MemberData(nameof(EvenWalkCases))]
+    public void EvenWalkKeepsChordStepsWithinTolerance(Curve<Coord2> curve, double distance, double maxError, double totalError)
+    {
+        var sections = CurveWalking.WalkCurveEvenly(curve, distance, maxError).ToArray();
+        Assert.NotEmpty(sections);
+        var lastT = 0d;
+        var totalLength = 0d;
+        foreach (var section in sections)
+        {
+            var (_, tMax) = section.OriginalCurveTValues();
+            Assert.True(tMax > lastT);
+            lastT = tMax;
+            var chordLength = section.ChordLength();
+            Assert.True(Math.Abs(chordLength - distance) <= maxError || (tMax >= 1d && chordLength <= distance));
+            totalLength += chordLength;
+        }
+        Assert.Equal(1d, sections[^1].OriginalCurveTValues().Max);
+        Assert.True(Math.Abs(totalLength - curve.CurveLength(0.1d)) < totalError);
+    }
+
+    [Fact]
+    public void PointWalkReturnsOneFinalSection()
+    {
+        var point = new Coord2(412d, 500d);
+        var curve = Curve<Coord2>.FromPoints(point, (point, point), point);
+        var sections = CurveWalking.WalkCurveEvenly(curve, 1d, 0.1d).ToArray();
+        Assert.Single(sections);
+        Assert.Equal((0d, 1d), sections[0].OriginalCurveTValues());
+    }
+
+    [Fact]
+    public void VaryingWalkUsesEachRequestedStepAndThenKeepsTheLastOne()
+    {
+        var curve = FixtureOne();
+        var sections = CurveWalking.WalkCurveEvenly(curve, 1d, 0.1d).VaryBy(Enumerable.Range(0, 10000).Select(index => new[] { 1d, 2d, 3d }[index % 3])).ToArray();
+        Assert.True(sections.Length > 3);
+        for (var index = 0; index < sections.Length - 1; index++)
+        {
+            var expectedDistance = new[] { 1d, 2d, 3d }[index % 3];
+            Assert.InRange(Math.Abs(sections[index].ChordLength() - expectedDistance), 0d, 0.1d);
+        }
+        Assert.Equal(1d, sections[^1].OriginalCurveTValues().Max);
+    }
+
+    [Fact]
+    public void AdaptiveLengthTracksAThousandChordSubdivisions()
+    {
+        var curve = FixtureOne();
+        var polylineLength = CurveWalking.WalkCurveUnevenly(curve, 1000).Sum(section => section.ChordLength());
+        Assert.True(Math.Abs(curve.CurveLength(0.5d) - polylineLength) < 1d);
+        Assert.True(curve.CurveLength(0.1d) > curve.ChordLength());
+    }
+
+    public static IEnumerable<object[]> EvenWalkCases()
+    {
+        yield return new object[] { FixtureOne(), 1d, 0.1d, 4d };
+        yield return new object[] { Curve<Coord2>.FromPoints(new(170.83203d, 534.28906d), (new(140.99219d, 492.1289d), new(0.52734375d, 478.67188d)), new(262.95313d, 533.2656d)), 1d, 0.1d, 4d };
+        yield return new object[] { Curve<Coord2>.FromPoints(new(987.7637d, 993.9645d), (new(991.1699d, 994.0231d), new(1043.5605d, 853.44885d)), new(1064.9473d, 994.277d)), 1d, 0.1d, 4d };
+        yield return new object[] { Curve<Coord2>.FromPoints(new(222.37538991853827d, 99.16540392815092d), (new(224.47523575883392d, 100.31557953334229d), new(223.19303980237945d, 101.8075327562316d)), new(225.42363518033414d, 99.716688142193d)), 1d, 0.1d, 4d };
+        yield return new object[] { Curve<Coord2>.FromPoints(new(128.51366414207797d, 100.43540868606826d), (new(128.8517120419268d, 100.53996562501626d), new(131.79687993559304d, 99.36123524249854d)), new(131.8239019605053d, 99.36980615298116d)), 1d, 0.1d, 4d };
+        yield return new object[] { Curve<Coord2>.FromPoints(new(771.375d, 195.0959930419922d), (new(771.375d, 195.0959930419922d), new(629.2169799804688d, 161.80499267578125d)), new(622.0430297851563d, 160.3459930419922d)), 2d, 0.5d, 16d };
+    }
+
+    private static Curve<Coord2> FixtureOne()
+        => Curve<Coord2>.FromPoints(new(412d, 500d), (new(412d, 500d), new(163d, 504d)), new(308d, 665d));
+}
