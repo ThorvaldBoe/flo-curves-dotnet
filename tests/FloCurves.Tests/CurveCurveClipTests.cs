@@ -79,6 +79,79 @@ public class CurveCurveClipTests
             (curve, t1, t2) => new V080.CurveSection<Coord2>(curve, t1, t2).ToCurve());
     }
 
+    [Fact]
+    public void FindsAnIntersectionVeryCloseToTheStartOfOneCurveInV080()
+    {
+        CheckSingleIntersection(
+            (start, c1, c2, end) => V080.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V080.BezierAlgorithms.CurveIntersectsCurveClip,
+            (curve, t) => curve.PointAtPos(t));
+    }
+
+    [Fact]
+    public void IntersectionsOnSectionsReturnSectionRelativeParametersInBothBaselines()
+    {
+        CheckSectionIntersections(
+            (start, c1, c2, end) => V031.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V031.BezierAlgorithms.CurveIntersectsCurveClip,
+            (curve, t1, t2) => new V031.CurveSection<Coord2>(curve, t1, t2).ToCurve(),
+            (curve, t) => curve.PointAtPos(t));
+        CheckSectionIntersections(
+            (start, c1, c2, end) => V080.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V080.BezierAlgorithms.CurveIntersectsCurveClip,
+            (curve, t1, t2) => new V080.CurveSection<Coord2>(curve, t1, t2).ToCurve(),
+            (curve, t) => curve.PointAtPos(t));
+    }
+
+    [Fact]
+    public void PreservesTheSingleNearTangentCrossingAtSectionBoundariesInV080()
+    {
+        var first = V080.Curve<Coord2>.FromPoints(new(284.86767013759504, 712.1320343559642),
+            (new(402.02495766297596, 829.2893218813454), new(591.9744513241425, 829.2893218813454)),
+            new(709.1317388495236, 712.1320343559643));
+        var second = V080.Curve<Coord2>.FromPoints(new(290.8682611504764, 712.1320343559642),
+            (new(408.02554867585735, 829.2893218813454), new(597.9750423370239, 829.2893218813454)),
+            new(715.132329862405, 712.1320343559643));
+        var firstSection = new V080.CurveSection<Coord2>(first, 0.49236699497857783, 0.5065132298924669).ToCurve();
+        var secondSection = new V080.CurveSection<Coord2>(second, 0.47428429377321385, 0.4934869656848157).ToCurve();
+        var hit = Assert.Single(V080.BezierAlgorithms.CurveIntersectsCurveClip(firstSection, secondSection, 0.01d));
+        var reverse = Assert.Single(V080.BezierAlgorithms.CurveIntersectsCurveClip(secondSection, firstSection, 0.01d));
+        var reverseFirst = Assert.Single(V080.BezierAlgorithms.CurveIntersectsCurveClip(firstSection.Reverse(), secondSection, 0.01d));
+        Assert.True(firstSection.PointAtPos(hit.FirstT).DistanceTo(secondSection.PointAtPos(hit.SecondT)) < 0.02d);
+        Assert.True(secondSection.PointAtPos(reverse.FirstT).DistanceTo(firstSection.PointAtPos(reverse.SecondT)) < 0.02d);
+        Assert.True(firstSection.PointAtPos(1d - reverseFirst.FirstT).DistanceTo(secondSection.PointAtPos(reverseFirst.SecondT)) < 0.02d);
+    }
+
+    [Theory]
+    [MemberData(nameof(UpstreamClipFixtures))]
+    public void MatchesPinnedDenseAndNearTangentFixtures(ClipFixture fixture)
+    {
+        CheckFixture(fixture,
+            (start, c1, c2, end) => V031.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V031.BezierAlgorithms.CurveIntersectsCurveClip,
+            (curve, t) => curve.PointAtPos(t));
+        CheckFixture(fixture,
+            (start, c1, c2, end) => V080.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V080.BezierAlgorithms.CurveIntersectsCurveClip,
+            (curve, t) => curve.PointAtPos(t));
+    }
+
+    public static IEnumerable<object[]> UpstreamClipFixtures()
+    {
+        yield return new object[] { new ClipFixture(new(252.08901977539063, 676.4180908203125), new(244.0195770263672, 679.6658935546875), new(244.11508178710938, 682.8816528320313), new(244.31190490722656, 686.1041259765625), new(244.31190490722656, 686.1041259765625), new(250.65411376953125, 661.4817504882813), new(255.51109313964844, 635.5418701171875), new(265.2398376464844, 618.4223022460938), 2, 2) };
+        yield return new object[] { new ClipFixture(new(248.42221069335938, 678.5138549804688), new(240.33773803710938, 703.49462890625), new(246.20928955078125, 728.5226440429688), new(258.2634582519531, 745.7745361328125), new(240.6450958251953, 688.1998901367188), new(248.51101684570313, 684.6644897460938), new(248.41787719726563, 681.5728759765625), new(248.42221069335938, 678.5138549804688), 2, 2) };
+        yield return new object[] { new ClipFixture(new(377.8294677734375, 495.076904296875), new(380.0453796386719, 492.69927978515625), new(381.98138427734375, 489.805419921875), new(383.61865234375, 486.40106201171875), new(379.064697265625, 493.7556457519531), new(371.90069580078125, 491.9415588378906), new(368.96783447265625, 493.451171875), new(366.3587951660156, 494.5915832519531), 1, 1) };
+        yield return new object[] { new ClipFixture(new(377.8294677734375, 495.076904296875), new(380.0453796386719, 492.69927978515625), new(381.98138427734375, 489.805419921875), new(383.61865234375, 486.40106201171875), new(379.064697265625, 493.7556457519531), new(371.3619079589844, 493.8326110839844), new(366.50872802734375, 495.2229919433594), new(362.0657958984375, 496.1458129882813), 1, 1) };
+        yield return new object[] { new ClipFixture(new(379.064697265625, 493.7556457519531), new(371.90069580078125, 491.9415588378906), new(368.96783447265625, 493.451171875), new(366.3587951660156, 494.5915832519531), new(379.064697265625, 493.7556457519531), new(371.3619079589844, 493.8326110839844), new(366.50872802734375, 495.2229919433594), new(362.0657958984375, 496.1458129882813), 1, 1) };
+        yield return new object[] { new ClipFixture(new(608.7642211914063, 855.5934448242188), new(608.6810302734375, 855.288330078125), new(608.5828857421875, 855.0850830078125), new(608.47265625, 855.011962890625), new(608.81689453125, 855.5904541015625), new(608.7009887695313, 855.386474609375), new(608.5858154296875, 855.193115234375), new(608.47265625, 855.011962890625), 1, 2) };
+        yield return new object[] { new ClipFixture(new(602.1428833007813, 859.0895385742188), new(607.4638061523438, 858.4710693359375), new(614.4444580078125, 855.14404296875), new(608.3931884765625, 855.6187133789063), new(608.3871459960938, 864.779541015625), new(609.6311645507813, 860.09716796875), new(608.9767456054688, 852.512939453125), new(607.8642578125, 855.7709350585938), 2, 2) };
+        yield return new object[] { new ClipFixture(new(608.3871459960938, 864.779541015625), new(609.6311645507813, 860.09716796875), new(608.9767456054688, 852.512939453125), new(607.8642578125, 855.7709350585938), new(611.2799682617188, 862.292236328125), new(610.607666015625, 857.74365234375), new(606.7666625976563, 851.5074462890625), new(606.7361450195313, 853.9833984375), 2, 2) };
+        yield return new object[] { new ClipFixture(new(602.1428833007813, 859.0895385742188), new(607.4638061523438, 858.4710693359375), new(614.4444580078125, 855.14404296875), new(608.3931884765625, 855.6187133789063), new(611.2799682617188, 862.292236328125), new(610.607666015625, 857.74365234375), new(606.7666625976563, 851.5074462890625), new(606.7361450195313, 853.9833984375), 2, 2) };
+        yield return new object[] { new ClipFixture(new(534.170654296875, 832.8574829101563), new(534.3781127929688, 832.078369140625), new(534.73828125, 832.8485107421875), new(534.170654296875, 832.8574829101563), new(534.3034057617188, 832.695068359375), new(534.2012536621094, 832.3760168457031), new(534.2515673828125, 832.5331616210938), new(534.1509399414063, 832.2188720703125), 1, 1) };
+        yield return new object[] { new ClipFixture(new(576.0272827148438, 854.4729614257813), new(575.8976440429688, 855.9894409179688), new(576.928466796875, 870.5877685546875), new(577.4629516601563, 873.9253540039063), new(576.0455932617188, 854.9674072265625), new(574.2247924804688, 855.3988037109375), new(577.3884887695313, 863.1025390625), new(580.003662109375, 863.5904541015625), 2, 2) };
+        yield return new object[] { new ClipFixture(new(284.86767013759504, 712.1320343559642), new(402.02495766297596, 829.2893218813454), new(591.9744513241425, 829.2893218813454), new(709.1317388495236, 712.1320343559643), new(290.8682611504764, 712.1320343559642), new(408.02554867585735, 829.2893218813454), new(597.9750423370239, 829.2893218813454), new(715.132329862405, 712.1320343559643), 1, 1) };
+    }
+
     private static void CheckCrossing<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
         Func<TCurve, TCurve, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect,
         Func<TCurve, double, Coord2> evaluate)
@@ -144,4 +217,50 @@ public class CurveCurveClipTests
         Assert.InRange(Math.Abs(hits[0].SecondT), 0d, 0.001d);
         Assert.InRange(Math.Abs(hits[1].SecondT - 1d), 0d, 0.001d);
     }
+
+    private static void CheckFixture<TCurve>(ClipFixture fixture,
+        Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
+        Func<TCurve, TCurve, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect,
+        Func<TCurve, double, Coord2> evaluate)
+    {
+        var first = create(fixture.FirstStart, fixture.FirstControl1, fixture.FirstControl2, fixture.FirstEnd);
+        var second = create(fixture.SecondStart, fixture.SecondControl1, fixture.SecondControl2, fixture.SecondEnd);
+        var hits = intersect(first, second, 0.01d);
+        Assert.Equal(fixture.ForwardCount, hits.Count);
+        foreach (var hit in hits) Assert.True(evaluate(first, hit.FirstT).DistanceTo(evaluate(second, hit.SecondT)) < 0.02d);
+
+        var reversed = intersect(second, first, 0.01d);
+        Assert.Equal(fixture.ReverseCount, reversed.Count);
+        foreach (var hit in reversed) Assert.True(evaluate(second, hit.FirstT).DistanceTo(evaluate(first, hit.SecondT)) < 0.02d);
+    }
+
+    private static void CheckSingleIntersection<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
+        Func<TCurve, TCurve, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect,
+        Func<TCurve, double, Coord2> evaluate)
+    {
+        var fragment = create(new(503.12144515225805, 515.6925644864517), new(521.5881487814031, 608.5309529306364), new(540.0548524105482, 701.369341374821), new(558.5270966048384, 794.2355841209692));
+        var remaining = create(new(522.6328735351563, 613.7830200195313), new(544.3945922851563, 609.47509765625), new(565.159912109375, 598.8888549804688), new(582.0244140625, 582.0244140625));
+        var hit = Assert.Single(intersect(fragment, remaining, 0.01d));
+        Assert.True(evaluate(fragment, hit.FirstT).DistanceTo(evaluate(remaining, hit.SecondT)) < 0.02d);
+        var reverseHit = Assert.Single(intersect(remaining, fragment, 0.01d));
+        Assert.True(evaluate(remaining, reverseHit.FirstT).DistanceTo(evaluate(fragment, reverseHit.SecondT)) < 0.02d);
+    }
+
+    private static void CheckSectionIntersections<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
+        Func<TCurve, TCurve, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect,
+        Func<TCurve, double, double, TCurve> section,
+        Func<TCurve, double, Coord2> evaluate)
+    {
+        var source = create(new(10d, 100d), new(90d, 30d), new(40d, 140d), new(220d, 220d));
+        var first = section(source, 0.1d, 0.5d);
+        var second = section(source, 0.4d, 0.8d);
+        var hits = intersect(first, second, 0.1d);
+        Assert.Equal(2, hits.Count);
+        Assert.True(hits[0].SecondT < 0.01d);
+        Assert.True(hits[1].FirstT > 0.99d);
+        foreach (var hit in hits) Assert.True(evaluate(first, hit.FirstT).DistanceTo(evaluate(second, hit.SecondT)) < 0.1d);
+    }
+
+    public sealed record ClipFixture(Coord2 FirstStart, Coord2 FirstControl1, Coord2 FirstControl2, Coord2 FirstEnd,
+        Coord2 SecondStart, Coord2 SecondControl1, Coord2 SecondControl2, Coord2 SecondEnd, int ForwardCount, int ReverseCount);
 }
