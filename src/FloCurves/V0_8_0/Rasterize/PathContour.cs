@@ -6,7 +6,7 @@ using FloCurves.V0_8_0.Geometry;
 namespace FloCurves.V0_8_0.Rasterize;
 
 /// <summary>A scan-converted contour generated from Bézier paths using an even-odd winding rule.</summary>
-public sealed class PathContour<TPoint> : ISampledContour where TPoint : ICoordinate2D<TPoint>
+public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : ICoordinate2D<TPoint>
 {
     private sealed record CurveEntry(Curve<TPoint> Curve, double MinX, double MinY, double MaxX, double MaxY);
     private sealed record Intercept(int CurveIndex, double T, double Position);

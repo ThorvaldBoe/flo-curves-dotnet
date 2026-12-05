@@ -61,6 +61,61 @@ public static class ContourTracing
         return loops;
     }
 
+    public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromIntercepts<TCoord>(IColumnSampledContour contour)
+        where TCoord : ICoordinate2D<TCoord>
+    {
+        ArgumentNullException.ThrowIfNull(contour);
+        var size = contour.Size;
+        var rows = Enumerable.Range(0, size.Height).Select(y => contour.InterceptsOnLine(y)).ToArray();
+        var columns = Enumerable.Range(0, size.Width).Select(x => contour.InterceptsOnColumn(x)).ToArray();
+        var roundedRows = rows.Select(RoundSpans).ToArray();
+        var cached = new CachedRowContour(size, roundedRows);
+        var edgeLoops = TraceContoursFromSamples(cached);
+        var result = new List<IReadOnlyList<TCoord>>(edgeLoops.Count);
+        foreach (var edgeLoop in edgeLoops)
+        {
+            var points = new List<TCoord>(edgeLoop.Count);
+            var components = new double[2];
+            foreach (var edge in edgeLoop)
+            {
+                var (_, to) = edge.ToContourCoords(size);
+                double x, y;
+                if (edge.IsVertical)
+                {
+                    var columnIndex = Math.Clamp(to.X - 1, 0, size.Width - 1);
+                    var yPosition = FindIntercept(columns[columnIndex], to.Y - 1);
+                    x = to.X;
+                    y = yPosition + 1d;
+                }
+                else
+                {
+                    var rowIndex = Math.Clamp(to.Y - 1, 0, size.Height - 1);
+                    var xPosition = FindIntercept(rows[rowIndex], to.X - 1);
+                    x = xPosition + 1d;
+                    y = to.Y;
+                }
+                components[0] = x;
+                components[1] = y;
+                points.Add(TCoord.FromComponents(components));
+            }
+            RemoveOverlappingPoints(points);
+            result.Add(points);
+        }
+        return result;
+    }
+
+    public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromIntercepts<TPoint>(IColumnSampledContour contour, double accuracy)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var paths = new List<BezierPath<TPoint>>();
+        foreach (var points in TraceContoursFromIntercepts<TPoint>(contour))
+        {
+            var curves = CurveFitting.FitCurveLoop(points, accuracy);
+            if (curves is { Count: > 0 }) paths.Add(BezierPath<TPoint>.FromConnectedCurves(curves));
+        }
+        return paths;
+    }
+
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromDistanceField<TCoord>(
         ISampledSignedDistanceField<ISampledContour> distanceField)
         where TCoord : ICoordinate2D<TCoord>
@@ -110,6 +165,49 @@ public static class ContourTracing
             if (curves is { Count: > 0 }) paths.Add(BezierPath<TPoint>.FromConnectedCurves(curves));
         }
         return paths;
+    }
+
+    private static IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> RoundSpans(IEnumerable<FloCurves.V0_8_0.Geometry.Interval1D> spans)
+    {
+        var rounded = spans.Select(span => new FloCurves.V0_8_0.Geometry.Interval1D(Math.Ceiling(span.Start), Math.Ceiling(span.End)))
+            .Where(span => !span.IsEmpty).ToList();
+        var merged = new List<FloCurves.V0_8_0.Geometry.Interval1D>();
+        foreach (var span in rounded)
+        {
+            if (merged.Count > 0 && merged[^1].End >= span.Start)
+                merged[^1] = merged[^1] with { End = span.End };
+            else merged.Add(span);
+        }
+        return merged;
+    }
+
+    private static double FindIntercept(IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> spans, int initialEstimate)
+    {
+        var estimate = (double)initialEstimate;
+        var distance = double.MaxValue;
+        foreach (var span in spans)
+        {
+            var startDistance = Math.Abs(initialEstimate - span.Start);
+            var endDistance = Math.Abs(initialEstimate - span.End);
+            if (startDistance < distance) { estimate = span.Start; distance = startDistance; }
+            if (endDistance < distance) { estimate = span.End; distance = endDistance; }
+        }
+        return distance > 2d ? initialEstimate : estimate;
+    }
+
+    private sealed class CachedRowContour : ISampledContour
+    {
+        private readonly IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D>[] rows;
+        public CachedRowContour(ContourSize size, IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D>[] rows) => (Size, this.rows) = (size, rows);
+        public ContourSize Size { get; }
+        public IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> InterceptsOnLine(double y) => Row(y);
+        public IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> RoundedInterceptsOnLine(double y) => Row(y);
+        public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
+        private IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> Row(double y)
+        {
+            var index = (int)Math.Floor(y);
+            return index >= 0 && index < rows.Length ? rows[index] : Array.Empty<FloCurves.V0_8_0.Geometry.Interval1D>();
+        }
     }
 
     private static void AddLink(Dictionary<int, List<int>> graph, int from, int to)
