@@ -10,14 +10,26 @@ public class PathBooleanV080Tests
 
     private static BezierPath<Coord2> Circle(double centerX, double centerY, double radius)
     {
-        var handle = radius * 0.5522847498307936d;
-        return BezierPath<Coord2>.FromPoints(new(centerX + radius, centerY), new[]
+        var theta = Math.PI / 2d;
+        var ratio = (4d / 3d) * Math.Tan(theta / 4d);
+        var segments = new PathSegment<Coord2>[4];
+        var startPoint = default(Coord2);
+        for (var index = 0; index < segments.Length; index++)
         {
-            new PathSegment<Coord2>(new(centerX + radius, centerY + handle), new(centerX + handle, centerY + radius), new(centerX, centerY + radius)),
-            new PathSegment<Coord2>(new(centerX - handle, centerY + radius), new(centerX - radius, centerY + handle), new(centerX - radius, centerY)),
-            new PathSegment<Coord2>(new(centerX - radius, centerY - handle), new(centerX - handle, centerY - radius), new(centerX, centerY - radius)),
-            new PathSegment<Coord2>(new(centerX + handle, centerY - radius), new(centerX + radius, centerY - handle), new(centerX + radius, centerY))
-        });
+            var startAngle = Math.PI / 4d + index * theta;
+            var endAngle = startAngle + theta;
+            var nx0 = Math.Sin(startAngle);
+            var ny0 = Math.Cos(startAngle);
+            var nx1 = Math.Sin(endAngle);
+            var ny1 = Math.Cos(endAngle);
+            var start = new Coord2(centerX + nx0 * radius, centerY + ny0 * radius);
+            var end = new Coord2(centerX + nx1 * radius, centerY + ny1 * radius);
+            var control1 = new Coord2(start.X + radius * ratio * ny0, start.Y - radius * ratio * nx0);
+            var control2 = new Coord2(end.X - radius * ratio * ny1, end.Y + radius * ratio * nx1);
+            if (index == 0) startPoint = start;
+            segments[index] = new(control1, control2, end);
+        }
+        return BezierPath<Coord2>.FromPoints(startPoint, segments);
     }
 
     [Fact]
@@ -166,5 +178,58 @@ public class PathBooleanV080Tests
         };
         foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
             Assert.Contains(expected, source => source.DistanceTo(point) < 0.1d);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsHealsTheRingAroundAnOverlappingCrossbar()
+    {
+        var outer = Circle(2d, 2d, 2d);
+        IBezierPath<Coord2>[] shapes =
+        [
+            outer,
+            Circle(2d, 2d, 1.5d),
+            BezierPathBuilder<Coord2>.Start(new(0.2d, 1.9d))
+                .LineTo(new(0.2d, 2.1d)).LineTo(new(3.8d, 2.1d))
+                .LineTo(new(3.8d, 1.9d)).LineTo(new(0.2d, 1.9d)).Build()
+        ];
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>(shapes, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(4, result[0].Segments.Count);
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+            Assert.Contains(outer.Segments, segment => segment.EndPoint.DistanceTo(point) < 0.01d);
+    }
+
+    [Fact]
+    public void RemoveOverlappedPointsSplitsRingAndCrossbarIntoFiveLoops()
+    {
+        IBezierPath<Coord2>[] shapes =
+        [
+            Circle(2d, 2d, 2d),
+            Circle(2d, 2d, 1.5d),
+            BezierPathBuilder<Coord2>.Start(new(0.2d, 1.9d))
+                .LineTo(new(0.2d, 2.1d)).LineTo(new(3.8d, 2.1d))
+                .LineTo(new(3.8d, 1.9d)).LineTo(new(0.2d, 1.9d)).Build()
+        ];
+
+        var result = PathBooleanOperations.PathRemoveOverlappedPoints<Coord2>(shapes, 0.01d);
+
+        Assert.Equal(5, result.Count);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsHandlesAnOffsetCrossbarWithoutDuplicateIntersections()
+    {
+        IBezierPath<Coord2>[] shapes =
+        [
+            Circle(2d, 2d, 2d),
+            Circle(2d, 2d, 1.7d),
+            BezierPathBuilder<Coord2>.Start(new(0.2d, 0.9d))
+                .LineTo(new(0.2d, 1.1d)).LineTo(new(3.8d, 1.1d))
+                .LineTo(new(3.8d, 0.9d)).LineTo(new(0.2d, 0.9d)).Build()
+        ];
+
+        Assert.Single(PathBooleanOperations.PathRemoveInteriorPoints<Coord2>(shapes, 0.01d));
     }
 }
