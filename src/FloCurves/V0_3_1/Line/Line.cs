@@ -96,54 +96,56 @@ public static class LineOperations
 
     /// <summary>Intersects two finite line segments, including endpoints.</summary>
     public static bool TryLineIntersection<TPoint>(TPoint a0, TPoint a1, TPoint b0, TPoint b1, out TPoint intersection)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : ICoordinate2D<TPoint>
     {
         var a = a1 - a0; var b = b1 - b0;
         var denominator = Cross(a, b);
-        if (denominator == 0d) { intersection = default; return false; }
+        if (denominator == 0d) { intersection = default!; return false; }
         var t = Cross(b0 - a0, b) / denominator;
         var u = Cross(b0 - a0, a) / denominator;
-        if (t < 0d || t > 1d || u < 0d || u > 1d) { intersection = default; return false; }
+        if (t < 0d || t > 1d || u < 0d || u > 1d) { intersection = default!; return false; }
         intersection = a0 + a * t;
         return true;
     }
 
     public static bool TrySegmentIntersection<TPoint>(TPoint a0, TPoint a1, TPoint b0, TPoint b1, out TPoint intersection)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : ICoordinate2D<TPoint>
     {
         return TryLineIntersection(a0, a1, b0, b1, out intersection);
     }
 
     /// <summary>Intersects a finite segment with an infinite ray.</summary>
     public static bool TryLineRayIntersection<TPoint>(TPoint lineStart, TPoint lineEnd, TPoint rayStart, TPoint rayThrough, out TPoint intersection)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : ICoordinate2D<TPoint>
     {
         var line = lineEnd - lineStart; var ray = rayThrough - rayStart;
         var denominator = Cross(line, ray);
-        if (denominator == 0d) { intersection = default; return false; }
+        if (denominator == 0d) { intersection = default!; return false; }
         var t = Cross(rayStart - lineStart, ray) / denominator;
-        if (t < 0d || t > 1d) { intersection = default; return false; }
+        if (t < 0d || t > 1d) { intersection = default!; return false; }
         intersection = lineStart + line * t;
         return true;
     }
 
     /// <summary>Returns the infinite-line intersection of two rays, matching the upstream divisor threshold.</summary>
     public static bool TryRayIntersection<TPoint>(TPoint originA, TPoint throughA, TPoint originB, TPoint throughB, out TPoint intersection)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : ICoordinate2D<TPoint>
     {
         var a = throughA - originA; var b = throughB - originB;
         var denominator = Cross(a, b);
-        if (Math.Abs(denominator) <= 2e-12d) { intersection = default; return false; }
+        if (Math.Abs(denominator) <= 2e-12d) { intersection = default!; return false; }
         var t = Cross(originB - originA, b) / denominator;
         intersection = originA + a * t;
         return true;
     }
 
     public static bool TryClipToBounds<TPoint>(TPoint start, TPoint end, TPoint min, TPoint max, out (TPoint Start, TPoint End) clipped)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : ICoordinate2D<TPoint>
     {
-        min = TPoint.FromComponents([Math.Min(min.X, max.X), Math.Min(min.Y, max.Y)]);
-        max = TPoint.FromComponents([Math.Max(min.X, max.X), Math.Max(min.Y, max.Y)]);
+        var boundsMinX = Math.Min(min.X, max.X); var boundsMaxX = Math.Max(min.X, max.X);
+        var boundsMinY = Math.Min(min.Y, max.Y); var boundsMaxY = Math.Max(min.Y, max.Y);
+        min = TPoint.FromComponents([boundsMinX, boundsMinY]);
+        max = TPoint.FromComponents([boundsMaxX, boundsMaxY]);
         var dx = end.X - start.X; var dy = end.Y - start.Y;
         var t0 = 0d; var t1 = 1d;
         if (!Clip(-dx, start.X - min.X, ref t0, ref t1) || !Clip(dx, max.X - start.X, ref t0, ref t1)
