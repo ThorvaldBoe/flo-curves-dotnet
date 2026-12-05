@@ -1,0 +1,38 @@
+using FloCurves.Geometry;
+using FloCurves.V0_8_0.Bezier.Path;
+
+namespace FloCurves.V0_8_0.Rasterize;
+
+/// <summary>A path contour paired with an approximate signed distance field.</summary>
+public sealed class PathDistanceField<TPoint> : ISampledSignedDistanceField<PathContour<TPoint>>
+    where TPoint : ICoordinate2D<TPoint>
+{
+    private readonly MarchingParabolaDistanceField distanceField;
+
+    private PathDistanceField(PathContour<TPoint> contour, MarchingParabolaDistanceField distanceField)
+        => (AsContour, this.distanceField) = (contour, distanceField);
+
+    public PathContour<TPoint> AsContour { get; }
+    public ContourSize FieldSize => AsContour.Size;
+
+    public static PathDistanceField<TPoint> FromPath(IEnumerable<IBezierPath<TPoint>> paths, ContourSize size)
+        => FromContour(PathContour<TPoint>.FromPath(paths, size));
+
+    /// <summary>Centers paths into a distance field; add the returned offset to field coordinates to recover source coordinates.</summary>
+    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, int border)
+    {
+        var (contour, offset) = PathContour<TPoint>.CenterPath(paths, border);
+        return (FromContour(contour), offset);
+    }
+
+    public double DistanceAtPoint(ContourPosition position) => distanceField.DistanceAtPoint(position);
+
+    private static PathDistanceField<TPoint> FromContour(PathContour<TPoint> contour)
+    {
+        var size = contour.Size;
+        var field = MarchingParabolaDistanceField.FromIntercepts(size.Width, size.Height,
+            x => contour.InterceptsOnColumn(x),
+            y => contour.InterceptsOnLine(y));
+        return new PathDistanceField<TPoint>(contour, field);
+    }
+}
