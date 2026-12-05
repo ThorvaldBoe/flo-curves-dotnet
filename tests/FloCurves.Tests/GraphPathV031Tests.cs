@@ -114,10 +114,163 @@ public class GraphPathV031Tests
         Assert.Equal(new Coord2(1d, 0d), graph.AllEdges().First().ControlPoints.Control1);
     }
 
+    [Fact]
+    public void CollideOrMergeSplitsCrossingRectangleEdgesAndLinksTheBranches()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(4d, 4d))
+            .LineTo(new Coord2(9d, 4d)).LineTo(new Coord2(9d, 9d)).LineTo(new Coord2(4d, 9d))
+            .LineTo(new Coord2(4d, 4d)).Build();
+        var first = GraphPath<Coord2, int>.FromPath(firstPath, 1);
+        var second = GraphPath<Coord2, int>.FromPath(secondPath, 2);
+
+        var result = first.CollideOrMerge(second, 0.1d);
+
+        Assert.True(result.HadCollisions);
+        Assert.Equal(10, result.Graph.NumPoints);
+        Assert.Equal(12, result.Graph.AllEdgeRefs().Count);
+        foreach (var point in new[] { new Coord2(5d, 4d), new Coord2(4d, 5d) })
+        {
+            var pointIndex = Enumerable.Range(0, result.Graph.NumPoints)
+                .Single(index => result.Graph.PointPosition(index).DistanceTo(point) < 0.1d);
+            Assert.Equal(new[] { 1, 2 }, result.Graph.EdgesForPoint(pointIndex).Select(edge => edge.Label).Order());
+        }
+        AssertFollowingEdgesAreConsistent(result.Graph);
+    }
+
+    [Fact]
+    public void CollideOrMergeLeavesDisjointGraphsUnsplit()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(20d, 20d))
+            .LineTo(new Coord2(22d, 20d)).LineTo(new Coord2(22d, 22d)).LineTo(new Coord2(20d, 22d))
+            .LineTo(new Coord2(20d, 20d)).Build();
+
+        var result = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .CollideOrMerge(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        Assert.False(result.HadCollisions);
+        Assert.Equal(8, result.Graph.NumPoints);
+        Assert.Equal(8, result.Graph.AllEdgeRefs().Count);
+    }
+
+    [Fact]
+    public void CollideSplitsSeveralHitsAlongTheSameSourceEdges()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(5d, 1d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(2d, 0d))
+            .LineTo(new Coord2(2d, 6d)).LineTo(new Coord2(4d, 6d)).LineTo(new Coord2(4d, 0d))
+            .LineTo(new Coord2(2d, 0d)).Build();
+
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
+
+        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal(16, graph.AllEdgeRefs().Count);
+        var branches = Enumerable.Range(0, graph.NumPoints)
+            .Where(index => graph.EdgesForPoint(index).Count() == 2).ToArray();
+        Assert.Equal(4, branches.Length);
+        foreach (var branch in branches)
+            Assert.Equal(new[] { 1, 2 }, graph.EdgesForPoint(branch).Select(edge => edge.Label).Order());
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
+    [Fact]
+    public void CollideJoinsSharedEndpointEdgesWithoutRemovingOriginalPointSlots()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(3d, 5d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(3d, 3d))
+            .LineTo(new Coord2(7d, 3d)).LineTo(new Coord2(7d, 7d)).LineTo(new Coord2(3d, 7d))
+            .LineTo(new Coord2(3d, 5d)).LineTo(new Coord2(3d, 3d)).Build();
+
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+        var edgesFromSharedPosition = graph.AllEdges()
+            .Where(edge => edge.StartPoint.DistanceTo(new Coord2(3d, 5d)) < 0.01d).ToArray();
+
+        Assert.Equal(2, edgesFromSharedPosition.Length);
+        Assert.Single(edgesFromSharedPosition.Select(edge => edge.StartPointIndex).Distinct());
+        Assert.Equal(new[] { 1, 2 }, edgesFromSharedPosition.Select(edge => edge.Label).Order());
+    }
+
+    [Fact]
+    public void CollideSplitsPinnedOverlappingCircularPaths()
+    {
+        var firstPath = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath();
+        var secondPath = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(12.9d, 5d), 4d).ToPath();
+
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        Assert.Equal(10, graph.NumPoints);
+        for (var pointIndex = 0; pointIndex < 4; pointIndex++)
+            Assert.Single(graph.EdgesForPoint(pointIndex));
+        var intersectionPoint = graph.EdgesForPoint(0).Single().EndPointIndex;
+        Assert.True(intersectionPoint > 3);
+        var intersectionEdges = graph.EdgesForPoint(intersectionPoint).ToArray();
+        Assert.Equal(2, intersectionEdges.Length);
+        var nextIntersection = intersectionEdges.Single(edge =>
+            graph.EdgesForPoint(edge.EndPointIndex).Count() > 1).EndPointIndex;
+        Assert.Contains(graph.EdgesForPoint(nextIntersection), edge => edge.EndPointIndex == intersectionPoint);
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
+    [Fact]
+    public void SelfCollideSplitsAnInteriorPathCrossing()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(2d, 2d))
+            .LineTo(new Coord2(4d, 2d)).LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        graph.SelfCollide(0.01d);
+
+        Assert.Equal(7, graph.NumPoints);
+        Assert.Single(Enumerable.Range(0, graph.NumPoints).Where(index => graph.EdgesForPoint(index).Count() > 1));
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
+    [Theory]
+    [InlineData(0d, 9)]
+    [InlineData(0.985d, 9)]
+    [InlineData(0.999d, 6)]
+    public void SelfCollideMatchesPinnedCrossingAndNearTouchingLineCases(double lowPoint, int expectedEdgeCount)
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(3d, lowPoint)).LineTo(new Coord2(5d, 5d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        graph.SelfCollide(0.01d);
+
+        Assert.Equal(expectedEdgeCount, graph.AllEdgeRefs().Count);
+        if (lowPoint == 0.999d)
+            Assert.DoesNotContain(graph.AllEdges(), edge => edge.StartPoint.DistanceTo(edge.EndPoint) < 0.001d);
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
     private static BezierPath<Coord2> SamplePath()
         => BezierPath<Coord2>.FromPoints(new Coord2(10d, 11d),
         [
             new(new Coord2(15d, 16d), new Coord2(17d, 18d), new Coord2(19d, 20d)),
             new(new Coord2(21d, 22d), new Coord2(23d, 24d), new Coord2(25d, 26d))
         ]);
+
+    private static void AssertFollowingEdgesAreConsistent(GraphPath<Coord2, int> graph)
+    {
+        foreach (var edgeRef in graph.AllEdgeRefs())
+        {
+            var edge = graph.GetEdge(edgeRef);
+            var following = graph.GetEdge(graph.FollowingEdgeRef(edgeRef));
+            Assert.Equal(edge.EndPointIndex, following.StartPointIndex);
+        }
+    }
 }
