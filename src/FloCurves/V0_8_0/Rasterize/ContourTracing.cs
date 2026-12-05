@@ -116,6 +116,19 @@ public static class ContourTracing
         return paths;
     }
 
+    public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromSamples<TPoint>(ISampledContour contour, double accuracy)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var paths = new List<BezierPath<TPoint>>();
+        foreach (var edgeLoop in TraceContoursFromSamples(contour))
+        {
+            var points = edgeLoop.Select(edge => { var point = edge.ToCoords(contour.Size); return TPoint.FromComponents(new[] { point.X, point.Y }); }).ToArray();
+            var curves = CurveFitting.FitCurveLoop(points, accuracy);
+            if (curves is { Count: > 0 }) paths.Add(BezierPath<TPoint>.FromConnectedCurves(curves));
+        }
+        return paths;
+    }
+
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromDistanceField<TCoord>(
         ISampledSignedDistanceField<ISampledContour> distanceField)
         where TCoord : ICoordinate2D<TCoord>
