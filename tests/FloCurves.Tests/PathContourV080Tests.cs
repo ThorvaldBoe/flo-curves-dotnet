@@ -29,6 +29,30 @@ public class PathContourV080Tests
     }
 
     [Fact]
+    public void CircleRowsAndColumnsProduceIdenticalRasterPixels()
+    {
+        var path = new Circle<Coord2>(new Coord2(500d, 500d), 300d).ToPath();
+        var contour = PathContour<Coord2>.FromPath([path], new ContourSize(1000, 1000));
+        var pixelsFromRows = new bool[contour.Size.Height][];
+        for (var y = 0; y < contour.Size.Height; y++)
+        {
+            var row = pixelsFromRows[y] = new bool[contour.Size.Width];
+            foreach (var span in contour.RoundedInterceptsOnLine(y))
+            for (var x = (int)span.Start; x < (int)span.End; x++) row[x] = true;
+        }
+
+        for (var x = 0; x < contour.Size.Width; x++)
+        {
+            var column = new bool[contour.Size.Height];
+            foreach (var span in contour.RoundedInterceptsOnColumn(x))
+            for (var y = (int)span.Start; y < (int)span.End; y++) column[y] = true;
+            for (var y = 0; y < contour.Size.Height; y++)
+                Assert.True(pixelsFromRows[y][x] == column[y],
+                    $"Row/column mismatch at ({x}, {y}); row={string.Join(';', contour.RoundedInterceptsOnLine(y))}, column={string.Join(';', contour.RoundedInterceptsOnColumn(x))}");
+        }
+    }
+
+    [Fact]
     public void ConcentricPathsUseEvenOddFillForDoughnutRowsAndColumns()
     {
         var center = new Coord2(500d, 500d);
