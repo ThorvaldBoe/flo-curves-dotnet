@@ -145,6 +145,11 @@ public class FatLineTests
             new[] { new Coord2(81.248, 109.971), new Coord2(118.038, 104.934), new Coord2(122.245, 142.970), new Coord2(134.936, 171.219) },
             new[] { new Coord2(80.317, 107.796), new Coord2(82.851, 111.424), new Coord2(85.591, 115.301), new Coord2(88.615, 119.383) }, 81.79d, 81.78d
         };
+        yield return new object[]
+        {
+            new[] { new Coord2(80.317, 107.796), new Coord2(82.851, 111.424), new Coord2(85.591, 115.301), new Coord2(88.615, 119.383) },
+            new[] { new Coord2(81.248, 109.971), new Coord2(118.038, 104.934), new Coord2(122.245, 142.970), new Coord2(134.936, 171.219) }, 81.79d, 81.78d
+        };
     }
 
     private static BezierCurveCurveIntersection.FatLine Band(Coord2 lineStart, Coord2 lineEnd, double dMin, double dMax)
