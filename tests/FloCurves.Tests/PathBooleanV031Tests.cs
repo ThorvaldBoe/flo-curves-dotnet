@@ -205,6 +205,59 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void RemoveInteriorPointsKeepsRingOutlineThroughCrossbar()
+    {
+        var outer = Circle(2d, 2d, 2d);
+        var inner = Circle(2d, 2d, 1.5d);
+        var crossbar = BezierPathBuilder<Coord2>.Start(new Coord2(0.2d, 1.9d))
+            .LineTo(new(0.2d, 2.1d)).LineTo(new(3.8d, 2.1d)).LineTo(new(3.8d, 1.9d))
+            .LineTo(new(0.2d, 1.9d)).Build();
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([outer, inner, crossbar], 0.01d);
+
+        var outline = Assert.Single(result);
+        Assert.Equal(4, outline.Segments.Count);
+        foreach (var point in outline.Segments.Select(segment => segment.EndPoint))
+            Assert.True(Math.Abs(point.DistanceTo(new Coord2(2d, 2d)) - 2d) < 0.01d);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsHandlesOffsetCrossbarRayCase()
+    {
+        var outer = Circle(2d, 2d, 2d);
+        var inner = Circle(2d, 2d, 1.7d);
+        var crossbar = BezierPathBuilder<Coord2>.Start(new Coord2(0.2d, 0.9d))
+            .LineTo(new(0.2d, 1.1d)).LineTo(new(3.8d, 1.1d)).LineTo(new(3.8d, 0.9d))
+            .LineTo(new(0.2d, 0.9d)).Build();
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([outer, inner, crossbar], 0.01d);
+
+        Assert.Single(result);
+    }
+
+    [Fact]
+    public void OffsetCrossbarGraphRetainsAllSixPinnedRayHits()
+    {
+        var outer = Circle(2d, 2d, 2d);
+        var inner = Circle(2d, 2d, 1.7d);
+        var crossbar = BezierPathBuilder<Coord2>.Start(new Coord2(0.2d, 0.9d))
+            .LineTo(new(0.2d, 1.1d)).LineTo(new(3.8d, 1.1d)).LineTo(new(3.8d, 0.9d))
+            .LineTo(new(0.2d, 0.9d)).Build();
+        static PathLabel Label(BezierPath<Coord2> path)
+            => new(0, path.IsClockwise() ? PathDirection.Clockwise : PathDirection.Anticlockwise);
+
+        var graph = GraphPath<Coord2, PathLabel>.FromMergedPaths(
+            [(outer, Label(outer)), (inner, Label(inner)), (crossbar, Label(crossbar))]);
+        graph.SelfCollide(0.01d);
+        graph.Round(0.01d);
+
+        var hits = graph.RayCollisions(new Coord2(0.3853378796624052d, 0.7560017173290998d),
+            new Coord2(0.385337879662404d, 1.0999999999999999d));
+
+        Assert.Equal(6, hits.Count);
+    }
+
+    [Fact]
     public void EmptyInputsRetainThePinnedArithmeticFastPathBehavior()
     {
         IBezierPath<Coord2>[] empty = [];
