@@ -110,6 +110,31 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void CollidingCirclesPreservesOriginalSlotsAndLinksBothIntersectionPoints()
+    {
+        var first = GraphPath<Coord2, int>.FromPath(Circle(5d, 5d, 4d), 1);
+        var second = GraphPath<Coord2, int>.FromPath(Circle(12.9d, 5d, 4d), 2);
+        var graph = first.Collide(second, 0.01d);
+
+        Assert.Equal(10, graph.NumPoints);
+        for (var pointIndex = 0; pointIndex < 4; pointIndex++)
+            Assert.Single(graph.EdgesForPoint(pointIndex));
+
+        var intersectionPoint = graph.EdgesForPoint(0).Single().EndPointIndex;
+        Assert.True(intersectionPoint > 3);
+        var intersectionEdges = graph.EdgesForPoint(intersectionPoint).ToArray();
+        Assert.Equal(2, intersectionEdges.Length);
+
+        bool IsIntersection(int pointIndex) => graph.EdgesForPoint(pointIndex).Count() > 1;
+        Assert.Contains(intersectionEdges, edge => !IsIntersection(edge.EndPointIndex));
+        var followingIntersection = intersectionEdges.Single(edge => IsIntersection(edge.EndPointIndex));
+        var secondIntersectionEdges = graph.EdgesForPoint(followingIntersection.EndPointIndex).ToArray();
+
+        Assert.Contains(secondIntersectionEdges, edge => edge.EndPointIndex <= 3);
+        Assert.Contains(secondIntersectionEdges, edge => edge.EndPointIndex == intersectionPoint);
+    }
+
+    [Fact]
     public void CollideOrMergeReportsDisjointPathsWithoutInventingIntersections()
     {
         var distantPath = BezierPathBuilder<Coord2>.Start(new(20d, 20d))
