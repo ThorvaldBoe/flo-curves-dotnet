@@ -19,6 +19,53 @@ public class CurveCurveClipTests
     }
 
     [Fact]
+    public void FindsThePinnedOffCenterStraightLineIntersection()
+    {
+        var first = LineCurve(new(0d, 0d), new(13d, 13d));
+        var second = LineCurve(new(9d, 1d), new(0d, 10d));
+        var hit = Assert.Single(V080.BezierAlgorithms.CurveIntersectsCurveClip(first, second, 0.1d));
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
+        Assert.True(second.PointAtPos(hit.SecondT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
+    }
+
+    [Theory]
+    [MemberData(nameof(LineEndpointCases))]
+    public void MatchesPinnedStraightLineEndpointParameters(LineEndpointFixture fixture)
+    {
+        var first = LineCurve(fixture.FirstStart, fixture.FirstEnd);
+        var second = LineCurve(fixture.SecondStart, fixture.SecondEnd);
+        var hit = Assert.Single(V080.BezierAlgorithms.CurveIntersectsCurveClip(first, second, 0.1d));
+        Assert.InRange(Math.Abs(hit.FirstT - fixture.FirstT), 0d, 0.01d);
+        Assert.InRange(Math.Abs(hit.SecondT - fixture.SecondT), 0d, 0.01d);
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(second.PointAtPos(hit.SecondT)) < 0.1d);
+    }
+
+    public static IEnumerable<object[]> LineEndpointCases()
+    {
+        yield return [new LineEndpointFixture(new(5d, 5d), new(10d, 10d), new(5d, 5d), new(0d, 10d), 0d, 0d)];
+        yield return [new LineEndpointFixture(new(10d, 10d), new(5d, 5d), new(0d, 10d), new(5d, 5d), 1d, 1d)];
+        yield return [new LineEndpointFixture(new(10d, 10d), new(5d, 5d), new(5d, 5d), new(0d, 10d), 1d, 0d)];
+        yield return [new LineEndpointFixture(new(1d, 5d), new(3d, 3d), new(5d, 5d), new(3d, 3d), 1d, 1d)];
+        yield return [new LineEndpointFixture(new(1d, 5d), new(3d, 3d), new(3d, 3d), new(5d, 5d), 1d, 0d)];
+    }
+
+    [Theory]
+    [MemberData(nameof(NearEndpointLineCases))]
+    public void FindsPinnedNearEndpointLineIntersections(Coord2 firstStart, Coord2 firstEnd, Coord2 secondStart, Coord2 secondEnd)
+    {
+        var first = LineCurve(firstStart, firstEnd);
+        var second = LineCurve(secondStart, secondEnd);
+        var hit = Assert.Single(V080.BezierAlgorithms.CurveIntersectsCurveClip(first, second, 0.01d));
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(second.PointAtPos(hit.SecondT)) < 0.02d);
+    }
+
+    public static IEnumerable<object[]> NearEndpointLineCases()
+    {
+        yield return [new Coord2(4.9d, 5.1d), new Coord2(10d, 10d), new Coord2(5.1d, 4.9d), new Coord2(0d, 10d)];
+        yield return [new Coord2(10d, 10d), new Coord2(4.9d, 5.1d), new Coord2(0d, 10d), new Coord2(5.100000001d, 4.9d)];
+    }
+
+    [Fact]
     public void FindsSharedEndpointOnceInBothBaselines()
     {
         CheckSharedEndpoint(
@@ -193,6 +240,10 @@ public class CurveCurveClipTests
         Assert.True(evaluate(second, hit.SecondT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
     }
 
+    private static V080.Curve<Coord2> LineCurve(Coord2 start, Coord2 end)
+        => V080.Curve<Coord2>.FromPoints(start,
+            (start + (end - start) * (1d / 3d), start + (end - start) * (2d / 3d)), end);
+
     private static void CheckSharedEndpoint<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
         Func<TCurve, TCurve, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect,
         Func<TCurve, double, Coord2> evaluate)
@@ -326,4 +377,7 @@ public class CurveCurveClipTests
 
     public sealed record ClipFixture(Coord2 FirstStart, Coord2 FirstControl1, Coord2 FirstControl2, Coord2 FirstEnd,
         Coord2 SecondStart, Coord2 SecondControl1, Coord2 SecondControl2, Coord2 SecondEnd, int ForwardCount, int ReverseCount);
+
+    public sealed record LineEndpointFixture(Coord2 FirstStart, Coord2 FirstEnd, Coord2 SecondStart, Coord2 SecondEnd,
+        double FirstT, double SecondT);
 }

@@ -4,18 +4,20 @@ internal static class RealPolynomialRoots
 {
     internal static List<double> SolveQuadratic(double a, double b, double c)
     {
-        if (Math.Abs(a) < 1e-15d)
+        if (a == 0d)
         {
-            if (Math.Abs(b) < 1e-15d) return [];
+            if (b == 0d) return c == 0d ? [0d] : [];
             return [-c / b];
         }
 
         var discriminant = b * b - 4d * a * c;
         if (discriminant < 0d) return [];
-        var root = Math.Sqrt(discriminant);
-        if (root == 0d) return [-b / (2d * a)];
-        var first = (-b - root) / (2d * a);
-        var second = (-b + root) / (2d * a);
+        if (discriminant == 0d) return [-b / (2d * a)];
+
+        var squareRoot = Math.Sqrt(discriminant);
+        var q = -0.5d * (b + Math.CopySign(squareRoot, b));
+        var first = q / a;
+        var second = c / q;
         return first < second ? [first, second] : [second, first];
     }
 
