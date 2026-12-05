@@ -285,4 +285,46 @@ public class PathBooleanV080Tests
         Assert.Equal(2, pointsOnSecond);
         Assert.Equal(2, pointsOnBoth);
     }
+
+    [Fact]
+    public void BooleanOperationsKeepDisjointRectanglesSeparate()
+    {
+        IBezierPath<Coord2>[] first = [Rectangle(0d, 0d, 2d, 2d)];
+        IBezierPath<Coord2>[] second = [Rectangle(5d, 0d, 7d, 2d)];
+
+        var union = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d);
+        var intersection = PathBooleanOperations.PathIntersect<Coord2>(first, second, 0.01d);
+        var fullIntersection = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.01d);
+
+        Assert.Equal(2, union.Count);
+        Assert.Empty(intersection);
+        Assert.Empty(fullIntersection.IntersectingPath);
+        Assert.Single(fullIntersection.ExteriorPath1);
+        Assert.Single(fullIntersection.ExteriorPath2);
+    }
+
+    [Fact]
+    public void SubtractingAnInteriorRectangleProducesAnOuterLoopAndHole()
+    {
+        IBezierPath<Coord2>[] subject = [Rectangle(0d, 0d, 10d, 10d)];
+        IBezierPath<Coord2>[] cutter = [Rectangle(3d, 3d, 7d, 7d)];
+
+        var result = PathBooleanOperations.PathSubtract<Coord2>(subject, cutter, 0.01d);
+
+        Assert.Equal(2, result.Count);
+        Assert.All(result, path => Assert.Equal(4, path.Segments.Count));
+    }
+
+    [Fact]
+    public void CuttingWithAContainingRectangleReturnsOnlyInteriorPath()
+    {
+        IBezierPath<Coord2>[] subject = [Rectangle(3d, 3d, 7d, 7d)];
+        IBezierPath<Coord2>[] cutter = [Rectangle(0d, 0d, 10d, 10d)];
+
+        var result = PathBooleanOperations.PathCut<Coord2>(subject, cutter, 0.01d);
+
+        Assert.Single(result.InteriorPath);
+        Assert.Empty(result.ExteriorPath);
+        Assert.Equal(4, result.InteriorPath[0].Segments.Count);
+    }
 }
