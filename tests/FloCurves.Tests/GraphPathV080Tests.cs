@@ -464,6 +464,28 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void RayCollisionsOrderIdenticalRectangleEdgesByConsistentPathLabelPairs()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var first = GraphPath<Coord2, int>.FromPath(rectangle, 1);
+        var graph = first.Collide(GraphPath<Coord2, int>.FromPath(rectangle, 2), 0.1d);
+        var hits = graph.RayCollisions(new(3d, 0d), new(3d, 10d));
+
+        Assert.Equal(4, hits.Count);
+        var edges = hits.Select(hit => graph.GetEdge(hit.Collision.Edge)).ToArray();
+
+        Assert.Equal(edges[0].StartPointIndex, edges[1].StartPointIndex);
+        Assert.Equal(edges[0].EndPointIndex, edges[1].EndPointIndex);
+        Assert.Equal(edges[2].StartPointIndex, edges[3].StartPointIndex);
+        Assert.Equal(edges[2].EndPointIndex, edges[3].EndPointIndex);
+        Assert.NotEqual(edges[0].StartPointIndex, edges[2].StartPointIndex);
+        Assert.NotEqual(edges[0].Label, edges[1].Label);
+        Assert.NotEqual(edges[2].Label, edges[3].Label);
+        Assert.NotEqual(edges[0].Label, edges[2].Label);
+    }
+
+    [Fact]
     public void RayClassificationOrdersCoincidentEdgesConsistentlyForUnion()
     {
         var graph = GraphPath<Coord2, PathLabel>.FromPath(Square(), new PathLabel(0))
