@@ -90,7 +90,9 @@ The `arithmetic_add.rs` graph cases now cover repeated self-collision stability 
 
 The pinned 0.3.1 `arithmetic_add.rs` circle-union cases now additionally cover the source's reversed-winding overlapping circles and its wider overlap at centers 5.0 and 12.9, checking the exact per-circle and shared intersection endpoint counts. The full C# suite currently passes 609 tests.
 
-The pinned 0.3.1 `arithmetic_sub.rs::subtract_circles` case now checks the exact source-circle arc counts in the one-loop difference of overlapping circles. The full C# suite currently passes 610 tests.
+The pinned 0.3.1 `arithmetic_sub.rs::subtract_circles` case now checks the exact source-circle arc counts in the one-loop difference of overlapping circles. The full C# suite currently passes 611 tests.
+
+The pinned 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` `arithmetic_sub.rs::subtract_circles` case has its own version-labeled C# test, checking the same source-circle and shared-intersection endpoint counts against the 0.8.0 API surface.
 
 ## First-phase non-goals
 

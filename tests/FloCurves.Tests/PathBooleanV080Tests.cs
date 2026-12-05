@@ -410,6 +410,33 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void PathSubtractKeepsPinnedOverlappingCircleArcCounts()
+    {
+        IBezierPath<Coord2>[] subject = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] cutter = [Circle(7d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathSubtract<Coord2>(subject, cutter, 0.01d);
+
+        var path = Assert.Single(result);
+        var pointsOnSubject = 0;
+        var pointsOnCutter = 0;
+        var pointsOnBoth = 0;
+        foreach (var point in path.Segments.Select(segment => segment.EndPoint))
+        {
+            var onSubject = Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d) < 0.01d;
+            var onCutter = Math.Abs(point.DistanceTo(new Coord2(7d, 5d)) - 4d) < 0.01d;
+            Assert.True(onSubject || onCutter, $"Unexpected difference vertex {point}.");
+            if (onSubject && onCutter) pointsOnBoth++;
+            else if (onSubject) pointsOnSubject++;
+            else pointsOnCutter++;
+        }
+
+        Assert.Equal(2, pointsOnSubject);
+        Assert.Equal(2, pointsOnCutter);
+        Assert.Equal(2, pointsOnBoth);
+    }
+
+    [Fact]
     public void PathAddCollapsesIdenticalCirclesToOneFourSegmentBoundary()
     {
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
