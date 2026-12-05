@@ -127,6 +127,27 @@ public class CurveCurveClipTests
     }
 
     [Fact]
+    public void MatchesPinnedIdenticalAndReparameterizedOverlapFixturesInV080()
+    {
+        var curve = V080.Curve<Coord2>.FromPoints(new(346.69864, 710.2048),
+            (new(350.41446, 706.8076), new(353.61026, 702.4266)), new(356.28525, 698.20306));
+        var same = V080.BezierAlgorithms.CurveIntersectsCurveClip(curve, curve, 0.01d);
+        AssertOverlapBoundary(same[0], curve, curve, 0d, 0d);
+        AssertOverlapBoundary(same[1], curve, curve, 1d, 1d);
+
+        var section = new V080.CurveSection<Coord2>(curve, 0.2d, 0.6d).ToCurve();
+        var sectionOfSecond = V080.BezierAlgorithms.CurveIntersectsCurveClip(curve, section, 0.01d);
+        Assert.Equal(2, sectionOfSecond.Count);
+        AssertOverlapBoundary(sectionOfSecond[0], curve, section, 0.2d, 0d);
+        AssertOverlapBoundary(sectionOfSecond[1], curve, section, 0.6d, 1d);
+
+        var sectionOfFirst = V080.BezierAlgorithms.CurveIntersectsCurveClip(section, curve, 0.01d);
+        Assert.Equal(2, sectionOfFirst.Count);
+        AssertOverlapBoundary(sectionOfFirst[0], section, curve, 0d, 0.2d);
+        AssertOverlapBoundary(sectionOfFirst[1], section, curve, 1d, 0.6d);
+    }
+
+    [Fact]
     public void FindsAnIntersectionVeryCloseToTheStartOfOneCurveInV080()
     {
         CheckSingleIntersection(
@@ -238,6 +259,14 @@ public class CurveCurveClipTests
         var hit = Assert.Single(intersect(first, second, 0.1d));
         Assert.True(evaluate(first, hit.FirstT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
         Assert.True(evaluate(second, hit.SecondT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
+    }
+
+    private static void AssertOverlapBoundary((double FirstT, double SecondT) hit,
+        V080.Curve<Coord2> first, V080.Curve<Coord2> second, double expectedFirstT, double expectedSecondT)
+    {
+        Assert.InRange(Math.Abs(hit.FirstT - expectedFirstT), 0d, 0.001d);
+        Assert.InRange(Math.Abs(hit.SecondT - expectedSecondT), 0d, 0.001d);
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(second.PointAtPos(hit.SecondT)) < 0.01d);
     }
 
     private static V080.Curve<Coord2> LineCurve(Coord2 start, Coord2 end)
