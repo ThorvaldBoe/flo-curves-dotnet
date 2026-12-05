@@ -26,6 +26,8 @@ public sealed class RayCastContour : ISampledContour
     public RayCastContour WithScale(double scale)
         => new(interceptFunction, Size, scale);
 
+    public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
+
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
     {
         var source = interceptFunction(y * scaleFactor);
