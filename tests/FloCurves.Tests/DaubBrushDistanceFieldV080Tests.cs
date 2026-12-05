@@ -1,0 +1,106 @@
+using FloCurves.V0_8_0.Geometry;
+using FloCurves.V0_8_0.Rasterize;
+
+namespace FloCurves.Tests;
+
+public class DaubBrushDistanceFieldV080Tests
+{
+    [Fact]
+    public void EmptyDaubSetHasEmptyBoundsAndNoFiniteDistances()
+    {
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs([]);
+
+        Assert.Equal(new ContourSize(0, 0), field.Size);
+        Assert.Equal(double.MaxValue, field.DistanceAtPoint(new ContourPosition(0, 0)));
+        Assert.Empty(field.InterceptsOnLine(0d));
+        Assert.Empty(field.InterceptsOnColumn(0d));
+        Assert.Same(field, field.AsContour);
+    }
+
+    [Fact]
+    public void BoundsIncludeEachPlacedDaubAndUncoveredSamplesRemainOutside()
+    {
+        var brush = CircularDistanceField.WithRadius(10d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(
+        [
+            (brush, new ContourPosition(5, 5)),
+            (brush, new ContourPosition(5, 18))
+        ]);
+
+        Assert.Equal(new ContourSize(28, 41), field.Size);
+        Assert.Equal(-10d, field.DistanceAtPoint(new ContourPosition(16, 16)));
+        Assert.Equal(-10d, field.DistanceAtPoint(new ContourPosition(16, 29)));
+        Assert.Equal(double.MaxValue, field.DistanceAtPoint(new ContourPosition(0, 0)));
+        Assert.Equal(double.MaxValue, field.DistanceAtPoint(new ContourPosition(0, 41)));
+        Assert.True(ContourQueries.PointIsInside(field, new ContourPosition(15, 8)));
+        Assert.True(ContourQueries.PointIsInside(field, new ContourPosition(15, 21)));
+    }
+
+    [Fact]
+    public void DuplicateAndOverlappingDaubsUseTheMinimumSignedDistance()
+    {
+        var brush = CircularDistanceField.WithRadius(10d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(
+        [
+            (brush, new ContourPosition(5, 5)),
+            (brush, new ContourPosition(5, 5)),
+            (brush, new ContourPosition(15, 5))
+        ]);
+
+        Assert.Equal(-10d, field.DistanceAtPoint(new ContourPosition(16, 16)));
+        Assert.Equal(-10d, field.DistanceAtPoint(new ContourPosition(26, 16)));
+        Assert.Equal(new[] { new Interval1D(6d, 36d) }, field.InterceptsOnLine(16d));
+        Assert.Equal(new[] { new Interval1D(6d, 26d) }, field.InterceptsOnColumn(16d));
+        Assert.Equal(new[] { new Interval1D(6d, 36d) }, field.RoundedInterceptsOnLine(16d));
+        Assert.Equal(new[] { new Interval1D(6d, 26d) }, field.RoundedInterceptsOnColumn(16d));
+    }
+
+    [Fact]
+    public void ASingleDaubPreservesItsContourAndEdgeOrdering()
+    {
+        var brush = CircularDistanceField.WithRadius(10d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs([(brush, new ContourPosition(0, 0))]);
+
+        Assert.Equal(brush.EdgeCellIterator(), field.EdgeCellIterator());
+        Assert.Equal(brush.InterceptsOnLine(11d), field.InterceptsOnLine(11d));
+        Assert.Equal(brush.InterceptsOnColumn(11d), field.InterceptsOnColumn(11d));
+    }
+
+    [Fact]
+    public void CircularBrushCreatesCenteredDaubsAndRejectsInvalidPlacements()
+    {
+        var brush = new CircularBrush();
+
+        var result = brush.CreateDaub(40.25d, 50.75d, 3.2d);
+
+        Assert.NotNull(result);
+        Assert.Equal(new ContourPosition(34, 44), result.Value.Position);
+        Assert.Equal(3.2d, result.Value.Daub.Radius);
+        Assert.Null(brush.CreateDaub(4d, 20d, 3.2d));
+        Assert.Null(brush.CreateDaub(20d, 20d, 0d));
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 18)]
+    [InlineData(12, 7)]
+    [InlineData(22, 22)]
+    public void UnionEdgeScanMatchesRasterizedRoundedSpans(int secondX, int secondY)
+    {
+        var brush = CircularDistanceField.WithRadius(5.5d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(
+        [
+            (brush, new ContourPosition(2, 3)),
+            (brush, new ContourPosition(secondX, secondY))
+        ]);
+
+        var bitmap = new bool[field.Size.Width * field.Size.Height];
+        for (var y = 0; y < field.Size.Height; y++)
+        foreach (var span in field.RoundedInterceptsOnLine(y))
+        for (var x = (int)span.Start; x < (int)span.End; x++)
+            bitmap[x + y * field.Size.Width] = true;
+
+        var rasterized = new BoolSampledContour(field.Size, bitmap);
+        Assert.Equal(rasterized.EdgeCellIterator(), field.EdgeCellIterator());
+    }
+}
