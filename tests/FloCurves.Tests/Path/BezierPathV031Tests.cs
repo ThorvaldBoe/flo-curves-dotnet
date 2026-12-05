@@ -163,4 +163,15 @@ public class BezierPathV031Tests
         Assert.False(Path031.PathAlgorithms.ContainsPoint(circle, new(1.5d, 1.5d)));
     }
 
+    [Fact]
+    public void HandlesBothLobesOfASelfCrossingFigureEight()
+    {
+        var figureEight = Path031.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(-2d, 2d)).LineTo(new(-4d, 0d)).LineTo(new(-2d, -2d)).LineTo(new(0d, 0d))
+            .LineTo(new(2d, 2d)).LineTo(new(4d, 0d)).LineTo(new(2d, -2d)).LineTo(new(0d, 0d)).Build();
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(figureEight, new(-2d, 0d)));
+        Assert.True(Path031.PathAlgorithms.ContainsPoint(figureEight, new(2d, 0d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(figureEight, new(0d, 3d)));
+    }
+
 }
