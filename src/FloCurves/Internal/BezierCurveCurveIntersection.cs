@@ -8,9 +8,11 @@ internal static class BezierCurveCurveIntersection
     private const double CloseEnough = 0.05d;
     private const int MaximumSubdivisionDepth = 64;
 
-    private readonly record struct Span<TPoint>(TPoint Start, TPoint Control1, TPoint Control2, TPoint End, double TMin, double TMax)
+    internal readonly record struct Span<TPoint>(TPoint Start, TPoint Control1, TPoint Control2, TPoint End, double TMin, double TMax)
         where TPoint : ICoordinate<TPoint>
     {
+        private RootCurve<TPoint>? Root { get; init; }
+
         internal double TForT(double t) => t * (TMax - TMin) + TMin;
         internal double SectionTForOriginalT(double t) => (t - TMin) / (TMax - TMin);
         internal double HullLengthSquared
@@ -27,10 +29,15 @@ internal static class BezierCurveCurveIntersection
 
         internal Span<TPoint> Subsection(double t1, double t2)
         {
-            var right = CubicBezierCore.Subdivide4(t1, Start, Control1, Control2, End).Right;
-            var relativeEnd = (t2 - t1) / (1d - t1);
+            var root = Root ?? new RootCurve<TPoint>(Start, Control1, Control2, End);
+            var startT = TForT(t1);
+            var endT = TForT(t2);
+            var right = CubicBezierCore.Subdivide4(startT, root.Start, root.Control1, root.Control2, root.End).Right;
+            var relativeEnd = (endT - startT) / (1d - startT);
             var section = CubicBezierCore.Subdivide4(relativeEnd, right.Start, right.Control1, right.Control2, right.End).Left;
-            return new(section.Start, section.Control1, section.Control2, section.End, TForT(t1), TForT(t2));
+            var start = CubicBezierCore.Basis(startT, root.Start, root.Control1, root.Control2, root.End);
+            var end = CubicBezierCore.Basis(endT, root.Start, root.Control1, root.Control2, root.End);
+            return new(start, section.Control1, section.Control2, end, startT, endT) { Root = root };
         }
 
         internal bool FastBoundsOverlap(Span<TPoint> other)
@@ -45,10 +52,19 @@ internal static class BezierCurveCurveIntersection
         }
     }
 
-    private readonly record struct FatLine(double DMin, double DMax, double A, double B, double C)
+    private sealed record RootCurve<TPoint>(TPoint Start, TPoint Control1, TPoint Control2, TPoint End);
+
+    internal readonly record struct FatLine(double DMin, double DMax, double A, double B, double C)
     {
         internal double Distance<TPoint>(TPoint point) where TPoint : ICoordinate2D<TPoint> => A * point.X + B * point.Y + C;
         internal bool IsFlat => Math.Abs(DMin) < SmallDistance && Math.Abs(DMax) < SmallDistance;
+
+        internal static FatLine FromBand<TPoint>(TPoint lineStart, TPoint lineEnd, double dMin, double dMax)
+            where TPoint : ICoordinate2D<TPoint>
+        {
+            var line = Coefficients(lineStart, lineEnd);
+            return new(dMin, dMax, line.A, line.B, line.C);
+        }
 
         internal static FatLine FromCurve<TPoint>(Span<TPoint> curve) where TPoint : ICoordinate2D<TPoint>
         {
@@ -80,8 +96,8 @@ internal static class BezierCurveCurveIntersection
         {
             var distancePoints = new[]
             {
-                new Point(Distance(curve.Start), 0d), new Point(Distance(curve.Control1), 1d / 3d),
-                new Point(Distance(curve.Control2), 2d / 3d), new Point(Distance(curve.End), 1d)
+                new Coord2(Distance(curve.Start), 0d), new Coord2(Distance(curve.Control1), 1d / 3d),
+                new Coord2(Distance(curve.Control2), 2d / 3d), new Coord2(Distance(curve.End), 1d)
             };
             var hull = ConvexHull(distancePoints);
             var t1 = double.MaxValue;
@@ -122,7 +138,7 @@ internal static class BezierCurveCurveIntersection
             if (value is >= 0d and <= 1d) { t1 = Math.Min(t1, value.Value); t2 = Math.Max(t2, value.Value); }
         }
 
-        private static (double? AtMin, double? AtMax) SolveLineY(double x1, double x2, Point p1, Point p2)
+        private static (double? AtMin, double? AtMax) SolveLineY(double x1, double x2, Coord2 p1, Coord2 p2)
         {
             var minX = Math.Min(p1.X, p2.X);
             var maxX = Math.Max(p1.X, p2.X);
@@ -136,7 +152,7 @@ internal static class BezierCurveCurveIntersection
         private static double RoundY(double y)
             => y < 0.00001d && y > -0.001d ? 0d : y > 0.99999d && y < 1.001d ? 1d : y;
 
-        private static Point[] ConvexHull(Point[] points)
+        internal static Coord2[] ConvexHull(Coord2[] points)
         {
             var start = points[0];
             var cp1 = points[1];
@@ -162,12 +178,11 @@ internal static class BezierCurveCurveIntersection
             var dy = end.Y - start.Y;
             var length = Math.Sqrt(dx * dx + dy * dy);
             if (length == 0d) return (0d, 0d, 0d);
-            var a = dy / length;
-            var b = -dx / length;
+            var xDominant = Math.Abs(dx) > Math.Abs(dy);
+            var a = (xDominant ? -dy : dy) / length;
+            var b = (xDominant ? dx : -dx) / length;
             return (a, b, -a * start.X - b * start.Y);
         }
-
-        private readonly record struct Point(double X, double Y);
     }
 
     internal static IReadOnlyList<(double FirstT, double SecondT)> Intersections<TPoint>(

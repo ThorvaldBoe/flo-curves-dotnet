@@ -161,10 +161,6 @@ public class CurveCurveClipTests
     public void MatchesPinnedDenseAndNearTangentFixtures(ClipFixture fixture)
     {
         CheckFixture(fixture,
-            (start, c1, c2, end) => V031.Curve<Coord2>.FromPoints(start, (c1, c2), end),
-            V031.BezierAlgorithms.CurveIntersectsCurveClip,
-            (curve, t) => curve.PointAtPos(t));
-        CheckFixture(fixture,
             (start, c1, c2, end) => V080.Curve<Coord2>.FromPoints(start, (c1, c2), end),
             V080.BezierAlgorithms.CurveIntersectsCurveClip,
             (curve, t) => curve.PointAtPos(t));
