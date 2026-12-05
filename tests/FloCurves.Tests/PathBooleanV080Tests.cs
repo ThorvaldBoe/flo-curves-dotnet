@@ -8,6 +8,18 @@ public class PathBooleanV080Tests
         => BezierPathBuilder<Coord2>.Start(new(left, top))
             .LineTo(new(right, top)).LineTo(new(right, bottom)).LineTo(new(left, bottom)).LineTo(new(left, top)).Build();
 
+    private static BezierPath<Coord2> Circle(double centerX, double centerY, double radius)
+    {
+        var handle = radius * 0.5522847498307936d;
+        return BezierPath<Coord2>.FromPoints(new(centerX + radius, centerY), new[]
+        {
+            new PathSegment<Coord2>(new(centerX + radius, centerY + handle), new(centerX + handle, centerY + radius), new(centerX, centerY + radius)),
+            new PathSegment<Coord2>(new(centerX - handle, centerY + radius), new(centerX - radius, centerY + handle), new(centerX - radius, centerY)),
+            new PathSegment<Coord2>(new(centerX - radius, centerY - handle), new(centerX - handle, centerY - radius), new(centerX, centerY - radius)),
+            new PathSegment<Coord2>(new(centerX + handle, centerY - radius), new(centerX + radius, centerY - handle), new(centerX + radius, centerY))
+        });
+    }
+
     [Fact]
     public void PathCutSplitsOverlappingRectanglesIntoInteriorAndExteriorLoops()
     {
@@ -109,5 +121,50 @@ public class PathBooleanV080Tests
         Assert.Equal(2, result.Count);
         Assert.Equal(8, result[0].Segments.Count);
         Assert.Equal(4, result[1].Segments.Count);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsFillsTheCenterOfNestedLoops()
+    {
+        IBezierPath<Coord2>[] rings = [Circle(2d, 2d, 2d), Circle(2d, 2d, 1.5d)];
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>(rings, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(4, result[0].Segments.Count);
+        var actualPoints = result[0].Segments.Select(segment => segment.EndPoint).ToArray();
+        foreach (var sourcePoint in rings[0].Segments.Select(segment => segment.EndPoint))
+            Assert.Contains(actualPoints, point => point.DistanceTo(sourcePoint) < 0.01d);
+    }
+
+    [Fact]
+    public void RemoveOverlappedPointsPreservesEvenOddNestedLoops()
+    {
+        IBezierPath<Coord2>[] rings = [Circle(2d, 2d, 2d), Circle(2d, 2d, 1.5d)];
+
+        var result = PathBooleanOperations.PathRemoveOverlappedPoints<Coord2>(rings, 0.01d);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(4, result[0].Segments.Count);
+        Assert.Equal(4, result[1].Segments.Count);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsCleansASelfIntersectingPolygon()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(2d, 2d))
+            .LineTo(new(4d, 2d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([path], 0.1d);
+
+        Assert.Single(result);
+        Assert.Equal(5, result[0].Segments.Count);
+        var expected = new[]
+        {
+            new Coord2(1d, 1d), new(1d, 5d), new(5d, 5d), new(5d, 1d), new(3d, 3d)
+        };
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+            Assert.Contains(expected, source => source.DistanceTo(point) < 0.1d);
     }
 }
