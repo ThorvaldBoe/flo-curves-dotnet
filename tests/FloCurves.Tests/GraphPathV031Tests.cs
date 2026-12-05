@@ -521,6 +521,41 @@ public class GraphPathV031Tests
         AssertFollowingEdgesAreConsistent(graph);
     }
 
+    [Fact]
+    public void RepeatedSelfCollisionDoesNotAddMorePointsOrEdges()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(2d, 2d))
+            .LineTo(new Coord2(4d, 2d)).LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        graph.SelfCollide(0.1d);
+        var pointsAfterFirstPass = graph.NumPoints;
+        var edgesAfterFirstPass = graph.AllEdges().Count();
+        graph.SelfCollide(0.1d);
+
+        Assert.Equal(pointsAfterFirstPass, graph.NumPoints);
+        Assert.Equal(edgesAfterFirstPass, graph.AllEdges().Count());
+    }
+
+    [Fact]
+    public void CollidingPinnedOverlappingRectanglesProducesTwelveGraphEdges()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(3d, 3d))
+            .LineTo(new Coord2(7d, 3d)).LineTo(new Coord2(7d, 7d)).LineTo(new Coord2(3d, 7d))
+            .LineTo(new Coord2(3d, 3d)).Build();
+        var firstGraph = GraphPath<Coord2, int>.FromPath(firstPath, 1);
+        var secondGraph = GraphPath<Coord2, int>.FromPath(secondPath, 2);
+
+        Assert.Equal(4, firstGraph.AllEdges().Count());
+        var collided = firstGraph.Collide(secondGraph, 0.01d);
+
+        Assert.Equal(12, collided.AllEdges().Count());
+    }
+
     [Theory]
     [InlineData(0d, 9)]
     [InlineData(0.985d, 9)]
