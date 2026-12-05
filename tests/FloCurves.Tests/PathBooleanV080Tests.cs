@@ -383,6 +383,21 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void PathFullIntersectSeparatesDisjointCirclesIntoTheirSourceRemainders()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(15d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.1d);
+
+        Assert.Empty(result.IntersectingPath);
+        var exterior1 = Assert.Single(result.ExteriorPath1);
+        var exterior2 = Assert.Single(result.ExteriorPath2);
+        Assert.Equal(4, exterior1.Segments.Count);
+        Assert.Equal(4, exterior2.Segments.Count);
+    }
+
+    [Fact]
     public void PathAddKeepsOnlyTheOuterArcsOfOverlappingCircles()
     {
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
