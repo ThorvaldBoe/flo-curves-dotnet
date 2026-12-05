@@ -44,6 +44,10 @@ Both pinned Cargo manifests declare Apache-2.0. The 0.8.0 source tree contains A
 - `tests/FloCurves.Tests/`: xUnit tests organized by baseline and module.
 - `FloCurves.slnx`: library and test projects.
 
+## Current parity progress
+
+At the pinned 0.8.0 baseline, path stroking now exposes version-scoped join/cap choices, immutable stroke settings, adaptive offset sampling, closed and open stroke assembly, and optional interior-point cleanup. The pinned closed-loop regression, straight-path butt/round/square cap checks, all three join styles, and overlap cleanup smoke coverage pass. This stroke API is not present in the 0.3.1 tag. Full curve/join differential coverage and complex self-overlap cleanup checks remain. Rounded row/column circle pixels and centered-chisel contour constraints are also covered; the current suite has 464 passing C# tests.
+
 ## Milestones
 
 1. **Repository and baseline audit:** pin release commits, inventory modules, dependencies, API differences, tests, and license evidence. Baselines are pinned; API inventory and differences remain in progress.
