@@ -1,0 +1,88 @@
+using FloCurves.Geometry;
+
+namespace FloCurves.V0_3_1.Bezier.Path;
+
+/// <summary>A sequence of cubic Bézier segments with an explicit starting point.</summary>
+public sealed class BezierPath<TPoint> : IBezierPath<TPoint> where TPoint : ICoordinate<TPoint>
+{
+    private readonly IReadOnlyList<PathSegment<TPoint>> segments;
+
+    private BezierPath(TPoint startPoint, IEnumerable<PathSegment<TPoint>> segments)
+    {
+        StartPoint = startPoint;
+        this.segments = Array.AsReadOnly(segments.ToArray());
+    }
+
+    public TPoint StartPoint { get; }
+    public IReadOnlyList<PathSegment<TPoint>> Segments => segments;
+
+    public static BezierPath<TPoint> FromPoints(TPoint startPoint, IEnumerable<PathSegment<TPoint>> segments)
+        => new(startPoint, segments);
+
+    public static BezierPath<TPoint> FromPath<TPath>(TPath path) where TPath : IBezierPath<TPoint>
+        => new(path.StartPoint, path.Segments);
+
+    public Curve<TPoint>[] ToCurves()
+    {
+        var curves = new Curve<TPoint>[segments.Count];
+        var start = StartPoint;
+        for (var index = 0; index < segments.Count; index++)
+        {
+            var segment = segments[index];
+            curves[index] = Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint);
+            start = segment.EndPoint;
+        }
+        return curves;
+    }
+
+    public BezierPath<TPoint> Reversed()
+    {
+        if (segments.Count == 0) return new(StartPoint, Array.Empty<PathSegment<TPoint>>());
+        var reversed = new PathSegment<TPoint>[segments.Count];
+        for (var index = 0; index < segments.Count; index++)
+        {
+            var sourceIndex = segments.Count - 1 - index;
+            var oldEnd = sourceIndex == 0 ? StartPoint : segments[sourceIndex - 1].EndPoint;
+            var segment = segments[sourceIndex];
+            reversed[index] = new(segment.Control2, segment.Control1, oldEnd);
+        }
+        // The pinned 0.3.1 implementation retains the original start point, including for open paths.
+        return new(StartPoint, reversed);
+    }
+
+}
+
+public readonly record struct PathSegment<TPoint>(TPoint Control1, TPoint Control2, TPoint EndPoint);
+
+public interface IBezierPath<TPoint> where TPoint : ICoordinate<TPoint>
+{
+    TPoint StartPoint { get; }
+    IReadOnlyList<PathSegment<TPoint>> Segments { get; }
+}
+
+/// <summary>Fluent constructor for line and cubic segments.</summary>
+public sealed class BezierPathBuilder<TPoint> where TPoint : ICoordinate<TPoint>
+{
+    private readonly TPoint startPoint;
+    private readonly List<PathSegment<TPoint>> segments = new();
+
+    private BezierPathBuilder(TPoint startPoint) => this.startPoint = startPoint;
+
+    public static BezierPathBuilder<TPoint> Start(TPoint startPoint) => new(startPoint);
+
+    public BezierPathBuilder<TPoint> LineTo(TPoint point)
+    {
+        var previous = segments.Count == 0 ? startPoint : segments[^1].EndPoint;
+        var distance = point - previous;
+        segments.Add(new(point - distance * 0.6666d, point - distance * 0.3333d, point));
+        return this;
+    }
+
+    public BezierPathBuilder<TPoint> CurveTo((TPoint Control1, TPoint Control2) controlPoints, TPoint endPoint)
+    {
+        segments.Add(new(controlPoints.Control1, controlPoints.Control2, endPoint));
+        return this;
+    }
+
+    public BezierPath<TPoint> Build() => BezierPath<TPoint>.FromPoints(startPoint, segments);
+}

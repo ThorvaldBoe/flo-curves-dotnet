@@ -1,0 +1,81 @@
+using Path080 = FloCurves.V0_8_0.Bezier.Path;
+
+namespace FloCurves.Tests.Path;
+
+public class BezierPathV080Tests
+{
+    [Fact]
+    public void ConvertsPathSegmentsToConnectedCurvesAndEmptyPathToNoCurves()
+    {
+        var path = Path080.BezierPath<Coord2>.FromPoints(new(10d, 11d), new[]
+        {
+            new Path080.PathSegment<Coord2>(new(15d, 16d), new(17d, 18d), new(19d, 20d)),
+            new Path080.PathSegment<Coord2>(new(21d, 22d), new(23d, 24d), new(25d, 26d))
+        });
+        var curves = path.ToCurves();
+        Assert.Equal(2, curves.Length);
+        Assert.Equal(new Coord2(10d, 11d), curves[0].StartPoint);
+        Assert.Equal(new Coord2(15d, 16d), curves[0].ControlPoints.Control1);
+        Assert.Equal(new Coord2(17d, 18d), curves[0].ControlPoints.Control2);
+        Assert.Equal(new Coord2(19d, 20d), curves[0].EndPoint);
+        Assert.Equal(new Coord2(19d, 20d), curves[1].StartPoint);
+        Assert.Equal(new Coord2(25d, 26d), curves[1].EndPoint);
+        Assert.Equal(path.StartPoint, Path080.BezierPath<Coord2>.FromPath(path).StartPoint);
+        Assert.Empty(Path080.BezierPath<Coord2>.FromConnectedCurves(Array.Empty<FloCurves.V0_8_0.Bezier.Curve<Coord2>>()).Segments);
+        Assert.Empty(Path080.BezierPath<Coord2>.FromPoints(new(0d, 0d), Array.Empty<Path080.PathSegment<Coord2>>()).ToCurves());
+        Assert.Empty(Path080.BezierPath<Coord2>.FromPoints(new(0d, 0d), Array.Empty<Path080.PathSegment<Coord2>>()).Reversed().Segments);
+    }
+
+    [Fact]
+    public void ReversesClosedAndOpenPathsAndSwapsControlPointOrder()
+    {
+        var closed = Path080.BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var reversedClosed = closed.Reversed();
+        Assert.Equal(new Coord2(1d, 1d), reversedClosed.StartPoint);
+        Assert.Equal(new[] { new Coord2(5d, 1d), new Coord2(5d, 5d), new Coord2(1d, 5d), new Coord2(1d, 1d) },
+            reversedClosed.Segments.Select(segment => segment.EndPoint));
+
+        var open = Path080.BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).Build();
+        var reversedOpen = open.Reversed();
+        Assert.Equal(new Coord2(5d, 1d), reversedOpen.StartPoint);
+        Assert.Equal(new[] { new Coord2(5d, 5d), new Coord2(1d, 5d), new Coord2(1d, 1d) },
+            reversedOpen.Segments.Select(segment => segment.EndPoint));
+
+        var cubic = Path080.BezierPath<Coord2>.FromPoints(new(0d, 0d),
+            new[] { new Path080.PathSegment<Coord2>(new(1d, 2d), new(3d, 4d), new(5d, 6d)) });
+        var reversedCubic = cubic.Reversed();
+        Assert.Equal(new Coord2(3d, 4d), reversedCubic.Segments[0].Control1);
+        Assert.Equal(new Coord2(1d, 2d), reversedCubic.Segments[0].Control2);
+    }
+
+    [Fact]
+    public void BuilderCreatesRustCompatibleLineAndCubicSegments()
+    {
+        var path = Path080.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(3d, 0d)).CurveTo((new(4d, 1d), new(5d, 1d)), new(6d, 0d)).Build();
+        Assert.Equal(new Coord2(1.0002d, 0d), path.Segments[0].Control1);
+        Assert.InRange(Math.Abs(path.Segments[0].Control2.X - 2.0001d), 0d, 1e-12d);
+        Assert.Equal(new Coord2(4d, 1d), path.Segments[1].Control1);
+        Assert.Equal(new Coord2(5d, 1d), path.Segments[1].Control2);
+    }
+
+    [Fact]
+    public void CopiesConnectedCurvesAndMapsOrOffsetsEveryPoint()
+    {
+        var first = FloCurves.V0_8_0.Bezier.Curve<Coord2>.FromPoints(new(1d, 2d), (new(3d, 4d), new(5d, 6d)), new(7d, 8d));
+        var second = FloCurves.V0_8_0.Bezier.Curve<Coord2>.FromPoints(new(7d, 8d), (new(9d, 10d), new(11d, 12d)), new(13d, 14d));
+        var path = Path080.BezierPath<Coord2>.FromConnectedCurves(new[] { first, second });
+        Assert.Equal(first.StartPoint, path.StartPoint);
+        Assert.Equal(2, path.Segments.Count);
+        Assert.Equal(second.EndPoint, path.Segments[1].EndPoint);
+
+        var offset = path.WithOffset(new Coord2(10d, -2d));
+        Assert.Equal(new Coord2(11d, 0d), offset.StartPoint);
+        Assert.Equal(new Coord2(23d, 12d), offset.Segments[1].EndPoint);
+        var mapped = path.MapPoints(point => point * 2d);
+        Assert.Equal(new Coord2(2d, 4d), mapped.StartPoint);
+        Assert.Equal(new Coord2(26d, 28d), mapped.Segments[1].EndPoint);
+    }
+}
