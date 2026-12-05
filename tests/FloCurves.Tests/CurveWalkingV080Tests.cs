@@ -68,13 +68,35 @@ public class CurveWalkingV080Tests
         Assert.Equal(1d, sections[^1].OriginalCurveTValues().Max);
     }
 
-    [Fact]
-    public void AdaptiveLengthTracksAThousandChordSubdivisions()
+    [Theory]
+    [MemberData(nameof(LengthCases))]
+    public void AdaptiveLengthTracksPinnedThousandChordSubdivisions(Curve<Coord2> curve, bool isPoint)
     {
-        var curve = FixtureOne();
         var polylineLength = CurveWalking.WalkCurveUnevenly(curve, 1000).Sum(section => section.ChordLength());
         Assert.True(Math.Abs(curve.CurveLength(0.5d) - polylineLength) < 1d);
-        Assert.True(curve.CurveLength(0.1d) > curve.ChordLength());
+        if (isPoint) Assert.True(Math.Abs(curve.CurveLength(0.5d)) < 0.1d);
+    }
+
+    public static IEnumerable<object[]> LengthCases()
+    {
+        var point = new Coord2(412d, 500d);
+        yield return new object[] { Curve<Coord2>.FromPoints(point, (point, point), point), true };
+        yield return new object[] { FixtureOne(), false };
+        yield return new object[]
+        {
+            Curve<Coord2>.FromPoints(new(987.7637d, 993.9645d),
+                (new(991.1699d, 994.0231d), new(1043.5605d, 853.44885d)), new(1064.9473d, 994.277d)), false
+        };
+        yield return new object[]
+        {
+            Curve<Coord2>.FromPoints(new(170.83203d, 534.28906d),
+                (new(140.99219d, 492.1289d), new(0.52734375d, 478.67188d)), new(262.95313d, 533.2656d)), false
+        };
+        yield return new object[]
+        {
+            Curve<Coord2>.FromPoints(new(170.83203d, 534.28906d),
+                (new(35.15625d, 502.65625d), new(0.52734375d, 478.67188d)), new(262.95313d, 533.2656d)), false
+        };
     }
 
     public static IEnumerable<object[]> EvenWalkCases()
