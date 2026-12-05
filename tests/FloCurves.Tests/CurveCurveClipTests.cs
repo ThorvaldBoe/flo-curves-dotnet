@@ -234,6 +234,61 @@ public class CurveCurveClipTests
             (curve, t) => curve.PointAtPos(t));
     }
 
+    [Theory]
+    [MemberData(nameof(LineEndpointCases))]
+    public void MatchesPinned031StraightLineEndpointParameters(LineEndpointFixture fixture)
+    {
+        var first = LineCurveV031(fixture.FirstStart, fixture.FirstEnd);
+        var second = LineCurveV031(fixture.SecondStart, fixture.SecondEnd);
+        var hit = Assert.Single(V031.BezierAlgorithms.CurveIntersectsCurveClip(first, second, 0.1d));
+        Assert.InRange(Math.Abs(hit.FirstT - fixture.FirstT), 0d, 0.01d);
+        Assert.InRange(Math.Abs(hit.SecondT - fixture.SecondT), 0d, 0.01d);
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(second.PointAtPos(hit.SecondT)) < 0.1d);
+    }
+
+    [Fact]
+    public void FindsPinned031NearEndIntersection()
+    {
+        var first = LineCurveV031(new(10d, 10d), new(4.9d, 5.1d));
+        var second = LineCurveV031(new(0d, 10d), new(5.1d, 4.9d));
+        var hit = Assert.Single(V031.BezierAlgorithms.CurveIntersectsCurveClip(first, second, 0.01d));
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(second.PointAtPos(hit.SecondT)) < 0.02d);
+    }
+
+    [Fact]
+    public void MatchesPinned031OverlappingCurveClipBoundaries()
+    {
+        var curve = V031.Curve<Coord2>.FromPoints(new(346.69864d, 710.2048d),
+            (new(350.41446d, 706.8076d), new(353.61026d, 702.4266d)), new(356.28525d, 698.20306d));
+        var same = V031.BezierAlgorithms.CurveIntersectsCurveClip(curve, curve, 0.01d);
+        Assert.Equal(2, same.Count);
+        AssertOverlapBoundaryV031(same[0], curve, curve, 0d, 0d);
+        AssertOverlapBoundaryV031(same[1], curve, curve, 1d, 1d);
+
+        var section = new V031.CurveSection<Coord2>(curve, 0.2d, 0.6d).ToCurve();
+        var sectionSecond = V031.BezierAlgorithms.CurveIntersectsCurveClip(curve, section, 0.01d);
+        Assert.Equal(2, sectionSecond.Count);
+        AssertOverlapBoundaryV031(sectionSecond[0], curve, section, 0.2d, 0d);
+        AssertOverlapBoundaryV031(sectionSecond[1], curve, section, 0.6d, 1d);
+
+        var sectionFirst = V031.BezierAlgorithms.CurveIntersectsCurveClip(section, curve, 0.01d);
+        Assert.Equal(2, sectionFirst.Count);
+        AssertOverlapBoundaryV031(sectionFirst[0], section, curve, 0d, 0.2d);
+        AssertOverlapBoundaryV031(sectionFirst[1], section, curve, 1d, 0.6d);
+    }
+
+    [Theory]
+    [MemberData(nameof(V031UpstreamClipFixtures))]
+    public void MatchesPinned031DenseFixtures(ClipFixture fixture)
+    {
+        CheckFixture(fixture,
+            (start, c1, c2, end) => V031.Curve<Coord2>.FromPoints(start, (c1, c2), end),
+            V031.BezierAlgorithms.CurveIntersectsCurveClip,
+            (curve, t) => curve.PointAtPos(t));
+    }
+
+    public static IEnumerable<object[]> V031UpstreamClipFixtures() => UpstreamClipFixtures().Take(9);
+
     public static IEnumerable<object[]> UpstreamClipFixtures()
     {
         yield return new object[] { new ClipFixture(new(252.08901977539063, 676.4180908203125), new(244.0195770263672, 679.6658935546875), new(244.11508178710938, 682.8816528320313), new(244.31190490722656, 686.1041259765625), new(244.31190490722656, 686.1041259765625), new(250.65411376953125, 661.4817504882813), new(255.51109313964844, 635.5418701171875), new(265.2398376464844, 618.4223022460938), 2, 2) };
@@ -272,6 +327,18 @@ public class CurveCurveClipTests
     private static V080.Curve<Coord2> LineCurve(Coord2 start, Coord2 end)
         => V080.Curve<Coord2>.FromPoints(start,
             (start + (end - start) * (1d / 3d), start + (end - start) * (2d / 3d)), end);
+
+    private static V031.Curve<Coord2> LineCurveV031(Coord2 start, Coord2 end)
+        => V031.Curve<Coord2>.FromPoints(start,
+            (start + (end - start) * (1d / 3d), start + (end - start) * (2d / 3d)), end);
+
+    private static void AssertOverlapBoundaryV031((double FirstT, double SecondT) hit,
+        V031.Curve<Coord2> first, V031.Curve<Coord2> second, double expectedFirstT, double expectedSecondT)
+    {
+        Assert.InRange(Math.Abs(hit.FirstT - expectedFirstT), 0d, 0.001d);
+        Assert.InRange(Math.Abs(hit.SecondT - expectedSecondT), 0d, 0.001d);
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(second.PointAtPos(hit.SecondT)) < 0.01d);
+    }
 
     private static void CheckSharedEndpoint<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
         Func<TCurve, TCurve, double, IReadOnlyList<(double FirstT, double SecondT)>> intersect,

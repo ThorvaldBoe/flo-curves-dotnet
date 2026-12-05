@@ -29,6 +29,11 @@ public class PointSolverV031Tests
             Assert.InRange(Math.Abs(solved!.Value - expected), 0d, 0.001d);
         }
         Assert.Null(curve.TForPoint(new Coord2(45d, 23d)));
+
+        var firstLine = Curve<Coord2>.FromPoints(new(1d, 5d), (new(5d / 3d, 13d / 3d), new(7d / 3d, 11d / 3d)), new(3d, 3d));
+        var secondLine = Curve<Coord2>.FromPoints(new(5d, 1d), (new(13d / 3d, 5d / 3d), new(11d / 3d, 7d / 3d)), new(3d, 3d));
+        Assert.InRange(Math.Abs(firstLine.TForPoint(new(3d, 3d))!.Value - 1d), 0d, 0.01d);
+        Assert.InRange(Math.Abs(secondLine.TForPoint(new(3d, 3d))!.Value - 1d), 0d, 0.01d);
     }
 
     [Fact]
