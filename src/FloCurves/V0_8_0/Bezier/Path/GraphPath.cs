@@ -135,6 +135,10 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     public GraphPathCollisionResult<TPoint, TLabel> CollideOrMerge(GraphPath<TPoint, TLabel> collidePath, double accuracy)
         => CollideCore(collidePath, accuracy);
 
+    /// <summary>Finds and orders intersections between an infinite line and this graph.</summary>
+    public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions(TPoint rayStart, TPoint rayEnd)
+        => GraphPathRayCollisions.Find(this, rayStart, rayEnd);
+
     private GraphPathCollisionResult<TPoint, TLabel> CollideCore(GraphPath<TPoint, TLabel> collidePath, double accuracy)
     {
         ArgumentNullException.ThrowIfNull(collidePath);

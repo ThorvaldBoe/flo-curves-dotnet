@@ -273,4 +273,79 @@ public class GraphPathV080Tests
         Assert.Contains(graph.EdgesForPoint(collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Uncategorised);
         Assert.Contains(graph.EdgesForPoint(collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Exterior);
     }
+
+    [Fact]
+    public void RayCollisionsAreOrderedAlongTheLineAndTaggedAsSingleEdges()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(Square(), 1);
+        var hits = graph.RayCollisions(new(-1d, 1d), new(3d, 1d));
+
+        Assert.Equal(2, hits.Count);
+        Assert.All(hits, hit => Assert.False(hit.Collision.IsIntersection));
+        Assert.True(hits[0].Position.X < hits[1].Position.X);
+        Assert.InRange(hits[0].Position.DistanceTo(new Coord2(0d, 1d)), 0d, 0.001d);
+        Assert.InRange(hits[1].Position.DistanceTo(new Coord2(2d, 1d)), 0d, 0.001d);
+    }
+
+    [Fact]
+    public void RayCollisionsDiscardAPathCornerThatTheLineOnlyTouches()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(Square(), 1);
+        var hits = graph.RayCollisions(new(-1d, 1d), new(1d, -1d));
+
+        Assert.Empty(hits);
+    }
+
+    [Fact]
+    public void RayCollisionsTreatACollinearBoundaryAsNoInteriorCrossing()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(Square(), 1);
+        Assert.Empty(graph.RayCollisions(new(-1d, 0d), new(3d, 0d)));
+    }
+
+    [Fact]
+    public void RayCollisionsMarkHitsAtCrossGraphBranchesAsIntersections()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(4d, 2d))
+            .LineTo(new(4d, 3d)).LineTo(new(7d, 3d)).LineTo(new(7d, 2d)).LineTo(new(4d, 2d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var hits = graph.RayCollisions(new(0d, 0d), new(5d, 3d));
+        var atIntersection = hits.Where(hit => hit.Position.DistanceTo(new Coord2(5d, 3d)) < 0.1d).ToArray();
+
+        Assert.Equal(2, atIntersection.Length);
+        Assert.All(atIntersection, hit => Assert.True(hit.Collision.IsIntersection));
+    }
+
+    [Fact]
+    public void RayAlongAConvexBoundarySeamDoesNotCountAsEnteringTheShape()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        Assert.Empty(graph.RayCollisions(new(5d, 0d), new(5d, 5d)));
+        var nearbyHits = graph.RayCollisions(new(4.9d, 0d), new(4.9d, 5d));
+        Assert.Equal(2, nearbyHits.Count);
+    }
+
+    [Fact]
+    public void RayAlongABranchingSeamProducesOnlyTheRealShapeCrossings()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(3d, 3d))
+            .LineTo(new(7d, 3d)).LineTo(new(7d, 7d)).LineTo(new(3d, 7d)).LineTo(new(3d, 3d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var hits = graph.RayCollisions(new(5d, 0d), new(5d, 5d));
+
+        Assert.Equal(2, hits.Count);
+        Assert.InRange(hits[0].Position.DistanceTo(new Coord2(5d, 3d)), 0d, 0.1d);
+        Assert.InRange(hits[1].Position.DistanceTo(new Coord2(5d, 7d)), 0d, 0.1d);
+    }
 }
