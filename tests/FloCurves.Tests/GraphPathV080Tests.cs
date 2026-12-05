@@ -476,6 +476,36 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void CollideSplitsNearCoincidentCurvedPathEndsIntoTwoAdditionalEdges()
+    {
+        var source1 = BezierPathBuilder<Coord2>.Start(new(272d, 496d))
+            .CurveTo((new(373.33d, 496d), new(378.66d, 496d)), new(384d, 496d))
+            .CurveTo((new(384d, 450.66d), new(384d, 421.33d)), new(384d, 392d))
+            .CurveTo((new(384d, 356.7d), new(355.29d, 328d)), new(320d, 328d))
+            .CurveTo((new(284.7d, 328d), new(256d, 356.7d)), new(256d, 392d))
+            .CurveTo((new(256d, 485.33d), new(256d, 490.66d)), new(256d, 496d))
+            .Build();
+        var source2 = BezierPathBuilder<Coord2>.Start(new(384d, 352d))
+            .CurveTo((new(384d, 394.68d), new(384d, 437.34d)), new(384d, 480d))
+            .CurveTo((new(384d, 491.7d), new(387.1d, 502.6d)), new(392.6d, 512d))
+            .CurveTo((new(475.08d, 512d), new(557.54d, 512d)), new(640d, 512d))
+            .CurveTo((new(640d, 440.18d), new(640d, 368.39d)), new(640d, 296.6d))
+            .CurveTo((new(640d, 288.39d), new(640d, 280.19d)), new(640d, 272d))
+            .CurveTo((new(640d, 210.1d), new(589.9d, 160d)), new(528d, 160d))
+            .CurveTo((new(466.09d, 160d), new(416d, 210.1d)), new(416d, 272d))
+            .CurveTo((new(416d, 280.2d), new(416d, 288.4d)), new(416d, 296.6d))
+            .CurveTo((new(396.89d, 307.6d), new(384d, 328.29d)), new(384d, 352d))
+            .Build();
+        var first = GraphPath<Coord2, PathLabel>.FromPath(source1, new PathLabel(0));
+        var second = GraphPath<Coord2, PathLabel>.FromPath(source2, new PathLabel(1));
+
+        var result = first.Collide(second, 0.1d);
+
+        Assert.Equal(first.AllEdgeRefs().Count() + second.AllEdgeRefs().Count() + 2,
+            result.AllEdgeRefs().Count());
+    }
+
+    [Fact]
     public void EdgeCollisionCountIsStableAlongEachSquareEdge()
     {
         var graph = GraphPath<Coord2, PathLabel>.FromPath(Square(), new PathLabel(0));
