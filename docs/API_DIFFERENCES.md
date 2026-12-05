@@ -21,3 +21,7 @@ This is a partial, source-based inventory for the Bézier derivative, tangent/no
 ## Remaining audit work
 
 The endpoint-policy difference is implemented. Remaining solver QA includes the actual upstream Rust roots baselines, repeated/near-degenerate roots, and broader point-solving edge cases. The rest of each crate still needs systematic API comparison: coordinate types and traits, line/arc modules, sections, fit/solve/search, intersections, length/walk/deformation/offset algorithms, paths and path arithmetic, rasterization/vectorization, and debug utilities. Matching names or source files do not establish API or behavioral equivalence; compare signatures, edge cases, and test intent as each area is ported.
+
+## Upstream test-run status
+
+At the exact 0.3.1 commit, a clean temporary source archive ran 330 Rust tests successfully under `wasm32-wasip1`/Node. The static attribute count is 331; the extra attribute is in `tests/bezier/path/arithmetic_intersect.rs`, which is not declared in the integration-test module tree and is not discovered by Cargo. The exact 0.8.0 source commit could not complete Cargo compilation because proc-macro build scripts need the host MSVC linker (`link.exe`), which is unavailable here. No upstream worktree files were changed; the Rust run used source archives in a temporary workspace.
