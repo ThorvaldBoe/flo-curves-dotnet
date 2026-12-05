@@ -1,5 +1,7 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Bezier;
+using FloCurves.V0_8_0.Bezier.Path;
 
 namespace FloCurves.Tests;
 
@@ -74,14 +76,136 @@ public class CircularDistanceFieldV080Tests
     public void ScannedEdgesMatchTheRoundedSpanRaster(double radius, double offset)
     {
         var circle = CircularDistanceField.WithRadius(radius).WithCenterOffset(offset, offset / 2d);
-        var bitmap = new bool[circle.Size.Width * circle.Size.Height];
-        for (var y = 0; y < circle.Size.Height; y++)
+        AssertRasterMatchesRoundedSpans(circle);
+    }
+
+    [Fact]
+    public void PinnedSampleTracingFitsTheRadiusThirtyCircle()
+    {
+        const double radius = 30d;
+        var circle = CircularDistanceField.WithRadius(radius);
+        var center = new Coord2(circle.CenterX + 1d, circle.CenterY + 1d);
+        var paths = ContourTracing.TracePathsFromSamples<Coord2>(circle, 1.5d);
+
+        AssertCircleTrace(paths, center, radius, maxError: 1.5d, maxSegments: null);
+    }
+
+    [Fact]
+    public void PinnedInterceptTracingFitsTheRadiusThreeHundredCircleWithinThirtyTwoCurves()
+    {
+        const double radius = 300d;
+        var circle = CircularDistanceField.WithRadius(radius);
+        var center = new Coord2(circle.CenterX + 1d, circle.CenterY + 1d);
+        var paths = ContourTracing.TracePathsFromIntercepts<Coord2>(circle, 0.05d);
+
+        AssertCircleTrace(paths, center, radius, maxError: 0.1d, maxSegments: 32);
+    }
+
+    [Theory]
+    [InlineData(30d, 12, 0.2d)]
+    [InlineData(300d, 20, 0.2d)]
+    public void PinnedDistanceFieldTracingPreservesCircleGeometry(double radius, int maxSegments, double maxError)
+    {
+        var circle = CircularDistanceField.WithRadius(radius);
+        var center = new Coord2(circle.CenterX + 1d, circle.CenterY + 1d);
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(circle, 0.1d);
+
+        AssertCircleTrace(paths, center, radius, maxError, maxSegments);
+    }
+
+    [Fact]
+    public void PinnedOffsetDistanceFieldTraceUsesFractionalCenter()
+    {
+        const double radius = 30d;
+        const double offset = 0.3d;
+        var circle = CircularDistanceField.WithRadius(radius).WithCenterOffset(offset, offset);
+        var center = new Coord2(circle.CenterX + 1d, circle.CenterY + 1d);
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(circle, 0.1d);
+
+        AssertCircleTrace(paths, center, radius, maxError: 0.2d, maxSegments: null);
+    }
+
+    [Fact]
+    public void PinnedRadiusAndOffsetSweepsMatchTheirRoundedSpanRasters()
+    {
+        for (var step = 0; step < 1000; step++)
+            AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(step / 10d));
+
+        for (var step = 0; step < 1000; step++)
+            AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(step / 10d).WithCenterOffset(0.3d, 0.4d));
+
+        for (var step = 0; step < 1000; step++)
+            AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(step / 100d));
+
+        for (var step = 0; step < 1000; step++)
+            AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(step / 100d).WithCenterOffset(0.3d, 0.4d));
+
+        for (var step = 10; step < 1000; step++)
         {
-            foreach (var span in circle.RoundedInterceptsOnLine(y))
-            for (var x = (int)span.Start; x < (int)span.End; x++)
-                bitmap[x + y * circle.Size.Width] = true;
+            var radius = step / 10d;
+            AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(radius)
+                .WithCenterOffset(Math.Abs(Math.Sin(radius * 0.1d)), Math.Abs(Math.Cos(radius * 0.3d))));
         }
 
+        for (var step = 999; step >= 0; step--)
+        {
+            var radius = step / 100d;
+            AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(radius)
+                .WithCenterOffset(Math.Abs(Math.Sin(radius)), Math.Abs(Math.Cos(radius * 3d))));
+        }
+    }
+
+    [Fact]
+    public void PinnedUnusualFractionalOffsetsKeepTheirRasterEdgesConsistent()
+    {
+        AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(0.97d)
+            .WithCenterOffset(0.8248857133384501d, 0.9733020710633487d));
+        AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(2.5d).WithCenterOffset(0.3d, 0.4d));
+        AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(4.5d).WithCenterOffset(0.3d, 0.4d));
+        AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(16d).WithCenterOffset(0.3d, 0.3d));
+        AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(16d).WithCenterOffset(0.3d, 0.4d));
+        AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(15d).WithCenterOffset(0.3d, 0.4d));
+    }
+
+    [Fact]
+    public void PinnedLargeCircleMatchesItsRoundedSpanRaster()
+        => AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(2345.1234d));
+
+    private static void AssertCircleTrace(IReadOnlyList<BezierPath<Coord2>> paths, Coord2 center, double radius,
+        double maxError, int? maxSegments)
+    {
+        var path = Assert.Single(paths);
+        var curves = path.ToCurves().ToArray();
+        Assert.NotEmpty(curves);
+        if (maxSegments is not null) Assert.True(curves.Length < maxSegments.Value, $"Trace used {curves.Length} curves.");
+
+        var observedError = 0d;
+        foreach (var curve in curves)
+        for (var step = 0; step < 100; step++)
+            observedError = Math.Max(observedError,
+                Math.Abs(curve.PointAtPos(step / 100d).DistanceTo(center) - radius));
+        Assert.True(observedError <= maxError, $"Maximum radial error {observedError} exceeds {maxError}.");
+    }
+
+    private static void AssertRasterMatchesRoundedSpans(CircularDistanceField circle)
+    {
+        var bitmap = new bool[circle.Size.Width * circle.Size.Height];
+        var emptyRows = 0;
+        for (var y = 0; y < circle.Size.Height; y++)
+        {
+            var spans = circle.RoundedInterceptsOnLine(y);
+            if (spans.Count == 0) emptyRows++;
+            for (var index = 0; index < spans.Count; index++)
+            {
+                Assert.InRange(spans[index].Start, 0d, circle.Size.Width);
+                Assert.InRange(spans[index].End, spans[index].Start, circle.Size.Width);
+                if (index > 0) Assert.True(spans[index - 1].End < spans[index].Start);
+                for (var x = (int)spans[index].Start; x < (int)spans[index].End; x++)
+                    bitmap[x + y * circle.Size.Width] = true;
+            }
+        }
+
+        Assert.True(emptyRows < 8, $"Circle has {emptyRows} empty scanlines; pinned Rust allows fewer than 8.");
         var rasterized = new BoolSampledContour(circle.Size, bitmap);
         Assert.Equal(rasterized.EdgeCellIterator(), circle.EdgeCellIterator());
     }
