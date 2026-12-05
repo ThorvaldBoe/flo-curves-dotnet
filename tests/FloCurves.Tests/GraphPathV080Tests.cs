@@ -396,6 +396,23 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void RayCrossingAGraphIntersectionKeepsSingleEdgeBeforeIntersectionHit()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(4d, 4d))
+            .LineTo(new(6d, 4d)).LineTo(new(6d, 6d)).LineTo(new(4d, 6d)).LineTo(new(4d, 4d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var hits = graph.RayCollisions(new(5d, 6d), new(5d, 5d));
+
+        Assert.Equal(2, hits.Count);
+        Assert.False(hits[0].Collision.IsIntersection);
+        Assert.True(hits[1].Collision.IsIntersection);
+    }
+
+    [Fact]
     public void RayAlongAConvexBoundarySeamDoesNotCountAsEnteringTheShape()
     {
         var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
