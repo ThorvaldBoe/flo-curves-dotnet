@@ -104,4 +104,17 @@ public class BezierPathV080Tests
         Assert.Equal((Coord2.Origin, Coord2.Origin), path.BoundingBox());
         Assert.Equal((Coord2.Origin, Coord2.Origin), path.FastBoundingBox());
     }
+
+    [Fact]
+    public void MatchesPinnedClockwiseAndAnticlockwiseRectangleFixtures()
+    {
+        var clockwise = Path080.BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 1d)).LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).Build();
+        var anticlockwise = Path080.BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+
+        Assert.True(Path080.PathAlgorithms.IsClockwise(clockwise));
+        Assert.False(Path080.PathAlgorithms.IsClockwise(anticlockwise));
+        Assert.True(Path080.PathAlgorithms.PointsAreClockwise(Array.Empty<Coord2>()));
+    }
 }
