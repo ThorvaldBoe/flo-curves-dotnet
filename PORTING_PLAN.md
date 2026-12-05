@@ -24,7 +24,7 @@ The supplied scope figures are an initial source-code snapshot and must be reche
 
 A static inventory at the pinned commits counted test attributes in both source and integration-test files. For 0.3.1 it found 58 inline and 273 integration tests (331 total). For 0.8.0 it found 77 inline and 613 integration tests (690 total); therefore the supplied count of 77 describes only inline tests, not the full Rust QA suite. Raw physical line counts are 8,939 across 63 `src/` files and 6,528 across 40 `tests/` files for 0.3.1; and 17,893 across 106 `src/` files and 14,629 across 67 `tests/` files for 0.8.0. Physical lines are not normalized production/test LOC. The Rust suites have not yet been run.
 
-Use each pinned Rust test suite as a behavioral reference. Translate assertions and fixtures into version-labelled C# tests, preserve numerical tolerances and degenerate cases, and compare outputs for algorithms with source-informed fixtures. Current C# tests exercise coordinate operations; cubic evaluation, subdivision, and reversal; derivatives, tangents, normals, and bounds; and both baseline-specific length estimators. 20 C# tests pass. The current pinned-module differences are recorded in `docs/API_DIFFERENCES.md`; the full crate audit is not complete.
+Use each pinned Rust test suite as a behavioral reference. Translate assertions and fixtures into version-labelled C# tests, preserve numerical tolerances and degenerate cases, and compare outputs for algorithms with source-informed fixtures. Current C# tests exercise coordinate operations; cubic evaluation, subdivision, and reversal; derivatives, tangents, normals, and bounds; and both baseline-specific length estimators. 24 C# tests pass. The current pinned-module differences are recorded in `docs/API_DIFFERENCES.md`; the full crate audit is not complete.
 
 ## Dependencies and duplicated versions
 
@@ -47,8 +47,8 @@ Both pinned Cargo manifests declare Apache-2.0. The 0.8.0 source tree contains A
 ## Milestones
 
 1. **Repository and baseline audit:** pin release commits, inventory modules, dependencies, API differences, tests, and license evidence. Baselines are pinned; API inventory and differences remain in progress.
-2. **Foundational geometry:** coordinate primitives and operations, cubic basis evaluation, curve creation, reverse, subdivision, both length estimators, derivatives, tangents/normals, and bounds. This slice is implemented with 20 passing C# tests; broaden it with more upstream fixtures and version-specific differences.
-3. **Core curve algorithms:** translate derivatives, tangents/normals, bounds, length, walk, solve/search, intersections, nearest-point, offsets, and deformation, keeping version-specific semantics.
+2. **Foundational geometry:** coordinate primitives and operations, cubic basis evaluation, curve creation, reverse, subdivision, both length estimators, derivatives, tangents/normals, bounds, and curve sections. This slice is implemented with 24 passing C# tests; broaden it with more upstream fixtures and version-specific differences.
+3. **Core curve algorithms:** complete the version-specific parameter solvers, then translate length, walk, search, intersections, nearest-point, offsets, and deformation, keeping source semantics. Derivatives, tangents/normals, bounds, and sections have initial C# coverage.
 4. **Path and geometry surface:** lines/arcs, paths, boolean/path arithmetic, rasterization/vectorization, and remaining modules in their baseline-specific order.
 5. **Parity review:** recheck the supplied source counts, run every feasible upstream suite at the pinned commits, complete translated behavioral tests, inspect numerical edge cases, and publish a module-by-module coverage report.
 

@@ -1,6 +1,6 @@
 # flo_curves API differences: pinned Bézier core
 
-This is a partial, source-based inventory for the Bézier derivative, tangent/normal, and bounds modules at the pinned commits. It does not claim full crate API coverage.
+This is a partial, source-based inventory for the Bézier derivative, tangent/normal, bounds, sections, and parameter-solving modules at the pinned commits. It does not claim full crate API coverage.
 
 | Surface | 0.3.1 | 0.8.0 | C# handling |
 |---|---|---|---|
@@ -9,13 +9,15 @@ This is a partial, source-based inventory for the Bézier derivative, tangent/no
 | `Tangent` calculator | Cubic derivative cached; evaluates it with quadratic de Casteljau | Same | Separate `Tangent<TPoint>` types preserve the version namespaces. The cached tangent calculator does not endpoint-adjust in either Rust baseline. |
 | Curve tangent/normal at exact endpoints | Evaluates the derivative at the supplied `t` | Replaces exact `0` by `f64::EPSILON` and exact `1` by `1.0 - f64::EPSILON` before evaluation | 0.3.1 and 0.8.0 keep separate curve methods/extensions. The C# constant uses the IEEE-754 binary64 epsilon (`2.2204460492503131e-16`), not .NET `double.Epsilon` (the smallest positive subnormal). |
 | Normal direction | 2D normal is `(-tangent.y, tangent.x)`; magnitude is not normalized | Same direction and magnitude rule | `NormalAtPos` returns the unnormalized perpendicular. |
+| Curve sections | Both use affine `t` remapping and cached de Casteljau control points; subsection mappings stay relative to the original curve | Same | Separate versioned `CurveSection<TPoint>` surfaces and source-fixture tests. |
 | Curve extremities and exact bounding box | Quadratic derivative roots plus the source's second-derivative roots; evaluate extrema and endpoints | Same implementation | Shared internal algorithm, with baseline APIs and fixtures kept separate. |
+| Point-to-parameter solving | `solve_curve_for_t` accepts roots near the interval and clips roots within 0.001 of endpoints | Adds configurable axis accuracy; filters roots to the open interval, then explicitly adds exactly matching endpoints | Not ported yet; retain as a version-specific solver milestone. |
 
 ## Source evidence
 
-- 0.3.1: `src/bezier/derivative.rs`, `tangent.rs`, `normal.rs`, `bounds.rs`; corresponding tests `tests/bezier/derivative.rs`, `tangent.rs`, `normal.rs`, and `bounds.rs` at commit `fccd933942532562557be2a61a706ebc0a1f1888`.
+- 0.3.1: `src/bezier/derivative.rs`, `tangent.rs`, `normal.rs`, `bounds.rs`, `section.rs`, and `solve.rs`; corresponding tests `tests/bezier/derivative.rs`, `tangent.rs`, `normal.rs`, `bounds.rs`, `section.rs`, and `solve.rs` at commit `fccd933942532562557be2a61a706ebc0a1f1888`.
 - 0.8.0 crate-release source: the same module and test paths at commit `59e235e20cf1d2de919d257a9eead53f49671128`.
 
 ## Remaining audit work
 
-The rest of each crate still needs systematic API comparison: coordinate types and traits, line/arc modules, sections, fit/solve/search, intersections, length/walk/deformation/offset algorithms, paths and path arithmetic, rasterization/vectorization, and debug utilities. Matching names or source files do not establish API or behavioral equivalence; compare signatures, edge cases, and test intent as each area is ported.
+The solver difference above is the next high-priority compatibility task. The rest of each crate still needs systematic API comparison: coordinate types and traits, line/arc modules, sections, fit/solve/search, intersections, length/walk/deformation/offset algorithms, paths and path arithmetic, rasterization/vectorization, and debug utilities. Matching names or source files do not establish API or behavioral equivalence; compare signatures, edge cases, and test intent as each area is ported.
