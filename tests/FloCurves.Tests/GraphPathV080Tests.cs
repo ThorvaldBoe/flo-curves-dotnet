@@ -446,4 +446,52 @@ public class GraphPathV080Tests
 
         Assert.Equal(graph.AllEdgeRefs().Count(), expectedByEdge.Count);
     }
+
+    [Fact]
+    public void ExteriorPathsExtractsOneMarkedRectangle()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        graph.SetEdgeKindConnected(graph.AllEdgeRefs()[0], GraphPathEdgeKind.Exterior);
+
+        var extracted = graph.ExteriorPaths();
+
+        Assert.Single(extracted);
+        AssertPathStarts(extracted[0], new Coord2(1d, 1d), new Coord2(1d, 5d),
+            new Coord2(5d, 5d), new Coord2(5d, 1d));
+    }
+
+    [Fact]
+    public void ExteriorPathsExtractsDisjointLoopsFromLeftToRight()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(11d, 1d))
+            .LineTo(new(11d, 5d)).LineTo(new(15d, 5d)).LineTo(new(15d, 1d)).LineTo(new(11d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 0)
+            .Merge(GraphPath<Coord2, int>.FromPath(secondPath, 1));
+        graph.SetEdgeKindConnected(graph.AllEdgeRefs()[0], GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKindConnected(graph.AllEdgeRefs()[4], GraphPathEdgeKind.Exterior);
+
+        var extracted = graph.ExteriorPaths();
+
+        Assert.Equal(2, extracted.Count);
+        AssertPathStarts(extracted[0], new Coord2(1d, 1d), new Coord2(1d, 5d),
+            new Coord2(5d, 5d), new Coord2(5d, 1d));
+        AssertPathStarts(extracted[1], new Coord2(11d, 5d), new Coord2(15d, 5d),
+            new Coord2(15d, 1d), new Coord2(11d, 1d));
+    }
+
+    private static void AssertPathStarts(BezierPath<Coord2> path, params Coord2[] expected)
+    {
+        var actual = path.ToCurves().Select(curve => curve.StartPoint).ToArray();
+        Assert.Equal(expected.Length, actual.Length);
+        var matches = Enumerable.Range(0, actual.Length).Any(offset =>
+            Enumerable.Range(0, actual.Length).All(index =>
+                actual[(offset + index) % actual.Length] == expected[index])
+            || Enumerable.Range(0, actual.Length).All(index =>
+                actual[(offset - index + actual.Length) % actual.Length] == expected[index]));
+        Assert.True(matches, $"Expected loop vertices [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}].");
+    }
 }
