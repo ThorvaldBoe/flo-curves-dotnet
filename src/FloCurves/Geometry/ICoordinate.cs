@@ -23,3 +23,12 @@ public interface ICoordinate2D<TSelf> : ICoordinate<TSelf>
     double X { get; }
     double Y { get; }
 }
+
+/// <summary>A coordinate with three components. It intentionally does not imply the 2D-only interface.</summary>
+public interface ICoordinate3D<TSelf> : ICoordinate<TSelf>
+    where TSelf : ICoordinate3D<TSelf>
+{
+    double X { get; }
+    double Y { get; }
+    double Z { get; }
+}

@@ -1,0 +1,25 @@
+using FloCurves.Geometry;
+
+namespace FloCurves.V0_8_0.Geometry;
+
+/// <summary>A one-dimensional coordinate for APIs that operate on arbitrary coordinate dimensions.</summary>
+public readonly record struct Coord1(double Value) : ICoordinate<Coord1>
+{
+    public double X => Value;
+    public double Item1 => Value;
+    public static int ComponentCount => 1;
+    public static Coord1 Origin => new(0d);
+
+    public double GetComponent(int index) => index == 0
+        ? Value
+        : throw new ArgumentOutOfRangeException(nameof(index), "Coord1 only has one component.");
+
+    public static Coord1 FromComponents(ReadOnlySpan<double> components) => new(components[0]);
+    public static Coord1 FromBiggestComponents(Coord1 first, Coord1 second) => new(Math.Max(first.Value, second.Value));
+    public static Coord1 FromSmallestComponents(Coord1 first, Coord1 second) => new(Math.Min(first.Value, second.Value));
+
+    public static Coord1 operator +(Coord1 first, Coord1 second) => new(first.Value + second.Value);
+    public static Coord1 operator -(Coord1 first, Coord1 second) => new(first.Value - second.Value);
+    public static Coord1 operator *(Coord1 point, double scale) => new(point.Value * scale);
+    public static Coord1 operator *(double scale, Coord1 point) => point * scale;
+}
