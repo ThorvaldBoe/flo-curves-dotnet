@@ -274,6 +274,81 @@ public class GraphPathV080Tests
         Assert.Contains(graph.EdgesForPoint(collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Exterior);
     }
 
+    private static BezierPath<Coord2> Circle(double centerX, double centerY, double radius)
+    {
+        const double quarterTurn = Math.PI / 2d;
+        var controlOffset = radius * (4d / 3d) * Math.Tan(quarterTurn / 4d);
+        var segments = new PathSegment<Coord2>[4];
+        var startPoint = default(Coord2);
+        for (var index = 0; index < segments.Length; index++)
+        {
+            var startAngle = Math.PI / 4d + index * quarterTurn;
+            var endAngle = startAngle + quarterTurn;
+            var startX = Math.Sin(startAngle);
+            var startY = Math.Cos(startAngle);
+            var endX = Math.Sin(endAngle);
+            var endY = Math.Cos(endAngle);
+            var start = new Coord2(centerX + startX * radius, centerY + startY * radius);
+            var end = new Coord2(centerX + endX * radius, centerY + endY * radius);
+            var control1 = new Coord2(start.X + controlOffset * startY, start.Y - controlOffset * startX);
+            var control2 = new Coord2(end.X - controlOffset * endY, end.Y + controlOffset * endX);
+            if (index == 0) startPoint = start;
+            segments[index] = new(control1, control2, end);
+        }
+        return BezierPath<Coord2>.FromPoints(startPoint, segments);
+    }
+
+    private static GraphPath<Coord2, int> TwoDoughnutGraph(double accuracy)
+    {
+        var firstDoughnut = GraphPath<Coord2, int>.FromPath(Circle(5d, 5d, 4d), 0)
+            .Merge(GraphPath<Coord2, int>.FromPath(Circle(5d, 5d, 3.9d), 0));
+        var secondDoughnut = GraphPath<Coord2, int>.FromPath(Circle(9d, 5d, 4d), 0)
+            .Merge(GraphPath<Coord2, int>.FromPath(Circle(9d, 5d, 3.9d), 0));
+        return firstDoughnut.Collide(secondDoughnut, accuracy);
+    }
+
+    [Fact]
+    public void RayCollisionsAcrossTwoDoughnutsStayEvenAcrossThePinnedAngleSweep()
+    {
+        var graph = TwoDoughnutGraph(0.01d);
+
+        for (var index = 0; index < 3600; index++)
+        {
+            // This preserves the pinned Rust expression, whose two divisions by 360 make a one-degree sweep.
+            var angle = ((index / 3600d) / 360d) * 2d * Math.PI;
+            var rayStart = new Coord2(9d + 5d * Math.Sin(angle), 5d + 5d * Math.Cos(angle));
+            var rayEnd = new Coord2(5d - 5d * Math.Sin(angle), 5d - 5d * Math.Cos(angle));
+
+            Assert.Equal(0, graph.RayCollisions(rayStart, rayEnd).Count % 2);
+        }
+    }
+
+    [Fact]
+    public void RayCollisionsAcrossTwoDoughnutsStayEvenAcrossTheFullCircle()
+    {
+        var graph = TwoDoughnutGraph(0.01d);
+
+        for (var index = 0; index < 3600; index++)
+        {
+            var angle = (index / 3600d) * 2d * Math.PI;
+            var rayStart = new Coord2(9d + 5d * Math.Sin(angle), 5d + 5d * Math.Cos(angle));
+            var rayEnd = new Coord2(5d - 5d * Math.Sin(angle), 5d - 5d * Math.Cos(angle));
+
+            Assert.Equal(0, graph.RayCollisions(rayStart, rayEnd).Count % 2);
+        }
+    }
+
+    [Fact]
+    public void RayNearTheIntersectionOfTwoDoughnutsProducesEvenCollisionCount()
+    {
+        var graph = TwoDoughnutGraph(0.1d);
+        var hits = graph.RayCollisions(
+            new(7.000584357101389d, 8.342524209216537d),
+            new(6.941479643691172d, 8.441210096108172d));
+
+        Assert.Equal(0, hits.Count % 2);
+    }
+
     [Fact]
     public void RayCollisionsAreOrderedAlongTheLineAndTaggedAsSingleEdges()
     {
