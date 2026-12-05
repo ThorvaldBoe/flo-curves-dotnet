@@ -34,6 +34,72 @@ public class EdgeCellIteratorV080Tests
     }
 
     [Fact]
+    public void SampledContourShiftAndMergeMatchPinnedCornerCases()
+    {
+        Assert.Equal(new ContourCell(5), ContourCell.FromCorners(true, true, true, true).ShiftLeft());
+        Assert.Equal(new ContourCell(1), ContourCell.FromCorners(true, true, true, false).ShiftLeft());
+        Assert.Equal(new ContourCell(4), ContourCell.FromCorners(true, false, true, true).ShiftLeft());
+        Assert.Equal(new ContourCell(0), ContourCell.FromCorners(true, false, true, false).ShiftLeft());
+        Assert.Equal(new ContourCell(5), ContourCell.FromCorners(false, true, false, true).ShiftLeft());
+        Assert.Equal(new ContourCell(7), ContourCell.FromCorners(true, false, true, false)
+            .Merge(ContourCell.FromCorners(true, true, false, false)));
+    }
+
+    [Fact]
+    public void SampledBitmapEdgeCellsMatchFilledBorderAndPerimeterFixtures()
+    {
+        var filled = new U8SampledContour(new ContourSize(3, 3), Enumerable.Repeat((byte)1, 9));
+        Assert.Equal(new[]
+        {
+            (new ContourPosition(0, 0), new ContourCell(8)),
+            (new ContourPosition(1, 0), new ContourCell(12)),
+            (new ContourPosition(2, 0), new ContourCell(12)),
+            (new ContourPosition(3, 0), new ContourCell(4)),
+            (new ContourPosition(0, 1), new ContourCell(10)),
+            (new ContourPosition(3, 1), new ContourCell(5)),
+            (new ContourPosition(0, 2), new ContourCell(10)),
+            (new ContourPosition(3, 2), new ContourCell(5)),
+            (new ContourPosition(0, 3), new ContourCell(2)),
+            (new ContourPosition(1, 3), new ContourCell(3)),
+            (new ContourPosition(2, 3), new ContourCell(3)),
+            (new ContourPosition(3, 3), new ContourCell(1))
+        }, filled.EdgeCellIterator());
+
+        var bordered = new U8SampledContour(new ContourSize(5, 5), new byte[]
+        {
+            0, 0, 0, 0, 0,
+            0, 1, 1, 1, 0,
+            0, 1, 1, 1, 0,
+            0, 1, 1, 1, 0,
+            0, 0, 0, 0, 0
+        });
+        Assert.Equal(new[]
+        {
+            (new ContourPosition(1, 1), new ContourCell(8)),
+            (new ContourPosition(2, 1), new ContourCell(12)),
+            (new ContourPosition(3, 1), new ContourCell(12)),
+            (new ContourPosition(4, 1), new ContourCell(4)),
+            (new ContourPosition(1, 2), new ContourCell(10)),
+            (new ContourPosition(4, 2), new ContourCell(5)),
+            (new ContourPosition(1, 3), new ContourCell(10)),
+            (new ContourPosition(4, 3), new ContourCell(5)),
+            (new ContourPosition(1, 4), new ContourCell(2)),
+            (new ContourPosition(2, 4), new ContourCell(3)),
+            (new ContourPosition(3, 4), new ContourCell(3)),
+            (new ContourPosition(4, 4), new ContourCell(1))
+        }, bordered.EdgeCellIterator());
+
+        var perimeter = new U8SampledContour(new ContourSize(3, 3), new byte[]
+        {
+            1, 1, 1,
+            1, 0, 1,
+            1, 1, 1
+        });
+        Assert.Equal(Enumerable.Range(0, 4).SelectMany(y => Enumerable.Range(0, 4)
+            .Select(x => new ContourPosition(x, y))), perimeter.EdgeCellIterator().Select(edge => edge.Position));
+    }
+
+    [Fact]
     public void EdgeScanMatchesCellsReconstructedFromFractionalCircleRows()
     {
         const double radius = 16.1d;
