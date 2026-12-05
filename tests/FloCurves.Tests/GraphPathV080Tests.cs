@@ -239,6 +239,79 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void SelfCollideJoinsDuplicateCenterPointsInTheFirstLoopOrientation()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(3d, 3d)).LineTo(new(5d, 5d))
+            .LineTo(new(5d, 1d)).LineTo(new(3d, 3d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        graph.SelfCollide(0.01d);
+
+        var enteringEdges = graph.AllEdges()
+            .Where(edge => edge.EndPoint.DistanceTo(new Coord2(3d, 3d)) < 0.01d).ToArray();
+
+        Assert.Equal(2, enteringEdges.Length);
+        Assert.All(enteringEdges, edge => Assert.Equal(enteringEdges[0].EndPointIndex, edge.EndPointIndex));
+    }
+
+    [Fact]
+    public void SelfCollideJoinsDuplicateCenterPointsInTheSecondLoopOrientation()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(3d, 3d)).LineTo(new(5d, 1d))
+            .LineTo(new(5d, 5d)).LineTo(new(3d, 3d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        graph.SelfCollide(0.01d);
+
+        var enteringEdges = graph.AllEdges()
+            .Where(edge => edge.EndPoint.DistanceTo(new Coord2(3d, 3d)) < 0.01d).ToArray();
+
+        Assert.Equal(2, enteringEdges.Length);
+        Assert.All(enteringEdges, edge => Assert.Equal(enteringEdges[0].EndPointIndex, edge.EndPointIndex));
+    }
+
+    [Fact]
+    public void SelfCollideSplitsAllCrossingsInTheFirstNearbyLineFixture()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(3d, 0d)).LineTo(new(5d, 5d))
+            .LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+
+        Assert.Equal(5, graph.AllEdgeRefs().Count());
+        graph.SelfCollide(0.01d);
+        Assert.Equal(9, graph.AllEdgeRefs().Count());
+    }
+
+    [Fact]
+    public void SelfCollideSplitsAllCrossingsInTheSecondNearbyLineFixture()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(3d, 0.985d)).LineTo(new(5d, 5d))
+            .LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+
+        Assert.Equal(5, graph.AllEdgeRefs().Count());
+        graph.SelfCollide(0.01d);
+        Assert.Equal(9, graph.AllEdgeRefs().Count());
+    }
+
+    [Fact]
+    public void SelfCollideAvoidsAZeroLengthEdgeForANearTouchingLineFixture()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(3d, 0.999d)).LineTo(new(5d, 5d))
+            .LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+
+        Assert.Equal(5, graph.AllEdgeRefs().Count());
+        graph.SelfCollide(0.01d);
+
+        Assert.DoesNotContain(graph.AllEdges(), edge => edge.StartPoint.DistanceTo(edge.EndPoint) < 0.001d);
+        Assert.Equal(6, graph.AllEdgeRefs().Count());
+    }
+
+    [Fact]
     public void SetEdgeKindConnectedMarksAWholeSimpleLoopAndResetClearsIt()
     {
         var graph = GraphPath<Coord2, string>.FromPath(Square(), "outline");
