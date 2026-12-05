@@ -354,4 +354,31 @@ public class PathBooleanV080Tests
         Assert.Equal(4, result.InteriorPath[0].Segments.Count);
         Assert.All(result.ExteriorPath, path => Assert.Equal(4, path.Segments.Count));
     }
+
+    [Fact]
+    public void IntersectingTwoDoughnutsProducesTwoOverlappingBandLoops()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d), Circle(5d, 5d, 3.9d)];
+        IBezierPath<Coord2>[] second = [Circle(9d, 5d, 4d), Circle(9d, 5d, 3.9d)];
+
+        var intersection = PathBooleanOperations.PathIntersect<Coord2>(first, second, 0.1d);
+        var fullIntersection = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.1d);
+
+        Assert.Equal(2, intersection.Count);
+        Assert.Equal(2, fullIntersection.IntersectingPath.Count);
+    }
+
+    [Fact]
+    public void ChainAddingTwoDoughnutsProducesFourBoundaryLoops()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d), Circle(5d, 5d, 3.9d) },
+            new IBezierPath<Coord2>[] { Circle(9d, 5d, 4d), Circle(9d, 5d, 3.9d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.09d);
+
+        Assert.Equal(4, result.Count);
+    }
 }
