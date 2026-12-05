@@ -530,6 +530,107 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void RayCastAtTinyLineOneHitsTheShortEdgeInOrder()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(2.9945d, 5d)).LineTo(new(3.0055d, 5d))
+            .LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        var hits = graph.RayCollisions(new(3d, 0d), new(3d, 1d));
+
+        Assert.Equal(2, hits.Count);
+        var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
+        Assert.Equal(2, shortEdge.StartPointIndex);
+        Assert.Equal(3, shortEdge.EndPointIndex);
+        Assert.False(hits[1].Collision.IsIntersection);
+    }
+
+    [Fact]
+    public void RayCastAtTinyLineTwoFindsTheSameEdgeAcrossNearbyRayOffsets()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(2.9835d, 5d)).LineTo(new(2.9945d, 5d))
+            .LineTo(new(3.0055d, 5d)).LineTo(new(3.0165d, 5d)).LineTo(new(5d, 5d))
+            .LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+
+        for (var index = 0; index < 10; index++)
+        {
+            var x = 2.9945d + (index / 10d) * 0.01d;
+            var hits = graph.RayCollisions(new(x, 0d), new(x, 1d));
+
+            Assert.Equal(2, hits.Count);
+            var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
+            Assert.Equal(3, shortEdge.StartPointIndex);
+            Assert.Equal(4, shortEdge.EndPointIndex);
+            Assert.False(hits[1].Collision.IsIntersection);
+        }
+    }
+
+    [Fact]
+    public void RayCastAtTinyLineThreeFindsTheEdgeAtItsEndpoint()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(2.9835d, 5d)).LineTo(new(2.9945d, 5d))
+            .LineTo(new(3.0055d, 5d)).LineTo(new(3.0165d, 5d)).LineTo(new(5d, 5d))
+            .LineTo(new(5d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        var hits = graph.RayCollisions(new(3.0055d, 0d), new(3.0055d, 1d));
+
+        Assert.Equal(2, hits.Count);
+        var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
+        Assert.Equal(4, shortEdge.StartPointIndex);
+        Assert.Equal(5, shortEdge.EndPointIndex);
+        Assert.False(hits[1].Collision.IsIntersection);
+    }
+
+    [Fact]
+    public void RayCastAtTinyLineFourHandlesAShortZigzag()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(3.0055d, 5d)).LineTo(new(2.9945d, 4.99d))
+            .LineTo(new(3.0055d, 4.99d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d))
+            .LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        var hits = graph.RayCollisions(new(3d, 0d), new(3d, 1d));
+
+        Assert.Equal(4, hits.Count);
+        var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
+        Assert.Equal(3, shortEdge.StartPointIndex);
+        Assert.Equal(4, shortEdge.EndPointIndex);
+        Assert.False(hits[1].Collision.IsIntersection);
+    }
+
+    [Fact]
+    public void RayCastAtTinyLineFiveStaysStableAlongAVeryLongPath()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(1d, 5d)).LineTo(new(10000d, 5d)).LineTo(new(10000.02d, 5d))
+            .LineTo(new(20000d, 5d)).LineTo(new(20000d, 1d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+
+        foreach (var x in new[] { 9999.99d, 9999.999d, 10000.001d, 10000.0195d, 10000.01999d, 10000.0201d })
+            Assert.Equal(2, graph.RayCollisions(new(x, 0d), new(x, 1d)).Count);
+    }
+
+    [Fact]
+    public void RayCastAtTinyLineSixReturnsAnEvenFourHitCount()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(525.2388916015625d, 931.7135009765625d))
+            .CurveTo((new(525.4012451171875d, 931.7196044921875d), new(525.5686645507813d, 931.7201538085938d)), new(525.7626342773438d, 931.6915893554688d))
+            .CurveTo((new(526.2460327148438d, 931.761962890625d), new(526.3161010742188d, 931.8532104492188d)), new(526.6378173828125d, 931.9375610351563d))
+            .CurveTo((new(529.997314453125d, 935.0886840820313d), new(508.8724365234375d, 903.5847778320313d)), new(508.7933654785156d, 901.745849609375d))
+            .LineTo(new(700d, 900d)).LineTo(new(1d, 900d)).LineTo(new(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 0);
+        var hits = graph.RayCollisions(
+            new(543.606689453125d, 925.3496704101563d), new(553.524658203125d, 921.505126953125d));
+
+        Assert.Equal(4, hits.Count);
+        Assert.Equal(0, hits.Count % 2);
+    }
+
+    [Fact]
     public void RayCollisionsOrderIdenticalRectangleEdgesByConsistentPathLabelPairs()
     {
         var rectangle = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
