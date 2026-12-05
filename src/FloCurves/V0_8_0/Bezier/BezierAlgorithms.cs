@@ -70,4 +70,53 @@ public static class BezierAlgorithms
     public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsLine<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : ICoordinate2D<TPoint> => BezierLineIntersection.IntersectsLine(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 0.001d);
     public static IReadOnlyList<double> FindExtremities<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.FindExtremities(w1, w2, w3, w4);
     public static (TPoint Min, TPoint Max) BoundingBox4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.BoundingBox4(w1, w2, w3, w4);
+
+    /// <summary>Finds the parameter of the closest point on the curve using the 0.8.0 Bernstein root-finder.</summary>
+    public static double NearestPointOnCurve<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : ICoordinate2D<TPoint>
+        => FloCurves.Internal.BezierNearestPoint.Find(new(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint), point);
+
+    /// <summary>Finds a nearby closest-point parameter using Newton-Raphson from endpoint and midpoint seeds.</summary>
+    public static double NearestPointOnCurveNewtonRaphson<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : ICoordinate2D<TPoint>
+    {
+        var bestT = 0d;
+        var bestDistance = double.PositiveInfinity;
+        foreach (var seed in new[] { 0d, 0.5d, 1d })
+        {
+            var t = NearestPointOnCurveNewtonRaphsonWithEstimate(curve, point, seed, 12);
+            var delta = curve.PointAtPos(t) - point;
+            var distance = Dot(delta, delta);
+            if (distance < bestDistance) (bestT, bestDistance) = (t, distance);
+        }
+        return bestT;
+    }
+
+    /// <summary>Refines a closest-point parameter estimate with Newton-Raphson iterations.</summary>
+    public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TPoint>(Curve<TPoint> curve, TPoint point, double estimatedT, int numIterations) where TPoint : ICoordinate2D<TPoint>
+    {
+        const double epsilon = 1e-8d;
+        var q1 = curve.StartPoint;
+        var q2 = curve.ControlPoints.Control1;
+        var q3 = curve.ControlPoints.Control2;
+        var q4 = curve.EndPoint;
+        var qn1 = (q2 - q1) * 3d;
+        var qn2 = (q3 - q2) * 3d;
+        var qn3 = (q4 - q3) * 3d;
+        var qnn1 = (qn2 - qn1) * 2d;
+        var qnn2 = (qn3 - qn2) * 2d;
+        for (var iteration = 0; iteration < numIterations; iteration++)
+        {
+            var qt = CubicBezierCore.DeCasteljau4(estimatedT, q1, q2, q3, q4);
+            var qnt = CubicBezierCore.DeCasteljau3(estimatedT, qn1, qn2, qn3);
+            var qnnt = CubicBezierCore.DeCasteljau2(estimatedT, qnn1, qnn2);
+            var offset = qt - point;
+            var numerator = Dot(offset, qnt);
+            var denominator = Dot(qnt, qnt) + Dot(offset, qnnt);
+            if (Math.Abs(numerator) < epsilon || denominator == 0d) return Math.Clamp(estimatedT, 0d, 1d);
+            estimatedT -= numerator / denominator;
+        }
+        return Math.Clamp(estimatedT, 0d, 1d);
+    }
+
+    private static double Dot<TPoint>(TPoint a, TPoint b) where TPoint : ICoordinate2D<TPoint>
+        => a.X * b.X + a.Y * b.Y;
 }
