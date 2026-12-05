@@ -1,6 +1,8 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
 using FloCurves.V0_8_0.Arc;
+using FloCurves.Geometry;
+using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 
 namespace FloCurves.Tests;
@@ -154,5 +156,101 @@ public class ScaledDistanceFieldV080Tests
             var point = curve.PointAtPos(step / 100d);
             Assert.InRange(Math.Abs(point.DistanceTo(new Coord2(251d, 251d)) - radius / 2d), 0d, 2d);
         }
+    }
+
+    [Fact]
+    public void PinnedScaledBrushCurveFixtureHasConsistentContourAndSmoothTrace()
+    {
+        var field = CreateScaledBrushField(463, fromPath: false);
+
+        CheckContourAgainstBitmap(field);
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.5d);
+        Assert.Single(paths);
+        Assert.True(IsSmooth(paths[0]));
+    }
+
+    [Fact]
+    public void PinnedScaledBrushPathFixtureHasConsistentContourAndSmoothInterceptTrace()
+    {
+        var field = CreateScaledBrushField(463, fromPath: true);
+
+        CheckContourAgainstBitmap(field);
+        var paths = ContourTracing.TracePathsFromIntercepts<Coord2>(field, 0.5d);
+        Assert.Single(paths);
+        Assert.True(IsSmooth(paths[0]));
+    }
+
+    private static DaubBrushDistanceField<ScaledDistanceField<PathDistanceField<Coord2>>> CreateScaledBrushField(int counter, bool fromPath)
+    {
+        const double baseRadius = 32d;
+        var circle = new Circle<Coord2>(new Coord2(baseRadius + 1d, baseRadius + 1d), baseRadius).ToPath();
+        var (baseField, _) = PathDistanceField<Coord2>.CenterPath([circle], 0);
+        var brush = ScaledBrush<PathDistanceField<Coord2>>.FromDistanceField(baseField);
+        var curve = SourceBrushCurve(counter);
+        IEnumerable<(ScaledDistanceField<PathDistanceField<Coord2>> Daub, ContourPosition Position)> daubs;
+        if (fromPath)
+        {
+            var path = BezierPathBuilder<Coord3>.Start(curve.StartPoint)
+                .CurveTo(curve.ControlPoints, curve.EndPoint).Build();
+            daubs = BrushStrokeSampling.DaubsFromPath(brush, path, 0.5d, 0.25d).Daubs;
+        }
+        else
+        {
+            daubs = BrushStrokeSampling.DaubsFromCurve(brush, curve, 0.5d, 0.25d).Daubs;
+        }
+        var list = daubs.ToArray();
+        Assert.True(list.Length > 1);
+        return DaubBrushDistanceField<ScaledDistanceField<PathDistanceField<Coord2>>>.FromDaubs(list);
+    }
+
+    private static Curve<Coord3> SourceBrushCurve(int counter)
+    {
+        var angle = counter / 400d * 2d * Math.PI;
+        var radius = (Math.Sin(angle) + 1d) * 200d;
+        var startRadius = 200d - radius / 2d;
+        var endRadius = radius / 2d;
+        var t = counter / 40d;
+        var p0 = new Coord2(-Math.Cos(t / 2d) * 400d, Math.Sin(t / 3d) * 500d) + new Coord2(500d, 500d);
+        var p1 = new Coord2(-Math.Cos(t * 2d / 3d) * 400d, Math.Sin(t / 4d) * 200d) + new Coord2(500d, 500d);
+        var p2 = new Coord2(Math.Cos(t / 4d) * 200d, -Math.Sin(t * 2d / 3d) * 400d) + new Coord2(500d, 500d);
+        var p3 = new Coord2(Math.Cos(t / 3d) * 500d, -Math.Sin(t / 2d) * 200d) + new Coord2(500d, 500d);
+        return Curve<Coord3>.FromPoints(new Coord3(p0, startRadius),
+            (new Coord3(p1, (endRadius - startRadius) / 3d + startRadius),
+             new Coord3(p2, 2d * (endRadius - startRadius) / 3d + startRadius)),
+            new Coord3(p3, endRadius));
+    }
+
+    private static void CheckContourAgainstBitmap(ISampledContour contour)
+    {
+        var emptyRows = 0;
+        var bitmap = new bool[contour.Size.Width * contour.Size.Height];
+        for (var y = 0; y < contour.Size.Height; y++)
+        {
+            var spans = contour.RoundedInterceptsOnLine(y);
+            if (spans.Count == 0) emptyRows++;
+            for (var index = 0; index < spans.Count; index++)
+            {
+                Assert.InRange(spans[index].Start, 0d, contour.Size.Width);
+                Assert.InRange(spans[index].End, spans[index].Start, contour.Size.Width);
+                if (index > 0) Assert.True(spans[index - 1].End < spans[index].Start);
+                for (var x = (int)spans[index].Start; x < (int)spans[index].End; x++)
+                    bitmap[x + y * contour.Size.Width] = true;
+            }
+        }
+        Assert.True(emptyRows < 320);
+        var rasterized = new BoolSampledContour(contour.Size, bitmap);
+        Assert.Equal(rasterized.EdgeCellIterator(), contour.EdgeCellIterator());
+    }
+
+    private static bool IsSmooth(BezierPath<Coord2> path)
+    {
+        foreach (var curve in path.ToCurves())
+        {
+            var (control1, control2) = curve.ControlPoints;
+            var startToEnd = curve.StartPoint.DistanceTo(curve.EndPoint);
+            if (curve.StartPoint.DistanceTo(control1) > startToEnd * 20d
+                || control2.DistanceTo(curve.EndPoint) > startToEnd * 20d) return false;
+        }
+        return true;
     }
 }
