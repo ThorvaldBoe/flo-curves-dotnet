@@ -1,0 +1,158 @@
+using FloCurves.V0_8_0.Geometry;
+using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Arc;
+using FloCurves.V0_8_0.Bezier.Path;
+
+namespace FloCurves.Tests;
+
+public class ScaledDistanceFieldV080Tests
+{
+    [Fact]
+    public void ScaledContourTransformsRowsColumnsAndGridSize()
+    {
+        var source = CircularDistanceField.WithRadius(10d);
+        var contour = new ScaledContour<CircularDistanceField>(source, 2d, (0.5d, 0.25d));
+
+        Assert.Equal(new ContourSize(47, 47), contour.Size);
+        Assert.Equal(new[] { new Interval1D(2.5d, 42.5d) }, contour.InterceptsOnLine(22.25d));
+        Assert.Equal(new[] { new Interval1D(2.25d, 42.25d) }, contour.InterceptsOnColumn(22.5d));
+        Assert.Equal(new[] { new Interval1D(3d, 43d) }, contour.RoundedInterceptsOnLine(22.25d));
+        Assert.Equal(new[] { new Interval1D(3d, 43d) }, contour.RoundedInterceptsOnColumn(22.5d));
+    }
+
+    [Fact]
+    public void ScaledDistanceUsesBilinearInterpolationAndScalesDistanceUnits()
+    {
+        var source = new F64SampledDistanceField(new ContourSize(2, 2), [0d, 2d, 4d, 6d]);
+        var field = new ScaledDistanceField<F64SampledDistanceField>(source, 2d, (0.5d, 0.25d));
+
+        Assert.Equal(new ContourSize(5, 5), field.Size);
+        Assert.Equal(4d, field.DistanceAtPoint(new ContourPosition(1, 1)), 12);
+        Assert.Equal(0d, field.DistanceAtPoint(new ContourPosition(0, 0)), 12);
+        Assert.Same(field, field.AsContour);
+        Assert.Throws<NotSupportedException>(() => field.InterceptsOnColumn(1d));
+    }
+
+    [Fact]
+    public void ScalingAnAnalyticCircleTracksItsScaledCenterAndRadius()
+    {
+        const double scale = 0.5d;
+        var field = new ScaledDistanceField<CircularDistanceField>(CircularDistanceField.WithRadius(10d), scale, (0d, 0d));
+
+        Assert.Equal(new ContourSize(12, 12), field.Size);
+        Assert.Equal(Math.Sqrt(0.5d) - 5d, field.DistanceAtPoint(new ContourPosition(5, 5)), 12);
+        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(7, 5)) - ((Math.Sqrt(1.5d * 1.5d + 0.5d * 0.5d) - 5d))), 0d, 0.35d);
+    }
+
+    [Fact]
+    public void ScaledBrushPlacesFractionallyAlignedFieldsAndCanFeedDaubUnions()
+    {
+        var baseField = CircularDistanceField.WithRadius(20d);
+        var brush = ScaledBrush<CircularDistanceField>.FromDistanceField(baseField);
+        var placed = brush.CreateDaub(50.25d, 60.75d, 10d);
+
+        Assert.NotNull(placed);
+        Assert.Equal(new ContourPosition(44, 54), placed.Value.Position);
+        Assert.Equal(new ContourSize(11, 11), placed.Value.Daub.Size);
+        Assert.True(placed.Value.Daub.DistanceAtPoint(new ContourPosition(5, 5)) < 0d);
+        Assert.Null(brush.CreateDaub(50d, 60d, 0d));
+        Assert.Null(brush.CreateDaub(50d, 60d, -1d));
+        Assert.Null(brush.CreateDaub(50d, 60d, double.NaN));
+
+        var field = DaubBrushDistanceField<ScaledDistanceField<CircularDistanceField>>.FromDaubs([placed.Value]);
+        Assert.True(field.DistanceAtPoint(new ContourPosition(49, 59)) < 0d);
+    }
+
+    [Fact]
+    public void PinnedCircleDistanceSweepStaysWithinScaleSpecificErrorBounds()
+    {
+        var center = new Coord2(500d, 500d);
+        const double radius = 300d;
+        var path = new Circle<Coord2>(center, radius).ToPath();
+        var source = PathDistanceField<Coord2>.FromPath([path], new ContourSize(1000, 1000));
+
+        foreach (var (scale, maxAllowedError) in new[]
+        {
+            (3d, 1.2d), (2d, 0.8d), (1d, 0.4d), (0.5d, 0.2d), (0.4d, 0.16d),
+            (0.3d, 0.12d), (0.25d, 0.1d), (0.05d, 0.02d), (0.01d, 0.004d)
+        })
+        {
+            var field = new ScaledDistanceField<PathDistanceField<Coord2>>(source, scale, (0d, 0d));
+            var expectedCenter = center * scale;
+            var expectedRadius = radius * scale;
+            var trim = (int)Math.Ceiling(scale / 2d);
+            var width = field.Size.Width - trim;
+            var height = field.Size.Height - trim;
+            var maxError = 0d;
+            var totalError = 0d;
+            var count = 0;
+
+            for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var actual = field.DistanceAtPoint(new ContourPosition(x, y));
+                var expected = new Coord2(x, y).DistanceTo(expectedCenter) - expectedRadius;
+                var error = Math.Abs(actual - expected);
+                Assert.True(double.IsFinite(error), $"Non-finite error at ({x}, {y}) for scale {scale}.");
+                Assert.True(error < 2d, $"Error {error} at ({x}, {y}) exceeds the source local limit for scale {scale}.");
+                maxError = Math.Max(maxError, error);
+                totalError += error;
+                count++;
+            }
+
+            var averageError = totalError / count;
+            Assert.True(averageError < maxAllowedError, $"Average error {averageError} exceeds {maxAllowedError} at scale {scale}.");
+            Assert.True(maxError < maxAllowedError, $"Maximum error {maxError} exceeds {maxAllowedError} at scale {scale}.");
+        }
+    }
+
+    [Fact]
+    public void ScaledDistanceFieldTracingPreservesCircleGeometryAndFractionalOffset()
+    {
+        const double radius = 300d;
+        var center = new Coord2(500d, 500d);
+        var path = new Circle<Coord2>(center, radius).ToPath();
+        var source = PathDistanceField<Coord2>.FromPath([path], new ContourSize(1000, 1000));
+
+        foreach (var (scale, offset, expectedCenter, errorLimit) in new[]
+        {
+            (0.5d, (0d, 0d), new Coord2(251d, 251d), 0.3d),
+            (0.5d, (0.3d, 0.4d), new Coord2(251.3d, 251.4d), 0.3d),
+            (1d / 3d, (0d, 0d), new Coord2(500d / 3d + 1d, 500d / 3d + 1d), 1d),
+            (1.5d, (0d, 0d), new Coord2(750d, 750d), 2d)
+        })
+        {
+            var field = new ScaledDistanceField<PathDistanceField<Coord2>>(source, scale, offset);
+            var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d);
+            Assert.Single(paths);
+            var maxError = 0d;
+            foreach (var curve in paths[0].ToCurves())
+            for (var step = 0; step < 100; step++)
+            {
+                var point = curve.PointAtPos(step / 100d);
+                maxError = Math.Max(maxError, Math.Abs(point.DistanceTo(expectedCenter) - radius * scale));
+            }
+            Assert.True(maxError < errorLimit, $"Maximum trace error {maxError} exceeds {errorLimit} at scale {scale}.");
+            if (scale == 1.5d) Assert.True(paths[0].Segments.Count < 42);
+        }
+    }
+
+    [Fact]
+    public void ScaledContourSampleTracingPreservesHalfSizeCircle()
+    {
+        const double radius = 300d;
+        var path = new Circle<Coord2>(new Coord2(500d, 500d), radius).ToPath();
+        var source = PathContour<Coord2>.FromPath([path], new ContourSize(1000, 1000));
+        var scaled = new ScaledContour<PathContour<Coord2>>(source, 0.5d, (0d, 0d));
+        var paths = ContourTracing.TracePathsFromSamples<Coord2>(scaled, 2d);
+
+        Assert.Single(paths);
+        Assert.True(paths[0].Segments.Count < 32);
+        foreach (var curve in paths[0].ToCurves())
+        for (var step = 0; step < 100; step++)
+        {
+            var point = curve.PointAtPos(step / 100d);
+            Assert.InRange(Math.Abs(point.DistanceTo(new Coord2(251d, 251d)) - radius / 2d), 0d, 2d);
+        }
+    }
+}
