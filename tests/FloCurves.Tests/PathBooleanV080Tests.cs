@@ -8,6 +8,24 @@ public class PathBooleanV080Tests
         => BezierPathBuilder<Coord2>.Start(new(left, top))
             .LineTo(new(right, top)).LineTo(new(right, bottom)).LineTo(new(left, bottom)).LineTo(new(left, top)).Build();
 
+    private static BezierPath<Coord2> Polygon(params Coord2[] points)
+    {
+        var builder = BezierPathBuilder<Coord2>.Start(points[0]);
+        foreach (var point in points.Skip(1)) builder.LineTo(point);
+        return builder.Build();
+    }
+
+    private static void AssertPathStarts(BezierPath<Coord2> path, Coord2[] expected)
+    {
+        var actual = path.ToCurves().Select(curve => curve.StartPoint).ToArray();
+        Assert.Equal(expected.Length, actual.Length);
+        var matches = Enumerable.Range(0, actual.Length).Any(offset =>
+            Enumerable.Range(0, actual.Length).All(index => actual[(offset + index) % actual.Length] == expected[index])
+            || Enumerable.Range(0, actual.Length).All(index =>
+                actual[(offset - index + actual.Length) % actual.Length] == expected[index]));
+        Assert.True(matches, $"Expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}].");
+    }
+
     private static BezierPath<Coord2> Circle(double centerX, double centerY, double radius)
     {
         var theta = Math.PI / 2d;
@@ -353,6 +371,48 @@ public class PathBooleanV080Tests
         Assert.Equal(2, result.ExteriorPath.Count);
         Assert.Equal(4, result.InteriorPath[0].Segments.Count);
         Assert.All(result.ExteriorPath, path => Assert.Equal(4, path.Segments.Count));
+    }
+
+    [Fact]
+    public void SharedPointRectangleUnionsMatchAllPinnedWindingVariants()
+    {
+        var firstA = Polygon(new(1d, 1d), new(5d, 1d), new(5d, 3d), new(5d, 5d), new(1d, 5d), new(1d, 1d));
+        var secondA = Polygon(new(3d, 3d), new(5d, 3d), new(7d, 3d), new(7d, 7d), new(3d, 7d), new(3d, 3d));
+        var firstB = Polygon(new(1d, 1d), new(5d, 1d), new(5d, 5d), new(3d, 5d), new(1d, 5d), new(1d, 1d));
+        var secondB = Polygon(new(3d, 3d), new(7d, 3d), new(7d, 7d), new(3d, 7d), new(3d, 5d), new(3d, 3d));
+        var firstC = Polygon(new(1d, 1d), new(5d, 1d), new(5d, 3d), new(5d, 5d), new(3d, 5d), new(1d, 5d), new(1d, 1d));
+        var secondC = Polygon(new(3d, 3d), new(5d, 3d), new(7d, 3d), new(7d, 7d), new(3d, 7d), new(3d, 5d), new(3d, 3d));
+        var expectedA = new[]
+        {
+            new Coord2(5d, 1d), new(5d, 3d), new(7d, 3d), new(7d, 7d),
+            new(3d, 7d), new(3d, 5d), new(1d, 5d), new(1d, 1d)
+        };
+        var expectedB = new[]
+        {
+            new Coord2(1d, 5d), new(3d, 5d), new(3d, 7d), new(7d, 7d),
+            new(7d, 3d), new(5d, 3d), new(5d, 1d), new(1d, 1d)
+        };
+        var cases = new (IBezierPath<Coord2> First, IBezierPath<Coord2> Second, Coord2[] Expected)[]
+        {
+            (firstA, secondA, expectedA),
+            (firstB, secondB, expectedA),
+            (firstC, secondC, expectedA),
+            (firstC, secondC.Reversed(), expectedA),
+            (firstC.Reversed(), secondC, expectedB),
+            (firstC.Reversed(), Rectangle(3d, 3d, 7d, 7d), expectedB)
+        };
+
+        foreach (var (first, second, expected) in cases)
+        {
+            var result = PathBooleanOperations.PathAdd<Coord2>([first], [second], 0.01d);
+            Assert.Single(result);
+            AssertPathStarts(result[0], expected);
+
+            IEnumerable<IBezierPath<Coord2>>[] pathSets = [new[] { first }, new[] { second }];
+            var chainResult = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+            Assert.Single(chainResult);
+            AssertPathStarts(chainResult[0], expected);
+        }
     }
 
     [Fact]
