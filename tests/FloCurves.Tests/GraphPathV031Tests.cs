@@ -224,6 +224,72 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void ExteriorPathsReconstructsClosedCyclesFromMarkedEdges()
+    {
+        var square = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(square, 1);
+        foreach (var edge in graph.AllEdgeRefs()) graph.SetEdgeKind(edge, GraphPathEdgeKind.Exterior);
+
+        var paths = graph.ExteriorPaths();
+
+        var path = Assert.Single(paths);
+        Assert.Equal(4, path.Segments.Count);
+        Assert.Equal(path.StartPoint, path.Segments[^1].EndPoint);
+        Assert.Equal(new[]
+        {
+            new Coord2(1d, 1d), new Coord2(5d, 1d),
+            new Coord2(5d, 5d), new Coord2(1d, 5d)
+        }.OrderBy(point => point.X).ThenBy(point => point.Y),
+            path.Segments.Select(segment => segment.EndPoint).OrderBy(point => point.X).ThenBy(point => point.Y));
+    }
+
+    [Fact]
+    public void ExteriorPathsReturnsSeparateClosedPathsForDisconnectedCycles()
+    {
+        var first = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(3d, 1d)).LineTo(new Coord2(3d, 3d)).LineTo(new Coord2(1d, 3d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var second = BezierPathBuilder<Coord2>.Start(new Coord2(10d, 10d))
+            .LineTo(new Coord2(12d, 10d)).LineTo(new Coord2(12d, 12d)).LineTo(new Coord2(10d, 12d))
+            .LineTo(new Coord2(10d, 10d)).Build();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths([(first, 1), (second, 2)]);
+        foreach (var edge in graph.AllEdgeRefs()) graph.SetEdgeKind(edge, GraphPathEdgeKind.Exterior);
+
+        var paths = graph.ExteriorPaths();
+
+        Assert.Equal(2, paths.Count);
+        Assert.Equal(new[] { 1d, 10d }, paths.Select(path => path.StartPoint.X).Order());
+        Assert.All(paths, path => Assert.Equal(path.StartPoint, path.Segments[^1].EndPoint));
+    }
+
+    [Fact]
+    public void HealExteriorGapsFillsOneInteriorEdgeGap()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SquarePath(), 1);
+        graph.SetEdgeKind(new GraphEdgeRef(0, 0), GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(new GraphEdgeRef(2, 0), GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(new GraphEdgeRef(3, 0), GraphPathEdgeKind.Exterior);
+
+        Assert.Equal(GraphPathEdgeKind.Uncategorised, graph.EdgeKind(new GraphEdgeRef(1, 0)));
+        Assert.True(graph.HealExteriorGaps());
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(1, 0)));
+    }
+
+    [Fact]
+    public void HealExteriorGapsFillsTwoInteriorEdgeGap()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SquarePath(), 1);
+        graph.SetEdgeKind(new GraphEdgeRef(0, 0), GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(new GraphEdgeRef(3, 0), GraphPathEdgeKind.Exterior);
+
+        Assert.True(graph.HealExteriorGaps());
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(1, 0)));
+        Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(2, 0)));
+    }
+
+    [Fact]
     public void SelfCollideSplitsAnInteriorPathCrossing()
     {
         var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
@@ -263,6 +329,11 @@ public class GraphPathV031Tests
             new(new Coord2(15d, 16d), new Coord2(17d, 18d), new Coord2(19d, 20d)),
             new(new Coord2(21d, 22d), new Coord2(23d, 24d), new Coord2(25d, 26d))
         ]);
+
+    private static BezierPath<Coord2> SquarePath()
+        => BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
 
     private static void AssertFollowingEdgesAreConsistent(GraphPath<Coord2, int> graph)
     {

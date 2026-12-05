@@ -221,10 +221,76 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
                         return new GraphEdgeRef(sourceIndex, edgeIndex, true);
             throw new InvalidOperationException("Reverse edge could not be found.");
         }
-
         var data = points[edge.StartIndex].ForwardEdges[edge.EdgeIndex];
         return new GraphEdgeRef(data.EndIndex, data.FollowingEdgeIndex);
     }
+
+    /// <summary>Builds closed Bézier paths from exterior graph edges using the 0.3.1 breadth-first search.</summary>
+    public IReadOnlyList<BezierPath<TPoint>> ExteriorPaths()
+    {
+        var paths = new List<BezierPath<TPoint>>();
+        var visited = new bool[points.Count];
+        var previous = new (int Point, GraphEdgeRef Edge)?[points.Count];
+        var queue = new List<(int PreviousPoint, int Point)>();
+
+        for (var startPoint = 0; startPoint < points.Count; startPoint++)
+        {
+            if (visited[startPoint]) continue;
+            Array.Clear(previous);
+            queue.Clear();
+            queue.Add((startPoint, startPoint));
+
+            while (previous[startPoint] is null && queue.Count > 0)
+            {
+                var nextQueue = new List<(int PreviousPoint, int Point)>();
+                foreach (var (previousPoint, currentPoint) in queue)
+                {
+                    var edges = currentPoint == startPoint
+                        ? ReverseEdgesForPoint(currentPoint).ToArray()
+                        : EdgesForPoint(currentPoint).Concat(ReverseEdgesForPoint(currentPoint)).ToArray();
+
+                    if (currentPoint == startPoint || edges.Any(edge =>
+                            edge.Kind == GraphPathEdgeKind.Exterior && edge.EndPointIndex != previousPoint))
+                    {
+                        edges = edges.Where(edge => edge.Kind == GraphPathEdgeKind.Exterior).ToArray();
+                    }
+                    else
+                    {
+                        edges = edges.Where(edge => HasSingleExteriorEdge(edge.EndPointIndex)).ToArray();
+                    }
+
+                    foreach (var edge in edges)
+                    {
+                        var nextPoint = edge.EndPointIndex;
+                        if (previous[nextPoint] is not null || nextPoint == previousPoint) continue;
+                        previous[nextPoint] = (currentPoint, edge.EdgeRef);
+                        nextQueue.Add((currentPoint, nextPoint));
+                    }
+                }
+                queue = nextQueue;
+            }
+
+            if (previous[startPoint] is null) continue;
+            var segments = new List<PathSegment<TPoint>>();
+            var current = startPoint;
+            while (previous[current] is { } prior)
+            {
+                var edge = GetEdge(prior.Edge);
+                var controls = edge.ControlPoints;
+                segments.Add(new PathSegment<TPoint>(controls.Control2, controls.Control1, edge.StartPoint));
+                visited[prior.Point] = true;
+                current = prior.Point;
+                if (current == startPoint) break;
+            }
+            paths.Add(BezierPath<TPoint>.FromPoints(points[startPoint].Position, segments));
+        }
+
+        return paths;
+    }
+
+    private bool HasSingleExteriorEdge(int pointIndex)
+        => EdgesForPoint(pointIndex).Concat(ReverseEdgesForPoint(pointIndex))
+            .Count(edge => edge.Kind == GraphPathEdgeKind.Exterior) == 1;
 
     internal TPoint PointAt(int pointIndex) => points[pointIndex].Position;
     internal (TPoint Control1, TPoint Control2) Controls(GraphEdgeRef edge)
