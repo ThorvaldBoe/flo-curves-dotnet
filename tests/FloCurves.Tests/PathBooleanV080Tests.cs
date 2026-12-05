@@ -232,4 +232,57 @@ public class PathBooleanV080Tests
 
         Assert.Single(PathBooleanOperations.PathRemoveInteriorPoints<Coord2>(shapes, 0.01d));
     }
+
+    [Fact]
+    public void PathFullIntersectSplitsPartiallyOverlappingCircles()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(7d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.1d);
+
+        Assert.Single(result.IntersectingPath);
+        Assert.Single(result.ExteriorPath1);
+        Assert.Single(result.ExteriorPath2);
+    }
+
+    [Fact]
+    public void PathFullIntersectReturnsNestedCircleRemainderAsTwoLoops()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(5d, 5d, 3.5d)];
+
+        var result = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.1d);
+
+        Assert.Single(result.IntersectingPath);
+        Assert.Equal(2, result.ExteriorPath1.Count);
+        Assert.Empty(result.ExteriorPath2);
+    }
+
+    [Fact]
+    public void PathAddKeepsOnlyTheOuterArcsOfOverlappingCircles()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(7d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(6, result[0].Segments.Count);
+        var pointsOnFirst = 0;
+        var pointsOnSecond = 0;
+        var pointsOnBoth = 0;
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+        {
+            var onFirst = Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d) < 0.01d;
+            var onSecond = Math.Abs(point.DistanceTo(new Coord2(7d, 5d)) - 4d) < 0.01d;
+            Assert.True(onFirst || onSecond, $"Unexpected union vertex {point}.");
+            if (onFirst && onSecond) pointsOnBoth++;
+            else if (onFirst) pointsOnFirst++;
+            else pointsOnSecond++;
+        }
+        Assert.Equal(2, pointsOnFirst);
+        Assert.Equal(2, pointsOnSecond);
+        Assert.Equal(2, pointsOnBoth);
+    }
 }
