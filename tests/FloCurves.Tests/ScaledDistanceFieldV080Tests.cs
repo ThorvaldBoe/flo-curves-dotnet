@@ -203,7 +203,7 @@ public class ScaledDistanceFieldV080Tests
         return DaubBrushDistanceField<ScaledDistanceField<PathDistanceField<Coord2>>>.FromDaubs(list);
     }
 
-    private static Curve<Coord3> SourceBrushCurve(int counter)
+    internal static Curve<Coord3> SourceBrushCurve(int counter)
     {
         var angle = counter / 400d * 2d * Math.PI;
         var radius = (Math.Sin(angle) + 1d) * 200d;
@@ -220,7 +220,7 @@ public class ScaledDistanceFieldV080Tests
             new Coord3(p3, endRadius));
     }
 
-    private static void CheckContourAgainstBitmap(ISampledContour contour)
+    internal static void CheckContourAgainstBitmap(ISampledContour contour)
     {
         var emptyRows = 0;
         var bitmap = new bool[contour.Size.Width * contour.Size.Height];
@@ -242,7 +242,7 @@ public class ScaledDistanceFieldV080Tests
         Assert.Equal(rasterized.EdgeCellIterator(), contour.EdgeCellIterator());
     }
 
-    private static bool IsSmooth(BezierPath<Coord2> path)
+    internal static bool IsSmooth(BezierPath<Coord2> path)
     {
         foreach (var curve in path.ToCurves())
         {

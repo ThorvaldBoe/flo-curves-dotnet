@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.Geometry;
 
 namespace FloCurves.Tests;
 
@@ -102,5 +103,33 @@ public class DaubBrushDistanceFieldV080Tests
 
         var rasterized = new BoolSampledContour(field.Size, bitmap);
         Assert.Equal(rasterized.EdgeCellIterator(), field.EdgeCellIterator());
+    }
+
+    [Fact]
+    public void ThreeHundredCircleDoughnutTracesAsTwoCorrectRadiusLoops()
+    {
+        var brush = CircularDistanceField.WithRadius(5d);
+        var daubs = Enumerable.Range(0, 300).Select(index =>
+        {
+            var angle = index / 300d * 2d * Math.PI;
+            var x = Math.Sin(angle) * 30d + 30d;
+            var y = Math.Cos(angle) * 30d + 30d;
+            return (brush, new ContourPosition((int)Math.Floor(x + 0.5d), (int)Math.Floor(y + 0.5d)));
+        });
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(daubs);
+        ScaledDistanceFieldV080Tests.CheckContourAgainstBitmap(field);
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d);
+        Assert.Equal(2, paths.Count);
+
+        var center = new Coord2(37d, 37d);
+        foreach (var path in paths)
+        {
+            var distances = path.ToCurves().SelectMany(curve => Enumerable.Range(0, 100)
+                .Select(step => curve.PointAtPos(step / 100d).DistanceTo(center))).ToArray();
+            var minDistance = distances.Min();
+            var maxDistance = distances.Max();
+            Assert.True(Math.Abs(minDistance - 25d) <= 1d || Math.Abs(minDistance - 35d) <= 1d);
+            Assert.True(Math.Abs(maxDistance - 25d) <= 1d || Math.Abs(maxDistance - 35d) <= 1d);
+        }
     }
 }
