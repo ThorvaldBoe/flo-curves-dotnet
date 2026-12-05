@@ -179,6 +179,56 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void OverlappingCircleUnionWithOneReversedKeepsPinnedArcCounts()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] reversedSecond = [Circle(7d, 5d, 4d).Reversed()];
+
+        var path = Assert.Single(PathBooleanOperations.PathAdd<Coord2>(first, reversedSecond, 0.01d));
+        var onFirstOnly = 0;
+        var onSecondOnly = 0;
+        var onBoth = 0;
+        foreach (var point in path.Segments.Select(segment => segment.EndPoint))
+        {
+            var firstError = Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d);
+            var secondError = Math.Abs(point.DistanceTo(new Coord2(7d, 5d)) - 4d);
+            Assert.True(firstError < 0.02d || secondError < 0.02d);
+            if (firstError < 0.02d && secondError < 0.02d) onBoth++;
+            else if (firstError < 0.02d) onFirstOnly++;
+            else if (secondError < 0.02d) onSecondOnly++;
+        }
+
+        Assert.Equal(2, onFirstOnly);
+        Assert.Equal(2, onSecondOnly);
+        Assert.Equal(2, onBoth);
+    }
+
+    [Fact]
+    public void WidelySeparatedOverlappingCircleUnionKeepsPinnedArcCounts()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(12.9d, 5d, 4d)];
+
+        var path = Assert.Single(PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d));
+        var onFirstOnly = 0;
+        var onSecondOnly = 0;
+        var onBoth = 0;
+        foreach (var point in path.Segments.Select(segment => segment.EndPoint))
+        {
+            var firstError = Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d);
+            var secondError = Math.Abs(point.DistanceTo(new Coord2(12.9d, 5d)) - 4d);
+            Assert.True(firstError < 0.02d || secondError < 0.02d);
+            if (firstError < 0.02d && secondError < 0.02d) onBoth++;
+            else if (firstError < 0.02d) onFirstOnly++;
+            else if (secondError < 0.02d) onSecondOnly++;
+        }
+
+        Assert.Equal(4, onFirstOnly);
+        Assert.Equal(4, onSecondOnly);
+        Assert.Equal(2, onBoth);
+    }
+
+    [Fact]
     public void CircleUnionHandlesNestedAndDisjointInputs()
     {
         var nested = PathBooleanOperations.PathAdd<Coord2>(
