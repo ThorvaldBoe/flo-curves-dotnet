@@ -399,4 +399,51 @@ public class GraphPathV080Tests
         Assert.Contains(graph.AllEdges(), edge => edge.Kind == GraphPathEdgeKind.Exterior);
         Assert.Contains(graph.AllEdges(), edge => edge.Kind == GraphPathEdgeKind.Interior);
     }
+
+    [Fact]
+    public void EdgeCollisionCountIsStableAlongEachSquareEdge()
+    {
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(Square(), new PathLabel(0));
+
+        foreach (var edge in graph.AllEdgeRefs())
+        {
+            var counts = new[] { 0.1d, 0.5d, 0.9d }
+                .Select(t => graph.EdgeCollisionCount(edge, t))
+                .ToArray();
+
+            Assert.All(counts, count => Assert.NotNull(count));
+            Assert.All(counts, count => Assert.Equal(counts[0], count));
+        }
+    }
+
+    [Fact]
+    public void EdgeCollisionCountStaysConsistentNearConvergingCurves()
+    {
+        var rectanglePath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var rectangle = GraphPath<Coord2, PathLabel>.FromPath(rectanglePath, new PathLabel(0));
+        var curvedShapePath = BezierPathBuilder<Coord2>.Start(new(-3d, 0.9d))
+            .CurveTo((new(1d, 0.9d), new(2d, 1d)), new(5d, 0.9d))
+            .LineTo(new(5d, 5d))
+            .CurveTo((new(2d, 5d), new(1d, 4.9d)), new(-3d, 5d))
+            .LineTo(new(1d, 1d))
+            .Build();
+        var graph = rectangle.Collide(
+            GraphPath<Coord2, PathLabel>.FromPath(curvedShapePath, new PathLabel(1)), 0.01d);
+
+        Assert.Equal(10, graph.NumPoints);
+        var expectedByEdge = new Dictionary<GraphEdgeRef, int>();
+        foreach (var t in new[] { 0.5d, 0.1d, 0.9d, 0.01d, 0.99d, 0.001d, 0.999d })
+        foreach (var edge in graph.AllEdgeRefs())
+        {
+            var actual = graph.EdgeCollisionCount(edge, t);
+            if (actual is int count)
+            {
+                if (!expectedByEdge.TryGetValue(edge, out var expected)) expectedByEdge[edge] = count;
+                else Assert.Equal(expected, count);
+            }
+        }
+
+        Assert.Equal(graph.AllEdgeRefs().Count(), expectedByEdge.Count);
+    }
 }

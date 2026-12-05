@@ -9,6 +9,37 @@ public readonly record struct PathLabel(uint Number);
 public static class GraphPathRayCasting
 {
     /// <summary>
+    /// Counts the signed edge crossings along a normal ray up to a point on an edge.
+    /// Returns <see langword="null"/> when the target point is at an intersection or the ray misses it.
+    /// Coincident-edge ordering follows <see cref="GraphPath{TPoint,TLabel}.RayCollisions"/> and may be ambiguous.
+    /// </summary>
+    public static int? EdgeCollisionCount<TPoint>(this GraphPath<TPoint, PathLabel> graph, GraphEdgeRef targetEdge, double t)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+
+        var edge = graph.GetEdge(targetEdge);
+        var target = edge.PointAtPos(t);
+        var normal = edge.ToCurve().NormalAtPos(t);
+        var rayStart = target - normal;
+        var rayDirection = target - rayStart;
+        var count = 0;
+
+        foreach (var (collision, curveT, _, _) in graph.RayCollisions(rayStart, target))
+        {
+            var hitEdge = graph.GetEdge(collision.Edge);
+            var hitNormal = hitEdge.ToCurve().NormalAtPos(curveT);
+            var side = Math.Sign(CoordinateOperations.Dot(rayDirection, hitNormal));
+            count += side;
+
+            if (collision.Edge == targetEdge && Math.Abs(curveT - t) < 0.001d)
+                return collision.IsIntersection ? null : count;
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Marks graph edges as interior or exterior by casting a ray at each uncategorised edge.
     /// The predicate receives the signed crossing count for each path label encountered.
     /// </summary>
