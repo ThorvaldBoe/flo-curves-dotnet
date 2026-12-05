@@ -411,6 +411,20 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void PathFullIntersectReturnsIdenticalCircleAsOnlyTheSharedPath()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(5d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.1d);
+
+        var shared = Assert.Single(result.IntersectingPath);
+        Assert.Equal(4, shared.Segments.Count);
+        Assert.Empty(result.ExteriorPath1);
+        Assert.Empty(result.ExteriorPath2);
+    }
+
+    [Fact]
     public void PathAddKeepsOnlyTheOuterArcsOfOverlappingCircles()
     {
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
