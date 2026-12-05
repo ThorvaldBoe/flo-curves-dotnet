@@ -549,4 +549,17 @@ public class PathBooleanV080Tests
         Assert.Equal(4, pointsOnSecond);
         Assert.Equal(2, pointsOnBoth);
     }
+
+    [Fact]
+    public void PathAddHandlesLargeCloseCircleCoordinates()
+    {
+        IBezierPath<Coord2>[] first = [Circle(496.9997044935593d, 5d, 300d)];
+        IBezierPath<Coord2>[] second = [Circle(503.0002955064407d, 5d, 300d)];
+
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d);
+
+        Assert.Single(result);
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+            Assert.InRange(Math.Abs(point.DistanceTo(new Coord2(500d, 5d)) - 300d), 0d, 10d);
+    }
 }
