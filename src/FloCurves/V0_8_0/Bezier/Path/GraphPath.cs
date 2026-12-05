@@ -37,11 +37,11 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
     internal sealed class EdgeData(TPoint control1, TPoint control2, int endIndex, TLabel label, int followingEdgeIndex)
     {
-        public TPoint Control1 { get; } = control1;
-        public TPoint Control2 { get; } = control2;
+        public TPoint Control1 { get; set; } = control1;
+        public TPoint Control2 { get; set; } = control2;
         public int EndIndex { get; set; } = endIndex;
         public TLabel Label { get; } = label;
-        public int FollowingEdgeIndex { get; } = followingEdgeIndex;
+        public int FollowingEdgeIndex { get; set; } = followingEdgeIndex;
         public GraphPathEdgeKind Kind { get; set; } = GraphPathEdgeKind.Uncategorised;
     }
 
@@ -125,6 +125,176 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
         foreach (var (path, label) in paths)
             result = result.Merge(FromPath(path, label));
         return result;
+    }
+
+    /// <summary>Finds crossings between two graphs and splits the affected edges at each crossing.</summary>
+    public GraphPath<TPoint, TLabel> Collide(GraphPath<TPoint, TLabel> collidePath, double accuracy)
+        => CollideCore(collidePath, accuracy).Graph;
+
+    /// <summary>Merges two graphs and reports whether their edges crossed.</summary>
+    public GraphPathCollisionResult<TPoint, TLabel> CollideOrMerge(GraphPath<TPoint, TLabel> collidePath, double accuracy)
+        => CollideCore(collidePath, accuracy);
+
+    private GraphPathCollisionResult<TPoint, TLabel> CollideCore(GraphPath<TPoint, TLabel> collidePath, double accuracy)
+    {
+        ArgumentNullException.ThrowIfNull(collidePath);
+        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+
+        var firstPointCount = points.Count;
+        var merged = Merge(collidePath);
+        var collisions = new List<CollisionEvent>();
+        var firstEdges = AllEdgeRefs();
+        var secondEdges = collidePath.AllEdgeRefs().Select(edge => edge with { StartIndex = edge.StartIndex + firstPointCount }).ToArray();
+
+        foreach (var firstRef in firstEdges)
+        {
+            var firstCurve = merged.GetEdge(firstRef).ToCurve();
+            var firstBounds = firstCurve.BoundingBox();
+            foreach (var secondRef in secondEdges)
+            {
+                var secondCurve = merged.GetEdge(secondRef).ToCurve();
+                var secondBounds = secondCurve.BoundingBox();
+                if (firstBounds.Min.X > secondBounds.Max.X || secondBounds.Min.X > firstBounds.Max.X
+                    || firstBounds.Min.Y > secondBounds.Max.Y || secondBounds.Min.Y > firstBounds.Max.Y) continue;
+
+                var curveHits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
+                    .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
+                RemoveAndRoundCloseCollisions(curveHits, firstCurve, secondCurve);
+                foreach (var (firstT, secondT) in curveHits)
+                {
+                    if (firstT <= 0d && secondT <= 0d) continue;
+                    var firstEdge = firstRef;
+                    var secondEdge = secondRef;
+                    var t1 = firstT;
+                    var t2 = secondT;
+                    if (t1 >= 1d) { firstEdge = merged.FollowingEdgeRef(firstEdge); t1 = 0d; }
+                    if (t2 >= 1d) { secondEdge = merged.FollowingEdgeRef(secondEdge); t2 = 0d; }
+
+                    var pointIndex = t1 <= 0d ? firstEdge.StartIndex
+                        : t2 <= 0d ? secondEdge.StartIndex
+                        : merged.points.Count;
+                    if (pointIndex == merged.points.Count)
+                        merged.points.Add(new Node(merged.GetEdge(firstRef).PointAtPos(firstT)));
+                    collisions.Add(new CollisionEvent(firstEdge, secondEdge, t1, t2, pointIndex));
+                }
+            }
+        }
+
+        if (collisions.Count > 0) merged.SplitEdgesAt(collisions);
+        return new GraphPathCollisionResult<TPoint, TLabel>(merged, collisions.Count > 0);
+    }
+
+    private readonly record struct CollisionEvent(GraphEdgeRef FirstEdge, GraphEdgeRef SecondEdge, double FirstT, double SecondT, int PointIndex);
+
+    private void SplitEdgesAt(IReadOnlyList<CollisionEvent> collisions)
+    {
+        var splits = new Dictionary<GraphEdgeRef, List<(double T, int PointIndex)>>();
+        foreach (var collision in collisions)
+        {
+            Add(collision.FirstEdge, collision.FirstT, collision.PointIndex);
+            Add(collision.SecondEdge, collision.SecondT, collision.PointIndex);
+        }
+
+        foreach (var (edgeRef, edgeSplits) in splits.OrderBy(item => item.Key.StartIndex).ThenBy(item => item.Key.EdgeIndex))
+        {
+            var edgeData = points[edgeRef.StartIndex].ForwardEdges[edgeRef.EdgeIndex];
+            var originalEnd = edgeData.EndIndex;
+            var originalFollowing = edgeData.FollowingEdgeIndex;
+            var originalLabel = edgeData.Label;
+            var originalKind = edgeData.Kind;
+            var remaining = Curve<TPoint>.FromPoints(points[edgeRef.StartIndex].Position,
+                (edgeData.Control1, edgeData.Control2), points[originalEnd].Position);
+            var previousT = 0d;
+            var currentPoint = edgeRef.StartIndex;
+            (int Point, int Edge)? previousSegment = null;
+
+            foreach (var split in edgeSplits.Where(item => item.T > 0d && item.T < 1d).OrderBy(item => item.T))
+            {
+                var localT = (split.T - previousT) / (1d - previousT);
+                var (left, right) = remaining.Subdivide(localT);
+                var controls = left.ControlPoints;
+                var newEdge = new EdgeData(controls.Control1, controls.Control2, split.PointIndex,
+                    originalLabel, 0) { Kind = originalKind };
+                int newEdgeIndex;
+                if (previousSegment is null)
+                {
+                    edgeData.Control1 = controls.Control1;
+                    edgeData.Control2 = controls.Control2;
+                    edgeData.EndIndex = split.PointIndex;
+                    newEdgeIndex = edgeRef.EdgeIndex;
+                }
+                else
+                {
+                    newEdgeIndex = points[currentPoint].ForwardEdges.Count;
+                    points[currentPoint].ForwardEdges.Add(newEdge);
+                    points[previousSegment.Value.Point].ForwardEdges[previousSegment.Value.Edge].FollowingEdgeIndex = newEdgeIndex;
+                }
+
+                previousSegment = (currentPoint, newEdgeIndex);
+                currentPoint = split.PointIndex;
+                remaining = right;
+                previousT = split.T;
+            }
+
+            if (previousSegment is { } previous)
+            {
+                var controls = remaining.ControlPoints;
+                var finalEdge = new EdgeData(controls.Control1, controls.Control2, originalEnd,
+                    originalLabel, originalFollowing) { Kind = originalKind };
+                var finalEdgeIndex = points[currentPoint].ForwardEdges.Count;
+                points[currentPoint].ForwardEdges.Add(finalEdge);
+                points[previous.Point].ForwardEdges[previous.Edge].FollowingEdgeIndex = finalEdgeIndex;
+            }
+            else
+            {
+                edgeData.FollowingEdgeIndex = originalFollowing;
+            }
+        }
+
+        RecalculateReverseConnections();
+
+        void Add(GraphEdgeRef edge, double t, int point)
+        {
+            if (edge.IsReversed) throw new InvalidOperationException("Collision subdivision expects forward edge references.");
+            if (!splits.TryGetValue(edge, out var edgeSplits)) splits.Add(edge, edgeSplits = new());
+            if (!edgeSplits.Any(existing => Math.Abs(existing.T - t) < 1e-9d)) edgeSplits.Add((t, point));
+        }
+    }
+
+    private static void RemoveAndRoundCloseCollisions(List<(double FirstT, double SecondT)> hits,
+        Curve<TPoint> first, Curve<TPoint> second)
+    {
+        if (hits.Count == 0) return;
+        var positions = hits.Select(hit => first.PointAtPos(hit.FirstT)).ToList();
+        var index = 0;
+        while (index + 1 < hits.Count)
+        {
+            if (positions[index].IsNearTo(positions[index + 1], 0.01d)
+                && Math.Abs(hits[index].FirstT - hits[index + 1].FirstT) < 0.000001d
+                && Math.Abs(hits[index].SecondT - hits[index + 1].SecondT) < 0.000001d)
+            {
+                hits.RemoveRange(index, 2);
+                positions.RemoveRange(index, 2);
+            }
+            else index++;
+        }
+
+        for (var hitIndex = 0; hitIndex < hits.Count; hitIndex++)
+        {
+            var hit = hits[hitIndex];
+            var point = positions[hitIndex];
+            if (hit.FirstT > 0d && hit.FirstT < 1d)
+            {
+                if (first.StartPoint.IsNearTo(point, 0.01d) && hit.FirstT < 0.000001d) hit.FirstT = 0d;
+                if (first.EndPoint.IsNearTo(point, 0.01d) && hit.FirstT > 1d - 0.000001d) hit.FirstT = 1d;
+            }
+            if (hit.SecondT > 0d && hit.SecondT < 1d && hit.SecondT < 0.000001d)
+            {
+                if (second.StartPoint.IsNearTo(point, 0.01d)) hit.SecondT = 0d;
+                if (second.EndPoint.IsNearTo(point, 0.01d) && hit.SecondT > 1d - 0.000001d) hit.SecondT = 1d;
+            }
+            hits[hitIndex] = hit;
+        }
     }
 
     public int NumPoints => points.Count;
@@ -252,9 +422,14 @@ public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     public TPoint EndPoint => graph.GetPoint(EndPointIndex);
     public (TPoint Control1, TPoint Control2) ControlPoints => EdgeRef.IsReversed
         ? (EdgeData.Control2, EdgeData.Control1) : (EdgeData.Control1, EdgeData.Control2);
+    public Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
     public TPoint PointAtPos(double t)
     {
         var controls = ControlPoints;
         return FloCurves.V0_8_0.Bezier.BezierAlgorithms.Basis(t, StartPoint, controls.Control1, controls.Control2, EndPoint);
     }
 }
+
+/// <summary>The merged graph produced by <see cref="GraphPath{TPoint,TLabel}.CollideOrMerge"/>.</summary>
+public sealed record GraphPathCollisionResult<TPoint, TLabel>(GraphPath<TPoint, TLabel> Graph, bool HadCollisions)
+    where TPoint : ICoordinate2D<TPoint>;

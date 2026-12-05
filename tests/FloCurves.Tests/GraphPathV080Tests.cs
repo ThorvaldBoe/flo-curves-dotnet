@@ -75,4 +75,50 @@ public class GraphPathV080Tests
         Assert.Equal(8, merged.NumPoints);
         Assert.Equal(new[] { 1, 1, 1, 1, 2, 2, 2, 2 }, merged.AllEdges().Select(edge => edge.Label));
     }
+
+    [Fact]
+    public void CollideSplitsCrossingEdgesAndSharesEachIntersectionPoint()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(4d, 4d))
+            .LineTo(new(9d, 4d)).LineTo(new(9d, 9d)).LineTo(new(4d, 9d)).LineTo(new(4d, 4d)).Build();
+        var first = GraphPath<Coord2, int>.FromPath(firstPath, 1);
+        var second = GraphPath<Coord2, int>.FromPath(secondPath, 2);
+
+        var result = first.CollideOrMerge(second, 0.1d);
+
+        Assert.True(result.HadCollisions);
+        Assert.Equal(10, result.Graph.NumPoints);
+        Assert.Equal(12, result.Graph.AllEdgeRefs().Count);
+        Assert.Contains(result.Graph.AllEdges(), edge => edge.Label == 1 && edge.EndPoint.DistanceTo(new Coord2(5d, 4d)) < 0.1d);
+        Assert.Contains(result.Graph.AllEdges(), edge => edge.Label == 2 && edge.EndPoint.DistanceTo(new Coord2(5d, 4d)) < 0.1d);
+        Assert.Contains(result.Graph.AllEdges(), edge => edge.Label == 1 && edge.EndPoint.DistanceTo(new Coord2(4d, 5d)) < 0.1d);
+        Assert.Contains(result.Graph.AllEdges(), edge => edge.Label == 2 && edge.EndPoint.DistanceTo(new Coord2(4d, 5d)) < 0.1d);
+        foreach (var point in new[] { new Coord2(5d, 4d), new Coord2(4d, 5d) })
+        {
+            var pointIndex = Enumerable.Range(0, result.Graph.NumPoints)
+                .Single(index => result.Graph.PointPosition(index).DistanceTo(point) < 0.1d);
+            Assert.Equal(new[] { 1, 2 }, result.Graph.EdgesForPoint(pointIndex).Select(edge => edge.Label).Order());
+        }
+        foreach (var edgeRef in result.Graph.AllEdgeRefs())
+        {
+            var edge = result.Graph.GetEdge(edgeRef);
+            var following = result.Graph.GetEdge(result.Graph.FollowingEdgeRef(edgeRef));
+            Assert.Equal(edge.EndPointIndex, following.StartPointIndex);
+        }
+    }
+
+    [Fact]
+    public void CollideOrMergeReportsDisjointPathsWithoutInventingIntersections()
+    {
+        var distantPath = BezierPathBuilder<Coord2>.Start(new(20d, 20d))
+            .LineTo(new(22d, 20d)).LineTo(new(22d, 22d)).LineTo(new(20d, 22d)).LineTo(new(20d, 20d)).Build();
+        var result = GraphPath<Coord2, int>.FromPath(Square(), 1)
+            .CollideOrMerge(GraphPath<Coord2, int>.FromPath(distantPath, 2), 0.01d);
+
+        Assert.False(result.HadCollisions);
+        Assert.Equal(8, result.Graph.NumPoints);
+        Assert.Equal(8, result.Graph.AllEdgeRefs().Count);
+    }
 }
