@@ -290,6 +290,86 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void RayCollisionsReturnsSortedCrossingsThroughASquare()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SquarePath(), 1);
+
+        var hits = graph.RayCollisions(new Coord2(0d, 3d), new Coord2(1d, 3d));
+
+        Assert.Equal(2, hits.Count);
+        Assert.InRange(hits[0].Position.DistanceTo(new Coord2(1d, 3d)), 0d, 1e-10d);
+        Assert.InRange(hits[1].Position.DistanceTo(new Coord2(5d, 3d)), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(hits[0].LineT - 1d), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(hits[1].LineT - 5d), 0d, 1e-10d);
+        Assert.All(hits, hit => Assert.False(hit.Collision.IsIntersection));
+    }
+
+    [Fact]
+    public void RayCollisionsSuppressesAConvexCollinearBoundary()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SquarePath(), 1);
+
+        Assert.Empty(graph.RayCollisions(new Coord2(5d, 0d), new Coord2(5d, 5d)));
+    }
+
+    [Fact]
+    public void RayCollisionsCountsAnExactCornerOnceAndSuppressesAGlancingCorner()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SquarePath(), 1);
+
+        var cornerHits = graph.RayCollisions(new Coord2(0d, 0d), new Coord2(1d, 1d))
+            .Where(hit => hit.Position.DistanceTo(new Coord2(1d, 1d)) < 0.01d).ToArray();
+        var glancingHits = graph.RayCollisions(new Coord2(0d, 2d), new Coord2(2d, 0d));
+
+        Assert.Single(cornerHits);
+        Assert.Empty(glancingHits);
+    }
+
+    [Fact]
+    public void RayCollisionsMarksBothEdgesAtABranchIntersection()
+    {
+        var firstPath = SquarePath();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(4d, 2d))
+            .LineTo(new Coord2(4d, 3d)).LineTo(new Coord2(7d, 3d)).LineTo(new Coord2(7d, 2d))
+            .LineTo(new Coord2(4d, 2d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var hits = graph.RayCollisions(new Coord2(0d, 0d), new Coord2(5d, 3d))
+            .Where(hit => hit.Position.DistanceTo(new Coord2(5d, 3d)) < 0.01d).ToArray();
+
+        Assert.Equal(2, hits.Length);
+        Assert.All(hits, hit => Assert.True(hit.Collision.IsIntersection));
+    }
+
+    [Fact]
+    public void RayCollisionsReportsConcaveCollinearRunExit()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(6d, 7d))
+            .LineTo(new Coord2(3d, 7d)).LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        var hits = graph.RayCollisions(new Coord2(5d, 0d), new Coord2(5d, 5d));
+
+        var hit = Assert.Single(hits.Where(hit => hit.Position.DistanceTo(new Coord2(5d, 5d)) < 0.01d));
+        Assert.False(hit.Collision.IsIntersection);
+    }
+
+    [Fact]
+    public void RayCollisionsFiltersTangentCircleHitsButKeepsNearbySecants()
+    {
+        var first = GraphPath<Coord2, int>.FromPath(
+            new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath(), 1);
+        var second = GraphPath<Coord2, int>.FromPath(
+            new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(20d, 5d), 4d).ToPath(), 2);
+        var graph = first.Collide(second, 0.01d);
+
+        Assert.Empty(graph.RayCollisions(new Coord2(24d, 0d), new Coord2(24d, 1d)));
+        Assert.Equal(2, graph.RayCollisions(new Coord2(23.99d, 0d), new Coord2(23.99d, 1d)).Count);
+    }
+
+    [Fact]
     public void SelfCollideSplitsAnInteriorPathCrossing()
     {
         var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
