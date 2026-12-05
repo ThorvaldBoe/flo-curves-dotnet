@@ -783,6 +783,13 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void ComplexSelfOverlapPathTwoRunsThePinnedInteriorCleanupSmokeCase()
+    {
+        var path = CreateComplexSelfOverlapPathTwo();
+        _ = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([path], 0.01d);
+    }
+
+    [Fact]
     public void ComplexSelfOverlapPathTwoProducesOneExteriorLoopWithoutGapHealing()
     {
         var path = CreateComplexSelfOverlapPathTwo();
