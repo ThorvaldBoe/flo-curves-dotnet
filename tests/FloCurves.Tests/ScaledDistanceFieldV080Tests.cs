@@ -116,12 +116,12 @@ public class ScaledDistanceFieldV080Tests
         var path = new Circle<Coord2>(center, radius).ToPath();
         var source = PathDistanceField<Coord2>.FromPath([path], new ContourSize(1000, 1000));
 
-        foreach (var (scale, offset, expectedCenter, errorLimit) in new[]
+        foreach (var (scale, offset, expectedCenter, errorLimit, segmentLimit) in new[]
         {
-            (0.5d, (0d, 0d), new Coord2(251d, 251d), 0.3d),
-            (0.5d, (0.3d, 0.4d), new Coord2(251.3d, 251.4d), 0.3d),
-            (1d / 3d, (0d, 0d), new Coord2(500d / 3d + 1d, 500d / 3d + 1d), 1d),
-            (1.5d, (0d, 0d), new Coord2(750d, 750d), 2d)
+            (0.5d, (0d, 0d), new Coord2(251d, 251d), 0.3d, 32),
+            (0.5d, (0.3d, 0.4d), new Coord2(251.3d, 251.4d), 0.3d, 32),
+            (1d / 3d, (0d, 0d), new Coord2(500d / 3d + 1d, 500d / 3d + 1d), 1d, 32),
+            (1.5d, (0d, 0d), new Coord2(750d, 750d), 2d, 42)
         })
         {
             var field = new ScaledDistanceField<PathDistanceField<Coord2>>(source, scale, offset);
@@ -135,7 +135,8 @@ public class ScaledDistanceFieldV080Tests
                 maxError = Math.Max(maxError, Math.Abs(point.DistanceTo(expectedCenter) - radius * scale));
             }
             Assert.True(maxError < errorLimit, $"Maximum trace error {maxError} exceeds {errorLimit} at scale {scale}.");
-            if (scale == 1.5d) Assert.True(paths[0].Segments.Count < 42);
+            Assert.True(paths[0].Segments.Count < segmentLimit,
+                $"Trace uses {paths[0].Segments.Count} segments, expected fewer than {segmentLimit} at scale {scale}.");
         }
     }
 
