@@ -512,6 +512,24 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void RayTangentToSeparatedCircleIsFilteredOut()
+    {
+        var first = GraphPath<Coord2, int>.FromPath(Circle(5d, 5d, 4d), 0);
+        var graph = first.Collide(GraphPath<Coord2, int>.FromPath(Circle(20d, 5d, 4d), 1), 0.01d);
+
+        Assert.Empty(graph.RayCollisions(new(24d, 0d), new(24d, 1d)));
+    }
+
+    [Fact]
+    public void RayJustInsideSeparatedCircleProducesTwoHits()
+    {
+        var first = GraphPath<Coord2, int>.FromPath(Circle(5d, 5d, 4d), 0);
+        var graph = first.Collide(GraphPath<Coord2, int>.FromPath(Circle(20d, 5d, 4d), 1), 0.01d);
+
+        Assert.Equal(2, graph.RayCollisions(new(23.99d, 0d), new(23.99d, 1d)).Count);
+    }
+
+    [Fact]
     public void RayCollisionsOrderIdenticalRectangleEdgesByConsistentPathLabelPairs()
     {
         var rectangle = BezierPathBuilder<Coord2>.Start(new(1d, 1d))
