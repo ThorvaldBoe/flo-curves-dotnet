@@ -78,4 +78,30 @@ public class BezierPathV080Tests
         Assert.Equal(new Coord2(2d, 4d), mapped.StartPoint);
         Assert.Equal(new Coord2(26d, 28d), mapped.Segments[1].EndPoint);
     }
+
+    [Fact]
+    public void CalculatesExactAndFastBoundsAcrossAllPathSegments()
+    {
+        var path = Path080.BezierPath<Coord2>.FromPoints(new(0d, 0d), new[]
+        {
+            new Path080.PathSegment<Coord2>(new(0d, 10d), new(10d, 10d), new(10d, 0d)),
+            new Path080.PathSegment<Coord2>(new(20d, 0d), new(25d, 0d), new(25d, -2d))
+        });
+        var exact = path.BoundingBox();
+        Assert.Equal(new Coord2(0d, -2d), exact.Min);
+        Assert.InRange(Math.Abs(exact.Max.X - 25d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(exact.Max.Y - 7.5d), 0d, 1e-12d);
+
+        var fast = path.FastBoundingBox();
+        Assert.Equal(new Coord2(0d, -2d), fast.Min);
+        Assert.Equal(new Coord2(25d, 10d), fast.Max);
+    }
+
+    [Fact]
+    public void EmptyPathBoundsAreAtTheCoordinateOrigin()
+    {
+        var path = Path080.BezierPath<Coord2>.FromPoints(new(4d, 5d), Array.Empty<Path080.PathSegment<Coord2>>());
+        Assert.Equal((Coord2.Origin, Coord2.Origin), path.BoundingBox());
+        Assert.Equal((Coord2.Origin, Coord2.Origin), path.FastBoundingBox());
+    }
 }
