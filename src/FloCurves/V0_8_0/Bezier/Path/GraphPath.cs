@@ -578,6 +578,87 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
                 edge.Kind = GraphPathEdgeKind.Uncategorised;
     }
 
+    /// <summary>Rounds graph points and controls to the supplied accuracy grid.</summary>
+    public void Round(double accuracy)
+    {
+        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+        foreach (var point in points)
+        {
+            point.Position = CoordinateOperations.Round(point.Position, accuracy);
+            foreach (var edge in point.ForwardEdges)
+            {
+                edge.Control1 = CoordinateOperations.Round(edge.Control1, accuracy);
+                edge.Control2 = CoordinateOperations.Round(edge.Control2, accuracy);
+            }
+        }
+    }
+
+    /// <summary>Attempts to bridge gaps between exterior edge runs through short interior routes.</summary>
+    public bool HealExteriorGaps()
+    {
+        var allHealed = true;
+        for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
+        for (var edgeIndex = 0; edgeIndex < points[pointIndex].ForwardEdges.Count; edgeIndex++)
+        {
+            var edgeRef = new GraphEdgeRef(pointIndex, edgeIndex);
+            if (EdgeHasGap(edgeRef) && !HealEdgeWithGap(pointIndex, edgeIndex, 3)) allHealed = false;
+        }
+        return allHealed;
+    }
+
+    private bool EdgeHasGap(GraphEdgeRef edgeRef)
+    {
+        if (EdgeKind(edgeRef) != GraphPathEdgeKind.Exterior) return false;
+        var edge = GetEdge(edgeRef);
+        var start = edge.StartPointIndex;
+        var end = edge.EndPointIndex;
+        return !EdgesForPoint(end).Concat(ReverseEdgesForPoint(end))
+            .Where(next => next.EndPointIndex != start)
+            .Any(next => next.Kind == GraphPathEdgeKind.Exterior);
+    }
+
+    private bool HealEdgeWithGap(int pointIndex, int edgeIndex, int maxDepth)
+    {
+        var endPointIndex = GetEdge(new GraphEdgeRef(pointIndex, edgeIndex)).EndPointIndex;
+        var previousByPoint = new GraphEdgeRef?[points.Count];
+        var currentLayer = new List<(int FromPoint, int Point)> { (pointIndex, endPointIndex) };
+        var targetPoint = -1;
+        for (var depth = 0; depth < maxDepth && targetPoint < 0; depth++)
+        {
+            var nextLayer = new List<(int FromPoint, int Point)>();
+            foreach (var (fromPoint, currentPoint) in currentLayer)
+            {
+                foreach (var edge in EdgesForPoint(currentPoint))
+                {
+                    var nextPoint = edge.EndPointIndex;
+                    if (nextPoint == fromPoint || previousByPoint[nextPoint] is not null) continue;
+                    var edgeRef = edge.EdgeRef;
+                    var reversed = edgeRef.Reversed();
+                    if (edge.Kind == GraphPathEdgeKind.Exterior && !EdgeHasGap(reversed)) continue;
+                    previousByPoint[nextPoint] = edgeRef;
+                    if (edge.Kind == GraphPathEdgeKind.Exterior)
+                    {
+                        targetPoint = nextPoint;
+                        break;
+                    }
+                    nextLayer.Add((edge.StartPointIndex, nextPoint));
+                }
+                if (targetPoint >= 0) break;
+            }
+            currentLayer = nextLayer;
+        }
+
+        if (targetPoint < 0) return false;
+        var cursor = targetPoint;
+        while (cursor != endPointIndex)
+        {
+            if (previousByPoint[cursor] is not { } previousEdge) return false;
+            SetEdgeKind(previousEdge, GraphPathEdgeKind.Exterior);
+            cursor = GetEdge(previousEdge).StartPointIndex;
+        }
+        return true;
+    }
+
     /// <summary>Marks a connected, non-branching run of edges in both directions from the given edge.</summary>
     public void SetEdgeKindConnected(GraphEdgeRef edge, GraphPathEdgeKind kind)
     {
