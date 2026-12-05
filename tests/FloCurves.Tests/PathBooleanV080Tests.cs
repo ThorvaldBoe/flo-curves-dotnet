@@ -63,4 +63,51 @@ public class PathBooleanV080Tests
         Assert.Equal(4, intersection[0].Segments.Count);
         Assert.Empty(subtraction);
     }
+
+    [Fact]
+    public void PathFullIntersectReturnsOverlapAndBothRemainders()
+    {
+        IBezierPath<Coord2>[] first = [Rectangle(5d, 5d, 10d, 10d)];
+        IBezierPath<Coord2>[] second = [Rectangle(7.5d, 7.5d, 15d, 15d)];
+
+        var result = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.01d);
+
+        Assert.Single(result.IntersectingPath);
+        Assert.Equal(4, result.IntersectingPath[0].Segments.Count);
+        Assert.Single(result.ExteriorPath1);
+        Assert.Equal(6, result.ExteriorPath1[0].Segments.Count);
+        Assert.Single(result.ExteriorPath2);
+        Assert.Equal(6, result.ExteriorPath2[0].Segments.Count);
+    }
+
+    [Fact]
+    public void PathAddChainCombinesThreePathSets()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Rectangle(0d, 0d, 4d, 4d) },
+            new IBezierPath<Coord2>[] { Rectangle(3d, 0d, 7d, 4d) },
+            new IBezierPath<Coord2>[] { Rectangle(6d, 0d, 10d, 4d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(12, result[0].Segments.Count);
+    }
+
+    [Fact]
+    public void PathCombinationEvaluatesNestedAddAndSubtractExpressions()
+    {
+        var first = new PathCombinePaths<Coord2>([Rectangle(5d, 5d, 10d, 10d)]);
+        var second = new PathCombinePaths<Coord2>([Rectangle(7.5d, 7.5d, 15d, 15d)]);
+        var third = new PathCombinePaths<Coord2>([Rectangle(8d, 8d, 9d, 9d)]);
+        var expression = new PathCombineSubtract<Coord2>([new PathCombineAdd<Coord2>([first, second]), third]);
+
+        var result = PathCombination.CombinePaths(expression, 0.01d);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(8, result[0].Segments.Count);
+        Assert.Equal(4, result[1].Segments.Count);
+    }
 }
