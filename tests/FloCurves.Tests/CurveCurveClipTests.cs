@@ -384,9 +384,15 @@ public class CurveCurveClipTests
         var fragment = create(new(503.12144515225805, 515.6925644864517), new(521.5881487814031, 608.5309529306364), new(540.0548524105482, 701.369341374821), new(558.5270966048384, 794.2355841209692));
         var remaining = create(new(522.6328735351563, 613.7830200195313), new(544.3945922851563, 609.47509765625), new(565.159912109375, 598.8888549804688), new(582.0244140625, 582.0244140625));
         var hit = Assert.Single(intersect(fragment, remaining, 0.01d));
-        Assert.True(evaluate(fragment, hit.FirstT).DistanceTo(evaluate(remaining, hit.SecondT)) < 0.02d);
+        var pos1 = evaluate(fragment, hit.FirstT);
+        var pos2 = evaluate(remaining, hit.SecondT);
+        Assert.True(pos1.DistanceTo(pos2) < 0.02d);
         var reverseHit = Assert.Single(intersect(remaining, fragment, 0.01d));
-        Assert.True(evaluate(remaining, reverseHit.FirstT).DistanceTo(evaluate(fragment, reverseHit.SecondT)) < 0.02d);
+        var pos3 = evaluate(remaining, reverseHit.FirstT);
+        var pos4 = evaluate(fragment, reverseHit.SecondT);
+        Assert.True(pos3.DistanceTo(pos4) < 0.02d);
+        Assert.True(pos2.DistanceTo(pos3) < 0.02d);
+        Assert.True(pos1.DistanceTo(pos4) < 0.02d);
     }
 
     private static void CheckSectionIntersections<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,

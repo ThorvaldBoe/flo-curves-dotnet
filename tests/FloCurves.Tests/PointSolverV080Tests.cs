@@ -32,6 +32,21 @@ public class PointSolverV080Tests
     }
 
     [Fact]
+    public void SolvesForThePinnedNearStartRoundedFragmentPoint()
+    {
+        var fragment = Curve<Coord2>.FromPoints(new(503.12144515225805, 515.6925644864517),
+            (new(521.5881487814031, 608.5309529306364), new(540.0548524105482, 701.369341374821)),
+            new(558.5270966048384, 794.2355841209692));
+        var remaining = Curve<Coord2>.FromPoints(new(522.6328735351563, 613.7830200195313),
+            (new(544.3945922851563, 609.47509765625), new(565.159912109375, 598.8888549804688)),
+            new(582.0244140625, 582.0244140625));
+
+        var parameter = fragment.TForPoint(remaining.StartPoint);
+        Assert.NotNull(parameter);
+        Assert.True(fragment.PointAtPos(parameter!.Value).DistanceTo(remaining.StartPoint) < 0.02d);
+    }
+
+    [Fact]
     public void OnlyAddsEndpointsForExactCoordinateMatches()
     {
         var roots = BezierAlgorithms.SolveBasisForT(0d, 0d, 0d, 1d, -1e-10d);
