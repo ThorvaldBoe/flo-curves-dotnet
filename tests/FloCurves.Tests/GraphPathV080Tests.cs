@@ -42,4 +42,37 @@ public class GraphPathV080Tests
         Assert.Equal(0, graph.NumPoints);
         Assert.Empty(graph.AllEdges());
     }
+
+    [Fact]
+    public void MergeAppendsIndependentPointAndEdgeSetsWithoutChangingInputs()
+    {
+        var first = GraphPath<Coord2, string>.FromPath(Square(), "first");
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(10d, 10d))
+            .LineTo(new(10d, 12d)).LineTo(new(12d, 12d)).LineTo(new(12d, 10d)).LineTo(new(10d, 10d)).Build();
+        var second = GraphPath<Coord2, string>.FromPath(secondPath, "second");
+
+        var merged = first.Merge(second);
+
+        Assert.Equal(8, merged.NumPoints);
+        Assert.Equal(8, merged.AllEdgeRefs().Count);
+        Assert.Equal(4, first.NumPoints);
+        Assert.Equal(4, second.NumPoints);
+        Assert.Equal("first", merged.GetEdge(new GraphEdgeRef(0, 0)).Label);
+        Assert.Equal("second", merged.GetEdge(new GraphEdgeRef(4, 0)).Label);
+        Assert.Equal(new Coord2(10d, 10d), merged.GetEdge(new GraphEdgeRef(4, 0)).StartPoint);
+        Assert.Equal(new Coord2(10d, 10d), merged.GetEdge(new GraphEdgeRef(7, 0)).EndPoint);
+    }
+
+    [Fact]
+    public void FromMergedPathsAppendsEachInputInOrder()
+    {
+        IBezierPath<Coord2> first = Square();
+        IBezierPath<Coord2> second = BezierPathBuilder<Coord2>.Start(new(10d, 10d))
+            .LineTo(new(10d, 12d)).LineTo(new(12d, 12d)).LineTo(new(12d, 10d)).LineTo(new(10d, 10d)).Build();
+
+        var merged = GraphPath<Coord2, int>.FromMergedPaths(new[] { (first, 1), (second, 2) });
+
+        Assert.Equal(8, merged.NumPoints);
+        Assert.Equal(new[] { 1, 1, 1, 1, 2, 2, 2, 2 }, merged.AllEdges().Select(edge => edge.Label));
+    }
 }

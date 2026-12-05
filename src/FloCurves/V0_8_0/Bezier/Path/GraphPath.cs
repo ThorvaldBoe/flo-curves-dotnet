@@ -26,6 +26,7 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 {
     private const double CloseDistance = 0.01d;
     private readonly List<Node> points = new();
+    private int nextPathIndex;
 
     private sealed class Node(TPoint position)
     {
@@ -97,6 +98,35 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
         return graph;
     }
 
+    /// <summary>Merges paths by appending their graph points and edges without detecting intersections.</summary>
+    public GraphPath<TPoint, TLabel> Merge(GraphPath<TPoint, TLabel> mergePath)
+    {
+        ArgumentNullException.ThrowIfNull(mergePath);
+        var result = Clone();
+        var offset = result.points.Count;
+        foreach (var sourcePoint in mergePath.points)
+        {
+            var point = new Node(sourcePoint.Position);
+            point.ConnectedFrom.AddRange(sourcePoint.ConnectedFrom.Select(index => index + offset));
+            foreach (var edge in sourcePoint.ForwardEdges)
+                point.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex + offset,
+                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+            result.points.Add(point);
+        }
+        result.nextPathIndex += mergePath.nextPathIndex;
+        return result;
+    }
+
+    /// <summary>Merges a sequence of paths without testing for intersections.</summary>
+    public static GraphPath<TPoint, TLabel> FromMergedPaths(IEnumerable<(IBezierPath<TPoint> Path, TLabel Label)> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        var result = new GraphPath<TPoint, TLabel>();
+        foreach (var (path, label) in paths)
+            result = result.Merge(FromPath(path, label));
+        return result;
+    }
+
     public int NumPoints => points.Count;
 
     public TPoint PointPosition(int pointIndex) => points[pointIndex].Position;
@@ -155,6 +185,21 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     }
 
     internal TPoint GetPoint(int index) => points[index].Position;
+
+    private GraphPath<TPoint, TLabel> Clone()
+    {
+        var clone = new GraphPath<TPoint, TLabel> { nextPathIndex = nextPathIndex };
+        foreach (var sourcePoint in points)
+        {
+            var point = new Node(sourcePoint.Position);
+            point.ConnectedFrom.AddRange(sourcePoint.ConnectedFrom);
+            foreach (var edge in sourcePoint.ForwardEdges)
+                point.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex,
+                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+            clone.points.Add(point);
+        }
+        return clone;
+    }
 
     private void Validate(GraphEdgeRef edge)
     {
