@@ -370,6 +370,143 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void RayCollisionsFindsThePinnedTinyLineAboveCloseDistance()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(2.9945d, 5d)).LineTo(new Coord2(3.0055d, 5d))
+            .LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        var hits = graph.RayCollisions(new Coord2(3d, 0d), new Coord2(3d, 1d));
+
+        Assert.Equal(2, hits.Count);
+        var tinyEdge = graph.GetEdge(hits[1].Collision.Edge);
+        Assert.Equal(2, tinyEdge.StartPointIndex);
+        Assert.Equal(3, tinyEdge.EndPointIndex);
+        Assert.False(hits[1].Collision.IsIntersection);
+    }
+
+    [Fact]
+    public void RayCollisionsKeepsTheMiddleEdgeAcrossAWindowOfTinyLineOffsets()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(2.9835d, 5d)).LineTo(new Coord2(2.9945d, 5d))
+            .LineTo(new Coord2(3.0055d, 5d)).LineTo(new Coord2(3.0165d, 5d)).LineTo(new Coord2(5d, 5d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        for (var step = 0; step < 10; step++)
+        {
+            var x = 2.9945d + step / 10d * 0.01d;
+            var hits = graph.RayCollisions(new Coord2(x, 0d), new Coord2(x, 1d));
+            Assert.Equal(2, hits.Count);
+            var tinyEdge = graph.GetEdge(hits[1].Collision.Edge);
+            Assert.Equal(3, tinyEdge.StartPointIndex);
+            Assert.Equal(4, tinyEdge.EndPointIndex);
+            Assert.False(hits[1].Collision.IsIntersection);
+        }
+    }
+
+    [Fact]
+    public void RayCollisionsAssignsAnEndpointHitToTheFollowingTinyEdge()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(2.9835d, 5d)).LineTo(new Coord2(2.9945d, 5d))
+            .LineTo(new Coord2(3.0055d, 5d)).LineTo(new Coord2(3.0165d, 5d)).LineTo(new Coord2(5d, 5d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        var hits = graph.RayCollisions(new Coord2(3.0055d, 0d), new Coord2(3.0055d, 1d));
+
+        Assert.Equal(2, hits.Count);
+        var tinyEdge = graph.GetEdge(hits[1].Collision.Edge);
+        Assert.Equal(4, tinyEdge.StartPointIndex);
+        Assert.Equal(5, tinyEdge.EndPointIndex);
+        Assert.False(hits[1].Collision.IsIntersection);
+    }
+
+    [Fact]
+    public void RayCollisionsPreservesCrossingsThroughATinyZigzag()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(3.0055d, 5d)).LineTo(new Coord2(2.9945d, 4.99d))
+            .LineTo(new Coord2(3.0055d, 4.99d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(5d, 1d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        var hits = graph.RayCollisions(new Coord2(3d, 0d), new Coord2(3d, 1d));
+
+        Assert.Equal(4, hits.Count);
+        var tinyEdge = graph.GetEdge(hits[1].Collision.Edge);
+        Assert.Equal(3, tinyEdge.StartPointIndex);
+        Assert.Equal(4, tinyEdge.EndPointIndex);
+        Assert.False(hits[1].Collision.IsIntersection);
+    }
+
+    [Theory]
+    [InlineData(9999.99d)]
+    [InlineData(9999.999d)]
+    [InlineData(10000.001d)]
+    [InlineData(10000.0195d)]
+    [InlineData(10000.01999d)]
+    [InlineData(10000.0201d)]
+    public void RayCollisionsFindsHitsNearATinyEdgeAfterALongSegment(double x)
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(10000d, 5d)).LineTo(new Coord2(10000.02d, 5d))
+            .LineTo(new Coord2(20000d, 5d)).LineTo(new Coord2(20000d, 1d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        Assert.Equal(2, graph.RayCollisions(new Coord2(x, 0d), new Coord2(x, 1d)).Count);
+    }
+
+    [Fact]
+    public void RayCollisionsMatchesThePinnedHighCoordinateCurvedPathFixture()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(525.2388916015625d, 931.7135009765625d))
+            .CurveTo((new Coord2(525.4012451171875d, 931.7196044921875d), new Coord2(525.5686645507813d, 931.7201538085938d)),
+                new Coord2(525.7626342773438d, 931.6915893554688d))
+            .CurveTo((new Coord2(526.2460327148438d, 931.761962890625d), new Coord2(526.3161010742188d, 931.8532104492188d)),
+                new Coord2(526.6378173828125d, 931.9375610351563d))
+            .CurveTo((new Coord2(529.997314453125d, 935.0886840820313d), new Coord2(508.8724365234375d, 903.5847778320313d)),
+                new Coord2(508.7933654785156d, 901.745849609375d))
+            .LineTo(new Coord2(700d, 900d)).LineTo(new Coord2(1d, 900d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+
+        var hits = graph.RayCollisions(new Coord2(543.606689453125d, 925.3496704101563d),
+            new Coord2(553.524658203125d, 921.505126953125d));
+
+        Assert.Equal(4, hits.Count);
+        Assert.Equal(0, hits.Count % 2);
+    }
+
+    [Fact]
+    public void RayCollisionsKeepsEvenCrossingParityNearTheDoughnutIntersection()
+    {
+        var graph = BuildOverlappingDoughnuts(0.1d);
+        var hits = graph.RayCollisions(new Coord2(7.000584357101389d, 8.342524209216537d),
+            new Coord2(6.941479643691172d, 8.441210096108172d));
+
+        Assert.Equal(0, hits.Count % 2);
+    }
+
+    [Fact]
+    public void RayCollisionsKeepsEvenCrossingParityAcrossThePinnedDoughnutSweep()
+    {
+        var graph = BuildOverlappingDoughnuts(0.01d);
+
+        for (var step = 0; step < 3600; step++)
+        {
+            var angle = (step / 3600d / 360d) * 2d * Math.PI;
+            var rayStart = new Coord2(9d, 5d) + new Coord2(5d * Math.Sin(angle), 5d * Math.Cos(angle));
+            var rayEnd = new Coord2(5d, 5d) - new Coord2(5d * Math.Sin(angle), 5d * Math.Cos(angle));
+
+            Assert.Equal(0, graph.RayCollisions(rayStart, rayEnd).Count % 2);
+        }
+    }
+
+    [Fact]
     public void SelfCollideSplitsAnInteriorPathCrossing()
     {
         var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
@@ -414,6 +551,19 @@ public class GraphPathV031Tests
         => BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
             .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
             .LineTo(new Coord2(1d, 1d)).Build();
+
+    private static GraphPath<Coord2, int> BuildOverlappingDoughnuts(double accuracy)
+    {
+        var outer1 = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath();
+        var inner1 = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 3.9d).ToPath();
+        var outer2 = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(9d, 5d), 4d).ToPath();
+        var inner2 = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(9d, 5d), 3.9d).ToPath();
+        var first = GraphPath<Coord2, int>.FromPath(outer1, 1)
+            .Merge(GraphPath<Coord2, int>.FromPath(inner1, 1));
+        var second = GraphPath<Coord2, int>.FromPath(outer2, 2)
+            .Merge(GraphPath<Coord2, int>.FromPath(inner2, 2));
+        return first.Collide(second, accuracy);
+    }
 
     private static void AssertFollowingEdgesAreConsistent(GraphPath<Coord2, int> graph)
     {
