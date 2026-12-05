@@ -28,6 +28,16 @@ public class CurveCurveClipTests
         Assert.True(second.PointAtPos(hit.SecondT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
     }
 
+    [Fact]
+    public void FindsThePinned031OffCenterStraightLineIntersection()
+    {
+        var first = LineCurveV031(new(0d, 0d), new(13d, 13d));
+        var second = LineCurveV031(new(9d, 1d), new(0d, 10d));
+        var hit = Assert.Single(V031.BezierAlgorithms.CurveIntersectsCurveClip(first, second, 0.1d));
+        Assert.True(first.PointAtPos(hit.FirstT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
+        Assert.True(second.PointAtPos(hit.SecondT).DistanceTo(new Coord2(5d, 5d)) < 0.1d);
+    }
+
     [Theory]
     [MemberData(nameof(LineEndpointCases))]
     public void MatchesPinnedStraightLineEndpointParameters(LineEndpointFixture fixture)
