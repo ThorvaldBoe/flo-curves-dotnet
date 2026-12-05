@@ -58,15 +58,54 @@ public class CurveCharacteristicsV080Tests
     public void PreservesPinnedNonLoopAndReversalClassifications()
     {
         var notLoop = Curve<Coord2>.FromPoints(new(219d, 173d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
+        var sourceNotLoop = Curve<Coord2>.FromPoints(new(215d, 214d), (new(123d, 129d), new(72d, 92d)), new(48d, 77d));
+        var sourceNotLoopReversed = Curve<Coord2>.FromPoints(sourceNotLoop.EndPoint,
+            (sourceNotLoop.ControlPoints.Control2, sourceNotLoop.ControlPoints.Control1), sourceNotLoop.StartPoint);
         var reverseDegenerate = Curve<Coord2>.FromPoints(new(55d, 200d), (new(131d, 200d), new(290d, 200d)), new(290d, 95d));
         var reversed = Curve<Coord2>.FromPoints(reverseDegenerate.EndPoint,
             (reverseDegenerate.ControlPoints.Control2, reverseDegenerate.ControlPoints.Control1), reverseDegenerate.StartPoint);
 
         Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(notLoop));
+        Assert.NotEqual(CurveCategory.Loop, BezierAlgorithms.CharacterizeCurve(sourceNotLoopReversed));
         Assert.NotEqual(CurveCategory.Loop, BezierAlgorithms.CharacterizeCurve(reverseDegenerate));
         Assert.NotEqual(CurveCategory.Loop, BezierAlgorithms.CharacterizeCurve(reversed));
         Assert.Equal(CurveFeatureKind.Linear, BezierAlgorithms.FeaturesForCurve(
             Curve<Coord2>.FromPoints(new(518d, 765d), (new(518d, 765d), new(163d, 611d)), new(163d, 611d)), 1e-5d).Kind);
+    }
+
+    [Fact]
+    public void ClassifiesRemainingPinnedLoopNonLoopAndDegenerateFixtures()
+    {
+        var fixtures = new (Curve<Coord2> Curve, CurveCategory Expected)[]
+        {
+            (Curve<Coord2>.FromPoints(new(110d, 150d), (new(287d, 227d), new(70d, 205d)), new(205d, 159d)), CurveCategory.Loop),
+            (Curve<Coord2>.FromPoints(new(161d, 191d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d)), CurveCategory.Loop),
+            (Curve<Coord2>.FromPoints(new(205d, 159d), (new(81d, 219d), new(287d, 227d)), new(205d, 159d)), CurveCategory.Loop),
+            (Curve<Coord2>.FromPoints(new(286d, 101d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d)), CurveCategory.Arch),
+            (Curve<Coord2>.FromPoints(new(205d, 159d), (new(81d, 219d), new(287d, 227d)), new(206d, 159d)), CurveCategory.Arch),
+            (Curve<Coord2>.FromPoints(new(215d, 214d), (new(123d, 129d), new(72d, 92d)), new(48d, 77d)), CurveCategory.Arch),
+            (Curve<Coord2>.FromPoints(new(56d, 162d), (new(64d, 162d), new(72d, 162d)), new(128d, 162d)), CurveCategory.Linear),
+            (Curve<Coord2>.FromPoints(new(56d, 162d), (new(64d, 162d), new(64d, 162d)), new(128d, 162d)), CurveCategory.Linear),
+            (Curve<Coord2>.FromPoints(new(56d, 162d), (new(56d, 162d), new(56d, 162d)), new(128d, 162d)), CurveCategory.Linear),
+            (Curve<Coord2>.FromPoints(new(518d, 765d), (new(518d, 765d), new(163d, 611d)), new(163d, 611d)), CurveCategory.Linear),
+            (Curve<Coord2>.FromPoints(new(55d, 200d), (new(131d, 200d), new(290d, 200d)), new(290d, 95d)), CurveCategory.SingleInflectionPoint)
+        };
+
+        var arch2 = Curve<Coord2>.FromPoints(new(11d, 143d), (new(156d, 261d), new(23d, 278d)), new(24d, 200d));
+        Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(arch2));
+
+        foreach (var (curve, expected) in fixtures)
+            Assert.Equal(expected, BezierAlgorithms.CharacterizeCurve(curve));
+    }
+
+    [Fact]
+    public void FindsPinnedLoopFeatureForTheFirstSourceFixture()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(148d, 151d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
+        var features = BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+
+        Assert.Equal(CurveFeatureKind.Loop, features.Kind);
+        Assert.InRange(curve.PointAtPos(features.FirstT).DistanceTo(curve.PointAtPos(features.SecondT)), 0d, 0.01d);
     }
 
     [Fact]
