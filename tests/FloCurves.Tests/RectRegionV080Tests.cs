@@ -81,6 +81,8 @@ public sealed class RectRegionV080Tests
     public void MergeHandlesEmptyInputsAndSeparatedVerticalRanges()
     {
         var empty = RectRegion.FromBounds(Array.Empty<Bounds<Coord2>>());
+        empty.MergeWith(RectRegion.FromBounds(Array.Empty<Bounds<Coord2>>()));
+        Assert.Empty(empty.Slices);
         var first = RectRegion.FromBounds([Box(0d, 0d, 10d, 10d)]);
         var second = RectRegion.FromBounds([Box(0d, 20d, 10d, 30d), Box(0d, 40d, 10d, 50d)]);
 
@@ -95,6 +97,11 @@ public sealed class RectRegionV080Tests
         Assert.Equal(new[] { new Interval1D(0d, 10d) }, first.InterceptsOnLine(45d));
         Assert.Equal(new Coord2(0d, 0d), first.Bounds<Coord2>().Min);
         Assert.Equal(new Coord2(10d, 50d), first.Bounds<Coord2>().Max);
+
+        var orderedLast = RectRegion.FromBounds([Box(0d, 20d, 10d, 30d)]);
+        orderedLast.MergeWith(RectRegion.FromBounds([Box(0d, 0d, 10d, 10d), Box(0d, 40d, 10d, 50d)]));
+        Assert.Equal(new[] { new Interval1D(0d, 10d), new Interval1D(20d, 30d), new Interval1D(40d, 50d) },
+            orderedLast.Slices.Select(slice => slice.YRange));
     }
 
     [Fact]
@@ -110,8 +117,134 @@ public sealed class RectRegionV080Tests
     }
 
     [Fact]
+    public void MergeSameYRegionsCombinesTouchingAndOverlappingRangesButKeepsGaps()
+    {
+        var region = RectRegion.FromBounds([Box(0d, 0d, 10d, 10d), Box(20d, 0d, 30d, 10d)]);
+        region.MergeWith(RectRegion.FromBounds([Box(10d, 0d, 15d, 10d), Box(25d, 0d, 35d, 10d)]));
+
+        Assert.Equal(new[] { new Interval1D(0d, 15d), new Interval1D(20d, 35d) }, region.InterceptsOnLine(5d));
+
+        var overlapping = RectRegion.FromBounds([Box(0d, 0d, 15d, 10d)]);
+        overlapping.MergeWith(RectRegion.FromBounds([Box(10d, 0d, 25d, 10d)]));
+        Assert.Equal(new[] { new Interval1D(0d, 25d) }, overlapping.InterceptsOnLine(5d));
+    }
+
+    [Fact]
+    public void MergeSortsInterleavedSpansAndHandlesContainmentAndBridgingRanges()
+    {
+        var interleaved = RectRegion.FromBounds([Box(1d, 0d, 2d, 10d), Box(5d, 0d, 6d, 10d)]);
+        interleaved.MergeWith(RectRegion.FromBounds([Box(3d, 0d, 4d, 10d), Box(7d, 0d, 8d, 10d)]));
+        Assert.Equal(new[]
+        {
+            new Interval1D(1d, 2d), new Interval1D(3d, 4d), new Interval1D(5d, 6d), new Interval1D(7d, 8d)
+        }, interleaved.InterceptsOnLine(5d));
+
+        var contained = RectRegion.FromBounds([Box(1d, 0d, 10d, 10d)]);
+        contained.MergeWith(RectRegion.FromBounds([Box(3d, 0d, 7d, 10d)]));
+        Assert.Equal(new[] { new Interval1D(1d, 10d) }, contained.InterceptsOnLine(5d));
+
+        var bridge = RectRegion.FromBounds([Box(1d, 0d, 4d, 10d), Box(6d, 0d, 8d, 10d)]);
+        bridge.MergeWith(RectRegion.FromBounds([Box(3d, 0d, 7d, 10d)]));
+        Assert.Equal(new[] { new Interval1D(1d, 8d) }, bridge.InterceptsOnLine(5d));
+    }
+
+    [Fact]
+    public void MergeIsCommutativeForOverlappingVerticalBands()
+    {
+        var first = new[] { Box(0d, 0d, 10d, 20d) };
+        var second = new[] { Box(5d, 10d, 25d, 30d) };
+        var ab = RectRegion.FromBounds(first);
+        ab.MergeWith(RectRegion.FromBounds(second));
+        var ba = RectRegion.FromBounds(second);
+        ba.MergeWith(RectRegion.FromBounds(first));
+
+        foreach (var y in new[] { 5d, 15d, 25d })
+            Assert.Equal(ab.InterceptsOnLine(y), ba.InterceptsOnLine(y));
+        Assert.Equal(ab.Slices.Select(slice => slice.YRange), ba.Slices.Select(slice => slice.YRange));
+    }
+
+    [Fact]
+    public void ManyShortOverlapsSplitAndRejoinTheTallRegionIntoPinnedSlices()
+    {
+        var region = RectRegion.FromBounds([Box(0d, 0d, 15d, 100d)]);
+        region.MergeWith(RectRegion.FromBounds([
+            Box(10d, 10d, 25d, 15d), Box(10d, 20d, 25d, 25d), Box(10d, 30d, 25d, 35d)
+        ]));
+
+        Assert.Equal(new[]
+        {
+            new Interval1D(0d, 10d), new Interval1D(10d, 15d), new Interval1D(15d, 20d),
+            new Interval1D(20d, 25d), new Interval1D(25d, 30d), new Interval1D(30d, 35d), new Interval1D(35d, 100d)
+        }, region.Slices.Select(slice => slice.YRange));
+        Assert.Equal(new[]
+        {
+            new[] { new Interval1D(0d, 15d) }, new[] { new Interval1D(0d, 25d) }, new[] { new Interval1D(0d, 15d) },
+            new[] { new Interval1D(0d, 25d) }, new[] { new Interval1D(0d, 15d) }, new[] { new Interval1D(0d, 25d) }, new[] { new Interval1D(0d, 15d) }
+        }, region.Slices.Select(slice => slice.XRanges.ToArray()));
+    }
+
+    [Fact]
+    public void OverlapEndingBeyondTheOriginalBoundsRetainsTheTailBand()
+    {
+        var region = RectRegion.FromBounds([Box(0d, 0d, 15d, 100d)]);
+        region.MergeWith(RectRegion.FromBounds([
+            Box(10d, 10d, 25d, 15d), Box(10d, 20d, 25d, 25d), Box(10d, 30d, 25d, 105d)
+        ]));
+
+        Assert.Equal(new Interval1D(30d, 100d), region.Slices[^2].YRange);
+        Assert.Equal(new[] { new Interval1D(10d, 25d) }, region.Slices[^1].XRanges);
+        Assert.Equal(new Interval1D(100d, 105d), region.Slices[^1].YRange);
+        Assert.Equal(new Coord2(25d, 105d), region.Bounds<Coord2>().Max);
+    }
+
+    [Fact]
+    public void OverlapEndingAtTheOriginalBoundsDoesNotCreateAnExtraSlice()
+    {
+        var region = RectRegion.FromBounds([Box(0d, 0d, 15d, 100d)]);
+        region.MergeWith(RectRegion.FromBounds([
+            Box(10d, 10d, 25d, 15d), Box(10d, 20d, 25d, 25d), Box(10d, 30d, 25d, 100d)
+        ]));
+
+        Assert.Equal(6, region.Slices.Count);
+        Assert.Equal(new Interval1D(30d, 100d), region.Slices[^1].YRange);
+        Assert.Equal(new[] { new Interval1D(0d, 25d) }, region.Slices[^1].XRanges);
+    }
+
+    [Fact]
+    public void IncomingOverlapsBeginningAtTheOriginalBoundsPreserveAllBands()
+    {
+        var region = RectRegion.FromBounds([Box(0d, 0d, 15d, 100d)]);
+        region.MergeWith(RectRegion.FromBounds([
+            Box(10d, 0d, 25d, 15d), Box(10d, 20d, 25d, 25d), Box(10d, 30d, 25d, 35d)
+        ]));
+
+        Assert.Equal(new[]
+        {
+            new Interval1D(0d, 15d), new Interval1D(15d, 20d), new Interval1D(20d, 25d),
+            new Interval1D(25d, 30d), new Interval1D(30d, 35d), new Interval1D(35d, 100d)
+        }, region.Slices.Select(slice => slice.YRange));
+        Assert.Equal(new[] { new Interval1D(0d, 25d) }, region.Slices[0].XRanges);
+        Assert.Equal(new[] { new Interval1D(0d, 15d) }, region.Slices[^1].XRanges);
+    }
+
+    [Fact]
     public void BoundingBoxesRoundTripTheDisjointSliceGeometry()
     {
+        var empty = RectRegion.FromBounds(Array.Empty<Bounds<Coord2>>());
+        Assert.Empty(empty.ToBoundingBoxes<Coord2>());
+
+        var single = RectRegion.FromBounds([Box(10d, 20d, 50d, 80d)]).ToBoundingBoxes<Coord2>().Single();
+        Assert.Equal(Box(10d, 20d, 50d, 80d), single);
+
+        var sameY = RectRegion.FromBounds([Box(0d, 0d, 10d, 10d), Box(20d, 0d, 30d, 10d)]).ToBoundingBoxes<Coord2>().ToArray();
+        Assert.Equal(new[] { Box(0d, 0d, 10d, 10d), Box(20d, 0d, 30d, 10d) }, sameY);
+
+        var merged = RectRegion.FromBounds([Box(0d, 0d, 15d, 10d), Box(10d, 0d, 30d, 10d)]).ToBoundingBoxes<Coord2>().ToArray();
+        Assert.Equal(new[] { Box(0d, 0d, 30d, 10d) }, merged);
+
+        var stacked = RectRegion.FromBounds([Box(0d, 0d, 10d, 10d), Box(0d, 20d, 10d, 30d)]).ToBoundingBoxes<Coord2>().ToArray();
+        Assert.Equal(new[] { Box(0d, 0d, 10d, 10d), Box(0d, 20d, 10d, 30d) }, stacked);
+
         var region = RectRegion.FromBounds([Box(0d, 0d, 10d, 20d), Box(20d, 0d, 30d, 10d)]);
         var boxes = region.ToBoundingBoxes<Coord2>().ToArray();
 
@@ -128,10 +261,13 @@ public sealed class RectRegionV080Tests
         var translated = region.TransformAxisAligned<Coord2>(point => new Coord2(point.X + 5d, point.Y - 7d));
         Assert.Equal(new Coord2(15d, 13d), translated.Bounds<Coord2>().Min);
         Assert.Equal(new Coord2(55d, 73d), translated.Bounds<Coord2>().Max);
+        Assert.Equal(new[] { new Interval1D(15d, 55d) }, translated.InterceptsOnLine(53d));
+        Assert.Empty(translated.InterceptsOnLine(10d));
 
         var rotated = region.TransformAxisAligned<Coord2>(point => new Coord2(-point.Y, point.X));
         Assert.Equal(new Coord2(-80d, 10d), rotated.Bounds<Coord2>().Min);
         Assert.Equal(new Coord2(-20d, 50d), rotated.Bounds<Coord2>().Max);
+        Assert.Equal(new[] { new Interval1D(-80d, -20d) }, rotated.InterceptsOnLine(30d));
     }
 
     private static Bounds<Coord2> Box(double x1, double y1, double x2, double y2)
