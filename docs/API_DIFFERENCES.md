@@ -49,7 +49,9 @@ The 0.8.0 `CircularArc::to_bezier_curve` source constructs a normalized cubic, r
 
 ## 0.8.0 convex path fill
 
-`src/bezier/path/algorithms/{fill_settings.rs,fill_convex.rs}` has a C# counterpart in `PathFillAlgorithms`. `FillSettings` preserves step 2.0, fit error 0.5, and minimum gap 5.0 defaults. `TraceOutlineConvex` ports the four initial angular intervals, nearest forward collision selection, adaptive subdivision at gaps over twice the step, and the source's corner discontinuity rule. `FloodFillConvex` fits the traced points with the versioned loop fitter and returns a concrete `BezierPath<TPoint>`. Circle outline spacing/radius and fitted-path radius fixtures pass. The generic Rust path factory maps to `BezierPath<TPoint>`; concave flood fill remains unported.
+`src/bezier/path/algorithms/{fill_settings.rs,fill_convex.rs}` has a C# counterpart in `PathFillAlgorithms`. `FillSettings` preserves step 2.0, fit error 0.5, and minimum gap 5.0 defaults. `TraceOutlineConvex` ports the four initial angular intervals, nearest forward collision selection, adaptive subdivision at gaps over twice the step, and the source's corner discontinuity rule. `FloodFillConvex` fits the traced points with the versioned loop fitter and returns a concrete `BezierPath<TPoint>`. Circle outline spacing/radius and fitted-path radius fixtures pass. The generic Rust path factory maps to `BezierPath<TPoint>`.
+
+`src/bezier/path/algorithms/fill_concave.rs` is ported as `PathConcaveFillAlgorithms`: it wraps caller hits, detects long edges, traces half-plane escape rays, inserts self-intersection hits, repairs small gaps, fits the outline, and removes interior overlaps. Rust's `Option<Item>` output is represented by `OptionalValue<TItem>` so `None` remains distinguishable for value-type items. All nine pinned integration tests from `tests/bezier/algorithms/fill_concave.rs` are translated and pass: circle ray-cast helper cases, offset and centered circles, complete/sparse doughnuts, and rays with inaccessible gaps. Broader irregular concave boundaries remain a differential-coverage target.
 
 ## Remaining audit work
 

@@ -1,0 +1,217 @@
+using FloCurves;
+using FloCurves.V0_8_0.Bezier.Path;
+
+namespace FloCurves.Tests;
+
+public class PathConcaveFillV080Tests
+{
+    [Fact]
+    public void CircleRayCastHelperMatchesPinnedOriginAndOffsetCases()
+    {
+        var cast = CircleRayCast(new Coord2(0d, 0d), 5d);
+        AssertCircleRayHits(cast(new Coord2(0d, 0d), new Coord2(1d, 1d)), new Coord2(0d, 0d),
+            new Coord2(3.54d, 3.54d), new Coord2(-3.54d, -3.54d));
+        AssertCircleRayHits(cast(new Coord2(1d, 1d), new Coord2(2d, 2d)), new Coord2(0d, 0d),
+            new Coord2(3.54d, 3.54d), new Coord2(-3.54d, -3.54d));
+        AssertCircleRayHits(cast(new Coord2(1d, 1d), new Coord2(1d, 2d)), new Coord2(0d, 0d));
+        AssertCircleRayHits(cast(new Coord2(1d, 1d), new Coord2(2d, 1d)), new Coord2(0d, 0d));
+    }
+
+    [Fact]
+    public void CircleRayCastHelperMatchesPinnedTranslatedCenterCases()
+    {
+        var center = new Coord2(10d, 10d);
+        var cast = CircleRayCast(center, 5d);
+        AssertCircleRayHits(cast(center, new Coord2(11d, 11d)), center,
+            new Coord2(13.54d, 13.54d), new Coord2(6.46d, 6.46d));
+        AssertCircleRayHits(cast(new Coord2(11d, 11d), new Coord2(12d, 12d)), center,
+            new Coord2(13.54d, 13.54d), new Coord2(6.46d, 6.46d));
+        AssertCircleRayHits(cast(new Coord2(11d, 11d), new Coord2(12d, 11d)), center);
+    }
+
+    [Fact]
+    public void ConcaveCircleFloodFillPreservesPinnedRadius()
+    {
+        var center = new Coord2(10d, 10d);
+        const double radius = 50d;
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center, new FillSettings(), CircleRayCast(center, radius));
+
+        var path = Assert.Single(paths!);
+        foreach (var curve in path.ToCurves())
+        for (var sample = 0; sample < 100; sample++)
+            Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, 1d);
+    }
+
+    [Fact]
+    public void ConcaveOffsetCircleFloodFillPreservesPinnedRadius()
+    {
+        var center = new Coord2(10d, 10d);
+        const double radius = 50d;
+        var offsetCenter = center + new Coord2(1d, 0d);
+        var outline = PathConcaveFillAlgorithms.TraceOutlineConcave(offsetCenter,
+            new FillSettings(), CircleRayCast(center, radius));
+        Assert.True(outline.Count > 8);
+        Assert.All(outline, hit => Assert.InRange(Math.Abs(hit.Position.DistanceTo(center) - radius), 0d, 1d));
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(offsetCenter, new FillSettings(), CircleRayCast(center, radius));
+
+        var path = Assert.Single(paths!);
+        foreach (var curve in path.ToCurves())
+        for (var sample = 0; sample < 100; sample++)
+            Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, 1d);
+    }
+
+    [Fact]
+    public void ConcaveDoughnutFloodFillReturnsSeparateOuterAndInnerLoops()
+    {
+        var center = new Coord2(10d, 10d);
+        var outer = CircleRayCast(center, 100d);
+        var inner = CircleRayCast(center, 50d);
+        IEnumerable<RayCollision<Coord2, int>> Doughnut(Coord2 from, Coord2 to)
+            => outer(from, to).Concat(inner(from, to));
+        var start = center + new Coord2(60d, 0d);
+        var outline = PathConcaveFillAlgorithms.TraceOutlineConcave(start, new FillSettings(), Doughnut);
+        Assert.Contains(outline, hit => !hit.What.HasValue);
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(start, new FillSettings(), Doughnut);
+
+        Assert.NotNull(paths);
+        Assert.Equal(2, paths!.Count);
+        AssertCurveRadius(paths[0], center, 100d, 2d);
+        AssertCurveRadius(paths[1], center, 50d, 2d);
+    }
+
+    [Fact]
+    public void ConcaveDoughnutWithSparseRayHitsStillFindsBothLoops()
+    {
+        var center = new Coord2(10d, 10d);
+        var inner = CircleRayCast(center, 50d);
+        var outer = CircleRayCast(center, 100d);
+        IEnumerable<RayCollision<Coord2, int>> SparseDoughnut(Coord2 from, Coord2 to)
+        {
+            var innerHits = inner(from, to);
+            var outerHits = outer(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.1d || ray.Y / ray.X < 0.1d
+                ? innerHits
+                : innerHits.Concat(outerHits);
+        }
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center + new Coord2(60d, 0d),
+            new FillSettings().WithStep(1d), SparseDoughnut);
+
+        Assert.NotNull(paths);
+        Assert.Equal(2, paths!.Count);
+        AssertCurveRadius(paths[0], center, 100d, 5d);
+        AssertCurveRadius(paths[1], center, 50d, 2d);
+    }
+
+    [Fact]
+    public void ConcaveFillWithUnreachableOuterRaysKeepsOnlyTheReachableCircle()
+    {
+        var center = new Coord2(10d, 10d);
+        var enclosing = CircleRayCast(center, 200d);
+        var outer = CircleRayCast(center, 100d);
+        IEnumerable<RayCollision<Coord2, int>> PartiallyOccluded(Coord2 from, Coord2 to)
+        {
+            var enclosingHits = enclosing(from, to);
+            var outerHits = outer(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.01d
+                ? enclosingHits
+                : enclosingHits.Concat(outerHits);
+        }
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center, new FillSettings(), PartiallyOccluded);
+
+        var path = Assert.Single(paths!);
+        AssertCurveRadius(path, center, 100d, 5d);
+    }
+
+    [Fact]
+    public void ConcaveFillWithUnreachableOuterRaysSupportsOffsetStart()
+    {
+        var center = new Coord2(10d, 10d);
+        var enclosing = CircleRayCast(center, 200d);
+        var outer = CircleRayCast(center, 100d);
+        IEnumerable<RayCollision<Coord2, int>> PartiallyOccluded(Coord2 from, Coord2 to)
+        {
+            var enclosingHits = enclosing(from, to);
+            var outerHits = outer(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.01d
+                ? enclosingHits
+                : enclosingHits.Concat(outerHits);
+        }
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center + new Coord2(50d, 70d),
+            new FillSettings(), PartiallyOccluded);
+
+        var path = Assert.Single(paths!);
+        AssertCurveRadius(path, center, 100d, 5d);
+    }
+
+    [Fact]
+    public void ConcaveDoughnutWithUnreachableOuterRaysKeepsInnerAndOuterLoops()
+    {
+        var center = new Coord2(10d, 10d);
+        var enclosing = CircleRayCast(center, 200d);
+        var outer = CircleRayCast(center, 100d);
+        var inner = CircleRayCast(center, 50d);
+        IEnumerable<RayCollision<Coord2, int>> PartiallyOccluded(Coord2 from, Coord2 to)
+        {
+            var enclosingHits = enclosing(from, to);
+            var outerHits = outer(from, to);
+            var innerHits = inner(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.01d
+                ? innerHits.Concat(enclosingHits)
+                : innerHits.Concat(enclosingHits).Concat(outerHits);
+        }
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center + new Coord2(60d, 0d),
+            new FillSettings(), PartiallyOccluded);
+
+        Assert.NotNull(paths);
+        Assert.Equal(2, paths!.Count);
+        AssertCurveRadius(paths[0], center, 100d, 5d);
+        AssertCurveRadius(paths[1], center, 50d, 2d);
+    }
+
+    private static void AssertCurveRadius(BezierPath<Coord2> path, Coord2 center, double radius, double tolerance)
+    {
+        foreach (var curve in path.ToCurves())
+        for (var sample = 0; sample < 100; sample++)
+            Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, tolerance);
+    }
+
+    private static void AssertCircleRayHits(IEnumerable<RayCollision<Coord2, int>> collisionSequence,
+        Coord2 center, Coord2? firstExpected = null, Coord2? secondExpected = null)
+    {
+        var hits = collisionSequence.ToArray();
+        Assert.Equal(2, hits.Length);
+        Assert.All(hits, hit => Assert.InRange(Math.Abs(hit.Position.DistanceTo(center) - 5d), 0d, 0.1d));
+        if (firstExpected is { } first) Assert.InRange(hits[0].Position.DistanceTo(first), 0d, 0.1d);
+        if (secondExpected is { } second) Assert.InRange(hits[1].Position.DistanceTo(second), 0d, 0.1d);
+    }
+
+    private static Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>> CircleRayCast(Coord2 center, double radius)
+        => (from, to) =>
+        {
+            from -= center;
+            to -= center;
+            var dx = to.X - from.X;
+            var dy = to.Y - from.Y;
+            var dr = Math.Sqrt(dx * dx + dy * dy);
+            var d = from.X * to.Y - to.X * from.Y;
+            var root = Math.Sqrt(radius * radius * dr * dr - d * d);
+            var xc1 = (d * dy + Math.CopySign(1d, dy) * dx * root) / (dr * dr);
+            var xc2 = (d * dy - Math.CopySign(1d, dy) * dx * root) / (dr * dr);
+            var yc1 = (-d * dx + Math.Abs(dy) * root) / (dr * dr);
+            var yc2 = (-d * dx - Math.Abs(dy) * root) / (dr * dr);
+            return new[]
+            {
+                new RayCollision<Coord2, int>(new Coord2(xc1, yc1) + center, 0),
+                new RayCollision<Coord2, int>(new Coord2(xc2, yc2) + center, 0)
+            };
+        };
+}
