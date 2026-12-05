@@ -476,6 +476,21 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void CollidePreservesBothEdgesAlongAnOverlappingEndpointSeam()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new(1d, 4d))
+            .LineTo(new(5d, 4d)).LineTo(new(5d, 8d)).LineTo(new(1d, 8d)).LineTo(new(1d, 4d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new(5d, 1d))
+            .LineTo(new(9d, 1d)).LineTo(new(9d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).Build();
+        var first = GraphPath<Coord2, PathLabel>.FromPath(firstPath, new PathLabel(0));
+        var second = GraphPath<Coord2, PathLabel>.FromPath(secondPath, new PathLabel(1));
+
+        var result = first.Collide(second, 0.1d);
+
+        Assert.Equal(10, result.AllEdgeRefs().Count());
+    }
+
+    [Fact]
     public void CollideSplitsNearCoincidentCurvedPathEndsIntoTwoAdditionalEdges()
     {
         var source1 = BezierPathBuilder<Coord2>.Start(new(272d, 496d))
