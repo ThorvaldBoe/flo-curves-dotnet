@@ -11,6 +11,23 @@ public static class CurveOffset
         => OffsetLmsSampling(curve, t => (finalOffset - initialOffset) * t + initialOffset,
             _ => 0d, 32, 0.1d) ?? Array.Empty<Curve<TPoint>>();
 
+    /// <summary>Approximates a variable-width offset by scaling each feature section around its normal intersection.</summary>
+    public static IReadOnlyList<Curve<TPoint>> OffsetScaling<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var results = new List<Curve<TPoint>>();
+        var distance = finalOffset - initialOffset;
+        foreach (var (start, end) in ScalingFeatureSpans(curve))
+        {
+            if (start == end) continue;
+            var section = new CurveSection<TPoint>(curve, start, end);
+            var (t1, t2) = section.OriginalCurveTValues();
+            results.AddRange(SubdivideScaling(section, t1 * distance + initialOffset,
+                t2 * distance + initialOffset, 0));
+        }
+        return results;
+    }
+
     /// <summary>Fits a cubic sequence to normal and tangential offsets sampled along the source curve.</summary>
     public static IReadOnlyList<Curve<TPoint>>? OffsetLmsSampling<TPoint>(Curve<TPoint> curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
@@ -43,6 +60,87 @@ public static class CurveOffset
         return CurveFitting.FitCurveCubic(samples, startTangent, endTangent, maxError);
     }
 
+    /// <summary>Samples a normal/tangential offset adaptively before fitting cubic curves.</summary>
+    public static IReadOnlyList<Curve<TPoint>>? OffsetLmsSubdivisions<TPoint>(Curve<TPoint> curve,
+        Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
+        SubdivisionOffsetOptions options)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var extremities = curve.FindExtremities().Where(t => t >= 0d && t <= 1d).OrderBy(t => t).ToList();
+        if (extremities.Count == 0 || extremities[0] != 0d) extremities.Insert(0, 0d);
+        if (extremities[^1] != 1d) extremities.Add(1d);
+
+        var samples = extremities.Select(t => (T: t, Sample: CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, t))).ToList();
+        if (options.InitialSubdivisions > 0)
+        {
+            var subdivided = new List<(double T, (TPoint Point, TPoint Tangent) Sample)>();
+            for (var index = 0; index < samples.Count - 1; index++)
+            {
+                var (t1, p1) = samples[index];
+                var (t2, _) = samples[index + 1];
+                subdivided.Add((t1, p1));
+                for (var division = 0; division < options.InitialSubdivisions; division++)
+                {
+                    var ratio = (division + 1d) / (options.InitialSubdivisions + 2d);
+                    var t = (t2 - t1) * ratio + t1;
+                    subdivided.Add((t, CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, t)));
+                }
+            }
+            subdivided.Add(samples[^1]);
+            samples = subdivided;
+        }
+
+        while (true)
+        {
+            var changed = false;
+            var next = new List<(double T, (TPoint Point, TPoint Tangent) Sample)>();
+            var index = 0;
+            while (index < samples.Count - 1)
+            {
+                var (t1, (point1, tangent1)) = samples[index];
+                var (t2, (point2, _)) = samples[index + 1];
+                next.Add((t1, (point1, tangent1)));
+                var distance = point1.DistanceTo(point2);
+                if (distance > options.MaxDistance)
+                {
+                    var midT = (t1 + t2) / 2d;
+                    next.Add((midT, CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, midT)));
+                    changed = true;
+                }
+                else if (distance > options.MinDistance)
+                {
+                    var midT = (t1 + t2) / 2d;
+                    var mid = CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, midT);
+                    var estimate = (point1 + point2) * 0.5d;
+                    if (estimate.DistanceTo(mid.Point) > options.MaxError)
+                    {
+                        next.Add((midT, mid));
+                        changed = true;
+                    }
+                }
+                index++;
+            }
+            while (index < samples.Count) next.Add(samples[index++]);
+            samples = next;
+            if (!changed) break;
+        }
+
+        var points = samples.Select(sample => sample.Sample.Point).ToArray();
+        var startTangent = curve.TangentAtPos(0d).ToUnitVector();
+        var endTangent = curve.TangentAtPos(1d).ToUnitVector() * -1d;
+        return CurveFitting.FitCurveCubic(points, startTangent, endTangent, options.MaxError);
+    }
+
+    private static (TPoint Point, TPoint Tangent) CalcOffsetPoint<TPoint>(Curve<TPoint> curve,
+        Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT, double t)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var point = curve.PointAtPos(t);
+        var tangent = curve.TangentAtPos(t).ToUnitVector();
+        var normal = curve.NormalAtPos(t).ToUnitVector();
+        return (point + normal * normalOffsetForT(t) + tangent * tangentOffsetForT(t), tangent);
+    }
+
     private static IReadOnlyList<(double Start, double End)> FeatureSpans<TPoint>(Curve<TPoint> curve)
         where TPoint : ICoordinate2D<TPoint>
     {
@@ -67,5 +165,96 @@ public static class CurveOffset
         var middle = (first + last) / 2d;
         return last > first ? [(0d, first), (first, middle), (middle, last), (last, 1d)]
             : [(0d, last), (last, middle), (middle, first), (first, 1d)];
+    }
+
+    private static IReadOnlyList<(double Start, double End)> ScalingFeatureSpans<TPoint>(Curve<TPoint> curve)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var features = BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+        static double ClampFeature(double t) => t > 0.9999d ? 1d : t < 0.0001d ? 0d : t;
+        return features.Kind switch
+        {
+            CurveFeatureKind.DoubleInflectionPoint => OrderedSpans(ClampFeature(features.FirstT), ClampFeature(features.SecondT)),
+            CurveFeatureKind.Loop => LoopSpans(ClampFeature(features.FirstT), ClampFeature(features.SecondT)),
+            CurveFeatureKind.SingleInflectionPoint when features.FirstT > 0.0001d && features.FirstT < 0.9999d
+                => [(0d, features.FirstT), (features.FirstT, 1d)],
+            _ => [(0d, 1d)]
+        };
+    }
+
+    private static IReadOnlyList<Curve<TPoint>> SubdivideScaling<TPoint>(CurveSection<TPoint> section,
+        double initialOffset, double finalOffset, int depth) where TPoint : ICoordinate2D<TPoint>
+    {
+        const int maxDepth = 5;
+        var curve = section.ToCurve();
+        var start = curve.StartPoint;
+        var end = curve.EndPoint;
+        var startNormal = curve.NormalAtPos(0d).ToUnitVector();
+        var endNormal = curve.NormalAtPos(1d).ToUnitVector();
+        var hasIntersection = Line.LineOperations.TryRayIntersection<TPoint>(
+            start, start + startNormal, end, end + endNormal, out var intersection);
+
+        if (!hasIntersection && BezierAlgorithms.CharacterizeCurve(curve) != CurveCategory.Linear && depth < maxDepth)
+            return SplitAt(section, initialOffset, finalOffset, 0.5d, depth);
+
+        if (hasIntersection)
+        {
+            var startDistance = intersection.DistanceTo(start);
+            var endDistance = intersection.DistanceTo(end);
+            var ratio = Math.Min(startDistance, endDistance) / Math.Max(startDistance, endDistance);
+            if (ratio < 0.995d && depth < maxDepth)
+            {
+                var control = curve.ControlPoints;
+                var extremities = BezierAlgorithms.FindExtremities(curve.StartPoint, control.Control1, control.Control2, curve.EndPoint)
+                    .Where(t => t > 0.01d && t < 0.99d).OrderBy(t => t).ToArray();
+                if (extremities.Length == 0) return SplitAt(section, initialOffset, finalOffset, 0.5d, depth);
+
+                var positions = new[] { 0d }.Concat(extremities).Append(1d).ToArray();
+                var results = new List<Curve<TPoint>>();
+                for (var index = 0; index < positions.Length - 1; index++)
+                {
+                    var t1 = positions[index]; var t2 = positions[index + 1];
+                    var sub = section.Subsection(t1, t2);
+                    var subOffset1 = initialOffset + (finalOffset - initialOffset) * t1;
+                    var subOffset2 = initialOffset + (finalOffset - initialOffset) * t2;
+                    results.AddRange(SubdivideScaling(sub, subOffset1, subOffset2, depth + 1));
+                }
+                return results;
+            }
+            return [OffsetByScaling(curve, initialOffset, finalOffset, intersection, startNormal, endNormal)];
+        }
+
+        return [OffsetByMoving(curve, initialOffset, finalOffset, startNormal, endNormal)];
+    }
+
+    private static IReadOnlyList<Curve<TPoint>> SplitAt<TPoint>(CurveSection<TPoint> section,
+        double initialOffset, double finalOffset, double split, int depth) where TPoint : ICoordinate2D<TPoint>
+    {
+        var middleOffset = initialOffset + (finalOffset - initialOffset) * split;
+        return SubdivideScaling(section.Subsection(0d, split), initialOffset, middleOffset, depth + 1)
+            .Concat(SubdivideScaling(section.Subsection(split, 1d), middleOffset, finalOffset, depth + 1)).ToArray();
+    }
+
+    private static Curve<TPoint> OffsetByScaling<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset,
+        TPoint intersection, TPoint startNormal, TPoint endNormal) where TPoint : ICoordinate2D<TPoint>
+    {
+        var start = curve.StartPoint; var end = curve.EndPoint;
+        var (control1, control2) = curve.ControlPoints;
+        var newStart = start + startNormal * initialOffset;
+        var newEnd = end + endNormal * finalOffset;
+        var startScale = intersection.DistanceTo(newStart) / intersection.DistanceTo(start);
+        var endScale = intersection.DistanceTo(newEnd) / intersection.DistanceTo(end);
+        var newControl1 = (control1 - intersection) * (startScale + (endScale - startScale) / 3d) + intersection;
+        var newControl2 = (control2 - intersection) * (startScale + (endScale - startScale) * (2d / 3d)) + intersection;
+        return Curve<TPoint>.FromPoints(newStart, (newControl1, newControl2), newEnd);
+    }
+
+    private static Curve<TPoint> OffsetByMoving<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset,
+        TPoint startNormal, TPoint endNormal) where TPoint : ICoordinate2D<TPoint>
+    {
+        var (control1, control2) = curve.ControlPoints;
+        return Curve<TPoint>.FromPoints(curve.StartPoint + startNormal * initialOffset,
+            (control1 + startNormal * initialOffset, control2 + endNormal * finalOffset),
+            curve.EndPoint + endNormal * finalOffset);
     }
 }
