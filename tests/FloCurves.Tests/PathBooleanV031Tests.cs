@@ -126,6 +126,85 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void IntersectingDoughnutsReturnsBothOverlapBoundaryLoops()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d), Circle(5d, 5d, 3.9d)];
+        IBezierPath<Coord2>[] second = [Circle(9d, 5d, 4d), Circle(9d, 5d, 3.9d)];
+
+        var result = PathBooleanOperations.PathIntersect<Coord2>(first, second, 0.1d);
+
+        Assert.Equal(2, result.Count);
+        Assert.All(result, path => Assert.Equal(4, path.Segments.Count));
+    }
+
+    [Fact]
+    public void SubtractionCreatesDoughnutsAndCanEraseTheEntireSubject()
+    {
+        var outer = PathBooleanOperations.PathSubtract<Coord2>(
+            [Circle(5d, 5d, 4d)], [Circle(5d, 5d, 3.9d)], 0.01d);
+        var erased = PathBooleanOperations.PathSubtract<Coord2>(
+            [Circle(5d, 5d, 3.9d)], [Circle(5d, 5d, 4d)], 0.01d);
+
+        Assert.Equal(2, outer.Count);
+        Assert.All(outer, path => Assert.Equal(4, path.Segments.Count));
+        Assert.Empty(erased);
+    }
+
+    [Fact]
+    public void OverlappedPointCleanupPreservesEvenOddNestedLoops()
+    {
+        IBezierPath<Coord2>[] rings = [Circle(2d, 2d, 2d), Circle(2d, 2d, 1.5d)];
+
+        var result = PathBooleanOperations.PathRemoveOverlappedPoints<Coord2>(rings, 0.01d);
+
+        Assert.Equal(2, result.Count);
+        Assert.All(result, path => Assert.Equal(4, path.Segments.Count));
+    }
+
+    [Fact]
+    public void UnionHandlesRectanglesWithSharedBoundaryVertices()
+    {
+        var first = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 3d)).LineTo(new(5d, 5d))
+            .LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+        var second = BezierPathBuilder<Coord2>.Start(new Coord2(3d, 3d))
+            .LineTo(new(5d, 3d)).LineTo(new(7d, 3d)).LineTo(new(7d, 7d))
+            .LineTo(new(3d, 7d)).LineTo(new(3d, 3d)).Build();
+
+        var result = PathBooleanOperations.PathAdd<Coord2>([first], [second], 0.01d);
+
+        var path = Assert.Single(result);
+        Assert.Equal(8, path.Segments.Count);
+        var expected = new[]
+        {
+            new Coord2(5d, 1d), new(5d, 3d), new(7d, 3d), new(7d, 7d),
+            new(3d, 7d), new(3d, 5d), new(1d, 5d), new(1d, 1d)
+        };
+        var actual = path.Segments.Select(segment => segment.EndPoint).ToArray();
+        foreach (var point in expected)
+            Assert.Contains(actual, candidate => candidate.DistanceTo(point) < 0.1d);
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsCleansSelfIntersectingPolygon()
+    {
+        var selfCrossing = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new(5d, 1d)).LineTo(new(5d, 5d)).LineTo(new(2d, 2d))
+            .LineTo(new(4d, 2d)).LineTo(new(1d, 5d)).LineTo(new(1d, 1d)).Build();
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([selfCrossing], 0.1d);
+
+        var path = Assert.Single(result);
+        Assert.Equal(5, path.Segments.Count);
+        var expected = new[]
+        {
+            new Coord2(1d, 1d), new(1d, 5d), new(5d, 5d), new(5d, 1d), new(3d, 3d)
+        };
+        foreach (var point in path.Segments.Select(segment => segment.EndPoint))
+            Assert.Contains(expected, candidate => candidate.DistanceTo(point) < 0.1d);
+    }
+
+    [Fact]
     public void EmptyInputsRetainThePinnedArithmeticFastPathBehavior()
     {
         IBezierPath<Coord2>[] empty = [];
