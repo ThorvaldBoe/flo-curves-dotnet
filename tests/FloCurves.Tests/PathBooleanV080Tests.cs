@@ -520,4 +520,33 @@ public class PathBooleanV080Tests
         Assert.Single(result);
         Assert.Equal(6, result[0].Segments.Count);
     }
+
+    [Fact]
+    public void ChainAddPreservesBothBoundariesAtANearTangentCircleOverlap()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) },
+            new IBezierPath<Coord2>[] { Circle(12.9d, 5d, 4d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+        var pointsOnFirst = 0;
+        var pointsOnSecond = 0;
+        var pointsOnBoth = 0;
+        foreach (var point in result[0].Segments.Select(segment => segment.EndPoint))
+        {
+            var onFirst = Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d) < 0.01d;
+            var onSecond = Math.Abs(point.DistanceTo(new Coord2(12.9d, 5d)) - 4d) < 0.01d;
+            Assert.True(onFirst || onSecond, $"Unexpected near-tangent union vertex {point}.");
+            if (onFirst && onSecond) pointsOnBoth++;
+            else if (onFirst) pointsOnFirst++;
+            else pointsOnSecond++;
+        }
+        Assert.Equal(4, pointsOnFirst);
+        Assert.Equal(4, pointsOnSecond);
+        Assert.Equal(2, pointsOnBoth);
+    }
 }
