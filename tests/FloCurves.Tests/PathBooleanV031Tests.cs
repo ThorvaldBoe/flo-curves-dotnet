@@ -49,6 +49,26 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void RectangleSubtractionCutsAnExactTopRightCornerContour()
+    {
+        var subject = Rectangle(1d, 1d, 5d, 5d);
+        var cutter = Rectangle(4d, 4d, 6d, 6d);
+
+        var result = Assert.Single(PathBooleanOperations.PathSubtract<Coord2>([subject], [cutter], 0.01d));
+
+        Assert.InRange(result.StartPoint.DistanceTo(new Coord2(1d, 1d)), 0d, 0.1d);
+        var endpoints = result.Segments.Select(segment => segment.EndPoint).ToArray();
+        var expected = new[]
+        {
+            new Coord2(5d, 1d), new Coord2(5d, 4d), new Coord2(4d, 4d),
+            new Coord2(4d, 5d), new Coord2(1d, 5d), new Coord2(1d, 1d)
+        };
+        Assert.Equal(expected.Length, endpoints.Length);
+        for (var index = 0; index < expected.Length; index++)
+            Assert.InRange(endpoints[index].DistanceTo(expected[index]), 0d, 0.1d);
+    }
+
+    [Fact]
     public void PathAddChainCombinesThreeOverlappingPathSets()
     {
         IEnumerable<IBezierPath<Coord2>>[] pathSets =
