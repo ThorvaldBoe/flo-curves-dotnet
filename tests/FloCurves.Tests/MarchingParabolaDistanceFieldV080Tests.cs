@@ -70,6 +70,29 @@ public class MarchingParabolaDistanceFieldV080Tests
         Assert.Equal(double.PositiveInfinity, field.DistanceAtPoint(new ContourPosition(-1, 0)));
     }
 
+    [Fact]
+    public void PathConstructorsUseAutomaticBoundsAndFourPixelBorder()
+    {
+        var center = new FloCurves.Coord2(128d, 128d);
+        var path = new FloCurves.V0_8_0.Arc.Circle<FloCurves.Coord2>(center, 80d).ToPath();
+        var paths = new FloCurves.V0_8_0.Bezier.Path.IBezierPath<FloCurves.Coord2>[] { path };
+
+        var (automatic, origin) = MarchingParabolaDistanceField.FromPath(paths);
+        var region = MarchingParabolaDistanceField.FromPathRegion(origin.X, origin.Y, automatic.Size.Width, automatic.Size.Height, paths);
+        var sourceRegion = MarchingParabolaDistanceField.FromPathRegion(0d, 0d, 256, 256, paths);
+
+        Assert.InRange(Math.Abs(origin.X - 44d), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(origin.Y - 44d), 0d, 1e-10d);
+        Assert.InRange(automatic.Size.Width, 168, 169);
+        Assert.InRange(automatic.Size.Height, 168, 169);
+        Assert.True(automatic.DistanceAtPoint(new ContourPosition(84, 84)) < 0d);
+        Assert.True(sourceRegion.DistanceAtPoint(new ContourPosition(128, 128)) < -79d);
+        Assert.True(automatic.DistanceAtPoint(new ContourPosition(0, 0)) > 0d);
+        Assert.True(sourceRegion.DistanceAtPoint(new ContourPosition(0, 0)) > 90d);
+        foreach (var position in new[] { new ContourPosition(84, 84), new ContourPosition(0, 0), new ContourPosition(84, 4), new ContourPosition(20, 40) })
+            Assert.Equal(automatic.DistanceAtPoint(position), region.DistanceAtPoint(position));
+    }
+
     private static IReadOnlyList<Interval1D> CircleColumn(double position, double centerX, double centerY, double radius)
     {
         var offset = position - centerX;

@@ -46,3 +46,7 @@ Curve-line/ray intersections, the search module, nearest-point behavior, curve c
 ## Upstream test-run status
 
 At the exact 0.3.1 commit, a clean temporary source archive ran 330 Rust tests successfully under `wasm32-wasip1`/Node. The static attribute count is 331; the extra attribute is in `tests/bezier/path/arithmetic_intersect.rs`, which is not declared in the integration-test module tree and is not discovered by Cargo. The exact 0.8.0 source commit could not complete Cargo compilation because proc-macro build scripts need the host MSVC linker (`link.exe`), which is unavailable here. No upstream worktree files were changed; the Rust run used source archives in a temporary workspace.
+
+## 0.8.0 rasterization constructor caveat
+
+At the flo_curves crate-release commit `59e235e20cf1d2de919d257a9eead53f49671128`, `MarchingParabolaDistanceField::from_path_region` adds `y_origin` to column x samples and `x_origin` to row y samples. Its automatic `from_path` constructor derives an origin but passes the original, unshifted paths into the region builder. The C# port preserves these source behaviors for the 0.8.0 surface. Equal-origin circular fixtures pass; asymmetric and unequal-origin behavior still needs direct Rust differential verification before deciding whether a compatibility correction is warranted.

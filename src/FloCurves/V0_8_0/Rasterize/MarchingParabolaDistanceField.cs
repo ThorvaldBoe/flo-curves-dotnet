@@ -1,3 +1,7 @@
+using FloCurves.V0_8_0.Bezier;
+using FloCurves.Geometry;
+using FloCurves;
+using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
 
 namespace FloCurves.V0_8_0.Rasterize;
@@ -93,6 +97,48 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         }
 
         return new MarchingParabolaDistanceField(width, height, signedSquaredDistances);
+    }
+
+    /// <summary>Builds a distance field for a path set sampled inside a caller-selected world-coordinate region.</summary>
+    public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin, int width, int height, IEnumerable<IBezierPath<TPoint>> paths)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var contour = PathContour<TPoint>.FromPath(paths, new ContourSize(width, height));
+        return FromIntercepts(width, height,
+            x => contour.InterceptsOnColumn(x + yOrigin).Select(span => new Interval1D(span.Start - yOrigin, span.End - yOrigin)),
+            y => contour.InterceptsOnLine(y + xOrigin).Select(span => new Interval1D(span.Start - xOrigin, span.End - xOrigin)));
+    }
+
+    /// <summary>Calculates a path bounding region with a four-pixel border and returns its world-coordinate origin.</summary>
+    public static (MarchingParabolaDistanceField Field, Coord2 Origin) FromPath<TPoint>(IEnumerable<IBezierPath<TPoint>> paths)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var pathArray = paths.ToArray();
+        var curves = pathArray.SelectMany(path =>
+        {
+            var start = path.StartPoint;
+            var pathCurves = new List<Curve<TPoint>>(path.Segments.Count);
+            foreach (var segment in path.Segments)
+            {
+                pathCurves.Add(Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint));
+                start = segment.EndPoint;
+            }
+            return pathCurves;
+        }).ToArray();
+        if (curves.Length == 0) throw new ArgumentException("At least one non-empty path is required.", nameof(paths));
+        var minX = double.PositiveInfinity; var minY = double.PositiveInfinity;
+        var maxX = double.NegativeInfinity; var maxY = double.NegativeInfinity;
+        foreach (var curve in curves)
+        {
+            var bounds = curve.BoundingBox();
+            minX = Math.Min(minX, bounds.Min.X); minY = Math.Min(minY, bounds.Min.Y);
+            maxX = Math.Max(maxX, bounds.Max.X); maxY = Math.Max(maxY, bounds.Max.Y);
+        }
+        var originX = minX - 4d; var originY = minY - 4d;
+        var width = checked((int)Math.Ceiling(maxX - originX) + 4);
+        var height = checked((int)Math.Ceiling(maxY - originY) + 4);
+        var field = FromPathRegion(originX, originY, width, height, pathArray);
+        return (field, new Coord2(originX, originY));
     }
 
     /// <summary>Returns the signed distance at a sample, clamping coordinates past the final row or column as upstream does.</summary>
