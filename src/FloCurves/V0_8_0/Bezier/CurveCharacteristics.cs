@@ -108,8 +108,8 @@ internal static class CurveCharacteristics
             case Category.DoubleInflectionPoint:
                 return FindInflections(x, y);
             case Category.Loop:
-                if (FindSelfIntersectionParameters(p0, p1, p2, p3, accuracy) is { } loop)
-                    return new(CurveFeatureKind.Loop, loop.First, loop.Second);
+                if (FindSelfIntersectionPoint(Curve<TPoint>.FromPoints(p0, (p1, p2), p3), accuracy) is { } loop)
+                    return new(CurveFeatureKind.Loop, loop.FirstT, loop.SecondT);
                 return new(CurveFeatureKind.Arch);
             default:
                 return new(CurveFeatureKind.Arch);
@@ -183,38 +183,40 @@ internal static class CurveCharacteristics
         return delta.Dot(delta) <= distance * distance;
     }
 
-    private static (double First, double Second)? FindSelfIntersectionParameters<TPoint>(TPoint p0, TPoint p1, TPoint p2, TPoint p3, double accuracy)
+    public static (double FirstT, double SecondT)? FindSelfIntersectionPoint<TPoint>(Curve<TPoint> curve, double accuracy)
         where TPoint : ICoordinate2D<TPoint>
     {
-        var ax = -p0.X + 3d * p1.X - 3d * p2.X + p3.X;
-        var ay = -p0.Y + 3d * p1.Y - 3d * p2.Y + p3.Y;
-        var bx = 3d * p0.X - 6d * p1.X + 3d * p2.X;
-        var by = 3d * p0.Y - 6d * p1.Y + 3d * p2.Y;
-        var cx = -3d * p0.X + 3d * p1.X;
-        var cy = -3d * p0.Y + 3d * p1.Y;
-        var determinant = ax * by - ay * bx;
-        if (Math.Abs(determinant) <= 1e-14d) return null;
-        var q = (-cx * by + bx * cy) / determinant;
-        var sum = (-ax * cy + ay * cx) / determinant;
-        var discriminant = 4d * q - 3d * sum * sum;
-        if (discriminant < 0d) return null;
-        var root = Math.Sqrt(discriminant);
-        var first = (sum - root) / 2d;
-        var second = (sum + root) / 2d;
-        if (first < 0d || second > 1d || second - first <= 1e-12d) return null;
-
-        var firstPoint = Evaluate(p0, p1, p2, p3, first);
-        var secondPoint = Evaluate(p0, p1, p2, p3, second);
-        return firstPoint.DistanceTo(secondPoint) <= Math.Max(0d, accuracy) ? (first, second) : null;
+        if (Characterize(curve) != CurveCategory.Loop) return null;
+        return FindIntersectionPointInLoop(new CurveSection<TPoint>(curve, 0d, 1d), accuracy);
     }
 
-    private static TPoint Evaluate<TPoint>(TPoint p0, TPoint p1, TPoint p2, TPoint p3, double t)
-        where TPoint : ICoordinate<TPoint>
+    private static (double FirstT, double SecondT)? FindIntersectionPointInLoop<TPoint>(CurveSection<TPoint> section, double accuracy)
+        where TPoint : ICoordinate2D<TPoint>
     {
-        var oneMinusT = 1d - t;
-        return p0 * (oneMinusT * oneMinusT * oneMinusT)
-            + p1 * (3d * oneMinusT * oneMinusT * t)
-            + p2 * (3d * oneMinusT * t * t)
-            + p3 * (t * t * t);
+        var left = section.Subsection(0d, 0.5d);
+        var right = section.Subsection(0.5d, 1d);
+        var leftKind = Characterize(left.ToCurve());
+        var rightKind = Characterize(right.ToCurve());
+
+        if (leftKind == CurveCategory.Loop && rightKind == CurveCategory.Loop)
+            throw new NotSupportedException("The pinned Rust implementation does not support splitting a loop at its intersection point.");
+        if (leftKind == CurveCategory.Loop) return FindIntersectionPointInLoop(left, accuracy);
+        if (rightKind == CurveCategory.Loop) return FindIntersectionPointInLoop(right, accuracy);
+
+        var intersections = BezierAlgorithms.CurveIntersectsCurveClip(left.ToCurve(), right.ToCurve(), accuracy);
+        if (intersections.Count == 0 && left.StartPoint.DistanceTo(right.EndPoint) <= Math.Abs(accuracy))
+            return (left.TForT(0d), right.TForT(1d));
+
+        if (intersections.Count == 1)
+        {
+            var intersection = intersections[0];
+            return (left.TForT(intersection.FirstT), right.TForT(intersection.SecondT));
+        }
+
+        foreach (var intersection in intersections)
+            if (intersection.FirstT < 1d && intersection.SecondT > 0d)
+                return (left.TForT(intersection.FirstT), right.TForT(intersection.SecondT));
+
+        return null;
     }
 }
