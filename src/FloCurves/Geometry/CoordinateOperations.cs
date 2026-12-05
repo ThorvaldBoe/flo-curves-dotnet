@@ -1,0 +1,76 @@
+using FloCurves.Geometry;
+
+namespace FloCurves;
+
+public static class CoordinateOperations
+{
+    public static double Dot<TCoordinate>(this TCoordinate point, TCoordinate other)
+        where TCoordinate : ICoordinate<TCoordinate>
+    {
+        var result = 0d;
+        for (var index = 0; index < TCoordinate.ComponentCount; index++)
+            result += point.GetComponent(index) * other.GetComponent(index);
+        return result;
+    }
+
+    public static double Magnitude<TCoordinate>(this TCoordinate point)
+        where TCoordinate : ICoordinate<TCoordinate> => Math.Sqrt(point.Dot(point));
+
+    public static double DistanceTo<TCoordinate>(this TCoordinate point, TCoordinate other)
+        where TCoordinate : ICoordinate<TCoordinate> => (point - other).Magnitude();
+
+    public static TCoordinate ToUnitVector<TCoordinate>(this TCoordinate point)
+        where TCoordinate : ICoordinate<TCoordinate>
+    {
+        var magnitude = point.Magnitude();
+        return magnitude == 0d ? TCoordinate.Origin : point * (1d / magnitude);
+    }
+
+    public static bool IsNaN<TCoordinate>(this TCoordinate point)
+        where TCoordinate : ICoordinate<TCoordinate>
+    {
+        for (var index = 0; index < TCoordinate.ComponentCount; index++)
+            if (double.IsNaN(point.GetComponent(index))) return true;
+        return false;
+    }
+
+    public static TCoordinate Round<TCoordinate>(this TCoordinate point, double accuracy)
+        where TCoordinate : ICoordinate<TCoordinate>
+    {
+        Span<double> components = TCoordinate.ComponentCount <= 16
+            ? stackalloc double[TCoordinate.ComponentCount]
+            : new double[TCoordinate.ComponentCount];
+        for (var index = 0; index < components.Length; index++)
+            components[index] = Math.Round(point.GetComponent(index) / accuracy, MidpointRounding.AwayFromZero) * accuracy;
+        return TCoordinate.FromComponents(components);
+    }
+
+    public static bool IsNearTo<TCoordinate>(this TCoordinate point, TCoordinate other, double maxDistance)
+        where TCoordinate : ICoordinate<TCoordinate>
+    {
+        var offset = point - other;
+        return offset.Dot(offset) <= maxDistance * maxDistance;
+    }
+
+    public static IReadOnlyList<TCoordinate> Smooth<TCoordinate>(IReadOnlyList<TCoordinate> points, IReadOnlyList<double> weights)
+        where TCoordinate : ICoordinate<TCoordinate>
+    {
+        var smoothed = new TCoordinate[points.Count];
+        var weightOffset = weights.Count / 2;
+        for (var index = 0; index < points.Count; index++)
+        {
+            var result = TCoordinate.Origin;
+            var initialPosition = index - weightOffset;
+            for (var weightPosition = 0; weightPosition < weights.Count; weightPosition++)
+            {
+                var sourcePosition = initialPosition + weightPosition;
+                var source = sourcePosition < 0 ? points[0]
+                    : sourcePosition >= points.Count ? points[^1]
+                    : points[sourcePosition];
+                result += source * weights[weightPosition];
+            }
+            smoothed[index] = result;
+        }
+        return smoothed;
+    }
+}

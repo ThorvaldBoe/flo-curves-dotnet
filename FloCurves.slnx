@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FloCurves/FloCurves.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FloCurves.Tests/FloCurves.Tests.csproj" />
+  </Folder>
+</Solution>

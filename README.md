@@ -1,5 +1,7 @@
 # flo-curves-dotnet
 
-Independent C# porting project for [the upstream Rust repository](https://github.com/Logicalshift/flo_curves).
+Independent C# porting project for [Logicalshift/flo_curves](https://github.com/Logicalshift/flo_curves).
 
-This repository currently contains planning documentation and its initial license/notice files; no C# implementation has been added. License profile: Apache-2.0. See [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [PORTING_PLAN.md](PORTING_PLAN.md).
+The target preserves two Rust behavior baselines: 0.3.1 and the 0.8.0 crate release source commit. The current implementation is an initial coordinate and cubic Bézier slice, including baseline-specific length estimation; it is not yet API- or behavior-complete. See [PORTING_PLAN.md](PORTING_PLAN.md) for pinned commits, known version differences, licensing evidence, QA scope, and milestones.
+
+License profile: Apache-2.0. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

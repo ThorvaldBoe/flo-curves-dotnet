@@ -1,54 +1,61 @@
 # flo_curves C# Porting Plan
 
-Upstream: [Logicalshift/flo_curves](https://github.com/Logicalshift/flo_curves)  
-Required baselines:
-- 0.3.1 tag, commit fccd933942532562557be2a61a706ebc0a1f1888.
-- 0.8.0 crate release source commit 59e235e20cf1d2de919d257a9eead53f49671128. No 0.8.0 Git tag exists remotely.
+This repository is an independent C# porting effort for [Logicalshift/flo_curves](https://github.com/Logicalshift/flo_curves). It is not a fork and contains no copied Rust implementation.
 
-## Responsibilities and modules
-A geometry library focused on Bézier curves and paths: coordinates and geometry traits, Bézier evaluation and fitting, line and arc utilities, curve intersections, path construction and path arithmetic, and debug helpers. Both baselines expose bezier, line, arc, and geo areas; 0.8.0 adds substantial APIs and dependencies and is a distinct behavioral baseline.
+## Pinned Rust baselines
 
-## Initial source scope
-Original supplied snapshots (counting method unspecified): 0.3.1 — 4,018 production LOC, 6,182 test LOC, 331 tests; 0.8.0 — 9,068 production LOC, 1,823 test LOC, 77 tests. The 77 count matches only test attributes embedded under `src/` in 0.8.0.
+| Baseline | Reference | Exact source commit | Notes |
+|---|---|---|---|
+| 0.3.1 | [`0.3.1`](https://github.com/Logicalshift/flo_curves/tree/0.3.1) | `fccd933942532562557be2a61a706ebc0a1f1888` | Git release tag exists. |
+| 0.8.0 | [crate release source](https://crates.io/crates/flo_curves/0.8.0) | `59e235e20cf1d2de919d257a9eead53f49671128` | No `0.8.0` Git tag exists; this pinned commit's manifest identifies version 0.8.0. Do not substitute the later 0.8.1 tag. |
 
-Rechecked Rust source inventory at each pinned commit using raw physical line counts:
+## Responsibilities and major modules
 
-| Baseline | `src/` Rust files / physical lines | `tests/` Rust files / physical lines | Static test attributes (`src/` + `tests/`) |
+flo_curves provides 2D geometry and cubic Bézier tools: coordinate traits and operations (`geo`), curve evaluation/subdivision/search/intersection/fitting, lines, arcs, path construction and arithmetic, plus debug helpers. The 0.8.0 baseline has a substantially expanded API, including 1D/3D coordinates, curve length and walking, nearest-point, rasterization/vectorization, and additional path operations. These responsibilities and module inventories must be rechecked against the pinned clones as porting proceeds.
+
+## Initial source-code snapshot and QA scope
+
+The supplied scope figures are an initial source-code snapshot and must be rechecked against the cloned baseline tags/commits:
+
+| Baseline | Production LOC | Test LOC | Reported tests |
 |---|---:|---:|---:|
-| 0.3.1 | 63 / 8,939 | 40 / 6,528 | 331 (58 + 273) |
-| 0.8.0 | 106 / 17,893 | 67 / 14,629 | 690 (77 + 613) |
+| 0.3.1 | 4,018 | 6,182 | 331 |
+| 0.8.0 | 9,068 | 1,823 | 77 |
 
-Physical lines include blank lines, comments, documentation, and inline unit tests; they are a transparent file-line inventory, not normalized production/test SLOC. Test attributes were counted statically; the Rust suites were not run. Preserve the 0.8.0 integration-test scope when building C# behavioral QA.
+A static inventory at the pinned commits counted test attributes in both source and integration-test files. For 0.3.1 it found 58 inline and 273 integration tests (331 total). For 0.8.0 it found 77 inline and 613 integration tests (690 total); therefore the supplied count of 77 describes only inline tests, not the full Rust QA suite. Raw physical line counts are 8,939 across 63 `src/` files and 6,528 across 40 `tests/` files for 0.3.1; and 17,893 across 106 `src/` files and 14,629 across 67 `tests/` files for 0.8.0. Physical lines are not normalized production/test LOC. The Rust suites have not yet been run.
 
-Use each release's own Rust tests as behavioral QA. Keep baseline-specific fixtures and test groups; compare curve evaluation, subdivision, nearest points, intersections, path operations, and degenerate cases with explicit tolerances. Differences between suites are evidence to investigate, not permission to collapse versions. Passing Rust tests alone does not establish C# parity.
+Use each pinned Rust test suite as a behavioral reference. Translate assertions and fixtures into version-labelled C# tests, preserve numerical tolerances and degenerate cases, and compare outputs for algorithms with source-informed fixtures. Current C# tests exercise shared coordinate operations, cubic evaluation/subdivision/reversal for both baselines, and each baseline-specific length estimator; 11 C# tests pass. This is an initial slice, not parity completion.
 
 ## Dependencies and duplicated versions
-Version 0.3.1 depends on roots 0.0.6 and older itertools/smallvec ranges. Version 0.8.0 depends on roots 0.0.8, changes dependency ranges, and adds ouroboros. VTracer uses 0.8.0 directly while VisionCortex brings in 0.3.1. Preserve both API/behavior baselines; decide later whether the target uses separate namespaces, packages, or versioned branches after an API comparison.
 
-## Licensing and attribution
-The target applies Apache-2.0, matching both pinned manifests. flo_curves 0.3.1 has no bundled license text in its source tree or published package file listing; its manifest declares Apache-2.0, and the target LICENSE includes the standard text. THIRD_PARTY_NOTICES.md preserves the two flo_curves and roots baselines separately.
+The 0.3.1 manifest depends on `roots` 0.0.6 and older `itertools`/`smallvec` ranges. The 0.8.0 manifest depends on `roots` 0.0.8, newer ranges, and `ouroboros`. VTracer directly consumes flo_curves 0.8.0, while VisionCortex 0.9.3 brings in 0.3.1; those versions in turn require roots 0.0.8 and 0.0.6. Keep both flo_curves API and behavior baselines distinct. The C# code currently uses `FloCurves.V0_3_1` and `FloCurves.V0_8_0` namespaces for curve types and algorithm wrappers. Do not collapse shared-looking methods without comparing signatures, edge cases, and behavior.
+
+Known difference preserved in the initial C# slice: 0.3.1 curve length estimation samples fixed parameter intervals up to (but not including) `max_t`; 0.8.0 uses adaptive full-curve length estimation with an error tolerance. Other API differences still need inventory and tests.
+
+## Licensing and attribution findings
+
+Both pinned Cargo manifests declare Apache-2.0. The 0.8.0 source tree contains Apache license text; the 0.3.1 tree has no bundled license text, so its declared license metadata is recorded as source evidence rather than a separate legal interpretation. This target currently uses the Apache-2.0 license profile and carries `LICENSE` and `THIRD_PARTY_NOTICES.md`. Recheck copyright headers, notices, and any newly ported material against the actual source files as modules are added; escalate ambiguous provenance or terms for review rather than treating this plan as a legal conclusion.
 
 ## Proposed C# structure
-## Proposed C# structure
-- src/FloCurves/: numeric/geometry abstractions, curves, paths, lines, and arcs.
-- tests/FloCurves.Tests/: shared harness with baseline-specific fixtures and suites.
-- docs/baselines/: API difference inventory and parity notes for 0.3.1 and 0.8.0.
-- FloCurves.sln: library and test projects.
+
+- `src/FloCurves/Geometry/`: coordinate abstractions and geometry primitives shared only where source behavior supports sharing.
+- `src/FloCurves/V0_3_1/` and `V0_8_0/`: versioned APIs and behavior.
+- `src/FloCurves/Internal/`: implementation helpers that are not exposed as public compatibility API.
+- `tests/FloCurves.Tests/`: xUnit tests organized by baseline and module.
+- `FloCurves.slnx`: library and test projects.
 
 ## Milestones
-1. Compare APIs, tests, and modules for both commits; record differences.
-2. Choose a versioning shape that preserves both baselines without silent merging.
-3. Port shared primitives and 0.3.1 behavior with its test suite.
-4. Port 0.8.0 additions and changes as traceable work.
-5. Run baseline-specific parity suites and review numerical edge cases.
+
+1. **Repository and baseline audit:** pin release commits, inventory modules, dependencies, API differences, tests, and license evidence. Baselines are pinned; API inventory and differences remain in progress.
+2. **Foundational geometry:** coordinate primitives and operations, cubic basis evaluation, curve creation, reverse, subdivision, and the two baseline-specific length estimators. The initial slice is implemented and its 11 C# tests pass; broaden it with more baseline fixtures and version-specific differences.
+3. **Core curve algorithms:** translate derivatives, tangents/normals, bounds, length, walk, solve/search, intersections, nearest-point, offsets, and deformation, keeping version-specific semantics.
+4. **Path and geometry surface:** lines/arcs, paths, boolean/path arithmetic, rasterization/vectorization, and remaining modules in their baseline-specific order.
+5. **Parity review:** recheck the supplied source counts, run every feasible upstream suite at the pinned commits, complete translated behavioral tests, inspect numerical edge cases, and publish a module-by-module coverage report.
 
 ## First-phase non-goals
-No C# implementation yet; no unreviewed API unification; no version collapsing; no benchmark-driven optimization; no additional license changes without source and attribution review; no upstream changes.
-## QA approach
 
-Use the matching Rust release tests as behavioral reference while porting. Translate test intent and fixtures into C# tests, preserve edge cases, and compare numeric or geometric outputs with explicit, source-informed tolerances. Keep C# tests separate from the Rust suite; passing Rust tests alone does not establish C# parity.
-
-
-## License and notice files applied
-
-Applied profile: Apache-2.0. The repository now contains LICENSE and THIRD_PARTY_NOTICES.md. The notice file records the pinned source evidence and third-party material that must be carried forward. No C# implementation has been added.
+- Do not port VTracer or VisionCortex integration into this repository yet.
+- Do not merge 0.3.1 and 0.8.0 into one behavior surface or discard either version.
+- Do not optimize before correctness and behavioral coverage are established.
+- Do not add implementation back to either upstream repository.
+- Do not expand or change licensing without reviewing the affected source provenance and notices.
