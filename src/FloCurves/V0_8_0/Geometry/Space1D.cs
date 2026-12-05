@@ -20,19 +20,29 @@ public sealed class Space1D<TData>
     {
         var inputs = data.ToArray();
         if (inputs.Length == 0) return Empty();
-        var boundaries = inputs.Where(item => !item.Range.IsEmpty)
-            .SelectMany(item => new[] { item.Range.Start, item.Range.End })
-            .Distinct().OrderBy(value => value).ToArray();
+        var events = new SortedDictionary<double, (List<int> Starts, List<int> Ends)>();
+        for (var handle = 0; handle < inputs.Length; handle++)
+        {
+            var range = inputs[handle].Range;
+            if (range.IsEmpty) continue;
+            if (!events.TryGetValue(range.Start, out var startEvent)) startEvent = (new(), new());
+            startEvent.Starts.Add(handle);
+            events[range.Start] = startEvent;
+            if (!events.TryGetValue(range.End, out var endEvent)) endEvent = (new(), new());
+            endEvent.Ends.Add(handle);
+            events[range.End] = endEvent;
+        }
+        var boundaries = events.ToArray();
         var regions = new List<Region>();
+        var active = new SortedSet<int>();
         for (var index = 0; index < boundaries.Length - 1; index++)
         {
-            var start = boundaries[index];
-            var end = boundaries[index + 1];
+            var (start, currentEvent) = boundaries[index];
+            var end = boundaries[index + 1].Key;
+            foreach (var handle in currentEvent.Ends) active.Remove(handle);
+            foreach (var handle in currentEvent.Starts) active.Add(handle);
             if (!(start < end)) continue;
-            var handles = inputs.Select((item, handle) => (item, handle))
-                .Where(entry => entry.item.Range.Start <= start && entry.item.Range.End >= end
-                    && !entry.item.Range.IsEmpty)
-                .Select(entry => entry.handle).ToArray();
+            var handles = active.ToArray();
             if (handles.Length == 0) continue;
 
             var range = new Interval1D(start, end);
