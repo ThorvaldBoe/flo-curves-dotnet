@@ -267,6 +267,31 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void OverlappingCircleSubtractionKeepsPinnedSourceArcCounts()
+    {
+        IBezierPath<Coord2>[] subject = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] cutter = [Circle(7d, 5d, 4d)];
+
+        var path = Assert.Single(PathBooleanOperations.PathSubtract<Coord2>(subject, cutter, 0.01d));
+        var onSubjectOnly = 0;
+        var onCutterOnly = 0;
+        var onBoth = 0;
+        foreach (var point in path.Segments.Select(segment => segment.EndPoint))
+        {
+            var subjectError = Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d);
+            var cutterError = Math.Abs(point.DistanceTo(new Coord2(7d, 5d)) - 4d);
+            Assert.True(subjectError < 0.02d || cutterError < 0.02d);
+            if (subjectError < 0.02d && cutterError < 0.02d) onBoth++;
+            else if (subjectError < 0.02d) onSubjectOnly++;
+            else if (cutterError < 0.02d) onCutterOnly++;
+        }
+
+        Assert.Equal(2, onSubjectOnly);
+        Assert.Equal(2, onCutterOnly);
+        Assert.Equal(2, onBoth);
+    }
+
+    [Fact]
     public void OverlappedPointCleanupPreservesEvenOddNestedLoops()
     {
         IBezierPath<Coord2>[] rings = [Circle(2d, 2d, 2d), Circle(2d, 2d, 1.5d)];
