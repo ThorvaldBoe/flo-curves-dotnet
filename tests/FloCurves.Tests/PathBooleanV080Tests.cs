@@ -327,4 +327,31 @@ public class PathBooleanV080Tests
         Assert.Empty(result.ExteriorPath);
         Assert.Equal(4, result.InteriorPath[0].Segments.Count);
     }
+
+    [Fact]
+    public void CuttingWithADisjointRectangleKeepsTheSubjectAsExterior()
+    {
+        IBezierPath<Coord2>[] subject = [Rectangle(5d, 5d, 10d, 10d)];
+        IBezierPath<Coord2>[] cutter = [Rectangle(15d, 15d, 20d, 20d)];
+
+        var result = PathBooleanOperations.PathCut<Coord2>(subject, cutter, 0.01d);
+
+        Assert.Empty(result.InteriorPath);
+        Assert.Single(result.ExteriorPath);
+        Assert.Equal(4, result.ExteriorPath[0].Segments.Count);
+    }
+
+    [Fact]
+    public void CenteredCutProducesAnInteriorLoopAndTwoExteriorLoops()
+    {
+        IBezierPath<Coord2>[] subject = [Rectangle(5d, 5d, 10d, 10d)];
+        IBezierPath<Coord2>[] cutter = [Rectangle(6d, 6d, 9d, 9d)];
+
+        var result = PathBooleanOperations.PathCut<Coord2>(subject, cutter, 0.01d);
+
+        Assert.Single(result.InteriorPath);
+        Assert.Equal(2, result.ExteriorPath.Count);
+        Assert.Equal(4, result.InteriorPath[0].Segments.Count);
+        Assert.All(result.ExteriorPath, path => Assert.Equal(4, path.Segments.Count));
+    }
 }
