@@ -98,6 +98,22 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void RecursiveCombinationEvaluatesSequentialIntersection()
+    {
+        var first = new PathCombinePaths<Coord2>([Rectangle(0d, 0d, 10d, 10d)]);
+        var second = new PathCombinePaths<Coord2>([Rectangle(2d, 2d, 8d, 8d)]);
+        var third = new PathCombinePaths<Coord2>([Rectangle(4d, 4d, 6d, 6d)]);
+        var expression = new PathCombineIntersect<Coord2>([first, second, third]);
+
+        var result = PathCombination.CombinePaths(expression, 0.01d);
+
+        var intersection = Assert.Single(result);
+        Assert.Equal(4, intersection.Segments.Count);
+        Assert.Contains(intersection.Segments, segment => segment.EndPoint.DistanceTo(new Coord2(4d, 4d)) < 0.01d);
+        Assert.Contains(intersection.Segments, segment => segment.EndPoint.DistanceTo(new Coord2(6d, 6d)) < 0.01d);
+    }
+
+    [Fact]
     public void OverlappingCircleUnionKeepsOnlyTheSourceCircleArcs()
     {
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
