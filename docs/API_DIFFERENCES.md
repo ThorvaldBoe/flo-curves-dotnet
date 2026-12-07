@@ -225,3 +225,7 @@ Both pinned Rust GraphPath implementations (0.3.1 and 0.8.0) require labels to i
 ## Coordinate value-type bound
 
 Both pinned Rust baselines define Coordinate with Copy as a supertrait bound. The C# ICoordinate, ICoordinate2D, and ICoordinate3D contracts now require struct self types, and that value-type requirement is propagated through generic APIs in both namespaces. This prevents reference-type coordinate implementations, which the Rust trait cannot represent. The mapping is still approximate because a C# struct can contain references or mutable state. Reflection coverage guards the public interface constraints.
+
+## 0.3.1 circle and arc value semantics
+
+At the exact 0.3.1 tag, Circle and CircularArc derive Clone and Copy. Their C# counterparts are now value types; Circle remains mutable, and CircularArc is readonly. A regression verifies both runtime value kinds and that assigning a Circle copies its radius. The published 0.8.0 arc source still needs an independent check before applying this correction there.

@@ -159,4 +159,18 @@ public class VersionedApiBoundaryTests
                 $"{type.FullName} must require a value-type coordinate to match Rust Copy.");
         }
     }
+
+    [Fact]
+    public void V031CircleAndArcRetainRustCopyValueSemantics()
+    {
+        Assert.True(typeof(FloCurves.V0_3_1.Arc.Circle<Coord2>).IsValueType);
+        Assert.True(typeof(FloCurves.V0_3_1.Arc.CircularArc<Coord2>).IsValueType);
+
+        var original = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(2d, 3d), 4d);
+        var copy = original;
+        copy.Radius = 8d;
+
+        Assert.Equal(4d, original.Radius);
+        Assert.Equal(8d, copy.Radius);
+    }
 }
