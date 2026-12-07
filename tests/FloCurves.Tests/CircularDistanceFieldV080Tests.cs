@@ -33,7 +33,7 @@ public class CircularDistanceFieldV080Tests
         Assert.Equal(new ContourSize(23, 23), circle.Size);
         Assert.Equal(-10d, circle.DistanceAtPoint(new ContourPosition(11, 11)));
         Assert.Equal(0d, circle.DistanceAtPoint(new ContourPosition(21, 11)));
-        Assert.Same(circle, circle.AsContour);
+        Assert.Equal(circle, circle.AsContour);
     }
 
     [Fact]

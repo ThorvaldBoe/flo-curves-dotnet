@@ -9,7 +9,11 @@ using FloCurves.V0_8_0.Rasterize;
 namespace FloCurves.V0_8_0.Vectorize;
 
 /// <summary>A signed distance field for a circle, sampled on a square grid.</summary>
-public sealed class CircularDistanceField : IColumnSampledContour, ISampledSignedDistanceField<CircularDistanceField>, IEquatable<CircularDistanceField>
+public readonly struct CircularDistanceField : IColumnSampledContour,
+    ISampledSignedDistanceField<CircularDistanceField>,
+    ISampledSignedDistanceField<ISampledContour>,
+    ISampledSignedDistanceField<IColumnSampledContour>,
+    IEquatable<CircularDistanceField>
 {
     private readonly double radius;
     private readonly double centerX;
@@ -21,13 +25,14 @@ public sealed class CircularDistanceField : IColumnSampledContour, ISampledSigne
     public ContourSize Size { get; }
     public ContourSize FieldSize => Size;
     public CircularDistanceField AsContour => this;
+    ISampledContour ISampledSignedDistanceField<ISampledContour>.AsContour => this;
+    IColumnSampledContour ISampledSignedDistanceField<IColumnSampledContour>.AsContour => this;
     public double Radius => radius;
     public double CenterX => centerX;
     public double CenterY => centerY;
 
-    public bool Equals(CircularDistanceField? other)
-        => other is not null
-            && radius == other.radius
+    public bool Equals(CircularDistanceField other)
+        => radius == other.radius
             && centerX == other.centerX
             && centerY == other.centerY
             && Size.Width == other.Size.Width;
@@ -36,10 +41,10 @@ public sealed class CircularDistanceField : IColumnSampledContour, ISampledSigne
 
     public override int GetHashCode() => HashCode.Combine(radius, centerX, centerY, Size.Width);
 
-    public static bool operator ==(CircularDistanceField? left, CircularDistanceField? right)
-        => left is null ? right is null : left.Equals(right);
+    public static bool operator ==(CircularDistanceField left, CircularDistanceField right)
+        => left.Equals(right);
 
-    public static bool operator !=(CircularDistanceField? left, CircularDistanceField? right)
+    public static bool operator !=(CircularDistanceField left, CircularDistanceField right)
         => !(left == right);
 
     /// <summary>Creates a circular field, clamping negative radii to zero.</summary>

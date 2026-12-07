@@ -199,4 +199,13 @@ public class VersionedApiBoundaryTests
         copy080.StartPoint = new Coord2(10d, 20d);
         Assert.Equal(new Coord2(0d, 0d), original080.StartPoint);
     }
+
+    [Fact]
+    public void CircularDistanceFieldRetainsRustCopyValueKindIn080Baseline()
+    {
+        var fieldType = typeof(FloCurves.V0_8_0.Vectorize.CircularDistanceField);
+        Assert.True(fieldType.IsValueType);
+        Assert.Contains(fieldType.GetCustomAttributesData(), attribute =>
+            attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+    }
 }
