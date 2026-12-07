@@ -36,9 +36,10 @@ public class MarchingParabolaDistanceFieldV080Tests
         {
             var radialDistance = Math.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
             var actual = field.DistanceAtPoint(new ContourPosition(x, y));
-            Assert.InRange(Math.Abs(Math.Abs(actual) - Math.Abs(radialDistance - radius)), 0d, 0.5d);
+            Assert.True(Math.Abs(Math.Abs(actual) - Math.Abs(radialDistance - radius)) < 0.5d,
+                $"Distance error at ({x}, {y}) was {Math.Abs(Math.Abs(actual) - Math.Abs(radialDistance - radius))}");
             if (radialDistance < radius) Assert.True(actual < 0d);
-            if (radialDistance > radius) Assert.True(actual >= 0d);
+            if (radialDistance > radius) Assert.True(actual > 0d);
         }
     }
 
@@ -53,6 +54,24 @@ public class MarchingParabolaDistanceFieldV080Tests
         Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 42)) - 2d), 0d, 0.01d);
         Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 2))), 0d, 0.01d);
         Assert.True(field.DistanceAtPoint(new ContourPosition(20, 20)) < 0d);
+    }
+
+    [Fact]
+    public void MultipleRectanglePathsMatchPinnedDistanceSamples()
+    {
+        var field = MarchingParabolaDistanceField.FromIntercepts(128, 128,
+            x => x >= 8d && x < 60d
+                ? new[] { new Interval1D(2d, 40d), new Interval1D(80d, 90d) }
+                : Array.Empty<Interval1D>(),
+            y => (y >= 2d && y < 40d) || (y >= 80d && y < 90d)
+                ? new[] { new Interval1D(8d, 60d) }
+                : Array.Empty<Interval1D>());
+
+        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 41)) - 1d), 0d, 0.01d);
+        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 42)) - 2d), 0d, 0.01d);
+        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 2))), 0d, 0.01d);
+        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 79)) - 1d), 0d, 0.01d);
+        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 92)) - 2d), 0d, 0.01d);
     }
 
     [Fact]
