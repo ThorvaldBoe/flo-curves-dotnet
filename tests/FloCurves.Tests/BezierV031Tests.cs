@@ -5,6 +5,18 @@ namespace FloCurves.Tests;
 public class BezierV031Tests
 {
     [Fact]
+    public void CurveFactoryCanConvertAnotherCurveTypeThroughTheGenericDefault()
+    {
+        var source = Curve<Coord2>.FromPoints(new(1d, 2d), (new(3d, 4d), new(5d, 6d)), new(7d, 8d));
+
+        var converted = ConvertCurve<FactoryCurve, Curve<Coord2>>(source);
+
+        Assert.Equal(source.StartPoint, converted.StartPoint);
+        Assert.Equal(source.ControlPoints, converted.ControlPoints);
+        Assert.Equal(source.EndPoint, converted.EndPoint);
+    }
+
+    [Fact]
     public void CurveEqualityMatchesPinnedDerivedPartialEq()
     {
         var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(2d, 3d), new Coord2(4d, 5d)), new Coord2(6d, 7d));
@@ -79,5 +91,26 @@ public class BezierV031Tests
         var curve = Curve<Coord2>.FromPoints(points.Item1, (points.Item2, points.Item3), points.Item4);
         Assert.Equal(BezierAlgorithms.CharacterizeCurve(curve), BezierAlgorithms.CharacterizeCubicBezier(points.Item1, points.Item2, points.Item3, points.Item4));
         Assert.Equal(BezierAlgorithms.FeaturesForCurve(curve, 0.01d), BezierAlgorithms.FeaturesForCubicBezier(points.Item1, points.Item2, points.Item3, points.Item4, 0.01d));
+    }
+
+    private static TTarget ConvertCurve<TTarget, TSource>(TSource source)
+        where TTarget : IBezierCurveFactory<TTarget, Coord2>
+        where TSource : IBezierCurve<TSource, Coord2>
+        => TTarget.FromCurve(source);
+
+    private readonly struct FactoryCurve : IBezierCurveFactory<FactoryCurve, Coord2>
+    {
+        private FactoryCurve(Coord2 startPoint, (Coord2 Control1, Coord2 Control2) controlPoints, Coord2 endPoint)
+            => (StartPoint, ControlPoints, EndPoint) = (startPoint, controlPoints, endPoint);
+
+        public Coord2 StartPoint { get; }
+        public (Coord2 Control1, Coord2 Control2) ControlPoints { get; }
+        public Coord2 EndPoint { get; }
+
+        public FactoryCurve Clone() => this;
+
+        public static FactoryCurve FromPoints(Coord2 startPoint,
+            (Coord2 Control1, Coord2 Control2) controlPoints, Coord2 endPoint)
+            => new(startPoint, controlPoints, endPoint);
     }
 }

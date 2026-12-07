@@ -74,6 +74,11 @@ public interface IBezierCurveFactory<TSelf, TPoint> : IBezierCurve<TSelf, TPoint
     where TPoint : struct, ICoordinate<TPoint>
 {
     static abstract TSelf FromPoints(TPoint startPoint, (TPoint Control1, TPoint Control2) controlPoints, TPoint endPoint);
+
+    static virtual TSelf FromCurve<TSource>(TSource curve)
+        where TSource : IBezierCurve<TSource, TPoint>
+        => TSelf.FromPoints(curve.StartPoint, curve.ControlPoints, curve.EndPoint);
+
 static virtual IReadOnlyList<TSelf>? FitFromPoints(IReadOnlyList<TPoint> points, double maxError)
         => CurveFitting.FitCurve<TSelf, TPoint>(points, maxError);
 

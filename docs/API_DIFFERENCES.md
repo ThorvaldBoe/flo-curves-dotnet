@@ -218,7 +218,7 @@ At the pinned 0.8.0 crate-source baseline, `ContourCell` and `ContourEdge` expos
 
 ## C# runtime compatibility notes
 
-The target library avoids generic static-interface conversion helpers that trigger CLR `VerificationException` for valid generic inputs. `IBezierPathFactory` keeps its interface-typed `FromPath` helper; the conversion helpers for `FromCurve` and 0.8.0 `FromConnectedCurves` remain on the concrete `Curve<TPoint>` and `BezierPath<TPoint>` types. Generic per-edge collision split parameters within the source collision tolerance are processed once to avoid degenerate NaN self-loop segments at shared endpoints.
+Generic static-interface conversions require care because some forms have triggered CLR `VerificationException` for valid generic inputs. `IBezierPathFactory` keeps its interface-typed `FromPath` helper; both `IBezierCurveFactory` interfaces expose the source-compatible generic `FromCurve<TSource>` default, concrete `Curve<TPoint>.FromCurve` conveniences remain, and 0.8.0 `FromConnectedCurves` remains on concrete `BezierPath<TPoint>`. Generic per-edge collision split parameters within the source collision tolerance are processed once to avoid degenerate NaN self-loop segments at shared endpoints.
 
 ## 0.8.0 GraphPath nearby-point merge order
 
@@ -240,7 +240,11 @@ Both pinned Rust GraphPath implementations (0.3.1 and 0.8.0) require labels to i
 
 ## Coordinate value-type bound
 
-Both pinned Rust baselines define Coordinate with Copy as a supertrait bound. The C# ICoordinate, ICoordinate2D, and ICoordinate3D contracts now require struct self types, and that value-type requirement is propagated through generic APIs in both namespaces. This prevents reference-type coordinate implementations, which the Rust trait cannot represent. The mapping is still approximate because a C# struct can contain references or mutable state. Reflection coverage guards the public interface constraints.
+Both pinned Rust baselines define Coordinate with Copy as a supertrait bound. The C# ICoordinate, ICoordinate2D, and ICoordinate3D contracts now require struct self types, and that value-type requirement is propagated through generic APIs in both namespaces. This prevents reference-type coordinate implementations, which the Rust trait cannot represent. The mapping is still approximate because C# structs can contain references or mutable state. Reflection coverage guards the public interface constraints.
+
+## Generic curve-factory conversion
+
+Both pinned `BezierCurveFactory` traits provide a default `from_curve` that accepts any curve with the same point type and constructs the receiver factory's curve type. The versioned C# `IBezierCurveFactory<TSelf,TPoint>` interfaces now expose the equivalent static virtual `FromCurve<TSource>` default. A custom factory test in each namespace exercises the generic interface call and verifies all four curve points are preserved; built-in `Curve<TPoint>.FromCurve` remains available as a concrete convenience.
 
 ## Copy-derived value types
 
