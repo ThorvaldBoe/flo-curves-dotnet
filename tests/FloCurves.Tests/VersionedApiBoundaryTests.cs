@@ -208,4 +208,18 @@ public class VersionedApiBoundaryTests
         Assert.Contains(fieldType.GetCustomAttributesData(), attribute =>
             attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
     }
+
+    [Fact]
+    public void SubdivisionOffsetOptionsRetainRustCopyValueSemanticsIn080Baseline()
+    {
+        var optionsType = typeof(FloCurves.V0_8_0.Bezier.SubdivisionOffsetOptions);
+        Assert.True(optionsType.IsValueType);
+        Assert.Contains(optionsType.GetCustomAttributesData(), attribute =>
+            attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+
+        var original = new FloCurves.V0_8_0.Bezier.SubdivisionOffsetOptions();
+        var modified = original.WithMaxError(2d);
+        Assert.Equal(1d, original.MaxError);
+        Assert.Equal(2d, modified.MaxError);
+    }
 }
