@@ -167,7 +167,9 @@ The Rust `Coordinate` trait requires `Copy`; the C# `ICoordinate<TSelf>`, `ICoor
 
 The archived 0.8.0 `ContourEdge::to_coords<TCoord>` also accepts any 2D coordinate type. C# `ContourEdge.ToCoords<TCoord>` now provides that generic output form, with the parameterless-factory convenience remaining available through `Coord2`.
 
-The archived `EdgesByScanlineIterator<TIterator>` is a public stateful iterator over an edge-cell iterator. C# now provides `EdgesByScanlineIterator<TIterator>` as an `IEnumerator` adapter for the same ordered grouping contract; the non-generic `GroupByScanline` helper remains available for `IEnumerable` inputs.
+The archived `EdgesByScanlineIterator<TIterator>` is a public stateful iterator over an edge-cell iterator. C# now provides `EdgesByScanlineIterator<TIterator>` as an `IEnumerator` adapter for the same ordered grouping contract. The former C#-only non-generic `GroupByScanline` helper was removed.
+
+The archived `DynRayCastContour` is a Rust type alias for `RayCastContour<Box<dyn Fn(f64) -> SmallVec<[Range<f64>; 4]>>>`. C# exposes a concrete non-generic `RayCastContour` that accepts a `Func<double, IReadOnlyList<Interval1D>>`; the behavior maps to the pinned alias, while the alias's exact exported name and `SmallVec` function signature have no direct C# equivalent.
 
 The 0.8.0 Rust `BoolSampledContour`, `U8SampledContour`, `F32SampledDistanceField`, `F64SampledDistanceField`, and `U8SampledDistanceField` tuple structs derive equality from their dimensions and sample vectors. Their C# classes previously inherited reference equality. They now compare size and samples structurally; float samples use IEEE `==` so NaN samples compare unequal as in Rust. `ContourFromDistanceField<T>` likewise derives equality from its wrapped field, and the C# wrapper now delegates equality to that field. Tests cover equal separate instances, differing samples, mutable sample updates, and NaN values.
 
