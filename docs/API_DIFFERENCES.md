@@ -203,6 +203,10 @@ Rust `collide_or_merge` returns its collided state when either curve collisions 
 
 Both pinned `path/arithmetic/{add,intersect,sub}.rs` implementations expose `set_exterior_by_adding`, `set_exterior_by_removing_interior_points`, `set_exterior_by_intersecting`, and `set_exterior_by_subtracting` on `GraphPath<_, PathLabel>`. C# now exposes matching `SetExteriorBy...` extensions over each version's ray-classification engine; the path boolean operations call these methods so their public and internal predicates stay aligned. The multi-label chain-add operation retains its separate arbitrary-label predicate.
 
+## 0.3.1 connected edge-kind propagation at collision branches
+
+The pinned `tests/bezier/path/graph_path_tests.rs::set_collision_as_exterior` case collides two rectangles, marks one edge connected as exterior, and verifies propagation around the original rectangle while stopping at the new collision branches. The C# port now translates that topology and checks both outgoing and reverse edges on the original four vertices, plus the uncategorised branch edges on newly created vertices.
+
 ## Floating-point wrapper equality
 
 The C# `CurveFeatures` value represents the Rust `CurveFeatures` enum; its equality compares the variant and only the active payload using IEEE `==`, so NaN feature parameters are unequal and inactive payload slots do not affect valid variants. The 0.8.0 `DistanceSquared` wrapper now uses IEEE `==` and scalar comparison operators, matching the pinned `PartialEq`/`PartialOrd` behavior, including unordered NaN comparisons.

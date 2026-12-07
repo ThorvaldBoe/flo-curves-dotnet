@@ -131,6 +131,39 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void ConnectedKindPropagationStopsAtCollisionBranchesLikePinnedRust031()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(5d, 5d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(4d, 2d))
+            .LineTo(new Coord2(4d, 3d)).LineTo(new Coord2(7d, 3d))
+            .LineTo(new Coord2(7d, 2d)).LineTo(new Coord2(4d, 2d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var firstEdgeAtPointZero = graph.EdgesForPoint(0).First().EdgeRef;
+        graph.SetEdgeKindConnected(firstEdgeAtPointZero, GraphPathEdgeKind.Exterior);
+
+        for (var pointIndex = 0; pointIndex < 4; pointIndex++)
+        {
+            var outgoing = graph.EdgesForPoint(pointIndex).ToArray();
+            Assert.Single(outgoing);
+            Assert.Equal(GraphPathEdgeKind.Exterior, outgoing[0].Kind);
+
+            var incoming = graph.ReverseEdgesForPoint(pointIndex).ToArray();
+            Assert.Single(incoming);
+            Assert.Equal(GraphPathEdgeKind.Exterior, incoming[0].Kind);
+        }
+
+        for (var pointIndex = 4; pointIndex < graph.NumPoints; pointIndex++)
+        {
+            Assert.All(graph.EdgesForPoint(pointIndex), edge =>
+                Assert.True(edge.EndPointIndex < 4 || edge.Kind == GraphPathEdgeKind.Uncategorised));
+        }
+    }
+
+    [Fact]
     public void CollideOrMergeSplitsCrossingRectangleEdgesAndLinksTheBranches()
     {
         var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))

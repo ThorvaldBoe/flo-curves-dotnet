@@ -694,3 +694,7 @@ Both pinned Rust `CollidedGraphPath` enums derive `Clone` without equality. Repl
 ## 0.8.0 contour encoding visibility — 2026-12-07
 
 Matched the pinned Rust visibility of `ContourCell` and `ContourEdge`: raw constructors and encoded `Value` payloads remain internal in C#, as do `ContourEdge.AtCoordinates` and `ContourEdgeSide`; the supported corner factory and returned-edge accessors remain public. Added API-boundary reflection coverage and adjusted tests to use black-box tracing or an internal raw-pattern helper. Focused tests pass 14/14. The full .NET 8 suite passes 1,275/1,275 with no skips on Windows and offline Linux.
+
+## 0.3.1 connected edge-kind propagation at collision branches — 2026-12-07
+
+Translated the pinned `tests/bezier/path/graph_path_tests.rs::set_collision_as_exterior` fixture: colliding two rectangles, setting one connected edge to exterior, checking propagation in both edge directions around the original loop, and confirming propagation stops at newly introduced collision branches. The focused test passes 1/1; the complete .NET 8 suite passes 1,276/1,276 with no skips on Windows and offline Linux.
