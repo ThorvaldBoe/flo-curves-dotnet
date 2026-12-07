@@ -4,16 +4,15 @@ using FloCurves.V0_8_0.Geometry;
 
 namespace FloCurves.V0_8_0.Bezier;
 
-public sealed class Curve<TPoint> : IBezierCurveFactory<Curve<TPoint>, TPoint>, IHasBoundingBox<TPoint>, IEquatable<Curve<TPoint>>
+public struct Curve<TPoint> : IBezierCurveFactory<Curve<TPoint>, TPoint>, IHasBoundingBox<TPoint>, IEquatable<Curve<TPoint>>
     where TPoint : struct, ICoordinate<TPoint>
 {
     public TPoint StartPoint { get; set; }
     public TPoint EndPoint { get; set; }
     public (TPoint Control1, TPoint Control2) ControlPoints { get; set; }
 
-    public bool Equals(Curve<TPoint>? other)
-        => other is not null
-            && StartPoint == other.StartPoint
+    public bool Equals(Curve<TPoint> other)
+        => StartPoint == other.StartPoint
             && ControlPoints.Control1 == other.ControlPoints.Control1
             && ControlPoints.Control2 == other.ControlPoints.Control2
             && EndPoint == other.EndPoint;
@@ -22,10 +21,10 @@ public sealed class Curve<TPoint> : IBezierCurveFactory<Curve<TPoint>, TPoint>, 
 
     public override int GetHashCode() => HashCode.Combine(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
 
-    public static bool operator ==(Curve<TPoint>? left, Curve<TPoint>? right)
-        => left is null ? right is null : left.Equals(right);
+    public static bool operator ==(Curve<TPoint> left, Curve<TPoint> right)
+        => left.Equals(right);
 
-    public static bool operator !=(Curve<TPoint>? left, Curve<TPoint>? right)
+    public static bool operator !=(Curve<TPoint> left, Curve<TPoint> right)
         => !(left == right);
 
     private Curve(TPoint startPoint, (TPoint Control1, TPoint Control2) controlPoints, TPoint endPoint)

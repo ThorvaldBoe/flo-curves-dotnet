@@ -180,4 +180,23 @@ public class VersionedApiBoundaryTests
         Assert.Equal(4d, original080.Radius);
         Assert.Equal(8d, copy080.Radius);
     }
+
+    [Fact]
+    public void CurvesRetainRustCopyValueSemanticsInBothBaselines()
+    {
+        Assert.True(typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).IsValueType);
+        Assert.True(typeof(FloCurves.V0_8_0.Bezier.Curve<Coord2>).IsValueType);
+
+        var original031 = FloCurves.V0_3_1.Bezier.Curve<Coord2>.FromPoints(
+            new Coord2(0d, 0d), (new Coord2(1d, 2d), new Coord2(3d, 4d)), new Coord2(5d, 6d));
+        var copy031 = original031;
+        copy031.StartPoint = new Coord2(10d, 20d);
+        Assert.Equal(new Coord2(0d, 0d), original031.StartPoint);
+
+        var original080 = FloCurves.V0_8_0.Bezier.Curve<Coord2>.FromPoints(
+            new Coord2(0d, 0d), (new Coord2(1d, 2d), new Coord2(3d, 4d)), new Coord2(5d, 6d));
+        var copy080 = original080;
+        copy080.StartPoint = new Coord2(10d, 20d);
+        Assert.Equal(new Coord2(0d, 0d), original080.StartPoint);
+    }
 }

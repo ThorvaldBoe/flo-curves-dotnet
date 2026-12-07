@@ -79,18 +79,21 @@ public class FatLineTests
     {
         var curve = Curve(new(0d, 0d), new(0d, 5d), new(5d, 4d), new(5d, 8d));
         var wholeBand = Band(new(0d, 4d), new(5d, 4d), -16d, 16d);
-        var unchanged = Clip(wholeBand, curve);
-        Assert.NotNull(unchanged);
+        var unchangedResult = Clip(wholeBand, curve);
+        Assert.True(unchangedResult.HasValue);
+        var unchanged = unchangedResult.Value;
         Assert.True(unchanged.StartPoint.DistanceTo(curve.StartPoint) < 0.0001d);
         Assert.True(unchanged.EndPoint.DistanceTo(curve.EndPoint) < 0.0001d);
 
-        var startInside = Clip(Band(new(0d, 4d), new(5d, 4d), -16d, 3d), curve);
-        Assert.NotNull(startInside);
+        var startInsideResult = Clip(Band(new(0d, 4d), new(5d, 4d), -16d, 3d), curve);
+        Assert.True(startInsideResult.HasValue);
+        var startInside = startInsideResult.Value;
         Assert.True(startInside.StartPoint.DistanceTo(curve.StartPoint) < 0.0001d);
         Assert.True(startInside.EndPoint.X <= 5d && startInside.EndPoint.Y <= 8d);
 
-        var endInside = Clip(Band(new(0d, 4d), new(5d, 4d), -2d, 16d), curve);
-        Assert.NotNull(endInside);
+        var endInsideResult = Clip(Band(new(0d, 4d), new(5d, 4d), -2d, 16d), curve);
+        Assert.True(endInsideResult.HasValue);
+        var endInside = endInsideResult.Value;
         Assert.True(endInside.EndPoint.DistanceTo(curve.EndPoint) < 0.0001d);
         Assert.True(endInside.StartPoint.X >= 0d && endInside.StartPoint.Y >= 0d);
     }
