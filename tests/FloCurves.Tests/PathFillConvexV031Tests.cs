@@ -6,6 +6,60 @@ namespace FloCurves.Tests;
 public class PathFillConvexV031Tests
 {
     [Fact]
+    public void ConvexOutlineUsesPinnedV031IncrementalRayStep()
+    {
+        var center = new Coord2(10d, 10d);
+        const double radius = 5d;
+
+        var outline = FloCurves.V0_3_1.Bezier.Path.PathFillAlgorithms.TraceOutlineConvex(
+            center, new FloCurves.V0_3_1.Bezier.Path.FillOptions(), CircleRayCast(center, radius));
+
+        // With the pinned defaults, the first angular step is 0.1 and later
+        // steps are atan(2 / 5), producing 17 ray samples before 2π.
+        Assert.Equal(17, outline.Count);
+        Assert.Equal(new Coord2(10d, 15d), outline[0]);
+        Assert.All(outline, point => Assert.InRange(Math.Abs(point.DistanceTo(center) - radius), 0d, 1e-10));
+    }
+
+    [Fact]
+    public void ConvexOutlineChoosesNearestForwardHitForItsNextStep()
+    {
+        var center = new Coord2(0d, 0d);
+        IEnumerable<Coord2> CastRay(Coord2 from, Coord2 to)
+        {
+            var direction = (to - from).ToUnitVector();
+            return [center - direction * 5d, center + direction * 5d, center + direction * 3d];
+        }
+
+        var outline = FloCurves.V0_3_1.Bezier.Path.PathFillAlgorithms.TraceOutlineConvex(
+            center, new FloCurves.V0_3_1.Bezier.Path.FillOptions(), CastRay);
+
+        Assert.Equal(11, outline.Count);
+        Assert.All(outline, point => Assert.InRange(Math.Abs(point.DistanceTo(center) - 3d), 0d, 1e-12));
+    }
+
+    [Fact]
+    public void ConvexOutlineContinuesAtThePreviousStepWhenARayMisses()
+    {
+        var center = new Coord2(0d, 0d);
+        var rayCount = 0;
+        IEnumerable<Coord2> CastRay(Coord2 from, Coord2 to)
+        {
+            rayCount++;
+            if (rayCount != 1) return [];
+
+            var direction = (to - from).ToUnitVector();
+            return [center + direction * 5d];
+        }
+
+        var outline = FloCurves.V0_3_1.Bezier.Path.PathFillAlgorithms.TraceOutlineConvex(
+            center, new FloCurves.V0_3_1.Bezier.Path.FillOptions(), CastRay);
+
+        Assert.Single(outline);
+        Assert.Equal(17, rayCount);
+    }
+
+    [Fact]
     public void ConvexCircleFloodFillMatchesPinnedV031RadiusTolerance()
     {
         var center = new Coord2(10d, 10d);
@@ -31,11 +85,26 @@ public class PathFillConvexV031Tests
         CircleRayCast(Coord2 center, double radius)
         => (from, to) =>
         {
-            var direction = (to - from).ToUnitVector();
+            var start = from - center;
+            var target = to - center;
+            var x1 = start.X;
+            var y1 = start.Y;
+            var x2 = target.X;
+            var y2 = target.Y;
+            var dx = x2 - x1;
+            var dy = y2 - y1;
+            var dr = Math.Sqrt(dx * dx + dy * dy);
+            var d = x1 * y2 - x2 * y1;
+            var root = Math.Sqrt(radius * radius * dr * dr - d * d);
+            var dySign = Math.CopySign(1d, dy);
+            var xc1 = (d * dy + dySign * dx) * root / (dr * dr);
+            var xc2 = (d * dy - dySign * dx) * root / (dr * dr);
+            var yc1 = (-d * dx + Math.Abs(dy)) * root / (dr * dr);
+            var yc2 = (-d * dx - Math.Abs(dy)) * root / (dr * dr);
             return
             [
-                center + direction * radius,
-                center - direction * radius
+                new Coord2(xc1, yc1) + center,
+                new Coord2(xc2, yc2) + center
             ];
         };
 }
