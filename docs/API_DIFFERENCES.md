@@ -8,6 +8,8 @@ At 0.3.1, Rust `GraphEdge` derives `Clone`; the C# edge view exposes `Clone()` a
 
 Both Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug`, without `PartialEq`, `Eq`, or `Hash`. Their C# counterparts are mutable value structs with settable named properties; they do not add record-generated equality, hash, or deconstruction APIs.
 
+Both Rust `CollidedGraphPath` results derive `Clone` only. Their C# `GraphPathCollisionResult` wrappers are ordinary classes without record equality/deconstruction, and `Clone()` deep-copies the owned graph so later graph mutations stay independent.
+
 | Surface | 0.3.1 | 0.8.0 | C# handling |
 |---|---|---|---|
 | Cubic/quadratic derivative helpers | `derivative4`, `derivative3`, `derivative2` | Same helpers | Separate versioned algorithm surfaces use a shared internal formula; each baseline has parity tests. |

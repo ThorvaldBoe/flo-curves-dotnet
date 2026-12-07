@@ -154,6 +154,16 @@ public class GraphPathV031Tests
             Assert.Equal(new[] { 1, 2 }, result.Graph.EdgesForPoint(pointIndex).Select(edge => edge.Label).Order());
         }
         AssertFollowingEdgesAreConsistent(result.Graph);
+
+        var resultClone = result.Clone();
+        Assert.NotSame(result, resultClone);
+        Assert.NotSame(result.Graph, resultClone.Graph);
+        Assert.Equal(result.HadCollisions, resultClone.HadCollisions);
+        var clonedEdgeRef = resultClone.Graph.AllEdgeRefs().First();
+        var originalLabel = result.Graph.EdgeLabel(clonedEdgeRef);
+        resultClone.Graph.SetEdgeLabel(clonedEdgeRef, 99);
+        Assert.Equal(originalLabel, result.Graph.EdgeLabel(clonedEdgeRef));
+        Assert.Equal(99, resultClone.Graph.EdgeLabel(clonedEdgeRef));
     }
 
     [Fact]

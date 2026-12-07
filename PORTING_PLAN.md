@@ -686,3 +686,7 @@ Strengthened the exact `arithmetic_add.rs::ring_with_offset_crossbar_ray_casting
 ## Versioned PathLabel field and equality surface — 2026-12-07
 
 Both pinned Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug` but not equality or hashing. Replaced the C# record structs with mutable value structs and settable properties, removing synthesized equality, hash, and deconstruction APIs while preserving value-copy behavior and constructor shapes. Reflection and copy-mutation coverage exercises both versions. The full .NET 8 suite passes 1,276/1,276 with no skips on Windows and offline Linux.
+
+## CollidedGraphPath clone ownership — 2026-12-07
+
+Both pinned Rust `CollidedGraphPath` enums derive `Clone` without equality. Replaced the C# record result wrappers with ordinary classes and added `Clone()` that deep-copies the contained mutable `GraphPath`. Reflection checks the result surface has no record equality/deconstruction, and both graph suites verify cloned results retain the collision flag while edge-label mutations remain isolated. Focused tests pass 3/3; the full .NET 8 suite passes 1,277/1,277 with no skips on Windows and offline Linux.

@@ -859,6 +859,16 @@ public sealed class GraphEdge<TPoint, TLabel> : FloCurves.V0_8_0.Geometry.IHasBo
 }
 
 /// <summary>The merged graph produced by <see cref="GraphPath{TPoint,TLabel}.CollideOrMerge"/>.</summary>
-public sealed record GraphPathCollisionResult<TPoint, TLabel>(GraphPath<TPoint, TLabel> Graph, bool HadCollisions)
+public sealed class GraphPathCollisionResult<TPoint, TLabel>
     where TPoint : struct, ICoordinate2D<TPoint>
-    where TLabel : struct;
+    where TLabel : struct
+{
+    public GraphPath<TPoint, TLabel> Graph { get; }
+    public bool HadCollisions { get; }
+
+    public GraphPathCollisionResult(GraphPath<TPoint, TLabel> graph, bool hadCollisions)
+        => (Graph, HadCollisions) = (graph, hadCollisions);
+
+    /// <summary>Copies the collision result and its owned graph.</summary>
+    public GraphPathCollisionResult<TPoint, TLabel> Clone() => new(Graph.Clone(), HadCollisions);
+}

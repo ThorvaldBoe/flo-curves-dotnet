@@ -107,6 +107,16 @@ public class GraphPathV080Tests
             var following = result.Graph.GetEdge(result.Graph.FollowingEdgeRef(edgeRef));
             Assert.Equal(edge.EndPointIndex, following.StartPointIndex);
         }
+
+        var resultClone = result.Clone();
+        Assert.NotSame(result, resultClone);
+        Assert.NotSame(result.Graph, resultClone.Graph);
+        Assert.Equal(result.HadCollisions, resultClone.HadCollisions);
+        var clonedEdgeRef = resultClone.Graph.AllEdgeRefs().First();
+        var originalLabel = result.Graph.EdgeLabel(clonedEdgeRef);
+        resultClone.Graph.SetEdgeLabel(clonedEdgeRef, 99);
+        Assert.Equal(originalLabel, result.Graph.EdgeLabel(clonedEdgeRef));
+        Assert.Equal(99, resultClone.Graph.EdgeLabel(clonedEdgeRef));
     }
 
     [Fact]

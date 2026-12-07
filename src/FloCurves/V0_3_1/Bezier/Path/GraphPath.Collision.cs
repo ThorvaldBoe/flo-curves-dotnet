@@ -352,6 +352,16 @@ public sealed partial class GraphPath<TPoint, TLabel>
 }
 
 /// <summary>Result of the pinned 0.3.1 collide-or-merge operation.</summary>
-public sealed record GraphPathCollisionResult<TPoint, TLabel>(GraphPath<TPoint, TLabel> Graph, bool HadCollisions)
+public sealed class GraphPathCollisionResult<TPoint, TLabel>
     where TPoint : struct, ICoordinate2D<TPoint>
-    where TLabel : struct;
+    where TLabel : struct
+{
+    public GraphPath<TPoint, TLabel> Graph { get; }
+    public bool HadCollisions { get; }
+
+    public GraphPathCollisionResult(GraphPath<TPoint, TLabel> graph, bool hadCollisions)
+        => (Graph, HadCollisions) = (graph, hadCollisions);
+
+    /// <summary>Copies the collision result and its owned graph.</summary>
+    public GraphPathCollisionResult<TPoint, TLabel> Clone() => new(Graph.Clone(), HadCollisions);
+}

@@ -319,6 +319,30 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
+    public void CollisionResultsExposeRustCloneWithoutRecordEqualityOrDeconstruction()
+    {
+        var resultTypes = new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.GraphPathCollisionResult<Coord2, int>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.GraphPathCollisionResult<Coord2, int>)
+        };
+
+        foreach (var type in resultTypes)
+        {
+            Assert.True(type.IsClass);
+            Assert.Null(type.GetMethod("Deconstruct", System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.Null(type.GetMethod("op_Equality", System.Reflection.BindingFlags.Static
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.DoesNotContain(type.GetInterfaces(), implemented => implemented.IsGenericType
+                && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
+            Assert.Equal(type, type.GetMethod("Clone", Type.EmptyTypes)?.ReturnType);
+            Assert.Null(type.GetProperty("Graph")?.SetMethod);
+            Assert.Null(type.GetProperty("HadCollisions")?.SetMethod);
+        }
+    }
+
+    [Fact]
     public void V031FillOptionsMatchThePinnedNameDefaultsAndCopyContract()
     {
         var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;
