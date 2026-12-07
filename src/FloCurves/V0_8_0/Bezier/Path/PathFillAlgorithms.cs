@@ -13,6 +13,13 @@ public readonly record struct FillSettings
 
     public FillSettings() => (Step, FitError, MinGap) = (2d, 0.5d, 5d);
 
+    public bool Equals(FillSettings other)
+        => Step == other.Step && FitError == other.FitError
+            && MinGap.HasValue == other.MinGap.HasValue
+            && (!MinGap.HasValue || MinGap.Value == other.MinGap!.Value);
+
+    public override int GetHashCode() => HashCode.Combine(Step, FitError, MinGap);
+
     public FillSettings WithStep(double value) => this with { Step = value };
     public FillSettings WithFitError(double value) => this with { FitError = value };
     public FillSettings WithMinGap(double? value) => this with { MinGap = value };

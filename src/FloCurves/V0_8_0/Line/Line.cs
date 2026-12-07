@@ -58,6 +58,10 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : st
 /// <summary>Coefficients for ax + by + c = 0.</summary>
 public record struct LineCoefficients(double A, double B, double C)
 {
+    public bool Equals(LineCoefficients other) => A == other.A && B == other.B && C == other.C;
+
+    public override int GetHashCode() => HashCode.Combine(A, B, C);
+
     public bool IsPoint => A == 0d && B == 0d && C == 0d;
     public double DistanceTo<TPoint>(TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
         => A * point.X + B * point.Y + C;

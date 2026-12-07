@@ -7,6 +7,10 @@ public record struct Bounds<TPoint>(TPoint Min, TPoint Max)
     : IBoundingBox<Bounds<TPoint>, TPoint>, IHasBoundingBox<TPoint>
     where TPoint : struct, ICoordinate<TPoint>
 {
+    public bool Equals(Bounds<TPoint> other) => Min == other.Min && Max == other.Max;
+
+    public override int GetHashCode() => HashCode.Combine(Min, Max);
+
     public static Bounds<TPoint> Empty => new(TPoint.Origin, TPoint.Origin);
 
     public static Bounds<TPoint> FromMinMax(TPoint min, TPoint max) => new(min, max);

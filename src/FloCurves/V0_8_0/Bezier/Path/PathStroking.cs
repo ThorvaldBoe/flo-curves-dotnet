@@ -23,6 +23,14 @@ public readonly record struct StrokeOptions
         => (Accuracy, MinSampleDistance, Join, StartCap, EndCap, RemoveInteriorPoints)
             = (0.1d, 0.1d, LineJoin.Bevel, LineCap.Butt, LineCap.Butt, false);
 
+    public bool Equals(StrokeOptions other)
+        => Accuracy == other.Accuracy && MinSampleDistance == other.MinSampleDistance
+            && Join == other.Join && StartCap == other.StartCap && EndCap == other.EndCap
+            && RemoveInteriorPoints == other.RemoveInteriorPoints;
+
+    public override int GetHashCode()
+        => HashCode.Combine(Accuracy, MinSampleDistance, Join, StartCap, EndCap, RemoveInteriorPoints);
+
     public StrokeOptions WithAccuracy(double value) => this with { Accuracy = value };
     public StrokeOptions WithMinSampleDistance(double value) => this with { MinSampleDistance = value };
     public StrokeOptions WithJoin(LineJoin value) => this with { Join = value };

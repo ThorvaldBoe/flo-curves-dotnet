@@ -264,4 +264,23 @@ public class VersionedApiBoundaryTests
         Assert.Equal(originalField, original.DistanceField);
         Assert.Equal(replacementField, copy.DistanceField);
     }
+
+    [Fact]
+    public void DerivedFloatingPointEqualityUsesRustIeeeComparisonSemantics()
+    {
+        var nanPoint = new Coord2(double.NaN, 1d);
+        Assert.False(nanPoint.Equals(nanPoint));
+
+        var nanBounds = FloCurves.Geometry.Bounds<Coord2>.FromMinMax(nanPoint, new Coord2(2d, 3d));
+        Assert.False(nanBounds.Equals(nanBounds));
+
+        var nanLine = new FloCurves.V0_8_0.Line.LineCoefficients(double.NaN, 1d, 2d);
+        Assert.False(nanLine.Equals(nanLine));
+
+        var nanFill = new FloCurves.V0_8_0.Bezier.Path.FillSettings { MinGap = double.NaN };
+        Assert.False(nanFill.Equals(nanFill));
+
+        var nanStroke = new FloCurves.V0_8_0.Bezier.Path.StrokeOptions { Accuracy = double.NaN };
+        Assert.False(nanStroke.Equals(nanStroke));
+    }
 }
