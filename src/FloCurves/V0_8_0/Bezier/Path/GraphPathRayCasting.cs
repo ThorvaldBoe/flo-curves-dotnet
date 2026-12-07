@@ -3,7 +3,12 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_8_0.Bezier.Path;
 
 /// <summary>Label identifying an input perimeter when classifying a merged graph.</summary>
-public record struct PathLabel(uint Number);
+public struct PathLabel
+{
+    public uint Number { get; set; }
+
+    public PathLabel(uint number) => Number = number;
+}
 
 /// <summary>Ray-based edge classification operations for 0.8.0 graph paths.</summary>
 public static class GraphPathRayCasting

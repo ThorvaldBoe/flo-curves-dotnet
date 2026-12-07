@@ -285,6 +285,40 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
+    public void PathLabelsMatchMutableCopyFieldsWithoutGeneratedEqualitySurface()
+    {
+        var pathLabelTypes = new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.PathLabel),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathLabel)
+        };
+
+        foreach (var type in pathLabelTypes)
+        {
+            Assert.True(type.IsValueType);
+            Assert.Null(type.GetMethod("Deconstruct", System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.Null(type.GetMethod("op_Equality", System.Reflection.BindingFlags.Static
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.DoesNotContain(type.GetInterfaces(), implemented => implemented.IsGenericType
+                && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
+        }
+
+        var label031 = new FloCurves.V0_3_1.Bezier.Path.PathLabel(1,
+            FloCurves.V0_3_1.Bezier.Path.PathDirection.Clockwise);
+        var copy031 = label031;
+        copy031.Number = 3;
+        copy031.Direction = FloCurves.V0_3_1.Bezier.Path.PathDirection.Anticlockwise;
+        Assert.Equal(1u, label031.Number);
+        Assert.Equal(FloCurves.V0_3_1.Bezier.Path.PathDirection.Clockwise, label031.Direction);
+
+        var label080 = new FloCurves.V0_8_0.Bezier.Path.PathLabel(2);
+        var copy080 = label080;
+        copy080.Number = 4;
+        Assert.Equal(2u, label080.Number);
+    }
+
+    [Fact]
     public void V031FillOptionsMatchThePinnedNameDefaultsAndCopyContract()
     {
         var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;

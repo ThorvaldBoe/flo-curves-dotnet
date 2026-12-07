@@ -6,6 +6,8 @@ This is a partial, source-based inventory for Bézier derivatives, tangents/norm
 
 At 0.3.1, Rust `GraphEdge` derives `Clone`; the C# edge view exposes `Clone()` and retains its reference to the same graph. At 0.8.0, scanline grouping is represented by the generic `EdgesByScanlineIterator<TIterator>` and its `From` constructor. The C#-only static `GroupByScanline` helper was removed so the versioned public API follows that iterator surface.
 
+Both Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug`, without `PartialEq`, `Eq`, or `Hash`. Their C# counterparts are mutable value structs with settable named properties; they do not add record-generated equality, hash, or deconstruction APIs.
+
 | Surface | 0.3.1 | 0.8.0 | C# handling |
 |---|---|---|---|
 | Cubic/quadratic derivative helpers | `derivative4`, `derivative3`, `derivative2` | Same helpers | Separate versioned algorithm surfaces use a shared internal formula; each baseline has parity tests. |
