@@ -3,7 +3,7 @@ using FloCurves.Internal;
 
 namespace FloCurves.V0_8_0.Bezier;
 
-public sealed class Tangent<TPoint> where TPoint : ICoordinate<TPoint>
+public sealed class Tangent<TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
     private readonly (TPoint First, TPoint Second, TPoint Third) derivative;
 

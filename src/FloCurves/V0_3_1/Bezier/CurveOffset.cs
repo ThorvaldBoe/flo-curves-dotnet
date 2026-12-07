@@ -9,12 +9,12 @@ public static partial class CurveOffset
 {
     /// <summary>Offsets a curve by a constant or linearly varying normal distance.</summary>
     public static IReadOnlyList<Curve<TPoint>> Offset<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => OffsetCore<Curve<TPoint>, TPoint>(curve, initialOffset, finalOffset);
 
     internal static IReadOnlyList<TCurve> OffsetCore<TCurve, TPoint>(TCurve curve, double initialOffset, double finalOffset)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var sections = LegacyOffsetFeatureSpans<TCurve, TPoint>(curve)
             .Where(span => span.Start != span.End)
@@ -52,7 +52,7 @@ public static partial class CurveOffset
 
     private static IReadOnlyList<(double Start, double End)> LegacyOffsetFeatureSpans<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var features = CurveCharacteristics.Features<TCurve, TPoint>(curve, 0.01d);
         static double ClampFeature(double t) => t > 0.9999d ? 1d : t < 0.0001d ? 0d : t;
@@ -72,7 +72,7 @@ public static partial class CurveOffset
 
     private static bool IsSafeCurve<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var coefficients = LineOperations.UnnormalizedCoefficients(curve.StartPoint, curve.EndPoint);
         var controls = curve.ControlPoints;
@@ -91,7 +91,7 @@ public static partial class CurveOffset
         TCurveIn curve, double initialOffset, double finalOffset)
         where TCurveIn : IBezierCurve<TCurveIn, TPoint>
         where TCurveOut : IBezierCurveFactory<TCurveOut, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var start = curve.StartPoint;
         var end = curve.EndPoint;

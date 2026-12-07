@@ -8,7 +8,7 @@ using FloCurves.Supplemental.V0_3_1.Geometry;
 namespace FloCurves.Supplemental.V0_3_1.Rasterize;
 
 /// <summary>A scan-converted 0.3.1 contour generated from Bézier paths.</summary>
-public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : ICoordinate2D<TPoint>
+public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : struct, ICoordinate2D<TPoint>
 {
     private readonly FloCurves.V0_8_0.Rasterize.PathContour<TPoint> implementation;
 

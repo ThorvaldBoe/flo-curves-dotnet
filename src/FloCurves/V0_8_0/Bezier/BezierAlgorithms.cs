@@ -6,11 +6,11 @@ namespace FloCurves.V0_8_0.Bezier;
 public static class BezierAlgorithms
 {
     public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.BezierCoefficients(dimension, w1, w2, w3, w4);
-    public static TPoint Basis<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierCore.Basis(t, w1, w2, w3, w4);
-    public static TPoint DeCasteljau2<TPoint>(double t, TPoint w1, TPoint w2) where TPoint : ICoordinate<TPoint> => CubicBezierCore.DeCasteljau2(t, w1, w2);
-    public static TPoint DeCasteljau3<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3) where TPoint : ICoordinate<TPoint> => CubicBezierCore.DeCasteljau3(t, w1, w2, w3);
-    public static TPoint DeCasteljau4<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierCore.DeCasteljau4(t, w1, w2, w3, w4);
+        where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.BezierCoefficients(dimension, w1, w2, w3, w4);
+    public static TPoint Basis<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.Basis(t, w1, w2, w3, w4);
+    public static TPoint DeCasteljau2<TPoint>(double t, TPoint w1, TPoint w2) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.DeCasteljau2(t, w1, w2);
+    public static TPoint DeCasteljau3<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.DeCasteljau3(t, w1, w2, w3);
+    public static TPoint DeCasteljau4<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.DeCasteljau4(t, w1, w2, w3, w4);
     public static double Basis(double t, double w1, double w2, double w3, double w4)
     {
         var oneMinusT = 1d - t;
@@ -39,11 +39,11 @@ public static class BezierAlgorithms
     public static (double First, double Second) Derivative3(double w1, double w2, double w3)
         => (2d * (w2 - w1), 2d * (w3 - w2));
     public static double Derivative2(double w1, double w2) => w2 - w1;
-    public static ((TPoint Start, TPoint Control1, TPoint Control2, TPoint End) Left, (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) Right) Subdivide4<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierCore.Subdivide4(t, w1, w2, w3, w4);
-    public static (TPoint First, TPoint Second, TPoint Third) Derivative4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.Derivative4(w1, w2, w3, w4);
-    public static (TPoint First, TPoint Second) Derivative3<TPoint>(TPoint w1, TPoint w2, TPoint w3) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.Derivative3(w1, w2, w3);
-    public static TPoint Derivative2<TPoint>(TPoint w1, TPoint w2) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.Derivative2(w1, w2);
-    public static double? SolveCurveForTAlongAxis<TPoint>(Curve<TPoint> curve, TPoint point, double accuracy) where TPoint : ICoordinate<TPoint>
+    public static ((TPoint Start, TPoint Control1, TPoint Control2, TPoint End) Left, (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) Right) Subdivide4<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.Subdivide4(t, w1, w2, w3, w4);
+    public static (TPoint First, TPoint Second, TPoint Third) Derivative4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.Derivative4(w1, w2, w3, w4);
+    public static (TPoint First, TPoint Second) Derivative3<TPoint>(TPoint w1, TPoint w2, TPoint w3) where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.Derivative3(w1, w2, w3);
+    public static TPoint Derivative2<TPoint>(TPoint w1, TPoint w2) where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.Derivative2(w1, w2);
+    public static double? SolveCurveForTAlongAxis<TPoint>(Curve<TPoint> curve, TPoint point, double accuracy) where TPoint : struct, ICoordinate<TPoint>
         => curve.TForPointAlongAxis(point, accuracy);
     public static IReadOnlyList<double> SolveBasisForT(double w1, double w2, double w3, double w4, double point)
     {
@@ -62,69 +62,69 @@ public static class BezierAlgorithms
         }
         return roots;
     }
-    public static TPoint DeCasteljauN<TPoint>(double t, IReadOnlyList<TPoint> points) where TPoint : ICoordinate<TPoint>
+    public static TPoint DeCasteljauN<TPoint>(double t, IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate<TPoint>
         => BezierArbitraryDegree.DeCasteljau(t, points);
-    public static (TPoint[] Left, TPoint[] Right) SubdivideN<TPoint>(double t, IReadOnlyList<TPoint> points) where TPoint : ICoordinate<TPoint>
+    public static (TPoint[] Left, TPoint[] Right) SubdivideN<TPoint>(double t, IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate<TPoint>
         => BezierArbitraryDegree.Subdivide(t, points);
-    public static TPoint[] PolynomialToBezier<TPoint>(IReadOnlyList<double> coefficients) where TPoint : ICoordinate2D<TPoint>
+    public static TPoint[] PolynomialToBezier<TPoint>(IReadOnlyList<double> coefficients) where TPoint : struct, ICoordinate2D<TPoint>
         => BezierArbitraryDegree.PolynomialToBezier<TPoint>(coefficients);
     public static double FindXInterceptNewtonRaphson(IReadOnlyList<double> points, double estimatedT)
         => BezierArbitraryDegree.FindXInterceptNewtonRaphson(points, estimatedT);
-    public static IReadOnlyList<double> FindBezierRoots<TPoint>(IReadOnlyList<TPoint> controlPoints) where TPoint : ICoordinate2D<TPoint>
+    public static IReadOnlyList<double> FindBezierRoots<TPoint>(IReadOnlyList<TPoint> controlPoints) where TPoint : struct, ICoordinate2D<TPoint>
         => BezierArbitraryDegree.FindRoots(controlPoints);
-    public static IReadOnlyList<TPoint> DerivativeN<TPoint>(IReadOnlyList<TPoint> points) where TPoint : ICoordinate<TPoint>
+    public static IReadOnlyList<TPoint> DerivativeN<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate<TPoint>
     {
         var result = new TPoint[points.Count - 1];
         for (var index = 0; index < result.Length; index++) result[index] = (points[index + 1] - points[index]) * result.Length;
         return result;
     }
-    public static IReadOnlyList<double> SearchBounds4<TPoint>(double minSize, TPoint w1, TPoint w2, TPoint w3, TPoint w4, Func<TPoint, TPoint, bool> match) where TPoint : ICoordinate<TPoint> => CubicBezierSearch.SearchBounds4(minSize, w1, w2, w3, w4, match);
+    public static IReadOnlyList<double> SearchBounds4<TPoint>(double minSize, TPoint w1, TPoint w2, TPoint w3, TPoint w4, Func<TPoint, TPoint, bool> match) where TPoint : struct, ICoordinate<TPoint> => CubicBezierSearch.SearchBounds4(minSize, w1, w2, w3, w4, match);
     public static IReadOnlyList<double> SearchBounds4(double minSize, double w1, double w2, double w3, double w4, Func<double, double, bool> match) => CubicBezierSearch.SearchBounds4(minSize, w1, w2, w3, w4, match);
-    public static CurveCategory CharacterizeCubicBezier<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate2D<TPoint>
+    public static CurveCategory CharacterizeCubicBezier<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate2D<TPoint>
         => CharacterizeCurve(Curve<TPoint>.FromPoints(w1, (w2, w3), w4));
-    public static CurveFeatures FeaturesForCubicBezier<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4, double accuracy) where TPoint : ICoordinate2D<TPoint>
+    public static CurveFeatures FeaturesForCubicBezier<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
         => FeaturesForCurve(Curve<TPoint>.FromPoints(w1, (w2, w3), w4), accuracy);
-    public static CurveCategory CharacterizeCurve<TPoint>(Curve<TPoint> curve) where TPoint : ICoordinate2D<TPoint>
+    public static CurveCategory CharacterizeCurve<TPoint>(Curve<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
         => CurveCharacteristics.Characterize<Curve<TPoint>, TPoint>(curve);
-    public static CurveFeatures FeaturesForCurve<TPoint>(Curve<TPoint> curve, double accuracy) where TPoint : ICoordinate2D<TPoint>
+    public static CurveFeatures FeaturesForCurve<TPoint>(Curve<TPoint> curve, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
         => CurveCharacteristics.Features<Curve<TPoint>, TPoint>(curve, accuracy);
     public static (double FirstT, double SecondT)? FindSelfIntersectionPoint<TPoint>(Curve<TPoint> curve, double accuracy)
-        where TPoint : ICoordinate2D<TPoint> => CurveCharacteristics.FindSelfIntersectionPoint<Curve<TPoint>, TPoint>(curve, accuracy);
-    public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsRay<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : ICoordinate2D<TPoint> => BezierLineIntersection.IntersectsRay(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 0.001d);
-    public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsLine<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : ICoordinate2D<TPoint> => BezierLineIntersection.IntersectsLine(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 0.001d);
-    public static IReadOnlyList<double> FindExtremities<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.FindExtremities(w1, w2, w3, w4);
-    public static (TPoint Min, TPoint Max) BoundingBox4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : ICoordinate<TPoint> => CubicBezierGeometry.BoundingBox4(w1, w2, w3, w4);
-    public static ((double Start, double End) First, (double Start, double End) Second)? OverlappingRegion<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2) where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint> => CurveCharacteristics.FindSelfIntersectionPoint<Curve<TPoint>, TPoint>(curve, accuracy);
+    public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsRay<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : struct, ICoordinate2D<TPoint> => BezierLineIntersection.IntersectsRay(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 0.001d);
+    public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsLine<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : struct, ICoordinate2D<TPoint> => BezierLineIntersection.IntersectsLine(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 0.001d);
+    public static IReadOnlyList<double> FindExtremities<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.FindExtremities(w1, w2, w3, w4);
+    public static (TPoint Min, TPoint Max) BoundingBox4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.BoundingBox4(w1, w2, w3, w4);
+    public static ((double Start, double End) First, (double Start, double End) Second)? OverlappingRegion<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2) where TPoint : struct, ICoordinate2D<TPoint>
         => BezierOverlap.Find(curve1.StartPoint, curve1.ControlPoints, curve1.EndPoint, curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint, use080Behavior: true);
-    public static IReadOnlyList<(double FirstT, double SecondT)> CurveIntersectsCurveClip<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2, double accuracy) where TPoint : ICoordinate2D<TPoint>
+    public static IReadOnlyList<(double FirstT, double SecondT)> CurveIntersectsCurveClip<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
         => BezierCurveCurveIntersection.Intersections(curve1.StartPoint, curve1.ControlPoints.Control1, curve1.ControlPoints.Control2, curve1.EndPoint,
             curve2.StartPoint, curve2.ControlPoints.Control1, curve2.ControlPoints.Control2, curve2.EndPoint, accuracy, use080Behavior: true);
 
     public static double? SolveCurveForTAlongAxis<TCurve, TPoint>(TCurve curve, TPoint point, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => BezierPointSolver.SolveCurveForT(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2,
             curve.EndPoint, point, curve.PointAtPos, accuracy, use031Behavior: false);
 
     public static CurveCategory CharacterizeCurve<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => CurveCharacteristics.Characterize<TCurve, TPoint>(curve);
 
     public static CurveFeatures FeaturesForCurve<TCurve, TPoint>(TCurve curve, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => CurveCharacteristics.Features<TCurve, TPoint>(curve, accuracy);
 
     public static (double FirstT, double SecondT)? FindSelfIntersectionPoint<TCurve, TPoint>(TCurve curve, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => CurveCharacteristics.FindSelfIntersectionPoint<TCurve, TPoint>(curve, accuracy);
 
     public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsRay<TCurve, TPoint>(
         TCurve curve, (TPoint Start, TPoint End) line)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => BezierLineIntersection.IntersectsRay(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2,
             curve.EndPoint, line.Start, line.End, 0.001d);
 
@@ -132,13 +132,13 @@ public static class BezierAlgorithms
         TCurve curve, TLine line)
         where TCurve : IBezierCurve<TCurve, TPoint>
         where TLine : FloCurves.V0_8_0.Line.ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => CurveIntersectsRay(curve, line.Points);
 
     public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsLine<TCurve, TPoint>(
         TCurve curve, (TPoint Start, TPoint End) line)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => BezierLineIntersection.IntersectsLine(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2,
             curve.EndPoint, line.Start, line.End, 0.001d);
 
@@ -146,38 +146,38 @@ public static class BezierAlgorithms
         TCurve curve, TLine line)
         where TCurve : IBezierCurve<TCurve, TPoint>
         where TLine : FloCurves.V0_8_0.Line.ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => CurveIntersectsLine(curve, line.Points);
 
     public static ((double Start, double End) First, (double Start, double End) Second)? OverlappingRegion<TCurve1, TCurve2, TPoint>(
         TCurve1 curve1, TCurve2 curve2)
         where TCurve1 : IBezierCurve<TCurve1, TPoint>
         where TCurve2 : IBezierCurve<TCurve2, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => BezierOverlap.Find(curve1.StartPoint, curve1.ControlPoints, curve1.EndPoint,
             curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint, use080Behavior: true);
 
     public static IReadOnlyList<(double FirstT, double SecondT)> CurveIntersectsCurveClip<TCurve, TPoint>(
         TCurve curve1, TCurve curve2, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => BezierCurveCurveIntersection.Intersections(curve1.StartPoint, curve1.ControlPoints.Control1,
             curve1.ControlPoints.Control2, curve1.EndPoint, curve2.StartPoint, curve2.ControlPoints.Control1,
             curve2.ControlPoints.Control2, curve2.EndPoint, accuracy, use080Behavior: true);
 
     /// <summary>Finds the parameter of the closest point on the curve using the 0.8.0 Bernstein root-finder.</summary>
-    public static double NearestPointOnCurve<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public static double NearestPointOnCurve<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
         => FloCurves.Internal.BezierNearestPoint.Find(
             new(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint), point, curve.PointAtPos);
 
     /// <summary>Finds the closest point parameter on any compatible curve using the 0.8.0 Bernstein root finder.</summary>
     public static double NearestPointOnCurve<TCurve, TPoint>(TCurve curve, TPoint point)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => NearestPointOnCurveBezierRootFinder(curve, point);
 
     /// <summary>Finds a nearby closest-point parameter using Newton-Raphson from endpoint and midpoint seeds.</summary>
-    public static double NearestPointOnCurveNewtonRaphson<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public static double NearestPointOnCurveNewtonRaphson<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var bestT = 0.5d;
         var bestDistance = double.MaxValue;
@@ -208,7 +208,7 @@ public static class BezierAlgorithms
     /// <summary>Finds a nearby closest-point parameter on any compatible curve using Newton-Raphson seeds from its features.</summary>
     public static double NearestPointOnCurveNewtonRaphson<TCurve, TPoint>(TCurve curve, TPoint point)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var bestT = 0.5d;
         var bestDistance = double.MaxValue;
@@ -238,7 +238,7 @@ public static class BezierAlgorithms
     }
 
     /// <summary>Refines a closest-point parameter estimate with Newton-Raphson iterations.</summary>
-    public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TPoint>(Curve<TPoint> curve, TPoint point, double estimatedT, int numIterations) where TPoint : ICoordinate2D<TPoint>
+    public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TPoint>(Curve<TPoint> curve, TPoint point, double estimatedT, int numIterations) where TPoint : struct, ICoordinate2D<TPoint>
     {
         const double epsilon = 1e-8d;
         var q1 = curve.StartPoint;
@@ -268,7 +268,7 @@ public static class BezierAlgorithms
     public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TCurve, TPoint>(
         TCurve curve, TPoint point, double estimatedT, int numIterations)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         const double epsilon = 1e-8d;
         var q1 = curve.StartPoint;
@@ -296,14 +296,14 @@ public static class BezierAlgorithms
     }
 
     /// <summary>Finds the closest point parameter using the pinned Graphics Gems Bézier root finder.</summary>
-    public static double NearestPointOnCurveBezierRootFinder<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public static double NearestPointOnCurveBezierRootFinder<TPoint>(Curve<TPoint> curve, TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
         => FloCurves.Internal.BezierNearestPoint.Find(
             new(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint), point, curve.PointAtPos);
 
     /// <summary>Finds the closest point parameter on any compatible curve using the pinned Graphics Gems root finder.</summary>
     public static double NearestPointOnCurveBezierRootFinder<TCurve, TPoint>(TCurve curve, TPoint point)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => FloCurves.Internal.BezierNearestPoint.Find(
             new(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint), point, curve.PointAtPos);
 }

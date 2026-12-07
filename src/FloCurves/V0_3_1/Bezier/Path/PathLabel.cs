@@ -12,7 +12,7 @@ public record struct PathLabel(uint Number, PathDirection Direction);
 public static class PathDirectionOperations
 {
     public static PathDirection FromPath<TPoint>(IBezierPath<TPoint> path)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
         return path.IsClockwise() ? PathDirection.Clockwise : PathDirection.Anticlockwise;

@@ -4,7 +4,7 @@ using FloCurves.Internal;
 namespace FloCurves.V0_8_0.Bezier;
 
 public sealed class CurveSection<TPoint> : IBezierCurve<CurveSection<TPoint>, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     private readonly Curve<TPoint> curve;
     private readonly double tMin;
@@ -123,5 +123,5 @@ public sealed class CurveSection<TPoint> : IBezierCurve<CurveSection<TPoint>, TP
 public static class CurveSectionExtensions
 {
     public static CurveSection<TPoint> Section<TPoint>(this Curve<TPoint> curve, double tMin, double tMax)
-        where TPoint : ICoordinate<TPoint> => new(curve, tMin, tMax);
+        where TPoint : struct, ICoordinate<TPoint> => new(curve, tMin, tMax);
 }

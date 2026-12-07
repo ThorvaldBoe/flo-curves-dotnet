@@ -6,7 +6,7 @@ internal static class CurveDeformationGeometry
 {
     internal static (TPoint Control1, TPoint Control2) MovePoint<TPoint>(
         TPoint start, TPoint control1, TPoint control2, TPoint end, double t, TPoint offset)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var oneMinusT = 1d - t;
         var oneMinusTCubed = oneMinusT * oneMinusT * oneMinusT;

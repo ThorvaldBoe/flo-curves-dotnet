@@ -6,28 +6,28 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 public static class PathAlgorithms
 {
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
-        IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : struct, ICoordinate2D<TPoint>
         => IntersectsPathLine(path, lineStart, lineEnd);
 
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TLine, TPoint>(
         IBezierPath<TPoint> path, TLine line)
         where TLine : FloCurves.V0_3_1.Line.ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => IntersectsPathLine(path, line.Points.Start, line.Points.End);
 
     /// <summary>Intersects every path segment with the finite line segment between the supplied points.</summary>
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
-        IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : struct, ICoordinate2D<TPoint>
         => IntersectsPathRay(path, rayStart, rayEnd);
 
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TLine, TPoint>(
         IBezierPath<TPoint> path, TLine ray)
         where TLine : FloCurves.V0_3_1.Line.ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => IntersectsPathRay(path, ray.Points.Start, ray.Points.End);
 
     public static IReadOnlyList<((int SegmentIndex, double CurveT) First, (int SegmentIndex, double CurveT) Second)> IntersectsPath<TPoint>(
-        IBezierPath<TPoint> first, IBezierPath<TPoint> second, double accuracy) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> first, IBezierPath<TPoint> second, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var firstCurves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(first).ToArray();
         var secondCurves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(second).ToArray();
@@ -47,7 +47,7 @@ public static class PathAlgorithms
         return intersections;
     }
 
-    public static bool ContainsPoint<TPoint>(IBezierPath<TPoint> path, TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public static bool ContainsPoint<TPoint>(IBezierPath<TPoint> path, TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var bounds = path.BoundingBox<Bounds<TPoint>>();
         var min = bounds.Min;
@@ -74,11 +74,11 @@ public static class PathAlgorithms
         return totalDirection != 0;
     }
 
-    public static bool IsClockwise<TPoint>(this IBezierPath<TPoint> path) where TPoint : ICoordinate2D<TPoint>
+    public static bool IsClockwise<TPoint>(this IBezierPath<TPoint> path) where TPoint : struct, ICoordinate2D<TPoint>
         => PointsAreClockwise(path.Segments.Select(segment => segment.EndPoint));
 
     /// <summary>Tests polygon points using the pinned upward-positive Y convention.</summary>
-    public static bool PointsAreClockwise<TPoint>(IEnumerable<TPoint> points) where TPoint : ICoordinate2D<TPoint>
+    public static bool PointsAreClockwise<TPoint>(IEnumerable<TPoint> points) where TPoint : struct, ICoordinate2D<TPoint>
     {
         using var enumerator = points.GetEnumerator();
         if (!enumerator.MoveNext()) return true;
@@ -96,7 +96,7 @@ public static class PathAlgorithms
     }
 
     private static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsPathLine<TPoint>(
-        IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var result = new List<(int, double, double)>();
         var curves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(path).ToArray();
@@ -107,7 +107,7 @@ public static class PathAlgorithms
     }
 
     private static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsPathRay<TPoint>(
-        IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var result = new List<(int, double, double)>();
         var curves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(path).ToArray();
@@ -118,7 +118,7 @@ public static class PathAlgorithms
     }
 
     private static bool Overlaps<TPoint>((TPoint Min, TPoint Max) first, (TPoint Min, TPoint Max) second)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => first.Min.X <= second.Max.X && second.Min.X <= first.Max.X
             && first.Min.Y <= second.Max.Y && second.Min.Y <= first.Max.Y;
 }

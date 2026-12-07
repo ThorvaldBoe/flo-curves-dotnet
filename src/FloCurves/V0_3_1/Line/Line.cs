@@ -6,7 +6,7 @@ using FloCurves.V0_3_1.Bezier;
 namespace FloCurves.V0_3_1.Line;
 
 /// <summary>A directed line segment between two points.</summary>
-public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : ICoordinate2D<TPoint>
+public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : struct, ICoordinate2D<TPoint>
 {
     public TPoint StartPoint { get; }
     public TPoint EndPoint { get; }
@@ -48,9 +48,9 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : IC
 /// <summary>Operations exposed by the pinned 0.3.1 line module.</summary>
 public static partial class LineOperations
 {
-    public static (double A, double B, double C) Coefficients<TPoint>(TPoint start, TPoint end) where TPoint : ICoordinate2D<TPoint>
+    public static (double A, double B, double C) Coefficients<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
         => Normalize(UnnormalizedCoefficients(start, end));
-    public static (double A, double B, double C) UnnormalizedCoefficients<TPoint>(TPoint start, TPoint end) where TPoint : ICoordinate2D<TPoint>
+    public static (double A, double B, double C) UnnormalizedCoefficients<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var offset = end - start;
         var dx = offset.X; var dy = offset.Y;
@@ -71,7 +71,7 @@ public static partial class LineOperations
 
     /// <summary>Intersects two finite line segments, including endpoints.</summary>
     public static bool TryLineIntersection<TPoint>(TPoint a0, TPoint a1, TPoint b0, TPoint b1, out TPoint intersection)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (x1, y1) = (a0.X, a0.Y); var (x2, y2) = (a1.X, a1.Y);
         var (x3, y3) = (b0.X, b0.Y); var (x4, y4) = (b1.X, b1.Y);
@@ -85,7 +85,7 @@ public static partial class LineOperations
 
     public static bool TryLineIntersection<TLine, TPoint>(TLine line1, TLine line2, out TPoint intersection)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (a0, a1) = line1.Points;
         var (b0, b1) = line2.Points;
@@ -93,7 +93,7 @@ public static partial class LineOperations
     }
 
     public static bool TryClipToBounds<TPoint>(TPoint start, TPoint end, TPoint min, TPoint max, out (TPoint Start, TPoint End) clipped)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var boundsMinX = RustFloatMath.Min(min.X, max.X); var boundsMaxX = RustFloatMath.Max(min.X, max.X);
         var boundsMinY = RustFloatMath.Min(min.Y, max.Y); var boundsMaxY = RustFloatMath.Max(min.Y, max.Y);
@@ -126,7 +126,7 @@ public static partial class LineOperations
 
     public static bool TryClipToBounds<TLine, TPoint>(TLine line, TPoint min, TPoint max, out TLine clipped)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         if (!TryClipToBounds(start, end, min, max, out var points))
@@ -139,10 +139,10 @@ public static partial class LineOperations
         return true;
     }
 
-    public static Curve<TPoint> ToBezierCurve<TPoint>(TPoint start, TPoint end) where TPoint : ICoordinate2D<TPoint>
+    public static Curve<TPoint> ToBezierCurve<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
         => Curve<TPoint>.FromPoints(start, (start + (end - start) * 0.3333d, start + (end - start) * 0.6666d), end);
 
-    private static double Cross<TPoint>(TPoint a, TPoint b) where TPoint : ICoordinate2D<TPoint> => a.X * b.Y - a.Y * b.X;
+    private static double Cross<TPoint>(TPoint a, TPoint b) where TPoint : struct, ICoordinate2D<TPoint> => a.X * b.Y - a.Y * b.X;
     private static (double A, double B, double C) Normalize((double A, double B, double C) coefficients)
     {
         var factor = Math.Sqrt(coefficients.A * coefficients.A + coefficients.B * coefficients.B);

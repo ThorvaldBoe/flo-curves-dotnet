@@ -5,7 +5,7 @@ namespace FloCurves.Geometry;
 /// <summary>A generic axis-aligned bounding box represented by its minimum and maximum coordinates.</summary>
 public record struct Bounds<TPoint>(TPoint Min, TPoint Max)
     : IBoundingBox<Bounds<TPoint>, TPoint>, IHasBoundingBox<TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     public static Bounds<TPoint> Empty => new(TPoint.Origin, TPoint.Origin);
 

@@ -5,9 +5,9 @@ namespace FloCurves;
 public static class CoordinateOperations
 {
     public static (double X, double Y) Coords<TCoordinate>(this TCoordinate point)
-        where TCoordinate : ICoordinate2D<TCoordinate> => (point.X, point.Y);
+        where TCoordinate : struct, ICoordinate2D<TCoordinate> => (point.X, point.Y);
 
-    public static TCoordinate UnitVector<TCoordinate>() where TCoordinate : ICoordinate<TCoordinate>
+    public static TCoordinate UnitVector<TCoordinate>() where TCoordinate : struct, ICoordinate<TCoordinate>
     {
         if (TCoordinate.ComponentCount == 0) throw new InvalidOperationException("A zero-dimensional coordinate has no unit vector.");
         Span<double> components = TCoordinate.ComponentCount <= 16
@@ -18,28 +18,28 @@ public static class CoordinateOperations
         return TCoordinate.FromComponents(components);
     }
 
-    public static TCoordinate UnitVectorAtAngle<TCoordinate>(double radians) where TCoordinate : ICoordinate2D<TCoordinate>
+    public static TCoordinate UnitVectorAtAngle<TCoordinate>(double radians) where TCoordinate : struct, ICoordinate2D<TCoordinate>
         => TCoordinate.FromComponents(stackalloc double[2] { Math.Cos(radians), Math.Sin(radians) });
 
     public static double Dot<TCoordinate>(this TCoordinate point, TCoordinate other)
-        where TCoordinate : ICoordinate<TCoordinate>
+        where TCoordinate : struct, ICoordinate<TCoordinate>
         => point.Dot(other);
 
     public static double Magnitude<TCoordinate>(this TCoordinate point)
-        where TCoordinate : ICoordinate<TCoordinate> => point.Magnitude();
+        where TCoordinate : struct, ICoordinate<TCoordinate> => point.Magnitude();
 
     public static double DistanceTo<TCoordinate>(this TCoordinate point, TCoordinate other)
-        where TCoordinate : ICoordinate<TCoordinate> => point.DistanceTo(other);
+        where TCoordinate : struct, ICoordinate<TCoordinate> => point.DistanceTo(other);
 
     public static TCoordinate ToUnitVector<TCoordinate>(this TCoordinate point)
-        where TCoordinate : ICoordinate<TCoordinate>
+        where TCoordinate : struct, ICoordinate<TCoordinate>
     {
         var magnitude = point.Magnitude();
         return magnitude == 0d ? TCoordinate.Origin : point * (1d / magnitude);
     }
 
     public static bool IsNaN<TCoordinate>(this TCoordinate point)
-        where TCoordinate : ICoordinate<TCoordinate>
+        where TCoordinate : struct, ICoordinate<TCoordinate>
     {
         for (var index = 0; index < TCoordinate.ComponentCount; index++)
             if (double.IsNaN(point.GetComponent(index))) return true;
@@ -47,7 +47,7 @@ public static class CoordinateOperations
     }
 
     public static TCoordinate Round<TCoordinate>(this TCoordinate point, double accuracy)
-        where TCoordinate : ICoordinate<TCoordinate>
+        where TCoordinate : struct, ICoordinate<TCoordinate>
     {
         Span<double> components = TCoordinate.ComponentCount <= 16
             ? stackalloc double[TCoordinate.ComponentCount]
@@ -58,14 +58,14 @@ public static class CoordinateOperations
     }
 
     public static bool IsNearTo<TCoordinate>(this TCoordinate point, TCoordinate other, double maxDistance)
-        where TCoordinate : ICoordinate<TCoordinate>
+        where TCoordinate : struct, ICoordinate<TCoordinate>
     {
         var offset = point - other;
         return offset.Dot(offset) <= maxDistance * maxDistance;
     }
 
     public static IReadOnlyList<TCoordinate> Smooth<TCoordinate>(IReadOnlyList<TCoordinate> points, IReadOnlyList<double> weights)
-        where TCoordinate : ICoordinate<TCoordinate>
+        where TCoordinate : struct, ICoordinate<TCoordinate>
     {
         var smoothed = new TCoordinate[points.Count];
         var weightOffset = weights.Count / 2;

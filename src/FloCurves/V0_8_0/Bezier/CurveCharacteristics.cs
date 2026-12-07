@@ -59,21 +59,21 @@ internal static class CurveCharacteristics
 
     private enum Category { Point, Linear, Arch, SingleInflectionPoint, DoubleInflectionPoint, Parabolic, Cusp, Loop }
 
-    public static CurveCategory Characterize<TPoint>(Curve<TPoint> curve) where TPoint : ICoordinate2D<TPoint>
+    public static CurveCategory Characterize<TPoint>(Curve<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
         => Characterize<Curve<TPoint>, TPoint>(curve);
 
     public static CurveCategory Characterize<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => (CurveCategory)Characterize(curve.StartPoint, curve.ControlPoints.Control1,
             curve.ControlPoints.Control2, curve.EndPoint);
 
-    public static CurveFeatures Features<TPoint>(Curve<TPoint> curve, double accuracy) where TPoint : ICoordinate2D<TPoint>
+    public static CurveFeatures Features<TPoint>(Curve<TPoint> curve, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
         => Features<Curve<TPoint>, TPoint>(curve, accuracy);
 
     public static CurveFeatures Features<TCurve, TPoint>(TCurve curve, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var p0 = curve.StartPoint;
         var p1 = curve.ControlPoints.Control1;
@@ -106,7 +106,7 @@ internal static class CurveCharacteristics
         };
     }
 
-    private static Category Characterize<TPoint>(TPoint p0, TPoint p1, TPoint p2, TPoint p3) where TPoint : ICoordinate2D<TPoint>
+    private static Category Characterize<TPoint>(TPoint p0, TPoint p1, TPoint p2, TPoint p3) where TPoint : struct, ICoordinate2D<TPoint>
     {
         if (ToCanonical(p0, p1, p2, p3) is { } canonical)
             return CharacterizeCanonical(canonical.X, canonical.Y);
@@ -130,7 +130,7 @@ internal static class CurveCharacteristics
     private static CurveFeatures FeaturesFromCanonical<TCurve, TPoint>(double x, double y, TPoint p0, TPoint p1,
         TPoint p2, TPoint p3, double accuracy, TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         switch (CharacterizeCanonical(x, y))
         {
@@ -190,7 +190,7 @@ internal static class CurveCharacteristics
     }
 
     private static (double X, double Y)? ToCanonical<TPoint>(TPoint p0, TPoint p1, TPoint p2, TPoint p3)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var divisor = (p2.Y - p1.Y) * (p0.X - p1.X) - (p2.X - p1.X) * (p0.Y - p1.Y);
         // Match Rust's `abs(divisor) > SMALL_DIVISOR`: an unordered NaN comparison
@@ -206,7 +206,7 @@ internal static class CurveCharacteristics
     }
 
     private static double DistanceFromLine<TPoint>(TPoint from, TPoint through, TPoint point)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var dx = through.X - from.X;
         var dy = through.Y - from.Y;
@@ -215,19 +215,19 @@ internal static class CurveCharacteristics
     }
 
     private static bool Near<TPoint>(TPoint a, TPoint b, double distance)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var delta = a - b;
         return delta.Dot(delta) <= distance * distance;
     }
 
     public static (double FirstT, double SecondT)? FindSelfIntersectionPoint<TPoint>(Curve<TPoint> curve, double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => FindSelfIntersectionPoint<Curve<TPoint>, TPoint>(curve, accuracy);
 
     public static (double FirstT, double SecondT)? FindSelfIntersectionPoint<TCurve, TPoint>(TCurve curve, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => Characterize<TCurve, TPoint>(curve) == CurveCategory.Loop
             ? FindIntersectionPointInLoop(new CurveSection<TCurve, TPoint>(curve, 0d, 1d), accuracy)
             : null;
@@ -235,7 +235,7 @@ internal static class CurveCharacteristics
     private static (double FirstT, double SecondT)? FindIntersectionPointInLoop<TCurve, TPoint>(
         CurveSection<TCurve, TPoint> section, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var left = section.Subsection(0d, 0.5d);
         var right = section.Subsection(0.5d, 1d);

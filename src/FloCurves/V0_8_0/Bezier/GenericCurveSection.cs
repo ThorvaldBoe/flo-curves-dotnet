@@ -6,7 +6,7 @@ namespace FloCurves.V0_8_0.Bezier;
 /// <summary>A 0.8.0 section that retains the source curve implementation.</summary>
 public sealed class CurveSection<TCurve, TPoint> : IBezierCurve<CurveSection<TCurve, TPoint>, TPoint>
     where TCurve : IBezierCurve<TCurve, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     private readonly TCurve curve;
     private readonly double tMin;
@@ -109,6 +109,6 @@ public static class GenericCurveSectionExtensions
 {
     public static CurveSection<TCurve, TPoint> Section<TCurve, TPoint>(this TCurve curve, double tMin, double tMax)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => new(curve, tMin, tMax);
 }

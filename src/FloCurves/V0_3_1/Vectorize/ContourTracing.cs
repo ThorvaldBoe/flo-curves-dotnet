@@ -26,7 +26,7 @@ public static class ContourTracing
     }
 
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromIntercepts<TCoord>(IColumnSampledContour contour)
-        where TCoord : ICoordinate2D<TCoord>
+        where TCoord : struct, ICoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(contour);
         return V080ContourTracing.TraceContoursFromIntercepts<TCoord>(VectorizeAdapters.ToV080(contour));
@@ -34,14 +34,14 @@ public static class ContourTracing
 
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromDistanceField<TCoord>(
         ISampledSignedDistanceField<ISampledContour> distanceField)
-        where TCoord : ICoordinate2D<TCoord>
+        where TCoord : struct, ICoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(distanceField);
         return V080ContourTracing.TraceContoursFromDistanceField<TCoord>(new DistanceFieldAdapter(distanceField));
     }
 
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromSamples<TPoint>(ISampledContour contour, double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(contour);
         var contours = TraceContoursFromSamples(contour);
@@ -53,7 +53,7 @@ public static class ContourTracing
     }
 
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromIntercepts<TPoint>(IColumnSampledContour contour, double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(contour);
         return FitClosedContours(TraceContoursFromIntercepts<TPoint>(contour), accuracy);
@@ -61,7 +61,7 @@ public static class ContourTracing
 
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromDistanceField<TPoint>(
         ISampledSignedDistanceField<ISampledContour> distanceField, double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(distanceField);
         return FitClosedContours(TraceContoursFromDistanceField<TPoint>(distanceField), accuracy);
@@ -73,7 +73,7 @@ public static class ContourTracing
 
     private static IReadOnlyList<BezierPath<TPoint>> FitClosedContours<TPoint>(
         IEnumerable<IReadOnlyList<TPoint>> contours, double accuracy)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var paths = new List<BezierPath<TPoint>>();
         foreach (var points in contours)

@@ -14,7 +14,7 @@ internal static class BezierNearestPoint
     }
 
     internal static double Find<TPoint>(CurveData<TPoint> curve, TPoint query, Func<double, TPoint> pointAtPos)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var p = new Point(query.X, query.Y);
         var controls = new[]
@@ -144,7 +144,7 @@ internal static class BezierNearestPoint
     }
 
     private static double DistanceSquared<TPoint>(TPoint a, TPoint b)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var delta = a - b;
         return delta.Dot(delta);

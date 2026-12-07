@@ -5,7 +5,7 @@ namespace FloCurves.V0_3_1.Line;
 /// <summary>A dimension-independent line contract corresponding to the pinned Rust Line trait.</summary>
 public interface ILine<TSelf, TPoint> : IGeo<TPoint>
     where TSelf : ILine<TSelf, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     static abstract TSelf FromPoints(TPoint startPoint, TPoint endPoint);
     (TPoint Start, TPoint End) Points { get; }

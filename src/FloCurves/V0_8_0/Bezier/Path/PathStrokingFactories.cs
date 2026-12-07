@@ -8,7 +8,7 @@ public static partial class PathStroking
     public static IReadOnlyList<TPath> StrokePath<TPath, TPoint>(IBezierPath<TPoint> path,
         double width, StrokeOptions? options = null)
         where TPath : IBezierPathFactory<TPath, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => StrokePath(path, width, options)
             .Select(strokedPath => TPath.FromPath(strokedPath)).ToArray();
 }

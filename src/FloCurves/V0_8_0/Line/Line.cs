@@ -6,7 +6,7 @@ using FloCurves.V0_8_0.Bezier;
 namespace FloCurves.V0_8_0.Line;
 
 /// <summary>A directed line segment between two points.</summary>
-public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : ICoordinate2D<TPoint>
+public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : struct, ICoordinate2D<TPoint>
 {
     public TPoint StartPoint { get; }
     public TPoint EndPoint { get; }
@@ -59,14 +59,14 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : IC
 public record struct LineCoefficients(double A, double B, double C)
 {
     public bool IsPoint => A == 0d && B == 0d && C == 0d;
-    public double DistanceTo<TPoint>(TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public double DistanceTo<TPoint>(TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
         => A * point.X + B * point.Y + C;
-    public LineCoefficients ToPerpendicularLine<TPoint>(TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public LineCoefficients ToPerpendicularLine<TPoint>(TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var a = B; var b = A;
         return new(a, b, -a * point.X - b * point.Y);
     }
-    public TPoint NearestPoint<TPoint>(TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public TPoint NearestPoint<TPoint>(TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var c2 = -B * point.X + A * point.Y;
         var denominator = A * A + B * B;
@@ -81,9 +81,9 @@ public record struct LineCoefficients(double A, double B, double C)
 /// <summary>Operations on two-dimensional line segments and rays.</summary>
 public static partial class LineOperations
 {
-    public static LineCoefficients Coefficients<TPoint>(TPoint start, TPoint end) where TPoint : ICoordinate2D<TPoint>
+    public static LineCoefficients Coefficients<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
         => Normalize(UnnormalizedCoefficients(start, end));
-    public static LineCoefficients UnnormalizedCoefficients<TPoint>(TPoint start, TPoint end) where TPoint : ICoordinate2D<TPoint>
+    public static LineCoefficients UnnormalizedCoefficients<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
     {
         var offset = end - start;
         var dx = offset.X; var dy = offset.Y;
@@ -103,7 +103,7 @@ public static partial class LineOperations
     }
 
     public static bool TryLineIntersection<TPoint>(TPoint a0, TPoint a1, TPoint b0, TPoint b1, out TPoint intersection)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (x1, y1) = (a0.X, a0.Y); var (x2, y2) = (a1.X, a1.Y);
         var (x3, y3) = (b0.X, b0.Y); var (x4, y4) = (b1.X, b1.Y);
@@ -117,7 +117,7 @@ public static partial class LineOperations
 
     public static bool TryLineIntersection<TLine, TPoint>(TLine line1, TLine line2, out TPoint intersection)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (a0, a1) = line1.Points;
         var (b0, b1) = line2.Points;
@@ -125,7 +125,7 @@ public static partial class LineOperations
     }
 
     public static bool TryLineRayIntersection<TPoint>(TPoint lineStart, TPoint lineEnd, TPoint rayStart, TPoint rayThrough, out TPoint intersection)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (x1, y1) = (lineStart.X, lineStart.Y); var (x2, y2) = (lineEnd.X, lineEnd.Y);
         var (x3, y3) = (rayStart.X, rayStart.Y); var (x4, y4) = (rayThrough.X, rayThrough.Y);
@@ -138,7 +138,7 @@ public static partial class LineOperations
 
     public static bool TryLineRayIntersection<TLine, TPoint>(TLine line, TLine ray, out TPoint intersection)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (lineStart, lineEnd) = line.Points;
         var (rayStart, rayThrough) = ray.Points;
@@ -146,7 +146,7 @@ public static partial class LineOperations
     }
 
     public static bool TryRayIntersection<TPoint>(TPoint originA, TPoint throughA, TPoint originB, TPoint throughB, out TPoint intersection)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (x1, y1) = (originA.X, originA.Y); var (x2, y2) = (throughA.X, throughA.Y);
         var (x3, y3) = (originB.X, originB.Y); var (x4, y4) = (throughB.X, throughB.Y);
@@ -159,7 +159,7 @@ public static partial class LineOperations
 
     public static bool TryRayIntersection<TLine, TPoint>(TLine rayA, TLine rayB, out TPoint intersection)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (originA, throughA) = rayA.Points;
         var (originB, throughB) = rayB.Points;
@@ -167,7 +167,7 @@ public static partial class LineOperations
     }
 
     public static bool TryClipToBounds<TPoint>(TPoint start, TPoint end, TPoint min, TPoint max, out (TPoint Start, TPoint End) clipped)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var boundsMinX = RustFloatMath.Min(min.X, max.X); var boundsMaxX = RustFloatMath.Max(min.X, max.X);
         var boundsMinY = RustFloatMath.Min(min.Y, max.Y); var boundsMaxY = RustFloatMath.Max(min.Y, max.Y);
@@ -200,7 +200,7 @@ public static partial class LineOperations
 
     public static bool TryClipToBounds<TLine, TPoint>(TLine line, TPoint min, TPoint max, out TLine clipped)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         if (!TryClipToBounds(start, end, min, max, out var points))
@@ -213,10 +213,10 @@ public static partial class LineOperations
         return true;
     }
 
-    public static Curve<TPoint> ToBezierCurve<TPoint>(TPoint start, TPoint end) where TPoint : ICoordinate2D<TPoint>
+    public static Curve<TPoint> ToBezierCurve<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
         => Curve<TPoint>.FromPoints(start, (start + (end - start) * 0.3333d, start + (end - start) * 0.6666d), end);
 
-    private static double Cross<TPoint>(TPoint a, TPoint b) where TPoint : ICoordinate2D<TPoint> => a.X * b.Y - a.Y * b.X;
+    private static double Cross<TPoint>(TPoint a, TPoint b) where TPoint : struct, ICoordinate2D<TPoint> => a.X * b.Y - a.Y * b.X;
     private static LineCoefficients Normalize(LineCoefficients coefficients)
     {
         var factor = Math.Sqrt(coefficients.A * coefficients.A + coefficients.B * coefficients.B);

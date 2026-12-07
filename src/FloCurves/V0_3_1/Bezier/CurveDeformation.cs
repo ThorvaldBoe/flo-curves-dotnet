@@ -8,7 +8,7 @@ public static partial class CurveDeformation
 {
     /// <summary>Moves the point at parameter <paramref name="t"/> by an offset vector and recomputes both controls.</summary>
     public static Curve<TPoint> MovePoint<TPoint>(Curve<TPoint> curve, double t, TPoint offset)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var controls = CurveDeformationGeometry.MovePoint(curve.StartPoint,
             curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, t, offset);

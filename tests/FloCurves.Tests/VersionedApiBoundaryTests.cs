@@ -139,4 +139,24 @@ public class VersionedApiBoundaryTests
                 $"{type.FullName} must require a value-type label to match Rust Copy.");
         }
     }
+
+    [Fact]
+    public void CoordinateContractsRequireValueTypesToMatchRustCopy()
+    {
+        var types = new[]
+        {
+            typeof(FloCurves.Geometry.ICoordinate<FloCurves.Coord2>).GetGenericTypeDefinition(),
+            typeof(FloCurves.Geometry.ICoordinate2D<FloCurves.Coord2>).GetGenericTypeDefinition(),
+            typeof(FloCurves.Geometry.ICoordinate3D<FloCurves.Supplemental.V0_3_1.Geometry.Coord3>).GetGenericTypeDefinition(),
+            typeof(FloCurves.Geometry.ICoordinate3D<FloCurves.V0_8_0.Geometry.Coord3>).GetGenericTypeDefinition()
+        };
+
+        foreach (var type in types)
+        {
+            var coordinate = type.GetGenericArguments()[0];
+            Assert.True((coordinate.GenericParameterAttributes &
+                System.Reflection.GenericParameterAttributes.NotNullableValueTypeConstraint) != 0,
+                $"{type.FullName} must require a value-type coordinate to match Rust Copy.");
+        }
+    }
 }

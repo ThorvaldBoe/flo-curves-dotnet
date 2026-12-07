@@ -7,11 +7,11 @@ public static class Curve2DExtensions
 {
     public static CurveCategory Characteristics<TCurve, TPoint>(this IBezierCurve<TCurve, TPoint> curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => BezierAlgorithms.CharacterizeCurve(Curve<TPoint>.FromPoints(curve.StartPoint, curve.ControlPoints, curve.EndPoint));
 
     public static CurveFeatures Features<TCurve, TPoint>(this IBezierCurve<TCurve, TPoint> curve, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => BezierAlgorithms.FeaturesForCurve(Curve<TPoint>.FromPoints(curve.StartPoint, curve.ControlPoints, curve.EndPoint), accuracy);
 }

@@ -66,7 +66,7 @@ public static partial class ContourTracing
     }
 
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromIntercepts<TCoord>(IColumnSampledContour contour)
-        where TCoord : ICoordinate2D<TCoord>
+        where TCoord : struct, ICoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(contour);
         var size = contour.Size;
@@ -109,7 +109,7 @@ public static partial class ContourTracing
     }
 
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromIntercepts<TPoint>(IColumnSampledContour contour, double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var paths = new List<BezierPath<TPoint>>();
         foreach (var points in TraceContoursFromIntercepts<TPoint>(contour))
@@ -121,7 +121,7 @@ public static partial class ContourTracing
     }
 
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromSamples<TPoint>(ISampledContour contour, double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var paths = new List<BezierPath<TPoint>>();
         foreach (var edgeLoop in TraceContoursFromSamples(contour))
@@ -135,7 +135,7 @@ public static partial class ContourTracing
 
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromDistanceField<TCoord>(
         ISampledSignedDistanceField<ISampledContour> distanceField)
-        where TCoord : ICoordinate2D<TCoord>
+        where TCoord : struct, ICoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(distanceField);
         var size = distanceField.FieldSize;
@@ -175,7 +175,7 @@ public static partial class ContourTracing
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromDistanceField<TPoint>(
         ISampledSignedDistanceField<ISampledContour> distanceField,
         double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var paths = new List<BezierPath<TPoint>>();
         foreach (var points in TraceContoursFromDistanceField<TPoint>(distanceField))
@@ -259,7 +259,7 @@ public static partial class ContourTracing
         };
     }
 
-    private static void RemoveOverlappingPoints<TPoint>(List<TPoint> points) where TPoint : ICoordinate<TPoint>
+    private static void RemoveOverlappingPoints<TPoint>(List<TPoint> points) where TPoint : struct, ICoordinate<TPoint>
     {
         const double minimumDistanceSquared = 0.04d;
         if (points.Count < 2) return;

@@ -10,7 +10,7 @@ public static class CurveDistortion
     /// <summary>Distorts a curve using a point-and-parameter mapping.</summary>
     public static IReadOnlyList<Curve<TPoint>>? DistortCurve<TPoint>(Curve<TPoint> curve,
         Func<TPoint, double, TPoint> distort, double stepLength, double maxError)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var points = Sample(curve, stepLength)
             .Select(sample => distort(sample.Point, sample.T))
@@ -21,7 +21,7 @@ public static class CurveDistortion
     /// <summary>Distorts each path segment and returns null for an empty path or failed curve fit.</summary>
     public static BezierPath<TPoint>? DistortPath<TPoint>(BezierPath<TPoint> path,
         Func<TPoint, Curve<TPoint>, double, TPoint> distort, double stepLength, double maxError)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var sourceCurves = path.ToCurves();
         if (sourceCurves.Length == 0) return null;
@@ -42,7 +42,7 @@ public static class CurveDistortion
     }
 
     private static IEnumerable<(TPoint Point, double T)> Sample<TPoint>(Curve<TPoint> curve, double stepLength)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         foreach (var section in CurveWalking.WalkCurveEvenly(curve, stepLength, stepLength / 4d))
         {

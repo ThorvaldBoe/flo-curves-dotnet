@@ -17,11 +17,11 @@ internal static class GraphPathRayCollisions
     private const double CloseDistance = 0.01d;
 
     private readonly record struct Hit<TPoint>(GraphEdgeRef Edge, double CurveT, double LineT, TPoint Position)
-        where TPoint : ICoordinate2D<TPoint>;
+        where TPoint : struct, ICoordinate2D<TPoint>;
 
     internal static IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> Find<TPoint, TLabel>(
         GraphPath<TPoint, TLabel> graph, TPoint rayStart, TPoint rayEnd)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         where TLabel : struct
     {
         var rayVector = rayEnd - rayStart;
@@ -166,7 +166,7 @@ internal static class GraphPathRayCollisions
     }
 
     private static int Compare<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, TPoint rayDirection, Hit<TPoint> first, Hit<TPoint> second)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         where TLabel : struct
     {
         var dx = first.Position.X - second.Position.X;
@@ -187,7 +187,7 @@ internal static class GraphPathRayCollisions
     }
 
     internal static bool EdgesOverlap<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, GraphEdgeRef firstRef, GraphEdgeRef secondRef)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         where TLabel : struct
     {
         var first = graph.GetEdge(firstRef);
@@ -203,7 +203,7 @@ internal static class GraphPathRayCollisions
 
     private static bool CurvesOverlap<TPoint>(TPoint firstStart, (TPoint Control1, TPoint Control2) firstControls, TPoint firstEnd,
         TPoint secondStart, (TPoint Control1, TPoint Control2) secondControls, TPoint secondEnd)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         if (firstControls.Control1.DistanceTo(secondControls.Control1) <= SmallDistance
             && firstControls.Control2.DistanceTo(secondControls.Control2) <= SmallDistance)
@@ -229,7 +229,7 @@ internal static class GraphPathRayCollisions
         => Math.Abs(value) < SmallDistance ? 0d : RustFloatMath.Signum(value);
 
     private static double LineParameter<TPoint>(TPoint start, TPoint end, TPoint point)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var deltaX = end.X - start.X;
         var deltaY = end.Y - start.Y;

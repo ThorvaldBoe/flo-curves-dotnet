@@ -8,7 +8,7 @@ public static partial class CurveFitting
 {
     public static IReadOnlyList<TCurve>? FitCurve<TCurve, TPoint>(IReadOnlyList<TPoint> points, double maxError)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         ArgumentNullException.ThrowIfNull(points);
         if (points.Count < 2) return null;
@@ -30,7 +30,7 @@ public static partial class CurveFitting
     public static IReadOnlyList<TCurve> FitCurveCubic<TCurve, TPoint>(IReadOnlyList<TPoint> points,
         TPoint startTangent, TPoint endTangent, double maxError)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => CubicBezierFitter.FitLegacyFactory<TCurve, TPoint>(
             points, startTangent, endTangent, maxError);
 }

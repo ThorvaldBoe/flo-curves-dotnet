@@ -9,7 +9,7 @@ public static partial class CurveFitting
     private const int MaxPointsToFit = 100;
 
     public static IReadOnlyList<Curve<TPoint>>? FitCurve<TPoint>(IReadOnlyList<TPoint> points, double maxError)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         ArgumentNullException.ThrowIfNull(points);
         if (points.Count < 2) return null;
@@ -31,7 +31,7 @@ public static partial class CurveFitting
 
     public static IReadOnlyList<Curve<TPoint>> FitCurveCubic<TPoint>(IReadOnlyList<TPoint> points,
         TPoint startTangent, TPoint endTangent, double maxError)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => CubicBezierFitter.FitLegacyFactory<Curve<TPoint>, TPoint>(
             points, startTangent, endTangent, maxError);
 }

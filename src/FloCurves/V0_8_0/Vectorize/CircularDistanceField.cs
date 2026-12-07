@@ -77,7 +77,7 @@ public sealed class CircularDistanceField : IColumnSampledContour, ISampledSigne
     }
 
     public static (CircularDistanceField Field, ContourPosition Position)? CenteredAtPosition<TCoordinate>(TCoordinate position, double radius)
-        where TCoordinate : ICoordinate2D<TCoordinate>
+        where TCoordinate : struct, ICoordinate2D<TCoordinate>
         => CenteredAtPosition(position.X, position.Y, radius);
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)

@@ -257,7 +257,7 @@ internal static class BezierPointSolver
     internal static double? SolveCurveForT<TPoint>(
         TPoint start, TPoint control1, TPoint control2, TPoint end, TPoint point,
         Func<double, TPoint> pointAt, double accuracy, bool use031Behavior)
-        where TPoint : Geometry.ICoordinate<TPoint>
+        where TPoint : struct, Geometry.ICoordinate<TPoint>
     {
         for (var dimension = 0; dimension < TPoint.ComponentCount; dimension++)
         {

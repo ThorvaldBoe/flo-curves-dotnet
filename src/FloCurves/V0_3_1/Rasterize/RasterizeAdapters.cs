@@ -6,7 +6,7 @@ internal static class RasterizeAdapters
 {
     internal static FloCurves.V0_8_0.Bezier.Path.BezierPath<TPoint> ToV080Path<TPoint>(
         FloCurves.V0_3_1.Bezier.Path.IBezierPath<TPoint> path)
-        where TPoint : FloCurves.Geometry.ICoordinate<TPoint>
+        where TPoint : struct, FloCurves.Geometry.ICoordinate<TPoint>
         => FloCurves.V0_8_0.Bezier.Path.BezierPath<TPoint>.FromPoints(path.StartPoint,
             path.Segments.Select(segment => new FloCurves.V0_8_0.Bezier.Path.PathSegment<TPoint>(
                 segment.Control1, segment.Control2, segment.EndPoint)));

@@ -3,38 +3,38 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_3_1.Bezier.Path;
 
 /// <summary>A recursive description of a 0.3.1 path arithmetic expression.</summary>
-public abstract record PathCombine<TPoint> where TPoint : ICoordinate2D<TPoint>;
+public abstract record PathCombine<TPoint> where TPoint : struct, ICoordinate2D<TPoint>;
 
 /// <summary>Returns a path set directly.</summary>
 public sealed record PathCombinePaths<TPoint>(IReadOnlyList<IBezierPath<TPoint>> Paths) : PathCombine<TPoint>
-    where TPoint : ICoordinate2D<TPoint>;
+    where TPoint : struct, ICoordinate2D<TPoint>;
 
 /// <summary>Removes interior points from a path set.</summary>
 public sealed record PathCombineRemoveInterior<TPoint>(IReadOnlyList<IBezierPath<TPoint>> Paths) : PathCombine<TPoint>
-    where TPoint : ICoordinate2D<TPoint>;
+    where TPoint : struct, ICoordinate2D<TPoint>;
 
 /// <summary>Adds the results of several path expressions.</summary>
 public sealed record PathCombineAdd<TPoint>(IReadOnlyList<PathCombine<TPoint>> Operations) : PathCombine<TPoint>
-    where TPoint : ICoordinate2D<TPoint>;
+    where TPoint : struct, ICoordinate2D<TPoint>;
 
 /// <summary>Subtracts each following expression from the first.</summary>
 public sealed record PathCombineSubtract<TPoint>(IReadOnlyList<PathCombine<TPoint>> Operations) : PathCombine<TPoint>
-    where TPoint : ICoordinate2D<TPoint>;
+    where TPoint : struct, ICoordinate2D<TPoint>;
 
 /// <summary>Intersects the first expression with each following expression.</summary>
 public sealed record PathCombineIntersect<TPoint>(IReadOnlyList<PathCombine<TPoint>> Operations) : PathCombine<TPoint>
-    where TPoint : ICoordinate2D<TPoint>;
+    where TPoint : struct, ICoordinate2D<TPoint>;
 
 /// <summary>Evaluates recursive path arithmetic expressions.</summary>
 public static class PathCombination
 {
     public static IReadOnlyList<TPath> CombinePaths<TPath, TPoint>(PathCombine<TPoint> operation, double accuracy)
         where TPath : IBezierPathFactory<TPath, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => PathBooleanOperations.PathFactoryConversion<TPath, TPoint>(CombinePaths(operation, accuracy));
 
     public static IReadOnlyList<BezierPath<TPoint>> CombinePaths<TPoint>(PathCombine<TPoint> operation, double accuracy)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(operation);
         return operation switch
@@ -51,7 +51,7 @@ public static class PathCombination
 
     private static IReadOnlyList<BezierPath<TPoint>> CombineSequential<TPoint>(
         IReadOnlyList<PathCombine<TPoint>> operations, double accuracy, bool subtract)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         if (operations.Count == 0) return Array.Empty<BezierPath<TPoint>>();
         var result = CombinePaths(operations[0], accuracy);
@@ -66,6 +66,6 @@ public static class PathCombination
     }
 
     private static IReadOnlyList<BezierPath<TPoint>> Copy<TPoint>(IEnumerable<IBezierPath<TPoint>> paths)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => paths.Select(BezierPath<TPoint>.FromPath).ToArray();
 }

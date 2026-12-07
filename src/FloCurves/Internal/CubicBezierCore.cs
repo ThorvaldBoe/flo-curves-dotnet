@@ -5,7 +5,7 @@ namespace FloCurves.Internal;
 internal static class CubicBezierCore
 {
     internal static TPoint Basis<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var tSquared = t * t;
         var tCubed = tSquared * t;
@@ -19,10 +19,10 @@ internal static class CubicBezierCore
     }
 
     internal static TPoint DeCasteljau2<TPoint>(double t, TPoint w1, TPoint w2)
-        where TPoint : ICoordinate<TPoint> => w1 * (1d - t) + w2 * t;
+        where TPoint : struct, ICoordinate<TPoint> => w1 * (1d - t) + w2 * t;
 
     internal static TPoint DeCasteljau3<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var w1To2 = DeCasteljau2(t, w1, w2);
         var w2To3 = DeCasteljau2(t, w2, w3);
@@ -30,7 +30,7 @@ internal static class CubicBezierCore
     }
 
     internal static TPoint DeCasteljau4<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var w1To2 = DeCasteljau2(t, w1, w2);
         var w2To3 = DeCasteljau2(t, w2, w3);
@@ -43,7 +43,7 @@ internal static class CubicBezierCore
     internal static ((TPoint Start, TPoint Control1, TPoint Control2, TPoint End) Left,
         (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) Right)
         Subdivide4<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var wn1 = DeCasteljau2(t, w1, w2);
         var wn2 = DeCasteljau2(t, w2, w3);

@@ -6,7 +6,7 @@ using FloCurves.V0_8_0.Bezier.Path;
 namespace FloCurves.V0_8_0.Arc;
 
 /// <summary>Represents a circle in two dimensions.</summary>
-public sealed class Circle<TPoint> where TPoint : ICoordinate2D<TPoint>
+public sealed class Circle<TPoint> where TPoint : struct, ICoordinate2D<TPoint>
 {
     public TPoint Center { get; set; }
     public double Radius { get; set; }
@@ -49,7 +49,7 @@ public sealed class Circle<TPoint> where TPoint : ICoordinate2D<TPoint>
 }
 
 /// <summary>An arc of a circle, specified by start and end angles in radians.</summary>
-public sealed class CircularArc<TPoint> where TPoint : ICoordinate2D<TPoint>
+public sealed class CircularArc<TPoint> where TPoint : struct, ICoordinate2D<TPoint>
 {
     private readonly TPoint center;
     private readonly double radius;

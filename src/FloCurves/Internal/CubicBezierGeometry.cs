@@ -5,7 +5,7 @@ namespace FloCurves.Internal;
 internal static class CubicBezierGeometry
 {
     internal static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var p1 = w1.GetComponent(dimension);
         var p2 = w2.GetComponent(dimension);
@@ -15,23 +15,23 @@ internal static class CubicBezierGeometry
     }
 
     internal static (TPoint First, TPoint Second, TPoint Third) Derivative4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint> => ((w2 - w1) * 3d, (w3 - w2) * 3d, (w4 - w3) * 3d);
+        where TPoint : struct, ICoordinate<TPoint> => ((w2 - w1) * 3d, (w3 - w2) * 3d, (w4 - w3) * 3d);
 
     internal static (TPoint First, TPoint Second) Derivative3<TPoint>(TPoint w1, TPoint w2, TPoint w3)
-        where TPoint : ICoordinate<TPoint> => ((w2 - w1) * 2d, (w3 - w2) * 2d);
+        where TPoint : struct, ICoordinate<TPoint> => ((w2 - w1) * 2d, (w3 - w2) * 2d);
 
     internal static TPoint Derivative2<TPoint>(TPoint w1, TPoint w2)
-        where TPoint : ICoordinate<TPoint> => w2 - w1;
+        where TPoint : struct, ICoordinate<TPoint> => w2 - w1;
 
     internal static TPoint TangentAt<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var derivative = Derivative4(w1, w2, w3, w4);
         return CubicBezierCore.DeCasteljau3(t, derivative.First, derivative.Second, derivative.Third);
     }
 
     internal static IReadOnlyList<double> FindExtremities<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var extremes = new List<double> { 1d };
         for (var component = 0; component < TPoint.ComponentCount; component++)
@@ -62,7 +62,7 @@ internal static class CubicBezierGeometry
     }
 
     internal static (TPoint Min, TPoint Max) BoundingBox4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var point = CubicBezierCore.DeCasteljau4(0d, w1, w2, w3, w4);
         var min = point;

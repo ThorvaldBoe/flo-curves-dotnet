@@ -6,7 +6,7 @@ namespace FloCurves.V0_8_0.Bezier.Path;
 public static class BezierPathConversions
 {
     public static IEnumerable<TCurve> ToCurves<TPoint, TCurve>(IBezierPath<TPoint> path)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
     {
         var start = path.StartPoint;

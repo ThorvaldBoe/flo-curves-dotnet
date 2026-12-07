@@ -18,7 +18,7 @@ public sealed record FillSettings
 
 /// <summary>A ray collision and the caller-defined item associated with it.</summary>
 public record struct RayCollision<TPoint, TItem>(TPoint Position, TItem What)
-    where TPoint : ICoordinate2D<TPoint>;
+    where TPoint : struct, ICoordinate2D<TPoint>;
 
 /// <summary>Convex ray outline tracing and flood-fill helpers from flo_curves 0.3.1.</summary>
 public static class PathFillAlgorithms
@@ -26,21 +26,21 @@ public static class PathFillAlgorithms
     private const double MinAngularStep = 0.02d;
 
     private readonly record struct RayHit<TPoint, TItem>(RayCollision<TPoint, TItem> Collision, double DistanceSquared)
-        where TPoint : ICoordinate2D<TPoint>;
+        where TPoint : struct, ICoordinate2D<TPoint>;
     private readonly record struct TraceEntry<TPoint, TItem>(double StartAngle, double EndAngle,
         RayHit<TPoint, TItem>? Start, TPoint End, bool HasEnd)
-        where TPoint : ICoordinate2D<TPoint>;
+        where TPoint : struct, ICoordinate2D<TPoint>;
 
     /// <summary>Traces a full 2π outline around a center known to lie within the filled area.</summary>
     public static IReadOnlyList<RayCollision<TPoint, TItem>> TraceOutlineConvex<TPoint, TItem>(
         TPoint center, FillSettings settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => TraceOutlineConvexPartial(center, settings, 0d, 2d * Math.PI, castRay);
 
     /// <summary>Fits the traced convex outline to a closed Bézier path.</summary>
     public static BezierPath<TPoint>? FloodFillConvex<TPoint, TItem>(TPoint center, FillSettings settings,
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var result = FloodFillConvex<BezierPath<TPoint>, TPoint, TItem>(center, settings, castRay);
         return result.HasValue ? result.Value : null;
@@ -50,7 +50,7 @@ public static class PathFillAlgorithms
     public static OptionalValue<TPath> FloodFillConvex<TPath, TPoint, TItem>(TPoint center, FillSettings settings,
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPath : IBezierPathFactory<TPath, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var outline = TraceOutlineConvex(center, settings, castRay);
         var curves = CurveFitting.FitCurve(outline.Select(hit => hit.Position).ToArray(), settings.FitError);
@@ -64,7 +64,7 @@ public static class PathFillAlgorithms
     internal static IReadOnlyList<RayCollision<TPoint, TItem>> TraceOutlineConvexPartial<TPoint, TItem>(
         TPoint center, FillSettings settings, double startAngle, double endAngle,
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(castRay);
@@ -134,7 +134,7 @@ public static class PathFillAlgorithms
 
     private static RayHit<TPoint, TItem>? PerformRayCast<TPoint, TItem>(TPoint center, double angle,
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var direction = TPoint.FromComponents([Math.Sin(angle), Math.Cos(angle)]);
         var bestDistance = double.MaxValue;
@@ -154,7 +154,7 @@ public static class PathFillAlgorithms
     }
 
     internal static BezierPath<TPoint> FromConnectedCurves<TPoint>(IReadOnlyList<Curve<TPoint>> curves)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         if (curves.Count == 0) throw new ArgumentException("At least one curve is required.", nameof(curves));
         return BezierPath<TPoint>.FromPoints(curves[0].StartPoint,

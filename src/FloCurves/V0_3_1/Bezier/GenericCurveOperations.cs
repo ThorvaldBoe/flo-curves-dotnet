@@ -8,7 +8,7 @@ public static partial class CurveOffset
 {
     public static IReadOnlyList<TCurve> Offset<TCurve, TPoint>(TCurve curve, double initialOffset, double finalOffset)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => OffsetCore<TCurve, TPoint>(curve, initialOffset, finalOffset);
 }
 
@@ -17,7 +17,7 @@ public static partial class CurveDeformation
     public static TCurveOut MovePoint<TCurveIn, TCurveOut, TPoint>(TCurveIn curve, double t, TPoint offset)
         where TCurveIn : IBezierCurve<TCurveIn, TPoint>
         where TCurveOut : IBezierCurveFactory<TCurveOut, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var controls = CurveDeformationGeometry.MovePoint(curve.StartPoint,
             curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, t, offset);

@@ -6,7 +6,7 @@ namespace FloCurves.V0_8_0.Bezier;
 /// <summary>A type that represents a cubic Bézier curve over a coordinate type.</summary>
 public interface IBezierCurve<TSelf, TPoint> : IGeo<TPoint>
     where TSelf : IBezierCurve<TSelf, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     TSelf Clone();
     TPoint StartPoint { get; }
@@ -71,7 +71,7 @@ public interface IBezierCurve<TSelf, TPoint> : IGeo<TPoint>
 /// <summary>A Bézier curve that can create new curves of its own type.</summary>
 public interface IBezierCurveFactory<TSelf, TPoint> : IBezierCurve<TSelf, TPoint>
     where TSelf : IBezierCurveFactory<TSelf, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     static abstract TSelf FromPoints(TPoint startPoint, (TPoint Control1, TPoint Control2) controlPoints, TPoint endPoint);
 static virtual IReadOnlyList<TSelf>? FitFromPoints(IReadOnlyList<TPoint> points, double maxError)

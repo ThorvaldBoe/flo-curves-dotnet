@@ -9,7 +9,7 @@ public static partial class LineOperations
     public static TCurve ToBezierCurve<TCurve, TLine, TPoint>(TLine line)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var (start, end) = line.Points;
         var delta = end - start;

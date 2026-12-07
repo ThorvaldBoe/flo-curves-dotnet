@@ -7,22 +7,22 @@ namespace FloCurves.V0_8_0.Bezier;
 public static partial class CurveFitting
 {
     public static IReadOnlyList<Curve<TPoint>>? FitCurve<TPoint>(IReadOnlyList<TPoint> points, double maxError)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => FitBlocks(points, maxError, loop: false);
 
     /// <summary>Fits a closed sampled path using tangent estimates that wrap across the join.</summary>
     public static IReadOnlyList<Curve<TPoint>>? FitCurveLoop<TPoint>(IReadOnlyList<TPoint> points, double maxError)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => FitBlocks(points, maxError, loop: true);
 
     public static IReadOnlyList<Curve<TPoint>> FitCurveCubic<TPoint>(IReadOnlyList<TPoint> points,
         TPoint startTangent, TPoint endTangent, double maxError)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => CubicBezierFitter.Fit<TPoint>(points, startTangent, endTangent, maxError)
             .Select(ToCurve).ToArray();
 
     private static IReadOnlyList<Curve<TPoint>>? FitBlocks<TPoint>(IReadOnlyList<TPoint> points, double maxError, bool loop)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         if (points.Count < 2) return null;
         var maxPoints = 200;
@@ -66,6 +66,6 @@ public static partial class CurveFitting
     }
 
     private static Curve<TPoint> ToCurve<TPoint>((TPoint Start, TPoint Control1, TPoint Control2, TPoint End) points)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         => Curve<TPoint>.FromPoints(points.Start, (points.Control1, points.Control2), points.End);
 }

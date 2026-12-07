@@ -3,7 +3,7 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_3_1.Bezier.Path;
 
 /// <summary>A sequence of cubic Bézier segments with an explicit starting point.</summary>
-public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, TPoint> where TPoint : ICoordinate<TPoint>
+public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
     private readonly IReadOnlyList<PathSegment<TPoint>> segments;
 
@@ -98,7 +98,7 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
 
 public readonly record struct PathSegment<TPoint>(TPoint Control1, TPoint Control2, TPoint EndPoint);
 
-public interface IBezierPath<TPoint> where TPoint : ICoordinate<TPoint>
+public interface IBezierPath<TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
     TPoint StartPoint { get; }
     IReadOnlyList<PathSegment<TPoint>> Segments { get; }
@@ -119,7 +119,7 @@ public interface IBezierPath<TPoint> where TPoint : ICoordinate<TPoint>
 /// <summary>Self-typed path operations shared by Rust's BezierPath trait.</summary>
 public interface IBezierPath<TSelf, TPoint> : IBezierPath<TPoint>
     where TSelf : IBezierPath<TSelf, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     TSelf Clone();
 
@@ -133,7 +133,7 @@ public interface IBezierPath<TSelf, TPoint> : IBezierPath<TPoint>
 /// <summary>A path type that can be constructed from a starting point and cubic segments.</summary>
 public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
     where TSelf : IBezierPathFactory<TSelf, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     static abstract TSelf FromPoints(TPoint startPoint, IEnumerable<PathSegment<TPoint>> segments);
 
@@ -144,7 +144,7 @@ public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
 public static class IBezierPathOperations
 {
     public static TPath Reverse<TPoint, TPath>(IBezierPath<TPoint> path)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
         where TPath : IBezierPathFactory<TPath, TPoint>
     {
         if (path.Segments.Count == 0)
@@ -163,7 +163,7 @@ public static class IBezierPathOperations
 }
 
 /// <summary>Fluent constructor for line and cubic segments.</summary>
-public sealed class BezierPathBuilder<TPoint> where TPoint : ICoordinate<TPoint>
+public sealed class BezierPathBuilder<TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
     private readonly TPoint startPoint;
     private readonly List<PathSegment<TPoint>> segments = new();

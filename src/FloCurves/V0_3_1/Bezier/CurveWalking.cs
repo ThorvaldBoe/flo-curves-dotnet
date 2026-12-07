@@ -4,7 +4,7 @@ using FloCurves.V0_3_1.Bezier;
 
 namespace FloCurves.Supplemental.V0_3_1.Bezier;
 
-public sealed class EvenWalkIterator<TPoint> : IEnumerable<CurveSection<TPoint>> where TPoint : ICoordinate<TPoint>
+public sealed class EvenWalkIterator<TPoint> : IEnumerable<CurveSection<TPoint>> where TPoint : struct, ICoordinate<TPoint>
 {
     private readonly Curve<TPoint> curve;
     private readonly (TPoint First, TPoint Second, TPoint Third) derivative;
@@ -123,7 +123,7 @@ public sealed class EvenWalkIterator<TPoint> : IEnumerable<CurveSection<TPoint>>
 public static partial class CurveWalking
 {
     public static IEnumerable<CurveSection<TPoint>> WalkCurveUnevenly<TPoint>(Curve<TPoint> curve, int numSubdivisions)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         if (numSubdivisions <= 0) yield break;
         var step = 1d / numSubdivisions;
@@ -132,10 +132,10 @@ public static partial class CurveWalking
     }
 
     public static EvenWalkIterator<TPoint> WalkCurveEvenly<TPoint>(Curve<TPoint> curve, double distance, double maxError)
-        where TPoint : ICoordinate<TPoint> => new(curve, distance, maxError);
+        where TPoint : struct, ICoordinate<TPoint> => new(curve, distance, maxError);
 
     public static IEnumerable<TResult> WalkCurveEvenlyMap<TPoint, TResult>(Curve<TPoint> curve, double distance, double maxError, Func<CurveSection<TPoint>, TResult> map)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         foreach (var section in WalkCurveEvenly(curve, distance, maxError))
             yield return map(section);

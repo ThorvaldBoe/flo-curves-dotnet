@@ -8,7 +8,7 @@ public static class Line2DExtensions
 {
     public static LineCoefficients Coefficients<TLine, TPoint>(this ILine<TLine, TPoint> line)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         return LineOperations.Coefficients(start, end);
@@ -16,7 +16,7 @@ public static class Line2DExtensions
 
     public static LineCoefficients UnnormalizedCoefficients<TLine, TPoint>(this ILine<TLine, TPoint> line)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         return LineOperations.UnnormalizedCoefficients(start, end);
@@ -24,12 +24,12 @@ public static class Line2DExtensions
 
     public static double DistanceTo<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => line.Coefficients().DistanceTo(point);
 
     public static int WhichSide<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         var value = (point.X - start.X) * (end.Y - start.Y)
@@ -40,17 +40,17 @@ public static class Line2DExtensions
 
     public static TPoint NearestPoint<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => line.Coefficients().NearestPoint(point);
 
     public static double NearestPos<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => line.PosForPoint(line.NearestPoint(point));
 
     public static double Angle<TLine, TPoint>(this ILine<TLine, TPoint> line)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         var direction = end - start;
@@ -62,7 +62,7 @@ public static class Line2DExtensions
         ILine<TOtherLine, TPoint> otherLine)
         where TLine : ILine<TLine, TPoint>
         where TOtherLine : ILine<TOtherLine, TPoint>
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var delta = line.Angle() - otherLine.Angle();
         return delta < 0d ? delta + 2d * Math.PI : delta;

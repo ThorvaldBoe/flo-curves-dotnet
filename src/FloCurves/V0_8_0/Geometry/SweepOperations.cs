@@ -11,7 +11,7 @@ public static class SweepOperations
     /// </summary>
     public static IEnumerable<(TItem First, TItem Second)> SweepSelf<TItem, TPoint>(IEnumerable<TItem> orderedItems,
         Func<TItem, Bounds<TPoint>> boundsFor)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(orderedItems);
         ArgumentNullException.ThrowIfNull(boundsFor);
@@ -41,7 +41,7 @@ public static class SweepOperations
     /// </summary>
     public static IEnumerable<(TItem Source, TItem Target)> SweepAgainst<TItem, TPoint>(IEnumerable<TItem> orderedSource,
         IEnumerable<TItem> orderedTarget, Func<TItem, Bounds<TPoint>> boundsFor)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(orderedSource);
         ArgumentNullException.ThrowIfNull(orderedTarget);
@@ -83,7 +83,7 @@ public static class SweepOperations
 
     private static void InsertByMaxX<TItem, TPoint>(List<(Bounds<TPoint> Bounds, TItem Item)> active,
         (Bounds<TPoint> Bounds, TItem Item) value)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var min = 0;
         var max = active.Count;

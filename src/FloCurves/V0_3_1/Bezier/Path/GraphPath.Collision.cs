@@ -5,7 +5,7 @@ using FloCurves.V0_3_1.Bezier;
 namespace FloCurves.V0_3_1.Bezier.Path;
 
 public sealed partial class GraphPath<TPoint, TLabel>
-    where TPoint : ICoordinate2D<TPoint>
+    where TPoint : struct, ICoordinate2D<TPoint>
     where TLabel : struct
 {
     private const double CollisionCloseDistance = 0.01d;
@@ -353,5 +353,5 @@ public sealed partial class GraphPath<TPoint, TLabel>
 
 /// <summary>Result of the pinned 0.3.1 collide-or-merge operation.</summary>
 public sealed record GraphPathCollisionResult<TPoint, TLabel>(GraphPath<TPoint, TLabel> Graph, bool HadCollisions)
-    where TPoint : ICoordinate2D<TPoint>
+    where TPoint : struct, ICoordinate2D<TPoint>
     where TLabel : struct;

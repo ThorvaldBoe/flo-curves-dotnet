@@ -6,7 +6,7 @@ namespace FloCurves.Supplemental.V0_3_1.Rasterize;
 
 /// <summary>A path contour paired with the 0.3.1 signed-distance field behavior.</summary>
 public sealed class PathDistanceField<TPoint> : ISampledSignedDistanceField<PathContour<TPoint>>
-    where TPoint : ICoordinate2D<TPoint>
+    where TPoint : struct, ICoordinate2D<TPoint>
 {
     private readonly FloCurves.V0_8_0.Rasterize.PathDistanceField<TPoint> implementation;
 

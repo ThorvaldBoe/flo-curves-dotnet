@@ -20,7 +20,7 @@ internal static class CubicBezierSearch
 {
     internal static IReadOnlyList<double> SearchBounds4<TPoint>(
         double minSize, TPoint w1, TPoint w2, TPoint w3, TPoint w4, Func<TPoint, TPoint, bool> match)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var minSizeSquared = minSize * minSize;
         var pending = new Stack<(TPoint W1, TPoint W2, TPoint W3, TPoint W4, double MinT, double MaxT)>();

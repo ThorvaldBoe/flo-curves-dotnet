@@ -7,7 +7,7 @@ namespace FloCurves.V0_8_0.Rasterize;
 
 /// <summary>A path contour paired with an approximate signed distance field.</summary>
 public sealed class PathDistanceField<TPoint> : ISampledSignedDistanceField<PathContour<TPoint>>
-    where TPoint : ICoordinate2D<TPoint>
+    where TPoint : struct, ICoordinate2D<TPoint>
 {
     private readonly MarchingParabolaDistanceField distanceField;
 

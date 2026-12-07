@@ -3,7 +3,7 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_3_1.Bezier.Path;
 
 public sealed partial class GraphPath<TPoint, TLabel>
-    where TPoint : ICoordinate2D<TPoint>
+    where TPoint : struct, ICoordinate2D<TPoint>
     where TLabel : struct
 {
     /// <summary>Attempts to bridge gaps between exterior runs through routes of up to three interior edges.</summary>

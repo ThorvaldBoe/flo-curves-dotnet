@@ -7,7 +7,7 @@ namespace FloCurves.Supplemental.V0_3_1.Bezier.Path;
 public static class GraphEdgeExtensions
 {
     public static GraphEdgeRef Reversed<TPoint, TLabel>(this GraphEdge<TPoint, TLabel> edge)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         where TLabel : struct
         => ((GraphEdgeRef)edge).Reversed();
 }

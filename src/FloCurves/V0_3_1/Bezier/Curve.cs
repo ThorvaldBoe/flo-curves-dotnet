@@ -3,7 +3,7 @@ using FloCurves.Internal;
 
 namespace FloCurves.V0_3_1.Bezier;
 
-public sealed class Curve<TPoint> : IBezierCurveFactory<Curve<TPoint>, TPoint>, IEquatable<Curve<TPoint>> where TPoint : ICoordinate<TPoint>
+public sealed class Curve<TPoint> : IBezierCurveFactory<Curve<TPoint>, TPoint>, IEquatable<Curve<TPoint>> where TPoint : struct, ICoordinate<TPoint>
 {
     public TPoint StartPoint { get; set; }
     public TPoint EndPoint { get; set; }

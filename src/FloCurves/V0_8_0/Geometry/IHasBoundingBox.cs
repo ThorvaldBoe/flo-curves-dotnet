@@ -3,7 +3,7 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_8_0.Geometry;
 
 /// <summary>A geometry item that can provide its enclosing axis-aligned bounds.</summary>
-public interface IHasBoundingBox<TPoint> : IGeo<TPoint> where TPoint : ICoordinate<TPoint>
+public interface IHasBoundingBox<TPoint> : IGeo<TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
     Bounds<TPoint> GetBoundingBox();
 

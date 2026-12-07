@@ -7,7 +7,7 @@ namespace FloCurves.V0_8_0.Geometry;
 public static class Coord2Conversions
 {
     public static Coord2 FromCoordinate<TCoordinate>(TCoordinate coordinate)
-        where TCoordinate : ICoordinate2D<TCoordinate>
+        where TCoordinate : struct, ICoordinate2D<TCoordinate>
         => new(coordinate.X, coordinate.Y);
 
     public static Coord2 FromTuple((double X, double Y) tuple) => new(tuple.X, tuple.Y);

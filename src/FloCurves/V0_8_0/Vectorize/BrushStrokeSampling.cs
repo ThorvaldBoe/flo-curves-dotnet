@@ -17,7 +17,7 @@ public static partial class BrushStrokeSampling
         DaubsFromCurve<TCurve, TPoint, TDaub>(IDaubBrush<TDaub> brush,
             IBezierCurve<TCurve, TPoint> curve, double step, double maxError)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate3D<TPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
         where TDaub : ISampledSignedDistanceField
     {
         ArgumentNullException.ThrowIfNull(curve);
@@ -28,7 +28,7 @@ public static partial class BrushStrokeSampling
     /// <summary>Walks the projected curve at approximately even spacing and returns daubs plus their source-coordinate offset.</summary>
     public static (IEnumerable<(TDaub Daub, ContourPosition Position)> Daubs, Coord2 Offset) DaubsFromCurve<TPoint, TDaub>(
         IDaubBrush<TDaub> brush, Curve<TPoint> curve, double step, double maxError)
-        where TPoint : ICoordinate3D<TPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
         where TDaub : ISampledSignedDistanceField
     {
         ArgumentNullException.ThrowIfNull(brush);
@@ -54,8 +54,8 @@ public static partial class BrushStrokeSampling
     public static IReadOnlyList<BezierPath<TPathPoint>> TracePathsFromCurve<TCurve, TPoint, TPathPoint, TDaub>(
         IDaubBrush<TDaub> brush, IBezierCurve<TCurve, TPoint> curve, double step, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate3D<TPoint>
-        where TPathPoint : ICoordinate2D<TPathPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
+        where TPathPoint : struct, ICoordinate2D<TPathPoint>
         where TDaub : ISampledSignedDistanceField<ISampledContour>
     {
         ArgumentNullException.ThrowIfNull(curve);
@@ -66,7 +66,7 @@ public static partial class BrushStrokeSampling
     /// <summary>Walks each path segment, dropping the repeated first daub at joins between segments.</summary>
     public static (IEnumerable<(TDaub Daub, ContourPosition Position)> Daubs, Coord2 Offset) DaubsFromPath<TPoint, TDaub>(
         IDaubBrush<TDaub> brush, IBezierPath<TPoint> path, double step, double maxError)
-        where TPoint : ICoordinate3D<TPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
         where TDaub : ISampledSignedDistanceField
     {
         ArgumentNullException.ThrowIfNull(brush);
@@ -102,8 +102,8 @@ public static partial class BrushStrokeSampling
     /// <summary>Samples, unions, traces, and offsets a curve-defined brush stroke.</summary>
     public static IReadOnlyList<BezierPath<TPathPoint>> TracePathsFromCurve<TPoint, TPathPoint, TDaub>(
         IDaubBrush<TDaub> brush, Curve<TPoint> curve, double step, double accuracy)
-        where TPoint : ICoordinate3D<TPoint>
-        where TPathPoint : ICoordinate2D<TPathPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
+        where TPathPoint : struct, ICoordinate2D<TPathPoint>
         where TDaub : ISampledSignedDistanceField<ISampledContour>
     {
         var (daubs, offset) = DaubsFromCurve(brush, curve, step, accuracy);
@@ -116,8 +116,8 @@ public static partial class BrushStrokeSampling
     /// <summary>Samples, unions, traces, and offsets a path-defined brush stroke.</summary>
     public static IReadOnlyList<BezierPath<TPathPoint>> TracePathsFromPath<TPoint, TPathPoint, TDaub>(
         IDaubBrush<TDaub> brush, IBezierPath<TPoint> path, double step, double accuracy)
-        where TPoint : ICoordinate3D<TPoint>
-        where TPathPoint : ICoordinate2D<TPathPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
+        where TPathPoint : struct, ICoordinate2D<TPathPoint>
         where TDaub : ISampledSignedDistanceField<ISampledContour>
     {
         var (daubs, offset) = DaubsFromPath(brush, path, step, accuracy);
@@ -130,8 +130,8 @@ public static partial class BrushStrokeSampling
     /// <summary>Traces a path-defined stroke using row and column intercepts for contour fitting.</summary>
     public static IReadOnlyList<BezierPath<TPathPoint>> TracePathsFromPathUsingIntercepts<TPoint, TPathPoint, TDaub>(
         IDaubBrush<TDaub> brush, IBezierPath<TPoint> path, double step, double accuracy)
-        where TPoint : ICoordinate3D<TPoint>
-        where TPathPoint : ICoordinate2D<TPathPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
+        where TPathPoint : struct, ICoordinate2D<TPathPoint>
         where TDaub : ISampledSignedDistanceField<IColumnSampledContour>
     {
         var (daubs, offset) = DaubsFromPath(brush, path, step, accuracy);
@@ -164,7 +164,7 @@ public static partial class BrushStrokeSampling
     }
 
     private static (Curve<Coord2> Position, Curve<Coord1> Radius) ProjectCurve<TPoint>(Curve<TPoint> curve)
-        where TPoint : ICoordinate3D<TPoint>
+        where TPoint : struct, ICoordinate3D<TPoint>
     {
         var start = curve.StartPoint;
         var (control1, control2) = curve.ControlPoints;

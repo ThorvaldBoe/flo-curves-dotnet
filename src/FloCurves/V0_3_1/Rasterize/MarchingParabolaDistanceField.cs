@@ -33,7 +33,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 
     public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin,
         int width, int height, IEnumerable<IBezierPath<TPoint>> paths)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(paths);
         var v080Paths = paths.Select(RasterizeAdapters.ToV080Path).Cast<FloCurves.V0_8_0.Bezier.Path.IBezierPath<TPoint>>();
@@ -43,7 +43,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
     }
 
     public static (MarchingParabolaDistanceField Field, Coord2 Origin) FromPath<TPoint>(
-        IEnumerable<IBezierPath<TPoint>> paths) where TPoint : ICoordinate2D<TPoint>
+        IEnumerable<IBezierPath<TPoint>> paths) where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(paths);
         var v080Paths = paths.Select(RasterizeAdapters.ToV080Path).Cast<FloCurves.V0_8_0.Bezier.Path.IBezierPath<TPoint>>();

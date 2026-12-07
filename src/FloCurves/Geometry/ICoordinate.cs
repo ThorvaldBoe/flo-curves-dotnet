@@ -7,7 +7,7 @@ public interface ICoordinate<TSelf> :
     ISubtractionOperators<TSelf, TSelf, TSelf>,
     IMultiplyOperators<TSelf, double, TSelf>,
     IEqualityOperators<TSelf, TSelf, bool>
-    where TSelf : ICoordinate<TSelf>
+    where TSelf : struct, ICoordinate<TSelf>
 {
     static abstract int ComponentCount { get; }
     static abstract TSelf Origin { get; }
@@ -34,7 +34,7 @@ public interface ICoordinate<TSelf> :
 }
 
 public interface ICoordinate2D<TSelf> : ICoordinate<TSelf>
-    where TSelf : ICoordinate2D<TSelf>
+    where TSelf : struct, ICoordinate2D<TSelf>
 {
     double X { get; }
     double Y { get; }
@@ -44,7 +44,7 @@ public interface ICoordinate2D<TSelf> : ICoordinate<TSelf>
 
 /// <summary>A coordinate with three components. It intentionally does not imply the 2D-only interface.</summary>
 public interface ICoordinate3D<TSelf> : ICoordinate<TSelf>
-    where TSelf : ICoordinate3D<TSelf>
+    where TSelf : struct, ICoordinate3D<TSelf>
 {
     double X { get; }
     double Y { get; }

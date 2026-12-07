@@ -8,7 +8,7 @@ internal static class CubicBezierFitter
     internal static List<TCurve> FitLegacyFactory<TCurve, TPoint>(
         IReadOnlyList<TPoint> points, TPoint startTangent, TPoint endTangent, double maxError)
         where TCurve : FloCurves.V0_3_1.Bezier.IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         if (points.Count < 2) throw new ArgumentException("At least two points are required.", nameof(points));
         if (points.Count == 2)
@@ -44,7 +44,7 @@ internal static class CubicBezierFitter
     private static TCurve GenerateFactoryLegacy<TCurve, TPoint>(IReadOnlyList<TPoint> points,
         IReadOnlyList<double> chords, TPoint startTangent, TPoint endTangent)
         where TCurve : FloCurves.V0_3_1.Bezier.IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var generated = Generate(points, chords, startTangent, endTangent);
         return TCurve.FromPoints(generated.Start, (generated.Control1, generated.Control2), generated.End);
@@ -53,7 +53,7 @@ internal static class CubicBezierFitter
     private static (double Error, int Split) MaxErrorFactoryLegacy<TCurve, TPoint>(IReadOnlyList<TPoint> points,
         IReadOnlyList<double> chords, TCurve curve)
         where TCurve : FloCurves.V0_3_1.Bezier.IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var maxSquared = 0d;
         var split = 0;
@@ -69,7 +69,7 @@ internal static class CubicBezierFitter
     private static List<double> ReparameterizeFactoryLegacy<TCurve, TPoint>(IReadOnlyList<TPoint> points,
         IReadOnlyList<double> chords, TCurve curve)
         where TCurve : FloCurves.V0_3_1.Bezier.IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var q1 = curve.StartPoint;
         var (q2, q3) = curve.ControlPoints;
@@ -97,7 +97,7 @@ internal static class CubicBezierFitter
     internal static List<TCurve> FitFactory<TCurve, TPoint>(
         IReadOnlyList<TPoint> points, TPoint startTangent, TPoint endTangent, double maxError)
         where TCurve : FloCurves.V0_8_0.Bezier.IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         if (points.Count < 2) throw new ArgumentException("At least two points are required.", nameof(points));
         if (points.Count == 2)
@@ -134,7 +134,7 @@ internal static class CubicBezierFitter
     private static TCurve GenerateFactory<TCurve, TPoint>(IReadOnlyList<TPoint> points,
         IReadOnlyList<double> chords, TPoint startTangent, TPoint endTangent)
         where TCurve : FloCurves.V0_8_0.Bezier.IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var generated = Generate(points, chords, startTangent, endTangent);
         return TCurve.FromPoints(generated.Start, (generated.Control1, generated.Control2), generated.End);
@@ -143,7 +143,7 @@ internal static class CubicBezierFitter
     private static (double Error, int Split) MaxErrorFactory<TCurve, TPoint>(IReadOnlyList<TPoint> points,
         IReadOnlyList<double> chords, TCurve curve)
         where TCurve : FloCurves.V0_8_0.Bezier.IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var maxSquared = 0d;
         var split = 0;
@@ -159,7 +159,7 @@ internal static class CubicBezierFitter
     private static List<double> ReparameterizeFactory<TCurve, TPoint>(IReadOnlyList<TPoint> points,
         IReadOnlyList<double> chords, TCurve curve)
         where TCurve : FloCurves.V0_8_0.Bezier.IBezierCurve<TCurve, TPoint>
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var q1 = curve.StartPoint;
         var (q2, q3) = curve.ControlPoints;
@@ -186,7 +186,7 @@ internal static class CubicBezierFitter
 
     internal static List<(TPoint Start, TPoint Control1, TPoint Control2, TPoint End)> Fit<TPoint>(
         IReadOnlyList<TPoint> points, TPoint startTangent, TPoint endTangent, double maxError)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         if (points.Count < 2) throw new ArgumentException("At least two points are required.", nameof(points));
         if (points.Count == 2)
@@ -222,13 +222,13 @@ internal static class CubicBezierFitter
         return left;
     }
 
-    internal static TPoint StartTangent<TPoint>(IReadOnlyList<TPoint> points) where TPoint : ICoordinate<TPoint>
+    internal static TPoint StartTangent<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate<TPoint>
         => (points[1] - points[0]).ToUnitVector();
 
-    internal static TPoint EndTangent<TPoint>(IReadOnlyList<TPoint> points) where TPoint : ICoordinate<TPoint>
+    internal static TPoint EndTangent<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate<TPoint>
         => (points[^2] - points[^1]).ToUnitVector();
 
-    private static List<double> Chords<TPoint>(IReadOnlyList<TPoint> points) where TPoint : ICoordinate<TPoint>
+    private static List<double> Chords<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate<TPoint>
     {
         var result = new List<double>(points.Count) { 0d };
         var total = 0d;
@@ -243,7 +243,7 @@ internal static class CubicBezierFitter
 
     private static (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) Generate<TPoint>(
         IReadOnlyList<TPoint> points, IReadOnlyList<double> chords, TPoint startTangent, TPoint endTangent)
-        where TPoint : ICoordinate<TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
     {
         var c00 = 0d; var c01 = 0d; var c11 = 0d; var x0 = 0d; var x1 = 0d;
         var first = points[0]; var last = points[^1];
@@ -274,7 +274,7 @@ internal static class CubicBezierFitter
     }
 
     private static (double Error, int Split) MaxError<TPoint>(IReadOnlyList<TPoint> points, IReadOnlyList<double> chords,
-        (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) curve) where TPoint : ICoordinate<TPoint>
+        (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) curve) where TPoint : struct, ICoordinate<TPoint>
     {
         var maxSquared = 0d; var split = 0;
         for (var index = 0; index < points.Count; index++)
@@ -288,7 +288,7 @@ internal static class CubicBezierFitter
     }
 
     private static List<double> Reparameterize<TPoint>(IReadOnlyList<TPoint> points, IReadOnlyList<double> chords,
-        (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) curve) where TPoint : ICoordinate<TPoint>
+        (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) curve) where TPoint : struct, ICoordinate<TPoint>
     {
         var firstDerivative = (curve.Control1 - curve.Start) * 3d;
         var secondDerivative = (curve.Control2 - curve.Control1) * 3d;

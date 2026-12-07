@@ -221,3 +221,7 @@ The pinned 0.8.0 baseline publicly exposes `GraphPath::edge_collision_count`, re
 ## GraphPath label bounds
 
 Both pinned Rust GraphPath implementations (0.3.1 and 0.8.0) require labels to implement Copy. C# constrains TLabel to struct on GraphPath, GraphEdge, and collision results in both versioned namespaces; the 0.8.0 generic exterior-path and ray-collision helpers carry the same bound. Reflection tests guard these public generic constraints. This approximates Rust's bound: C# value types can contain references or mutable state and therefore do not guarantee Rust Copy semantics.
+
+## Coordinate value-type bound
+
+Both pinned Rust baselines define Coordinate with Copy as a supertrait bound. The C# ICoordinate, ICoordinate2D, and ICoordinate3D contracts now require struct self types, and that value-type requirement is propagated through generic APIs in both namespaces. This prevents reference-type coordinate implementations, which the Rust trait cannot represent. The mapping is still approximate because a C# struct can contain references or mutable state. Reflection coverage guards the public interface constraints.

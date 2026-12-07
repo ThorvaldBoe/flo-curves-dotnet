@@ -5,7 +5,7 @@ using FloCurves.V0_8_0.Geometry;
 namespace FloCurves.V0_8_0.Bezier;
 
 public sealed class Curve<TPoint> : IBezierCurveFactory<Curve<TPoint>, TPoint>, IHasBoundingBox<TPoint>, IEquatable<Curve<TPoint>>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     public TPoint StartPoint { get; set; }
     public TPoint EndPoint { get; set; }

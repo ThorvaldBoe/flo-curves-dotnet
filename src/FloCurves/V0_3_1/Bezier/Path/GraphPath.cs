@@ -24,7 +24,7 @@ public readonly record struct GraphEdgeRef
 /// A directed Bézier graph using the 0.3.1 construction and traversal rules.
 /// Input paths retain their original winding, as in the 0.3.1 source; path labels carry direction.
 /// </summary>
-public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint> where TLabel : struct
+public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, ICoordinate2D<TPoint> where TLabel : struct
 {
     private const double CloseDistance = 0.01d;
     private readonly List<Node> points = new();
@@ -330,7 +330,7 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
 }
 
 /// <summary>A directed view of one 0.3.1 graph edge.</summary>
-public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint> where TLabel : struct
+public sealed class GraphEdge<TPoint, TLabel> where TPoint : struct, ICoordinate2D<TPoint> where TLabel : struct
 {
     private readonly GraphPath<TPoint, TLabel> graph;
     internal GraphEdgeRef EdgeRef { get; }

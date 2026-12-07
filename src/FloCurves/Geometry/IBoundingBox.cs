@@ -3,7 +3,7 @@ namespace FloCurves.Geometry;
 /// <summary>A type representing an axis-aligned bounding box for a coordinate type.</summary>
 public interface IBoundingBox<TSelf, TPoint> : IGeo<TPoint>
     where TSelf : IBoundingBox<TSelf, TPoint>
-    where TPoint : ICoordinate<TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
     static abstract TSelf FromMinMax(TPoint min, TPoint max);
     TPoint Min { get; }

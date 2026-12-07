@@ -7,7 +7,7 @@ internal static class BezierLineIntersection
     internal static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> IntersectsRay<TPoint>(
         TPoint w1, TPoint w2, TPoint w3, TPoint w4, TPoint lineStart, TPoint lineEnd, double endpointTolerance,
         bool useRoots008 = true)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
     {
         var lineA = lineEnd.Y - lineStart.Y;
         var lineB = lineStart.X - lineEnd.X;
@@ -66,7 +66,7 @@ internal static class BezierLineIntersection
     internal static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> IntersectsLine<TPoint>(
         TPoint w1, TPoint w2, TPoint w3, TPoint w4, TPoint lineStart, TPoint lineEnd, double endpointTolerance,
         bool useRoots008 = true)
-        where TPoint : ICoordinate2D<TPoint>
+        where TPoint : struct, ICoordinate2D<TPoint>
         => IntersectsRay(w1, w2, w3, w4, lineStart, lineEnd, endpointTolerance, useRoots008)
             .Where(hit => hit.LineT >= 0d && hit.LineT <= 1d)
             .ToArray();

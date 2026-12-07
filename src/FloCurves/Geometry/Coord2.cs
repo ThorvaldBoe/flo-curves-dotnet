@@ -21,7 +21,7 @@ public record struct Coord2 : ICoordinate2D<Coord2>
         _ => throw new ArgumentOutOfRangeException(nameof(index), "Coord2 only has two components.")
     };
 
-    public static Coord2 FromCoordinate<TCoordinate>(TCoordinate coordinate) where TCoordinate : ICoordinate2D<TCoordinate>
+    public static Coord2 FromCoordinate<TCoordinate>(TCoordinate coordinate) where TCoordinate : struct, ICoordinate2D<TCoordinate>
         => new(coordinate.X, coordinate.Y);
     public static Coord2 FromComponents(ReadOnlySpan<double> components) => new(components[0], components[1]);
     public static Coord2 FromBiggestComponents(Coord2 first, Coord2 second) => new(
