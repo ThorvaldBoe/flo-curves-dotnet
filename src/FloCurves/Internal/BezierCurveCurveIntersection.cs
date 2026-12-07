@@ -8,18 +8,25 @@ internal static class BezierCurveCurveIntersection
     private const double CloseEnough = 0.05d;
     private const int MaximumSubdivisionDepth = 64;
 
-    internal readonly record struct Span<TPoint>(TPoint Start, TPoint Control1, TPoint Control2, TPoint End, double TMin, double TMax)
+    internal readonly record struct Span<TPoint>(TPoint Start, TPoint Control1, TPoint Control2, TPoint End,
+        double TMin, double TMax, double TLength)
         where TPoint : ICoordinate<TPoint>
     {
+        internal Span(TPoint start, TPoint control1, TPoint control2, TPoint end, double tMin, double tMax)
+            : this(start, control1, control2, end, tMin, tMax, tMax - tMin) { }
+
         private RootCurve<TPoint>? Root { get; init; }
 
-        internal double TForT(double t) => t * (TMax - TMin) + TMin;
-        internal double SectionTForOriginalT(double t) => (t - TMin) / (TMax - TMin);
+        // Rust CurveSection stores t_c and t_m independently. Keep the interval length
+        // instead of recovering it from rounded endpoints at every recursive clip.
+        internal double TForT(double t) => t * TLength + TMin;
+        internal double SectionTForOriginalT(double t) => (t - TMin) / TLength;
+        internal double OriginalTMax => TLength + TMin;
         internal double HullLengthSquared
         {
             get
             {
-                if (Math.Abs(TMax - TMin) < 0.001d) return 0d;
+                if (Math.Abs(OriginalTMax - TMin) < 0.001d) return 0d;
                 var first = Control1 - Start;
                 var second = Control2 - Control1;
                 var third = Control2 - End;
@@ -32,12 +39,14 @@ internal static class BezierCurveCurveIntersection
             var root = Root ?? new RootCurve<TPoint>(Start, Control1, Control2, End);
             var startT = TForT(t1);
             var endT = TForT(t2);
+            var tLength = endT - startT;
+            var sectionEndT = startT + tLength;
             var right = CubicBezierCore.Subdivide4(startT, root.Start, root.Control1, root.Control2, root.End).Right;
-            var relativeEnd = (endT - startT) / (1d - startT);
+            var relativeEnd = tLength / (1d - startT);
             var section = CubicBezierCore.Subdivide4(relativeEnd, right.Start, right.Control1, right.Control2, right.End).Left;
             var start = CubicBezierCore.Basis(startT, root.Start, root.Control1, root.Control2, root.End);
-            var end = CubicBezierCore.Basis(endT, root.Start, root.Control1, root.Control2, root.End);
-            return new(start, section.Control1, section.Control2, end, startT, endT) { Root = root };
+            var end = CubicBezierCore.Basis(sectionEndT, root.Start, root.Control1, root.Control2, root.End);
+            return new(start, section.Control1, section.Control2, end, startT, sectionEndT, tLength) { Root = root };
         }
 
         internal bool FastBoundsOverlap(Span<TPoint> other)
@@ -74,22 +83,22 @@ internal static class BezierCurveCurveIntersection
             var d1 = line.A * curve.Control1.X + line.B * curve.Control1.Y + line.C;
             var d2 = line.A * curve.Control2.X + line.B * curve.Control2.Y + line.C;
             var scale = d1 * d2 > 0d ? 0.75d : 4d / 9d;
-            return new(scale * Math.Min(Math.Min(d1, d2), 0d), scale * Math.Max(Math.Max(d1, d2), 0d), line.A, line.B, line.C);
+            return new(scale * RustFloatMath.Min(RustFloatMath.Min(d1, d2), 0d), scale * RustFloatMath.Max(RustFloatMath.Max(d1, d2), 0d), line.A, line.B, line.C);
         }
 
         internal static FatLine FromCurvePerpendicular<TPoint>(Span<TPoint> curve) where TPoint : ICoordinate2D<TPoint>
         {
             var end = curve.End;
             if (curve.Start.IsNearTo(curve.End, 1e-7d)) end = curve.Start + (curve.Control2 - curve.Control1);
-            var midpoint = curve.Start * 0.5d + end * 0.5d;
-            var offset = end - curve.Start;
+            var midpoint = curve.Start + (end - curve.Start) * 0.5d;
+            var offset = midpoint - curve.Start;
             var target = midpoint + TPoint.FromComponents([offset.Y, offset.X]);
             var line = Coefficients(midpoint, target);
             var d1 = line.A * curve.Start.X + line.B * curve.Start.Y + line.C;
             var d2 = line.A * curve.Control1.X + line.B * curve.Control1.Y + line.C;
             var d3 = line.A * curve.Control2.X + line.B * curve.Control2.Y + line.C;
             var d4 = line.A * end.X + line.B * end.Y + line.C;
-            return new(Math.Min(Math.Min(d1, d2), Math.Min(d3, d4)), Math.Max(Math.Max(d1, d2), Math.Max(d3, d4)), line.A, line.B, line.C);
+            return new(RustFloatMath.Min(RustFloatMath.Min(d1, d2), RustFloatMath.Min(d3, d4)), RustFloatMath.Max(RustFloatMath.Max(d1, d2), RustFloatMath.Max(d3, d4)), line.A, line.B, line.C);
         }
 
         internal (double Min, double Max)? ClipT<TPoint>(Span<TPoint> curve) where TPoint : ICoordinate2D<TPoint>
@@ -109,8 +118,8 @@ internal static class BezierCurveCurveIntersection
                 var (atMin, atMax) = SolveLineY(DMin, DMax, p1, p2);
                 Include(atMin, ref t1, ref t2);
                 Include(atMax, ref t1, ref t2);
-                if (p1.X >= DMin && p1.X <= DMax) { t1 = Math.Min(t1, p1.Y); t2 = Math.Max(t2, p1.Y); }
-                if (p2.X >= DMin && p2.X <= DMax) { t1 = Math.Min(t1, p2.Y); t2 = Math.Max(t2, p2.Y); }
+                if (p1.X >= DMin && p1.X <= DMax) { t1 = RustFloatMath.Min(t1, p1.Y); t2 = RustFloatMath.Max(t2, p1.Y); }
+                if (p2.X >= DMin && p2.X <= DMax) { t1 = RustFloatMath.Min(t1, p2.Y); t2 = RustFloatMath.Max(t2, p2.Y); }
             }
 
             if (t1 > t2)
@@ -118,8 +127,8 @@ internal static class BezierCurveCurveIntersection
                 if (t1 == double.MaxValue)
                 {
                     if (t2 != double.MinValue) return (0d, t2);
-                    var hullMin = hull.Min(point => point.X);
-                    var hullMax = hull.Max(point => point.X);
+                    var hullMin = hull.Select(point => point.X).Aggregate(double.PositiveInfinity, RustFloatMath.Min);
+                    var hullMax = hull.Select(point => point.X).Aggregate(double.NegativeInfinity, RustFloatMath.Max);
                     return DMin > hullMax || DMax < hullMin ? null : (0d, 1d);
                 }
                 return (t1, 1d);
@@ -135,13 +144,13 @@ internal static class BezierCurveCurveIntersection
 
         private static void Include(double? value, ref double t1, ref double t2)
         {
-            if (value is >= 0d and <= 1d) { t1 = Math.Min(t1, value.Value); t2 = Math.Max(t2, value.Value); }
+            if (value is >= 0d and <= 1d) { t1 = RustFloatMath.Min(t1, value.Value); t2 = RustFloatMath.Max(t2, value.Value); }
         }
 
         private static (double? AtMin, double? AtMax) SolveLineY(double x1, double x2, Coord2 p1, Coord2 p2)
         {
-            var minX = Math.Min(p1.X, p2.X);
-            var maxX = Math.Max(p1.X, p2.X);
+            var minX = RustFloatMath.Min(p1.X, p2.X);
+            var maxX = RustFloatMath.Max(p1.X, p2.X);
             var slope = (p2.Y - p1.Y) / (p2.X - p1.X);
             var intercept = p1.Y - slope * p1.X;
             double? y1 = x1 >= minX && x1 <= maxX ? RoundY(slope * x1 + intercept) : null;
@@ -176,12 +185,31 @@ internal static class BezierCurveCurveIntersection
         {
             var dx = end.X - start.X;
             var dy = end.Y - start.Y;
-            var length = Math.Sqrt(dx * dx + dy * dy);
-            if (length == 0d) return (0d, 0d, 0d);
-            var xDominant = Math.Abs(dx) > Math.Abs(dy);
-            var a = (xDominant ? -dy : dy) / length;
-            var b = (xDominant ? dx : -dx) / length;
-            return (a, b, -a * start.X - b * start.Y);
+            if (dx == 0d && dy == 0d) return (0d, 0d, 0d);
+
+            // Match roots' line_coefficients_2d operation order: form an
+            // unnormalized equation using the dominant axis, then normalize
+            // all three coefficients. Besides being mathematically equivalent
+            // to direct perpendicular normalization, the order matters for
+            // near-tangent clipping and degenerate endpoint cases.
+            double a, b, c;
+            if (Math.Abs(dx) > Math.Abs(dy))
+            {
+                a = dy / dx;
+                b = -1d;
+                c = -(a * start.X + b * start.Y);
+                if (dx > 0d) { a = -a; b = -b; c = -c; }
+            }
+            else
+            {
+                a = -1d;
+                b = dx / dy;
+                c = -(a * start.X + b * start.Y);
+                if (dy > 0d) { a = -a; b = -b; c = -c; }
+            }
+
+            var length = Math.Sqrt(a * a + b * b);
+            return (a / length, b / length, c / length);
         }
     }
 
@@ -191,8 +219,8 @@ internal static class BezierCurveCurveIntersection
         double accuracy, bool use080Behavior)
         where TPoint : ICoordinate2D<TPoint>
     {
-        var first = new Span<TPoint>(start1, control11, control12, end1, 0d, 1d);
-        var second = new Span<TPoint>(start2, control21, control22, end2, 0d, 1d);
+        var first = new Span<TPoint>(start1, control11, control12, end1, 0d, 1d, 1d);
+        var second = new Span<TPoint>(start2, control21, control22, end2, 0d, 1d, 1d);
         return IntersectionsInner(first, second, accuracy, accuracy * accuracy, use080Behavior, 0);
     }
 
@@ -243,7 +271,7 @@ internal static class BezierCurveCurveIntersection
             if (firstLength <= accuracySquared && secondLength <= accuracySquared)
             {
                 if (!first.FastBoundsOverlap(second)) return [];
-                return [((first.TMin + first.TMax) * 0.5d, (second.TMin + second.TMax) * 0.5d)];
+                return [((first.TMin + first.OriginalTMax) * 0.5d, (second.TMin + second.OriginalTMax) * 0.5d)];
             }
 
             if (firstLength >= firstLastLength * 0.8d && secondLength >= secondLastLength * 0.8d)
@@ -287,7 +315,7 @@ internal static class BezierCurveCurveIntersection
         where TPoint : ICoordinate2D<TPoint>
     {
         var hits = BezierLineIntersection.IntersectsRay(curved.Start, curved.Control1, curved.Control2, curved.End,
-            linear.Start, linear.End, use080Behavior ? SmallDistance : 1e-8d);
+            linear.Start, linear.End, use080Behavior ? SmallDistance : 1e-8d, useRoots008: use080Behavior);
         var results = new List<(double FirstT, double SecondT)>();
         foreach (var hit in hits)
         {
@@ -300,7 +328,7 @@ internal static class BezierCurveCurveIntersection
                     : (curved.TForT(hit.CurveT), linear.TForT(localLinear)));
         }
 
-        if (results.Count == 0 && hits.Count > 0 && linear.Start.IsNearTo(linear.End, 0.1d))
+        if (use080Behavior && results.Count == 0 && hits.Count > 0 && linear.Start.IsNearTo(linear.End, 0.1d))
         {
             var midpoint = CubicBezierCore.Basis(0.5d, linear.Start, linear.Control1, linear.Control2, linear.End);
             foreach (var hit in hits)

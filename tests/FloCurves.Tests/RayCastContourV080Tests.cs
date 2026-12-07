@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
@@ -49,27 +50,86 @@ public class RayCastContourV080Tests
         for (var step = 0; step <= 1000; step++)
         {
             var radius = step / 100d;
-            var center = Math.Ceiling(radius) + 1d;
-            var diameter = (int)center * 2 + 1;
-            var contour = new RayCastContour(y =>
-            {
-                var offset = y - center;
-                if (Math.Abs(offset) > radius) return Array.Empty<Interval1D>();
-                var halfWidth = Math.Sqrt(radius * radius - offset * offset);
-                return new[] { new Interval1D(center - halfWidth, center + halfWidth) };
-            }, new ContourSize(diameter, diameter));
+            AssertContourMatchesRoundedSpanBitmap(CreateCircle(radius));
+        }
+    }
 
-            for (var y = 0; y < diameter; y++)
+    [Fact]
+    public void CircleSpansMatchRoundedBitmapAcrossThePinnedWideRadiusSweep()
+    {
+        // Port of ray_cast_contour_tests.rs::many_circles (radii 0.0 through 99.9).
+        for (var step = 0; step < 1000; step++)
+            AssertContourMatchesRoundedSpanBitmap(CreateCircle(step / 10d));
+    }
+
+    [Fact]
+    public void LargeCircleSpansMatchThePinnedRoundedBitmap()
+    {
+        // Port of ray_cast_contour_tests.rs::big_circle.
+        AssertContourMatchesRoundedSpanBitmap(CreateCircle(2345.1234d));
+    }
+
+    private static RayCastContour CreateCircle(double radius)
+    {
+        var center = Math.Ceiling(radius) + 1d;
+        var diameter = (int)center * 2 + 1;
+        return new RayCastContour(y =>
+        {
+            var offset = y - center;
+            if (Math.Abs(offset) > radius) return Array.Empty<Interval1D>();
+            var halfWidth = Math.Sqrt(radius * radius - offset * offset);
+            return new[] { new Interval1D(center - halfWidth, center + halfWidth) };
+        }, new ContourSize(diameter, diameter));
+    }
+
+    private static void AssertContourMatchesRoundedSpanBitmap(RayCastContour contour)
+    {
+        var size = contour.Size;
+        var samples = new bool[size.Width * size.Height];
+        var emptyRows = 0;
+
+        for (var y = 0; y < size.Height; y++)
+        {
+            var spans = contour.RoundedInterceptsOnLine(y);
+            if (spans.Count == 0) emptyRows++;
+
+            foreach (var span in spans)
+            for (var x = (int)span.Start; x < (int)span.End; x++)
             {
-                var spans = contour.RoundedInterceptsOnLine(y);
-                var previousEnd = 0d;
-                foreach (var span in spans)
-                {
-                    Assert.True(span.Start >= previousEnd && span.Start < span.End && span.End <= diameter);
-                    previousEnd = span.End;
-                }
+                var index = x + y * size.Width;
+                Assert.False(samples[index], $"Rounded spans overlap at ({x}, {y}).");
+                samples[index] = true;
             }
         }
+
+        Assert.True(emptyRows < 8, $"Expected fewer than eight empty rows, got {emptyRows}.");
+        var bitmap = new BoolSampledContour(size, samples);
+        Assert.Equal(bitmap.EdgeCellIterator(), contour.EdgeCellIterator());
+    }
+
+    [Fact]
+    public void PinnedMediumCircleEdgeCellsMatchTheRoundedSpanBitmap()
+    {
+        const double radius = 32d;
+        var center = Math.Ceiling(radius) + 1d;
+        var diameter = (int)center * 2 + 1;
+        var size = new ContourSize(diameter, diameter);
+        var contour = new RayCastContour(y =>
+        {
+            var offset = y - center;
+            if (Math.Abs(offset) > radius) return Array.Empty<Interval1D>();
+            var halfWidth = Math.Sqrt(radius * radius - offset * offset);
+            return new[] { new Interval1D(center - halfWidth, center + halfWidth) };
+        }, size);
+
+        var samples = new bool[size.Width * size.Height];
+        for (var y = 0; y < size.Height; y++)
+            foreach (var span in contour.RoundedInterceptsOnLine(y))
+                for (var x = (int)span.Start; x < (int)span.End; x++)
+                    samples[x + y * size.Width] = true;
+
+        var bitmap = new BoolSampledContour(size, samples);
+        Assert.Equal(bitmap.EdgeCellIterator(), contour.EdgeCellIterator());
     }
 }
 

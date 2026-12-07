@@ -121,11 +121,23 @@ public static class PathConcaveFillAlgorithms
         FillSettings settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPoint : ICoordinate2D<TPoint>
     {
+        var result = FloodFillConcave<BezierPath<TPoint>, TPoint, TItem>(center, settings, castRay);
+        return result.HasValue ? result.Value : null;
+    }
+
+    /// <summary>Fits the traced concave outline into caller-selected path types.</summary>
+    public static OptionalValue<IReadOnlyList<TPath>> FloodFillConcave<TPath, TPoint, TItem>(TPoint center,
+        FillSettings settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
+    {
         var outline = TraceOutlineConcave(center, settings, castRay);
         var curves = CurveFitting.FitCurveLoop(outline.Select(hit => hit.Position).ToArray(), settings.FitError);
-        if (curves is not { Count: > 0 }) return null;
+        if (curves is not { Count: > 0 }) return OptionalValue<IReadOnlyList<TPath>>.None;
         var overlapPath = BezierPath<TPoint>.FromConnectedCurves(curves);
-        return PathBooleanOperations.PathRemoveInteriorPoints([overlapPath], 0.01d);
+        var paths = PathBooleanOperations.PathRemoveInteriorPoints([overlapPath], 0.01d)
+            .Select(path => TPath.FromPoints(path.StartPoint, path.Segments)).ToArray();
+        return OptionalValue<IReadOnlyList<TPath>>.Some(paths);
     }
 
     private static List<LongEdge<TPoint>> FindLongEdges<TPoint, TItem>(

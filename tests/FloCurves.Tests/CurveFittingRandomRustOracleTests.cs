@@ -1,0 +1,149 @@
+using System.Globalization;
+using FloCurves;
+using Curve031 = FloCurves.V0_3_1.Bezier.Curve<FloCurves.Coord2>;
+using Curve080 = FloCurves.V0_8_0.Bezier.Curve<FloCurves.Coord2>;
+using Fit031 = FloCurves.V0_3_1.Bezier.CurveFitting;
+using Fit080 = FloCurves.V0_8_0.Bezier.CurveFitting;
+
+namespace FloCurves.Tests;
+
+public class CurveFittingRandomRustOracleTests
+{
+    [Fact]
+    public void V031RandomizedDifficultCurvesMatchPinnedRustOutputs()
+        => AssertMatches("curve-fit-random-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
+    [Fact]
+    public void V080RandomizedDifficultCurvesMatchPinnedRustOutputs()
+        => AssertMatches("curve-fit-random-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
+    [Fact]
+    public void V031AdversarialScaleAndTranslationCurvesMatchPinnedRustOutputs()
+        => AssertAdversarialMatches("curve-fit-adversarial-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
+    [Fact]
+    public void V080AdversarialScaleAndTranslationCurvesMatchPinnedRustOutputs()
+        => AssertAdversarialMatches("curve-fit-adversarial-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
+    private static void AssertMatches<TCurve>(string outputFixture,
+        Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
+        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
+    {
+        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "curve-fit-random-inputs.csv");
+        var inputs = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(','))
+            .GroupBy(row => int.Parse(row[0], CultureInfo.InvariantCulture))
+            .OrderBy(group => group.Key)
+            .ToArray();
+        Assert.Equal(48, inputs.Length);
+
+        var outputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", outputFixture);
+        var outputRows = File.ReadLines(outputPath).Skip(1).Select(line => line.Split(',')).ToArray();
+        Assert.NotEmpty(outputRows);
+
+        foreach (var inputCase in inputs)
+        {
+            var caseId = inputCase.Key;
+            var rows = inputCase.OrderBy(row => int.Parse(row[1], CultureInfo.InvariantCulture)).ToArray();
+            var maxError = Parse(rows[0][2]);
+            var samples = rows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            var actual = Assert.IsAssignableFrom<IReadOnlyList<TCurve>>(fit(samples, maxError));
+            var expected = outputRows.Where(row => int.Parse(row[0], CultureInfo.InvariantCulture) == caseId).ToArray();
+            Assert.NotEmpty(expected);
+            Assert.True(expected.Length == actual.Count, $"case={caseId}, Rust segments={expected.Length}, C# segments={actual.Count}");
+
+            for (var index = 0; index < actual.Count; index++)
+            {
+                var row = expected[index];
+                Assert.Equal(index, int.Parse(row[1], CultureInfo.InvariantCulture));
+                var curve = points(actual[index]);
+                AssertPoint(ParsePoint(row, 2), curve.Start, caseId, index, "start");
+                AssertPoint(ParsePoint(row, 4), curve.Control1, caseId, index, "control1");
+                AssertPoint(ParsePoint(row, 6), curve.Control2, caseId, index, "control2");
+                AssertPoint(ParsePoint(row, 8), curve.End, caseId, index, "end");
+            }
+        }
+    }
+
+    private static void AssertAdversarialMatches<TCurve>(string outputFixture,
+        Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
+        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
+    {
+        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "curve-fit-adversarial-inputs.csv");
+        var inputs = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(','))
+            .GroupBy(row => int.Parse(row[0], CultureInfo.InvariantCulture))
+            .OrderBy(group => group.Key)
+            .ToArray();
+        Assert.Equal(60, inputs.Length);
+
+        var outputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", outputFixture);
+        var outputRows = File.ReadLines(outputPath).Skip(1).Select(line => line.Split(',')).ToArray();
+        Assert.NotEmpty(outputRows);
+
+        foreach (var inputCase in inputs)
+        {
+            var caseId = inputCase.Key;
+            var rows = inputCase.OrderBy(row => int.Parse(row[1], CultureInfo.InvariantCulture)).ToArray();
+            var maxError = Parse(rows[0][2]);
+            var samples = rows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            var scale = Math.Max(samples.Max(point => point.X) - samples.Min(point => point.X),
+                samples.Max(point => point.Y) - samples.Min(point => point.Y));
+            var actual = Assert.IsAssignableFrom<IReadOnlyList<TCurve>>(fit(samples, maxError));
+            var expected = outputRows.Where(row => int.Parse(row[0], CultureInfo.InvariantCulture) == caseId).ToArray();
+            Assert.NotEmpty(expected);
+            Assert.True(expected.Length == actual.Count, $"case={caseId}, Rust segments={expected.Length}, C# segments={actual.Count}");
+
+            for (var index = 0; index < actual.Count; index++)
+            {
+                var row = expected[index];
+                Assert.Equal(index, int.Parse(row[1], CultureInfo.InvariantCulture));
+                var curve = points(actual[index]);
+                AssertAdversarialPoint(ParsePoint(row, 2), curve.Start, scale, caseId, index, "start");
+                AssertAdversarialPoint(ParsePoint(row, 4), curve.Control1, scale, caseId, index, "control1");
+                AssertAdversarialPoint(ParsePoint(row, 6), curve.Control2, scale, caseId, index, "control2");
+                AssertAdversarialPoint(ParsePoint(row, 8), curve.End, scale, caseId, index, "end");
+            }
+        }
+    }
+
+    private static double Parse(string value) => double.Parse(value, CultureInfo.InvariantCulture);
+
+    private static Coord2 ParsePoint(string[] row, int offset)
+        => new(Parse(row[offset]), Parse(row[offset + 1]));
+
+    private static void AssertPoint(Coord2 expected, Coord2 actual, int caseId, int curveIndex, string component)
+    {
+        if (!double.IsFinite(expected.X) || !double.IsFinite(expected.Y)
+            || !double.IsFinite(actual.X) || !double.IsFinite(actual.Y))
+        {
+            Assert.Equal(expected.X, actual.X);
+            Assert.Equal(expected.Y, actual.Y);
+            return;
+        }
+
+        var tolerance = 5e-9d * Math.Max(1d, Math.Max(Math.Abs(expected.X), Math.Abs(expected.Y)));
+        Assert.True(expected.DistanceTo(actual) <= tolerance,
+            $"case={caseId}, curve={curveIndex}, {component}: Rust={expected}, C#={actual}, tolerance={tolerance:R}");
+    }
+
+    private static void AssertAdversarialPoint(Coord2 expected, Coord2 actual, double scale,
+        int caseId, int curveIndex, string component)
+    {
+        if (!double.IsFinite(expected.X) || !double.IsFinite(expected.Y)
+            || !double.IsFinite(actual.X) || !double.IsFinite(actual.Y))
+        {
+            Assert.Equal(expected.X, actual.X);
+            Assert.Equal(expected.Y, actual.Y);
+            return;
+        }
+
+        var ulpX = Math.BitIncrement(Math.Abs(expected.X)) - Math.Abs(expected.X);
+        var ulpY = Math.BitIncrement(Math.Abs(expected.Y)) - Math.Abs(expected.Y);
+        var tolerance = Math.Max(8d * Math.Max(ulpX, ulpY), 5e-9d * scale);
+        Assert.True(expected.DistanceTo(actual) <= tolerance,
+            $"case={caseId}, curve={curveIndex}, {component}: Rust={expected}, C#={actual}, tolerance={tolerance:R}");
+    }
+}

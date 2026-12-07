@@ -44,18 +44,4 @@ public class CurveFittingV0_3_1Tests
         Assert.Equal(points[0], fitted![0].StartPoint);
         Assert.Equal(points[^1], fitted[^1].EndPoint);
     }
-
-#if V0_3_1080
-    [Fact]
-    public void ClosedCurveFitUsesWrappedEndpointTangents()
-    {
-        var points = new[] { new Coord2(0d, 0d), new Coord2(10d, 0d), new Coord2(10d, 10d), new Coord2(0d, 10d), new Coord2(0d, 0d) };
-        var fitted = Fitting.FitCurveLoop<Coord2>(points, 0.5d);
-        Assert.NotNull(fitted);
-        Assert.NotEmpty(fitted);
-        Assert.Equal(points[0], fitted![0].StartPoint);
-        Assert.Equal(points[^1], fitted[^1].EndPoint);
-    }
-#endif
 }
-

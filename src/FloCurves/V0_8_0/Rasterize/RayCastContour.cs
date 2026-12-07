@@ -1,5 +1,7 @@
 using FloCurves.V0_8_0.Geometry;
 
+using FloCurves.V0_8_0.Vectorize;
+
 namespace FloCurves.V0_8_0.Rasterize;
 
 /// <summary>A sampled contour defined by a function that returns its filled x spans at each y position.</summary>

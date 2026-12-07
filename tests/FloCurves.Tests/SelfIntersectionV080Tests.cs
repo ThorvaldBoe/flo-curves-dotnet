@@ -17,8 +17,8 @@ public class SelfIntersectionV080Tests
         var curve = Curve<Coord2>.FromPoints(new(205d, 159d), (new(81d, 219d), new(287d, 227d)), new(205d, 159d));
         var intersection = AssertIntersectionIsNear(curve, 0.01d);
 
-        Assert.True(intersection.FirstT <= 0d);
-        Assert.True(intersection.SecondT >= 1d);
+        Assert.InRange(Math.Abs(intersection.FirstT), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(intersection.SecondT - 1d), 0d, 1e-12d);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
@@ -48,6 +49,17 @@ public class DistanceFieldFactoryV080Tests
     }
 
     [Fact]
-    public void SampleCountMustMatchFieldDimensions()
-        => Assert.Throws<ArgumentException>(() => new F64SampledDistanceField(new ContourSize(2, 2), new[] { 1d }));
+    public void SampleCountMismatchFailsWhenTheMissingSampleIsRead()
+    {
+        var f64 = new F64SampledDistanceField(new ContourSize(2, 2), new[] { 1d });
+        var f32 = new F32SampledDistanceField(new ContourSize(2, 2), new[] { 1f });
+        var u8 = new U8SampledDistanceField(new ContourSize(2, 2), new byte[] { 128 });
+
+        Assert.Equal(1d, f64.DistanceAtPoint(new ContourPosition(0, 0)));
+        Assert.Equal(1d, f32.DistanceAtPoint(new ContourPosition(0, 0)));
+        Assert.Equal(1d, u8.DistanceAtPoint(new ContourPosition(0, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => f64.DistanceAtPoint(new ContourPosition(1, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => f32.DistanceAtPoint(new ContourPosition(1, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => u8.DistanceAtPoint(new ContourPosition(1, 0)));
+    }
 }

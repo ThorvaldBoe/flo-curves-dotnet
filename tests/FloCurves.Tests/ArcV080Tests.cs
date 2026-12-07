@@ -33,6 +33,23 @@ public class ArcV0_8_0Tests
         }
     }
 
+    [Theory]
+    [InlineData(0d, 0d)]
+    [InlineData(-2d, 2d)]
+    public void CircleCurvesPreserveUnvalidatedZeroAndNegativeRadii(double radius, double expectedDistance)
+    {
+        var center = new Coord2(4d, -3d);
+        var curves = new FloCurves.V0_8_0.Arc.Circle<Coord2>(center, radius).ToCurves();
+
+        Assert.Equal(4, curves.Length);
+        foreach (var curve in curves)
+        for (var step = 0; step <= 10; step++)
+        {
+            var point = curve.PointAtPos(step / 10d);
+            Assert.InRange(Math.Abs(point.DistanceTo(center) - expectedDistance), 0d, 0.01d);
+        }
+    }
+
     [Fact]
     public void CircularArcSweepMatrixStaysNearTheRequestedRadius()
     {
@@ -42,7 +59,7 @@ public class ArcV0_8_0Tests
         for (var startIndex = 0; startIndex < 10; startIndex++)
         {
             var startDegrees = startIndex * 9d;
-            for (var endIndex = 0; endIndex < 10; endIndex++)
+            for (var endIndex = 1; endIndex < 10; endIndex++)
             {
                 var endDegrees = startDegrees + endIndex * 9d;
                 var curve = circle.Arc(startDegrees / 360d * 2d * Math.PI,

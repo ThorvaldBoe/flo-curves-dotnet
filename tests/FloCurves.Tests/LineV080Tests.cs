@@ -6,6 +6,17 @@ namespace FloCurves.Tests;
 public class LineV080Tests
 {
     [Fact]
+    public void HorizontalAndVerticalPointParametersMatchRustFixtures()
+    {
+        var horizontal = new FloCurves.V0_8_0.Line.Line<Coord2>(new(2d, 3d), new(6d, 3d));
+        var vertical = new FloCurves.V0_8_0.Line.Line<Coord2>(new(3d, 2d), new(3d, 6d));
+
+        // Mirrors tests/line/coefficients.rs::pos_for_point_horizontal/vertical.
+        Assert.Equal(0.5d, horizontal.PosForPoint(new Coord2(4d, 3d)), 3);
+        Assert.Equal(0.5d, vertical.PosForPoint(new Coord2(3d, 4d)), 3);
+    }
+
+    [Fact]
     public void CoefficientsProjectPointsAndReportDistance()
     {
         var line = new FloCurves.V0_8_0.Line.Line<Coord2>(new(0d, 0d), new(10d, 0d));
@@ -16,19 +27,33 @@ public class LineV080Tests
         Assert.Equal(0.4d, line.PosForPoint(new Coord2(4d, 3d)), 10);
         Assert.True(double.IsPositiveInfinity(coeff.XForY(3d)));
         Assert.Equal(0d, coeff.YForX(4d));
+
+        var zeroNormal = new FloCurves.V0_8_0.Line.LineCoefficients(0d, 0d, 1d);
+        Assert.False(zeroNormal.IsPoint);
+        Assert.Equal(1d, zeroNormal.DistanceTo(new Coord2(4d, 3d)));
+        Assert.True(new FloCurves.V0_8_0.Line.LineCoefficients(0d, 0d, 0d).IsPoint);
     }
 
     [Fact]
-    public void SegmentIntersectionAndRectangleClippingRespectBounds()
+    public void LineIntersectionAndRectangleClippingRespectBounds()
     {
-        Assert.True(FloCurves.V0_8_0.Line.LineOperations.TrySegmentIntersection(
+        Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryLineIntersection(
             new Coord2(0d, 0d), new Coord2(4d, 4d), new Coord2(0d, 4d), new Coord2(4d, 0d), out var hit));
         Assert.Equal(new Coord2(2d, 2d), hit);
-        Assert.False(FloCurves.V0_8_0.Line.LineOperations.TrySegmentIntersection(
+        Assert.False(FloCurves.V0_8_0.Line.LineOperations.TryLineIntersection(
             new Coord2(0d, 0d), new Coord2(1d, 0d), new Coord2(2d, -1d), new Coord2(2d, 1d), out _));
         Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryClipToBounds(
             new Coord2(-1d, 2d), new Coord2(5d, 2d), new Coord2(0d, 0d), new Coord2(4d, 4d), out var clipped));
         Assert.Equal(new Coord2(0d, 2d), clipped.Start);
+        Assert.Equal(new Coord2(4d, 2d), clipped.End);
+    }
+
+    [Fact]
+    public void RectangleClippingMatchesRustFloatBoundsWhenOneEndpointIsNaN()
+    {
+        Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryClipToBounds(
+            new Coord2(0d, 2d), new Coord2(5d, 2d), new Coord2(double.NaN, 0d), new Coord2(4d, 4d), out var clipped));
+        Assert.Equal(new Coord2(4d, 2d), clipped.Start);
         Assert.Equal(new Coord2(4d, 2d), clipped.End);
     }
 

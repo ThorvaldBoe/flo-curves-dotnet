@@ -1,0 +1,120 @@
+using FloCurves.Geometry;
+
+namespace FloCurves.Tests;
+
+public class VersionedApiBoundaryTests
+{
+    [Fact]
+    public void CurveWalkingAndDistortionAreNotExposedAs031BaselineApis()
+    {
+        var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;
+
+        Assert.Null(assembly.GetType("FloCurves.V0_3_1.Bezier.CurveWalking"));
+        Assert.Null(assembly.GetType("FloCurves.V0_3_1.Bezier.CurveDistortion"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_3_1.Bezier.CurveWalking"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_3_1.Bezier.CurveDistortion"));
+    }
+
+    [Fact]
+    public void GeometryHelpersAbsentFrom031BaselineRemainSupplemental()
+    {
+        var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;
+
+        foreach (var typeName in new[] { "Coord3", "Interval1D", "Space1D`1", "SweepOperations" })
+        {
+            Assert.Null(assembly.GetType($"FloCurves.V0_3_1.Geometry.{typeName}"));
+            Assert.NotNull(assembly.GetType($"FloCurves.Supplemental.V0_3_1.Geometry.{typeName}"));
+        }
+    }
+
+    [Fact]
+    public void FatLineImplementationHelpersAreNotBaselineApis()
+    {
+        var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;
+
+        Assert.Null(assembly.GetType("FloCurves.V0_3_1.Bezier.FatLine"));
+        Assert.Null(assembly.GetType("FloCurves.V0_8_0.Bezier.FatLine"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_3_1.Bezier.FatLine"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_8_0.Bezier.FatLine"));
+    }
+
+    [Fact]
+    public void AllPointsIsNotExposedByThe031Baseline()
+    {
+        var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;
+
+        Assert.Null(typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).GetMethod("AllPoints"));
+        Assert.Null(typeof(FloCurves.V0_3_1.Bezier.CurveSection<Coord2>).GetMethod("AllPoints"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_3_1.Bezier.AllPointsExtensions"));
+        Assert.NotNull(typeof(FloCurves.V0_8_0.Bezier.Curve<Coord2>).GetMethod("AllPoints"));
+    }
+
+    [Fact]
+    public void GraphEdgeRefsKeepTheirIndicesOpaqueInBothBaselines()
+    {
+        foreach (var type in new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.GraphEdgeRef),
+            typeof(FloCurves.V0_8_0.Bezier.Path.GraphEdgeRef)
+        })
+        {
+            Assert.Empty(type.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public));
+            Assert.Null(type.GetProperty("StartIndex"));
+            Assert.Null(type.GetProperty("EdgeIndex"));
+            Assert.Null(type.GetProperty("IsReversed"));
+            Assert.NotNull(type.GetMethod("Reversed"));
+        }
+    }
+
+    [Fact]
+    public void GraphEdgeDoesNotExposeItsStoredHandleProperty()
+    {
+        foreach (var type in new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.GraphEdge<Coord2, int>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.GraphEdge<Coord2, int>)
+        })
+        {
+            Assert.Null(type.GetProperty("EdgeRef"));
+            Assert.Contains(type.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static),
+                method => method.Name == "op_Explicit" && method.ReturnType.Name == "GraphEdgeRef");
+        }
+    }
+
+    [Fact]
+    public void GraphEdgeHandleReversalConvenienceIsSupplementalIn031()
+    {
+        var assembly = typeof(FloCurves.V0_3_1.Bezier.Path.GraphPath<Coord2, int>).Assembly;
+        var graphEdgeType = typeof(FloCurves.V0_3_1.Bezier.Path.GraphEdge<Coord2, int>);
+
+        Assert.Null(graphEdgeType.GetMethod("Reversed"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_3_1.Bezier.Path.GraphEdgeExtensions"));
+        Assert.NotNull(typeof(FloCurves.V0_3_1.Bezier.Path.GraphEdgeRef).GetMethod("Reversed"));
+    }
+
+    [Fact]
+    public void EdgeCollisionCountIsOnlyExposedByThe080Baseline()
+    {
+        Assert.Null(typeof(FloCurves.V0_3_1.Bezier.Path.GraphPathRayCasting)
+            .GetMethod("EdgeCollisionCount"));
+        Assert.NotNull(typeof(FloCurves.V0_8_0.Bezier.Path.GraphPathRayCasting)
+            .GetMethod("EdgeCollisionCount"));
+    }
+
+    [Fact]
+    public void CurveAndSectionConversionsUseTheBaselineFactoryRatherThanPublicToCurveHelpers()
+    {
+        var types = new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.GraphEdge<Coord2, int>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.GraphEdge<Coord2, int>),
+            typeof(FloCurves.V0_3_1.Bezier.CurveSection<Coord2>),
+            typeof(FloCurves.V0_3_1.Bezier.CurveSection<FloCurves.V0_3_1.Bezier.Curve<Coord2>, Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.CurveSection<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.CurveSection<FloCurves.V0_8_0.Bezier.Curve<Coord2>, Coord2>)
+        };
+
+        foreach (var type in types)
+            Assert.Null(type.GetMethod("ToCurve"));
+    }
+}

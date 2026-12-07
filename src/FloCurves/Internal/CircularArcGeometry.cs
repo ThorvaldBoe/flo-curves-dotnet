@@ -4,23 +4,16 @@ namespace FloCurves.Internal;
 
 internal static class CircularArcGeometry
 {
+    internal static (TPoint StartPoint, TPoint Control1, TPoint Control2, TPoint EndPoint) ToBezierV031<TPoint>(
+        TPoint center, double radius, double startRadians, double endRadians)
+        where TPoint : ICoordinate2D<TPoint>
+        => ToBezier(center, radius, startRadians, endRadians);
+
     internal static (TPoint StartPoint, TPoint Control1, TPoint Control2, TPoint EndPoint) ToBezier<TPoint>(
         TPoint center, double radius, double startRadians, double endRadians)
         where TPoint : ICoordinate2D<TPoint>
     {
         var theta = endRadians - startRadians;
-        // The source formula divides by sin(theta / 2), which is zero for an
-        // exactly empty sweep. Preserve the C# API's finite point-arc behavior
-        // for that degenerate input, then mirror the Rust operation order for
-        // all non-empty sweeps (important for raster boundary parity).
-        if (theta == 0d)
-        {
-            var point = TPoint.FromComponents([
-                center.X + radius * Math.Sin(startRadians),
-                center.Y + radius * Math.Cos(startRadians)]);
-            return (point, point, point, point);
-        }
-
         var halfTheta = theta / 2d;
         var x0 = Math.Cos(halfTheta);
         var y0 = Math.Sin(halfTheta);

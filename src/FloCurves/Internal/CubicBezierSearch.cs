@@ -9,8 +9,8 @@ internal readonly record struct ScalarCoordinate(double Value) : ICoordinate<Sca
     public static ScalarCoordinate Origin => new(0d);
     public double GetComponent(int index) => index == 0 ? Value : throw new ArgumentOutOfRangeException(nameof(index));
     public static ScalarCoordinate FromComponents(ReadOnlySpan<double> components) => new(components[0]);
-    public static ScalarCoordinate FromBiggestComponents(ScalarCoordinate first, ScalarCoordinate second) => new(Math.Max(first.Value, second.Value));
-    public static ScalarCoordinate FromSmallestComponents(ScalarCoordinate first, ScalarCoordinate second) => new(Math.Min(first.Value, second.Value));
+    public static ScalarCoordinate FromBiggestComponents(ScalarCoordinate first, ScalarCoordinate second) => new(first.Value > second.Value ? first.Value : second.Value);
+    public static ScalarCoordinate FromSmallestComponents(ScalarCoordinate first, ScalarCoordinate second) => new(first.Value < second.Value ? first.Value : second.Value);
     public static ScalarCoordinate operator +(ScalarCoordinate first, ScalarCoordinate second) => new(first.Value + second.Value);
     public static ScalarCoordinate operator -(ScalarCoordinate first, ScalarCoordinate second) => new(first.Value - second.Value);
     public static ScalarCoordinate operator *(ScalarCoordinate point, double scale) => new(point.Value * scale);

@@ -1,7 +1,9 @@
 using FloCurves;
 using FloCurves.V0_8_0.Arc;
+using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
@@ -41,5 +43,60 @@ public class PathDistanceFieldV080Tests
         Assert.Equal(new ContourSize(30, 20), field.FieldSize);
         Assert.True(field.DistanceAtPoint(new ContourPosition(15, 10)) < 0d);
         Assert.True(field.DistanceAtPoint(new ContourPosition(0, 0)) > 0d);
+    }
+
+    [Fact]
+    public void NearBoundaryFieldDistancesMatchThePinnedCirclePath()
+    {
+        // Port of path_distance_field_tests.rs::nearby_point_distances_outer/inner.
+        var center = new Coord2(500d, 500d);
+        const double radius = 300d;
+        var path = new Circle<Coord2>(center, radius).ToPath();
+        var curves = path.ToCurves();
+        var field = PathDistanceField<Coord2>.FromPath([path], new ContourSize(1000, 1000));
+        var pointsChecked = 0;
+
+        for (var y = 0; y < 1000; y++)
+        for (var x = 0; x < 1000; x++)
+        {
+            var fieldDistance = field.DistanceAtPoint(new ContourPosition(x, y));
+            if (Math.Abs(fieldDistance) >= 2d) continue;
+
+            var point = new Coord2(x, y);
+            var pathDistance = curves.Min(curve => curve.DistanceTo(point));
+            Assert.InRange(Math.Abs(pathDistance - Math.Abs(fieldDistance)), 0d, 0.5d);
+            pointsChecked++;
+        }
+
+        Assert.True(pointsChecked > 0);
+    }
+
+    [Fact]
+    public void SourceCircleFieldDistancesMatchSignedRadialDistanceAcrossFullGrid()
+    {
+        // Port of path_distance_field_tests.rs::outside_point_distances and inside_point_distances.
+        var center = new Coord2(500d, 500d);
+        const double radius = 300d;
+        var path = new Circle<Coord2>(center, radius).ToPath();
+        var field = PathDistanceField<Coord2>.FromPath([path], new ContourSize(1000, 1000));
+
+        for (var y = 0; y < 1000; y++)
+        for (var x = 0; x < 1000; x++)
+        {
+            var radialDistance = Math.Sqrt((x - center.X) * (x - center.X) + (y - center.Y) * (y - center.Y));
+            if (radialDistance == radius) continue;
+
+            var fieldDistance = field.DistanceAtPoint(new ContourPosition(x, y));
+            Assert.InRange(Math.Abs(fieldDistance - (radialDistance - radius)), 0d, 2d);
+
+            if (radialDistance < radius)
+            {
+                Assert.True(fieldDistance <= 0d, $"Inside point ({x}, {y}) had distance {fieldDistance}.");
+            }
+            else if (fieldDistance < 0d)
+            {
+                Assert.True(fieldDistance >= -0.05d, $"Outside point ({x}, {y}) had distance {fieldDistance}.");
+            }
+        }
     }
 }

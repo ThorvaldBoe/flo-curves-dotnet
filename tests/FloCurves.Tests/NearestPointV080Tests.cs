@@ -1,9 +1,70 @@
 using FloCurves.V0_8_0.Bezier;
+using FloCurves.V0_8_0.Bezier.Path;
+using FloCurves.Internal;
 
 namespace FloCurves.Tests;
 
 public class NearestPointV080Tests
 {
+    [Fact]
+    public void RustFloatSignumPreservesSignedZeroAndNaNFloatToIntCasting()
+    {
+        Assert.Equal(1d, RustFloatMath.Signum(0d));
+        Assert.Equal(-1d, RustFloatMath.Signum(BitConverter.Int64BitsToDouble(long.MinValue)));
+        Assert.True(double.IsNaN(RustFloatMath.Signum(double.NaN)));
+        Assert.Equal(0, RustFloatMath.SignumAsInt(double.NaN));
+    }
+
+    [Fact]
+    public void RustFloatMinAndMaxIgnoreOneNaNOperand()
+    {
+        Assert.Equal(5d, RustFloatMath.Min(double.NaN, 5d));
+        Assert.Equal(5d, RustFloatMath.Min(5d, double.NaN));
+        Assert.Equal(5d, RustFloatMath.Max(double.NaN, 5d));
+        Assert.Equal(5d, RustFloatMath.Max(5d, double.NaN));
+        Assert.True(double.IsNaN(RustFloatMath.Min(double.NaN, double.NaN)));
+        Assert.True(double.IsNaN(RustFloatMath.Max(double.NaN, double.NaN)));
+    }
+
+    [Fact]
+    public void NewtonRaphsonParameterClampMapsNaNToZeroLikeRust()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(0d, 0d), (new(1d / 3d, 0d), new(2d / 3d, 0d)), new(1d, 0d));
+
+        var result = BezierAlgorithms.NearestPointOnCurveNewtonRaphsonWithEstimate(
+            curve, new Coord2(double.NaN, 2d), 0.5d, 12);
+
+        Assert.Equal(0d, result);
+    }
+
+    [Fact]
+    public void FlatnessUsesRustSignumForSignedZero()
+    {
+        var points = new[]
+        {
+            new BezierNearestPoint.Point(0d, 0d),
+            new BezierNearestPoint.Point(1d, -0d),
+            new BezierNearestPoint.Point(2d, 0d),
+            new BezierNearestPoint.Point(3d, 0d)
+        };
+
+        Assert.False(BezierNearestPoint.FlatEnough(points));
+    }
+
+    [Fact]
+    public void FlatnessIgnoresNaNDistanceLikeRustFloatMaximum()
+    {
+        var points = new[]
+        {
+            new BezierNearestPoint.Point(0d, 0d),
+            new BezierNearestPoint.Point(double.NaN, 1d / 3d),
+            new BezierNearestPoint.Point(2d, 2d / 3d),
+            new BezierNearestPoint.Point(3d, 1d)
+        };
+
+        Assert.True(BezierNearestPoint.FlatEnough(points));
+    }
+
     [Fact]
     public void RootFinderFindsClosestPointOnStraightCurve()
     {
@@ -48,6 +109,21 @@ public class NearestPointV080Tests
         var point = new Coord2(371.76500000000004d, 322.565d);
 
         AssertNearestPointIsWithinSamplingTolerance(curve, point);
+    }
+
+    [Fact]
+    public void RootFinderMatchesPinnedOffCurveFixtureSeven()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(269.1d, 317.7d), (new(280.1d, 332.7d), new(316.4d, 414.1d)), new(322.4d, 415d));
+        var point = new Coord2(296d, 367d);
+
+        var t = BezierAlgorithms.NearestPointOnCurve(curve, point);
+        var nearest = curve.PointAtPos(t);
+
+        Assert.InRange(Math.Abs(t - 0.46760848261424243d), 0d, 1e-15d);
+        Assert.InRange(Math.Abs(nearest.X - 295.4423105484258d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(nearest.Y - 367.2790285548721d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(nearest.DistanceTo(point) - 0.62359799456956366d), 0d, 1e-14d);
     }
 
     [Fact]

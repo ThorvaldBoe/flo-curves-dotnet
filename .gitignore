@@ -1,3 +1,5 @@
 **/bin/
 **/obj/
 .vs/
+/tests/FloCurves.Tests/TestResults/
+/tools/**/target/

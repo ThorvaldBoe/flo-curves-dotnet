@@ -4,7 +4,7 @@ using FloCurves.V0_8_0.Bezier.Path;
 namespace FloCurves.V0_8_0.Bezier;
 
 /// <summary>Distorts curves and paths by mapping sampled points, then fitting new cubic curves.</summary>
-public static class CurveDistortion
+public static partial class CurveDistortion
 {
     /// <summary>Distorts a curve using a point-and-parameter mapping.</summary>
     public static IReadOnlyList<Curve<TPoint>>? DistortCurve<TPoint>(Curve<TPoint> curve,

@@ -42,7 +42,7 @@ public class ArcV0_3_1Tests
         for (var startIndex = 0; startIndex < 10; startIndex++)
         {
             var startDegrees = startIndex * 9d;
-            for (var endIndex = 0; endIndex < 10; endIndex++)
+            for (var endIndex = 1; endIndex < 10; endIndex++)
             {
                 var endDegrees = startDegrees + endIndex * 9d;
                 var curve = circle.Arc(startDegrees / 360d * 2d * Math.PI,

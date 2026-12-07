@@ -1,4 +1,5 @@
 using FloCurves.Geometry;
+using FloCurves.V0_3_1.Geometry;
 using FloCurves.V0_3_1.Bezier;
 
 namespace FloCurves.V0_3_1.Bezier.Path;
@@ -13,7 +14,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
     private readonly record struct Collision(GraphEdgeRef First, GraphEdgeRef Second, double FirstT, double SecondT);
     private readonly record struct CollisionPoint(Collision Collision, int PointIndex);
 
-    /// <summary>Combines two graphs and splits their edges at crossings, preserving the 0.3.1 search order.</summary>
+    /// <summary>Combines two graphs and splits their edges at crossings, preserving 0.3.1 collision discovery order.</summary>
     public GraphPath<TPoint, TLabel> Collide(GraphPath<TPoint, TLabel> collidePath, double accuracy)
         => CollideOrMerge(collidePath, accuracy).Graph;
 
@@ -56,56 +57,67 @@ public sealed partial class GraphPath<TPoint, TLabel>
     private List<Collision> FindCollisions(int fromStart, int fromEnd, int toStart, int toEnd, double accuracy)
     {
         var collisions = new List<Collision>();
-        for (var sourcePoint = fromStart; sourcePoint < fromEnd; sourcePoint++)
+        var sourceEdges = GetEdgesInPointOrder(fromStart, fromEnd).ToArray();
+
+        // flo_curves 0.3.1 scans point slots and their outgoing edges in storage order.
+        // It does not sort candidates by bounds or use the later sweep algorithm; the
+        // discovery order determines the indices assigned to new intersection points.
+        foreach (var source in sourceEdges)
         {
-            var targetStart = Math.Max(toStart, sourcePoint);
-            for (var sourceEdge = 0; sourceEdge < points[sourcePoint].ForwardEdges.Count; sourceEdge++)
+            var sourcePointIndex = source.StartPointIndex;
+            var sourceBounds = EdgeBounds(source);
+            var targetEdges = GetEdgesInPointOrder(Math.Max(toStart, sourcePointIndex), toEnd);
+
+            foreach (var target in targetEdges)
             {
-                var sourceRef = new GraphEdgeRef(sourcePoint, sourceEdge);
-                var sourceGraphEdge = GetEdge(sourceRef);
-                var sourceBounds = sourceGraphEdge.FastBoundingBox();
-                var sourceCurve = sourceGraphEdge.ToCurve();
-
-                for (var targetPoint = targetStart; targetPoint < toEnd; targetPoint++)
-                for (var targetEdge = 0; targetEdge < points[targetPoint].ForwardEdges.Count; targetEdge++)
+                if (sourcePointIndex == target.StartPointIndex)
                 {
-                    if (sourcePoint == targetPoint)
+                    if (source.EdgeRef.EdgeIndex == target.EdgeRef.EdgeIndex)
                     {
-                        if (sourceEdge == targetEdge)
-                        {
-                            if (BezierAlgorithms.FindSelfIntersectionPoint(sourceCurve, accuracy) is { } loop
-                                && !(loop.FirstT <= 0d && loop.SecondT >= 1d)
-                                && !(loop.FirstT >= 1d && loop.SecondT <= 0d))
-                                collisions.Add(new Collision(sourceRef, sourceRef, loop.FirstT, loop.SecondT));
-                            continue;
-                        }
-                        if (sourceEdge > targetEdge) continue;
+                        if (BezierAlgorithms.FindSelfIntersectionPoint(source.ToCurve(), accuracy) is { } loop
+                            && !(loop.FirstT <= 0d && loop.SecondT >= 1d)
+                            && !(loop.FirstT >= 1d && loop.SecondT <= 0d))
+                            collisions.Add(new Collision(source.EdgeRef, source.EdgeRef, loop.FirstT, loop.SecondT));
+                        continue;
                     }
 
-                    var targetRef = new GraphEdgeRef(targetPoint, targetEdge);
-                    var targetGraphEdge = GetEdge(targetRef);
-                    var targetBounds = targetGraphEdge.FastBoundingBox();
-                    if (!BoundsOverlap(sourceBounds, targetBounds)) continue;
-
-                    var targetCurve = targetGraphEdge.ToCurve();
-                    var hits = BezierAlgorithms.CurveIntersectsCurveClip(sourceCurve, targetCurve, accuracy).ToList();
-                    RemoveAndRoundCloseCollisions(hits, sourceCurve, targetCurve);
-                    foreach (var (sourceT, targetT) in hits)
-                    {
-                        // The 0.3.1 implementation defers endpoint intersections to the following edge pair.
-                        if (sourceT >= 1d || targetT >= 1d || (sourceT <= 0d && targetT <= 0d)) continue;
-                        collisions.Add(new Collision(sourceRef, targetRef, sourceT, targetT));
-                    }
+                    if (source.EdgeRef.EdgeIndex > target.EdgeRef.EdgeIndex) continue;
                 }
+
+                if (!sourceBounds.Overlaps(EdgeBounds(target))) continue;
+                AddEdgeCollisions(source, target, accuracy, collisions);
             }
         }
+
         return collisions;
     }
 
-    private static bool BoundsOverlap((TPoint Min, TPoint Max) first, (TPoint Min, TPoint Max) second)
-        => first.Min.X <= second.Max.X && first.Max.X >= second.Min.X
-            && first.Min.Y <= second.Max.Y && first.Max.Y >= second.Min.Y;
+    private List<GraphEdge<TPoint, TLabel>> GetEdgesInPointOrder(int pointStart, int pointEnd)
+        => Enumerable.Range(pointStart, pointEnd - pointStart)
+            .SelectMany(pointIndex => Enumerable.Range(0, points[pointIndex].ForwardEdges.Count)
+                .Select(edgeIndex => GetEdge(new GraphEdgeRef(pointIndex, edgeIndex))))
+            .ToList();
+    private static Bounds<TPoint> EdgeBounds(GraphEdge<TPoint, TLabel> edge)
+    {
+        var (min, max) = edge.FastBoundingBox();
+        return Bounds<TPoint>.FromMinMax(min, max);
+    }
 
+    private void AddEdgeCollisions(GraphEdge<TPoint, TLabel> source, GraphEdge<TPoint, TLabel> target,
+        double accuracy, List<Collision> collisions)
+    {
+        var sourceCurve = source.ToCurve();
+        var targetCurve = target.ToCurve();
+        var hits = BezierAlgorithms.CurveIntersectsCurveClip(sourceCurve, targetCurve, accuracy).ToList();
+        if (hits.Count == 0) return;
+        RemoveAndRoundCloseCollisions(hits, sourceCurve, targetCurve);
+        foreach (var (sourceT, targetT) in hits)
+        {
+            // flo_curves 0.3.1 drops every hit at t=1 and the duplicate start/start hit.
+            if (sourceT >= 1d || targetT >= 1d || (sourceT <= 0d && targetT <= 0d)) continue;
+            collisions.Add(new Collision(source.EdgeRef, target.EdgeRef, sourceT, targetT));
+        }
+    }
     private static void RemoveAndRoundCloseCollisions(List<(double FirstT, double SecondT)> hits,
         Curve<TPoint> source, Curve<TPoint> target)
     {
@@ -192,9 +204,12 @@ public sealed partial class GraphPath<TPoint, TLabel>
                 (int Point, int Edge)? previous = null;
                 var found = false;
 
+                var previousSplitT = double.NaN;
                 splits.Sort((a, b) => a.T.CompareTo(b.T));
                 foreach (var (t, endPoint) in splits.Where(split => split.T > 0d))
                 {
+                    if (!double.IsNaN(previousSplitT) && Math.Abs(t - previousSplitT) < SmallParameterDistance) continue;
+                    previousSplitT = t;
                     var localT = (t - (1d - remainingT)) / remainingT;
                     var (left, right) = remaining.Subdivide(localT);
                     var controls = left.ControlPoints;
@@ -242,7 +257,8 @@ public sealed partial class GraphPath<TPoint, TLabel>
         }
     }
 
-    private bool CombineOverlappingPoints(double accuracy)
+    /// <summary>Snaps connected nearby endpoints and joins graph nodes that fall in the same accuracy grid cell.</summary>
+    public bool CombineOverlappingPoints(double accuracy)
     {
         // The pinned implementation first snaps endpoints on an existing edge when they
         // are within the Euclidean accuracy radius, then buckets all points on the grid.

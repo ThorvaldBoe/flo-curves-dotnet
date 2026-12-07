@@ -1,14 +1,18 @@
 using FloCurves.Geometry;
+using FloCurves.Internal;
 using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
+
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.V0_8_0.Rasterize;
 
 /// <summary>A scan-converted contour generated from Bézier paths using an even-odd winding rule.</summary>
 public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : ICoordinate2D<TPoint>
 {
-    private sealed record CurveEntry(Curve<TPoint> Curve, double MinX, double MinY, double MaxX, double MaxY);
+    private sealed record CurveEntry(Curve<FloCurves.V0_8_0.Geometry.Coord1> XCurve,
+        Curve<FloCurves.V0_8_0.Geometry.Coord1> YCurve, double MinX, double MinY, double MaxX, double MaxY);
     private sealed record Intercept(int CurveIndex, double T, double Position);
     private readonly CurveEntry[] curves;
 
@@ -27,9 +31,13 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : I
             {
                 var curve = Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint);
                 start = segment.EndPoint;
-                if (IsTiny(curve)) continue;
+                if (curve.IsTiny()) continue;
                 var bounds = curve.BoundingBox();
-                curves.Add(new CurveEntry(curve, bounds.Min.X, bounds.Min.Y, bounds.Max.X, bounds.Max.Y));
+                var xCurve = Curve<FloCurves.V0_8_0.Geometry.Coord1>.FromPoints(
+                    new(curve.StartPoint.X), (new(curve.ControlPoints.Control1.X), new(curve.ControlPoints.Control2.X)), new(curve.EndPoint.X));
+                var yCurve = Curve<FloCurves.V0_8_0.Geometry.Coord1>.FromPoints(
+                    new(curve.StartPoint.Y), (new(curve.ControlPoints.Control1.Y), new(curve.ControlPoints.Control2.Y)), new(curve.EndPoint.Y));
+                curves.Add(new CurveEntry(xCurve, yCurve, bounds.Min.X, bounds.Min.Y, bounds.Max.X, bounds.Max.Y));
             }
         }
         return new PathContour<TPoint>(curves, size);
@@ -37,29 +45,35 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : I
 
     /// <summary>Centers the paths into a new contour and returns the offset to add to contour coordinates to restore source coordinates.</summary>
     public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, int border)
+        => CenterPath<BezierPath<TPoint>>(paths, border);
+
+    /// <summary>Centers any self-typed path factory into a new contour and returns the offset to restore source coordinates.</summary>
+    public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, int border)
+        where TPath : IBezierPathFactory<TPath, TPoint>
     {
-        var allCurves = paths.SelectMany(path => path.ToCurves()).ToArray();
+        if (border < 0) throw new ArgumentOutOfRangeException(nameof(border));
+        var allCurves = paths.SelectMany(path => path.ToCurves<Curve<TPoint>>()).ToArray();
         if (allCurves.Length == 0)
         {
             var empty = FromPath(paths.Cast<IBezierPath<TPoint>>(), new ContourSize(2 * border + 2, 2 * border + 2));
             return (empty, TPoint.FromComponents(stackalloc double[2] { -1d - border, -1d - border }));
         }
 
-        var minX = double.PositiveInfinity;
-        var minY = double.PositiveInfinity;
-        var maxX = double.NegativeInfinity;
-        var maxY = double.NegativeInfinity;
+        var minimum = TPoint.FromComponents(stackalloc double[2] { double.PositiveInfinity, double.PositiveInfinity });
+        var maximum = TPoint.FromComponents(stackalloc double[2] { double.NegativeInfinity, double.NegativeInfinity });
         foreach (var curve in allCurves)
         {
             var bounds = curve.BoundingBox();
-            minX = Math.Min(minX, bounds.Min.X); minY = Math.Min(minY, bounds.Min.Y);
-            maxX = Math.Max(maxX, bounds.Max.X); maxY = Math.Max(maxY, bounds.Max.Y);
+            minimum = TPoint.FromSmallestComponents(minimum, bounds.Min);
+            maximum = TPoint.FromBiggestComponents(maximum, bounds.Max);
         }
 
+        var minX = minimum.X; var minY = minimum.Y;
+        var maxX = maximum.X; var maxY = maximum.Y;
         var offset = TPoint.FromComponents(stackalloc double[2] { minX - border - 1d, minY - border - 1d });
         var width = checked((int)Math.Ceiling(maxX - minX + 2d * border) + 2);
         var height = checked((int)Math.Ceiling(maxY - minY + 2d * border) + 2);
-        var centeredPaths = paths.Select(path => path.MapPoints(point => point - offset)).ToArray();
+        var centeredPaths = paths.Select(path => path.MapPoints<TPath>(point => point - offset)).ToArray();
         return (FromPath(centeredPaths.Cast<IBezierPath<TPoint>>(), new ContourSize(width, height)), offset);
     }
 
@@ -71,16 +85,16 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : I
         {
             var entry = curves[index];
             if (y < entry.MinY || y > entry.MaxY) continue;
-            var curve = entry.Curve;
-            var roots = BezierAlgorithms.SolveBasisForT(curve.StartPoint.Y, curve.ControlPoints.Control1.Y,
-                curve.ControlPoints.Control2.Y, curve.EndPoint.Y, y);
+            var curveY = entry.YCurve;
+            var roots = BezierAlgorithms.SolveBasisForT(curveY.StartPoint.Value, curveY.ControlPoints.Control1.Value,
+                curveY.ControlPoints.Control2.Value, curveY.EndPoint.Value, y);
             foreach (var t in roots)
             {
-                if (t < 0d && !singleCurve) continue;
-                intersections.Add(new Intercept(index, t, curve.PointAtPos(t).X));
+                if (!(t >= 0d || singleCurve)) continue;
+                intersections.Add(new Intercept(index, t, entry.XCurve.PointAtPos(t).Value));
             }
         }
-        intersections.Sort((left, right) => left.Position.CompareTo(right.Position));
+        intersections.Sort((left, right) => RustFloatMath.TotalCompare(left.Position, right.Position));
         RemoveDuplicateIntercepts(intersections);
 
         var spans = new List<Interval1D>(intersections.Count / 2);
@@ -95,12 +109,12 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : I
         foreach (var entry in curves)
         {
             if (x < entry.MinX || x > entry.MaxX) continue;
-            var curve = entry.Curve;
-            foreach (var t in BezierAlgorithms.SolveBasisForT(curve.StartPoint.X, curve.ControlPoints.Control1.X,
-                         curve.ControlPoints.Control2.X, curve.EndPoint.X, x))
-                if (t > 0d) positions.Add(curve.PointAtPos(t).Y);
+            var curveX = entry.XCurve;
+            foreach (var t in BezierAlgorithms.SolveBasisForT(curveX.StartPoint.Value, curveX.ControlPoints.Control1.Value,
+                         curveX.ControlPoints.Control2.Value, curveX.EndPoint.Value, x))
+                if (t > 0d) positions.Add(entry.YCurve.PointAtPos(t).Value);
         }
-        positions.Sort();
+        positions.Sort(RustFloatMath.TotalCompare);
         var spans = new List<Interval1D>(positions.Count / 2);
         for (var index = 0; index + 1 < positions.Count; index += 2)
             spans.Add(new Interval1D(positions[index], positions[index + 1]));
@@ -111,8 +125,6 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : I
     public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => RoundAndMerge(InterceptsOnColumn(x));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 
-    private static bool IsTiny(Curve<TPoint> curve)
-        => curve.StartPoint.DistanceTo(curve.EndPoint) <= 1e-6d && curve.ControlPolygonLength() <= 1e-6d;
 
     private bool AreNeighbors(int first, int second)
         => Math.Abs(first - second) == 1 || (first == 0 && second == curves.Length - 1) || (second == 0 && first == curves.Length - 1);
@@ -121,20 +133,22 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : I
     {
         const double minDistance = 1e-6d;
         var index = 0;
-        while (intercepts.Count > 1 && index < intercepts.Count)
+        while (index < intercepts.Count)
         {
             var nextIndex = index + 1 < intercepts.Count ? index + 1 : 0;
             var previous = intercepts[index];
             var next = intercepts[nextIndex];
             if (AreNeighbors(previous.CurveIndex, next.CurveIndex) && Math.Abs(previous.Position - next.Position) <= minDistance)
             {
-                var previousCurve = curves[previous.CurveIndex].Curve;
-                var nextCurve = curves[next.CurveIndex].Curve;
-                var previousSection = previous.T < 0.5d ? previousCurve.Section(0d, previous.T) : previousCurve.Section(previous.T, 1d);
-                var nextSection = next.T < 0.5d ? nextCurve.Section(0d, next.T) : nextCurve.Section(next.T, 1d);
+                var previousCurves = curves[previous.CurveIndex];
+                var nextCurves = curves[next.CurveIndex];
+                var previousXSection = previous.T < 0.5d ? previousCurves.XCurve.Section(0d, previous.T) : previousCurves.XCurve.Section(previous.T, 1d);
+                var previousYSection = previous.T < 0.5d ? previousCurves.YCurve.Section(0d, previous.T) : previousCurves.YCurve.Section(previous.T, 1d);
+                var nextXSection = next.T < 0.5d ? nextCurves.XCurve.Section(0d, next.T) : nextCurves.XCurve.Section(next.T, 1d);
+                var nextYSection = next.T < 0.5d ? nextCurves.YCurve.Section(0d, next.T) : nextCurves.YCurve.Section(next.T, 1d);
                 var sectionLength = (previous.T == 0d && next.T == 1d) || (previous.T == 1d && next.T == 0d)
                     ? 0d
-                    : previousSection.ControlPolygonLength() + nextSection.ControlPolygonLength();
+                    : ControlPolygonLength(previousXSection, previousYSection) + ControlPolygonLength(nextXSection, nextYSection);
                 if (sectionLength <= minDistance && SameSideHorizontally(previous, next))
                     intercepts.RemoveAt(index);
                 else
@@ -146,10 +160,40 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : I
 
     private bool SameSideHorizontally(Intercept previous, Intercept next)
     {
-        var previousTangent = curves[previous.CurveIndex].Curve.TangentAtPos(previous.T).Y;
-        var nextTangent = curves[next.CurveIndex].Curve.TangentAtPos(next.T).Y;
-        return Math.Sign(previousTangent) == Math.Sign(nextTangent) || previousTangent == 0d || nextTangent == 0d;
+        var previousCurve = curves[previous.CurveIndex].YCurve;
+        var previousDerivative = CubicBezierGeometry.Derivative4(previousCurve.StartPoint,
+            previousCurve.ControlPoints.Control1, previousCurve.ControlPoints.Control2, previousCurve.EndPoint);
+        var previousTangent = CubicBezierCore.DeCasteljau3(previous.T,
+            previousDerivative.First, previousDerivative.Second, previousDerivative.Third).Value;
+
+        var nextCurve = curves[next.CurveIndex].YCurve;
+        var nextDerivative = CubicBezierGeometry.Derivative4(nextCurve.StartPoint,
+            nextCurve.ControlPoints.Control1, nextCurve.ControlPoints.Control2, nextCurve.EndPoint);
+        var nextTangent = CubicBezierCore.DeCasteljau3(next.T,
+            nextDerivative.First, nextDerivative.Second, nextDerivative.Third).Value;
+        return SameTangentSide(previousTangent, nextTangent);
     }
+
+    private static double ControlPolygonLength(CurveSection<FloCurves.V0_8_0.Geometry.Coord1> xCurve,
+        CurveSection<FloCurves.V0_8_0.Geometry.Coord1> yCurve)
+    {
+        var startX = xCurve.StartPoint.Value; var startY = yCurve.StartPoint.Value;
+        var control1X = xCurve.ControlPoints.Control1.Value; var control1Y = yCurve.ControlPoints.Control1.Value;
+        var control2X = xCurve.ControlPoints.Control2.Value; var control2Y = yCurve.ControlPoints.Control2.Value;
+        var endX = xCurve.EndPoint.Value; var endY = yCurve.EndPoint.Value;
+        static double Distance(double x1, double y1, double x2, double y2)
+        {
+            var dx = x1 - x2; var dy = y1 - y2;
+            return Math.Sqrt(dx * dx + dy * dy);
+        }
+        return Distance(startX, startY, control1X, control1Y)
+            + Distance(control1X, control1Y, control2X, control2Y)
+            + Distance(control2X, control2Y, endX, endY);
+    }
+
+    internal static bool SameTangentSide(double previousTangent, double nextTangent)
+        => RustFloatMath.Signum(previousTangent) == RustFloatMath.Signum(nextTangent)
+            || previousTangent == 0d || nextTangent == 0d;
 
     private static IReadOnlyList<Interval1D> Clip(IEnumerable<Interval1D> spans, int limit)
         => spans.Where(span => span.End >= 0d && span.Start < limit)

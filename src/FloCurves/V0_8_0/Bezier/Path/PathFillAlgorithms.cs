@@ -17,7 +17,7 @@ public sealed record FillSettings
 }
 
 /// <summary>A ray collision and the caller-defined item associated with it.</summary>
-public readonly record struct RayCollision<TPoint, TItem>(TPoint Position, TItem What)
+public record struct RayCollision<TPoint, TItem>(TPoint Position, TItem What)
     where TPoint : ICoordinate2D<TPoint>;
 
 /// <summary>Convex ray outline tracing and flood-fill helpers from flo_curves 0.8.0.</summary>
@@ -42,9 +42,23 @@ public static class PathFillAlgorithms
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPoint : ICoordinate2D<TPoint>
     {
+        var result = FloodFillConvex<BezierPath<TPoint>, TPoint, TItem>(center, settings, castRay);
+        return result.HasValue ? result.Value : null;
+    }
+
+    /// <summary>Fits the traced convex outline into a caller-selected path type.</summary>
+    public static OptionalValue<TPath> FloodFillConvex<TPath, TPoint, TItem>(TPoint center, FillSettings settings,
+        Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
+    {
         var outline = TraceOutlineConvex(center, settings, castRay);
         var curves = CurveFitting.FitCurveLoop(outline.Select(hit => hit.Position).ToArray(), settings.FitError);
-        return curves is { Count: > 0 } ? BezierPath<TPoint>.FromConnectedCurves(curves) : null;
+        if (curves is not { Count: > 0 }) return OptionalValue<TPath>.None;
+        var first = curves[0];
+        var segments = curves.Select(curve => new PathSegment<TPoint>(curve.ControlPoints.Control1,
+            curve.ControlPoints.Control2, curve.EndPoint));
+        return OptionalValue<TPath>.Some(TPath.FromPoints(first.StartPoint, segments));
     }
 
     internal static IReadOnlyList<RayCollision<TPoint, TItem>> TraceOutlineConvexPartial<TPoint, TItem>(

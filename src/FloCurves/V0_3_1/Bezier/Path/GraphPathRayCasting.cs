@@ -6,6 +6,26 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 /// <summary>0.3.1 ray based interior and exterior classification for graph edges.</summary>
 public static class GraphPathRayCasting
 {
+    /// <summary>Marks edges exterior when they lie outside either input path set (even-odd union).</summary>
+    public static void SetExteriorByAdding<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 || (crossings[1] & 1) != 0);
+
+    /// <summary>Marks non-zero-winding edges exterior for a self-intersecting path graph.</summary>
+    public static void SetExteriorByRemovingInteriorPoints<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => crossings[0] != 0 || crossings[1] != 0);
+
+    /// <summary>Marks edges exterior when they lie inside both input path sets (even-odd intersection).</summary>
+    public static void SetExteriorByIntersecting<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) != 0);
+
+    /// <summary>Marks edges exterior when they lie inside the first and outside the second path set.</summary>
+    public static void SetExteriorBySubtracting<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
+
     /// <summary>Classifies edges using signed crossings grouped by source path set.</summary>
     public static void SetEdgeKindsByRayCasting<TPoint>(this GraphPath<TPoint, PathLabel> graph,
         Func<IReadOnlyList<int>, bool> isInside)
@@ -33,10 +53,12 @@ public static class GraphPathRayCasting
                 var edgeRef = collision.Edge;
                 var hitEdge = graph.GetEdge(edgeRef);
                 var hitNormal = hitEdge.ToCurve().NormalAtPos(curveT);
-                var side = Math.Sign(CoordinateOperations.Dot(rayDirection, hitNormal));
-                if (hitEdge.Label.Direction == PathDirection.Anticlockwise) side = -side;
+                var side = FloCurves.Internal.RustFloatMath.SignumAsInt(CoordinateOperations.Dot(rayDirection, hitNormal));
 
-                var pathNumber = checked((int)hitEdge.Label.Number);
+                var label = hitEdge.Label;
+                if (label.Direction == PathDirection.Anticlockwise) side = -side;
+
+                var pathNumber = checked((int)label.Number);
                 while (crossings.Count <= pathNumber) crossings.Add(0);
 
                 var wasInside = isInside(crossings);

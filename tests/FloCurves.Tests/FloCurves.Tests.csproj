@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\src\FloCurves\FloCurves.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Fixtures\*.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

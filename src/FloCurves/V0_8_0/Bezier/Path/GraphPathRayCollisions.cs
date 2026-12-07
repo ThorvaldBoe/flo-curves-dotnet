@@ -1,5 +1,7 @@
 using FloCurves.Geometry;
+using FloCurves.Internal;
 using FloCurves.V0_8_0.Bezier;
+using FloCurves.V0_8_0.Line;
 
 namespace FloCurves.V0_8_0.Bezier.Path;
 
@@ -9,6 +11,9 @@ public readonly record struct GraphRayCollision(GraphEdgeRef Edge, bool IsInters
 internal static class GraphPathRayCollisions
 {
     private const double SmallDistance = 0.001d;
+    // The repeated path fixture rounds at CloseDistance. Copies of the same straight cut
+    // can then share endpoints but have controls on adjacent grid positions.
+    // Group those rounded edges so ray classification does not create a false sliver.
     private const double CloseDistance = 0.01d;
 
     private readonly record struct Hit<TPoint>(GraphEdgeRef Edge, double CurveT, double LineT, TPoint Position)
@@ -17,14 +22,13 @@ internal static class GraphPathRayCollisions
     internal static IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> Find<TPoint, TLabel>(
         GraphPath<TPoint, TLabel> graph, TPoint rayStart, TPoint rayEnd)
         where TPoint : ICoordinate2D<TPoint>
+        where TLabel : struct
     {
         var rayVector = rayEnd - rayStart;
         var rayLength = rayVector.Magnitude();
         if (rayLength == 0d) return Array.Empty<(GraphRayCollision, double, double, TPoint)>();
-        var a = rayVector.Y / rayLength;
-        var b = -rayVector.X / rayLength;
-        var c = -(a * rayStart.X + b * rayStart.Y);
-        double Side(TPoint point) => a * point.X + b * point.Y + c;
+        var rayCoefficients = LineOperations.Coefficients(rayStart, rayEnd);
+        double Side(TPoint point) => rayCoefficients.A * point.X + rayCoefficients.B * point.Y + rayCoefficients.C;
         bool Collinear(GraphEdge<TPoint, TLabel> edge)
         {
             var controls = edge.ControlPoints;
@@ -40,8 +44,8 @@ internal static class GraphPathRayCollisions
         {
             var edge = graph.GetEdge(edgeRef);
             if (collinear[edgeRef]) continue;
-            var sideSum = Math.Sign(Side(edge.StartPoint)) + Math.Sign(Side(edge.ControlPoints.Control1))
-                + Math.Sign(Side(edge.ControlPoints.Control2)) + Math.Sign(Side(edge.EndPoint));
+            var sideSum = RustFloatMath.Signum(Side(edge.StartPoint)) + RustFloatMath.Signum(Side(edge.ControlPoints.Control1))
+                + RustFloatMath.Signum(Side(edge.ControlPoints.Control2)) + RustFloatMath.Signum(Side(edge.EndPoint));
             if (sideSum < -3.99d || sideSum > 3.99d) continue;
             foreach (var (curveT, lineT, position) in BezierAlgorithms.CurveIntersectsRay(edge.ToCurve(), (rayStart, rayEnd)))
             {
@@ -76,7 +80,7 @@ internal static class GraphPathRayCollisions
                 {
                     var incomingSide = Side(incoming.ControlPoints.Control2);
                     var leavingSide = Side(leaving.ControlPoints.Control1);
-                    if (Math.Sign(incomingSide) != Math.Sign(leavingSide))
+                    if (RustFloatMath.Signum(incomingSide) != RustFloatMath.Signum(leavingSide))
                     {
                         var point = leaving.StartPoint;
                         candidates.Add(new(leavingRef, 0d, LineParameter(rayStart, rayEnd, point), point));
@@ -144,7 +148,18 @@ internal static class GraphPathRayCollisions
         }
 
         var tagged = filtered.Select(hit => new Hit<TPoint>(hit.Edge, hit.CurveT, hit.LineT, hit.Position)).ToList();
-        tagged.Sort((first, second) => Compare(graph, unitRay, first, second));
+        // Match Rust's stable small-slice sort for collision lists.
+        for (var index = 1; index < tagged.Count; index++)
+        {
+            var item = tagged[index];
+            var insertion = index;
+            while (insertion > 0 && Compare(graph, unitRay, item, tagged[insertion - 1]) < 0)
+            {
+                tagged[insertion] = tagged[insertion - 1];
+                insertion--;
+            }
+            tagged[insertion] = item;
+        }
         return tagged.Select(hit => (new GraphRayCollision(hit.Edge,
                 hit.CurveT <= 0d && graph.EdgeRefsForPoint(hit.Edge.StartIndex).Count > 1),
             hit.CurveT, hit.LineT, hit.Position)).ToArray();
@@ -152,12 +167,14 @@ internal static class GraphPathRayCollisions
 
     private static int Compare<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, TPoint rayDirection, Hit<TPoint> first, Hit<TPoint> second)
         where TPoint : ICoordinate2D<TPoint>
+        where TLabel : struct
     {
         var dx = first.Position.X - second.Position.X;
         var dy = first.Position.Y - second.Position.Y;
         if (Math.Abs(dx) > SmallDistance || Math.Abs(dy) > SmallDistance)
-            return first.LineT.CompareTo(second.LineT);
-        if (!EdgesOverlap(graph, first.Edge, second.Edge)) return first.LineT.CompareTo(second.LineT);
+            return FloCurves.Internal.RustFloatMath.PartialCompareOrEqual(first.LineT, second.LineT);
+        if (!EdgesOverlap(graph, first.Edge, second.Edge))
+            return FloCurves.Internal.RustFloatMath.PartialCompareOrEqual(first.LineT, second.LineT);
 
         var edgeOrder = first.Edge.StartIndex.CompareTo(second.Edge.StartIndex);
         if (edgeOrder == 0) edgeOrder = first.Edge.EdgeIndex.CompareTo(second.Edge.EdgeIndex);
@@ -171,29 +188,57 @@ internal static class GraphPathRayCollisions
 
     internal static bool EdgesOverlap<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, GraphEdgeRef firstRef, GraphEdgeRef secondRef)
         where TPoint : ICoordinate2D<TPoint>
+        where TLabel : struct
     {
         var first = graph.GetEdge(firstRef);
         var second = graph.GetEdge(secondRef);
         if (first.StartPointIndex == second.StartPointIndex && first.EndPointIndex == second.EndPointIndex)
-            return ControlsOverlap(first.ControlPoints, second.ControlPoints);
+            return CurvesOverlap(first.StartPoint, first.ControlPoints, first.EndPoint,
+                second.StartPoint, second.ControlPoints, second.EndPoint);
         if (first.StartPointIndex == second.EndPointIndex && first.EndPointIndex == second.StartPointIndex)
-            return ControlsOverlap(first.ControlPoints, (second.ControlPoints.Control2, second.ControlPoints.Control1));
+            return CurvesOverlap(first.StartPoint, first.ControlPoints, first.EndPoint,
+                second.EndPoint, (second.ControlPoints.Control2, second.ControlPoints.Control1), second.StartPoint);
         return false;
     }
 
-    private static bool ControlsOverlap<TPoint>((TPoint Control1, TPoint Control2) first, (TPoint Control1, TPoint Control2) second)
+    private static bool CurvesOverlap<TPoint>(TPoint firstStart, (TPoint Control1, TPoint Control2) firstControls, TPoint firstEnd,
+        TPoint secondStart, (TPoint Control1, TPoint Control2) secondControls, TPoint secondEnd)
         where TPoint : ICoordinate2D<TPoint>
-        => first.Control1.DistanceTo(second.Control1) <= SmallDistance && first.Control2.DistanceTo(second.Control2) <= SmallDistance;
+    {
+        if (firstControls.Control1.DistanceTo(secondControls.Control1) <= SmallDistance
+            && firstControls.Control2.DistanceTo(secondControls.Control2) <= SmallDistance)
+            return true;
 
-    private static int SignWithTolerance(double value) => Math.Abs(value) < SmallDistance ? 0 : Math.Sign(value);
+        // Rust also treats edges as overlapping when both are linear sections on the same line,
+        // even if their cubic control points differ.
+        var coefficients = LineOperations.Coefficients(firstStart, secondEnd);
+        double Distance(TPoint point) => coefficients.A * point.X + coefficients.B * point.Y + coefficients.C;
+
+        var firstControl1Distance = Distance(firstControls.Control1);
+        var firstControl2Distance = Distance(firstControls.Control2);
+        var secondControl1Distance = Distance(secondControls.Control1);
+        var secondControl2Distance = Distance(secondControls.Control2);
+        return Math.Abs(firstControl1Distance) < CloseDistance
+            && Math.Abs(firstControl2Distance) < CloseDistance
+            && Math.Abs(secondControl1Distance) < CloseDistance
+            && Math.Abs(secondControl2Distance) < CloseDistance;
+    }
+
+    internal static int RustSignum(double value) => RustFloatMath.SignumAsInt(value);
+    private static double SignWithTolerance(double value)
+        => Math.Abs(value) < SmallDistance ? 0d : RustFloatMath.Signum(value);
 
     private static double LineParameter<TPoint>(TPoint start, TPoint end, TPoint point)
         where TPoint : ICoordinate2D<TPoint>
     {
-        var a = end.Y - start.Y;
-        var b = start.X - end.X;
-        return Math.Abs(b) > Math.Abs(a)
-            ? (point.X - start.X) / (end.X - start.X)
-            : (point.Y - start.Y) / (end.Y - start.Y);
+        var deltaX = end.X - start.X;
+        var deltaY = end.Y - start.Y;
+        var pointDeltaX = point.X - start.X;
+        var pointDeltaY = point.Y - start.Y;
+        if (Math.Abs(deltaX) > 1e-6d && Math.Abs(pointDeltaX) > 1e-6d)
+            return pointDeltaX / deltaX;
+        if (Math.Abs(deltaY) > 1e-6d && Math.Abs(pointDeltaY) > 1e-6d)
+            return pointDeltaY / deltaY;
+        return 0d;
     }
 }

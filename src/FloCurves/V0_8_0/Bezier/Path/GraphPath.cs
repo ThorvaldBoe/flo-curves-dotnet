@@ -1,4 +1,5 @@
 using FloCurves.Geometry;
+using FloCurves.V0_8_0.Line;
 
 namespace FloCurves.V0_8_0.Bezier.Path;
 
@@ -12,17 +13,25 @@ public enum GraphPathEdgeKind
 }
 
 /// <summary>A stable reference to a directed edge in a <see cref="GraphPath{TPoint,TLabel}"/>.</summary>
-public readonly record struct GraphEdgeRef(int StartIndex, int EdgeIndex, bool IsReversed = false)
+public readonly record struct GraphEdgeRef
 {
+    internal int StartIndex { get; init; }
+    internal int EdgeIndex { get; init; }
+    internal bool IsReversed { get; init; }
+
+    internal GraphEdgeRef(int startIndex, int edgeIndex, bool isReversed = false)
+        => (StartIndex, EdgeIndex, IsReversed) = (startIndex, edgeIndex, isReversed);
+
     public GraphEdgeRef Reversed() => this with { IsReversed = !IsReversed };
 }
 
 /// <summary>
-/// A directed graph of cubic Bézier edges. This initial surface mirrors the 0.8.0
-/// constructor and traversal APIs; collision, merge, and edge-classification algorithms
-/// are added as separate parity work.
+/// A directed graph of cubic Bézier edges, including the 0.8.0 construction, traversal,
+/// collision, merge, exterior extraction, and edge-classification operations.
 /// </summary>
-public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint>
+public sealed partial class GraphPath<TPoint, TLabel>
+    where TPoint : ICoordinate2D<TPoint>
+    where TLabel : struct
 {
     private const double CloseDistance = 0.01d;
     private readonly List<Node> points = new();
@@ -53,9 +62,9 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     {
         ArgumentNullException.ThrowIfNull(path);
         var source = BezierPath<TPoint>.FromPath(path);
-        if (!IsClockwise(source)) source = source.Reversed();
+        if (source.ToPathDirection() == PathDirection.Anticlockwise) source = source.Reversed();
 
-        var graph = new GraphPath<TPoint, TLabel>();
+        var graph = new GraphPath<TPoint, TLabel> { nextPathIndex = 1 };
         var startPoint = source.StartPoint;
         graph.points.Add(new Node(startPoint));
         var lastPoint = startPoint;
@@ -139,6 +148,11 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions(TPoint rayStart, TPoint rayEnd)
         => GraphPathRayCollisions.Find(this, rayStart, rayEnd);
 
+    /// <summary>Finds and orders graph intersections for any compatible line implementation.</summary>
+    public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions<TLine>(TLine ray)
+        where TLine : ILine<TLine, TPoint>
+        => GraphPathRayCollisions.Find(this, ray.Points.Start, ray.Points.End);
+
     private GraphPathCollisionResult<TPoint, TLabel> CollideCore(GraphPath<TPoint, TLabel> collidePath, double accuracy)
     {
         ArgumentNullException.ThrowIfNull(collidePath);
@@ -156,8 +170,7 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
             var secondRef = secondCandidate.Edge;
             var firstCurve = firstCandidate.Curve;
             var secondCurve = secondCandidate.Curve;
-            var curveHits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
-                .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
+            var curveHits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy).ToList();
             RemoveAndRoundCloseCollisions(curveHits, firstCurve, secondCurve);
             foreach (var (firstT, secondT) in curveHits)
             {
@@ -179,9 +192,9 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
         }
 
         if (collisions.Count > 0) merged.SplitEdgesAt(collisions);
-        merged.CombineOverlappingPoints(accuracy);
+        var combinedNearbyPoints = merged.CombineOverlappingPoints(accuracy);
         merged.RemoveAllVeryShortEdges();
-        return new GraphPathCollisionResult<TPoint, TLabel>(merged, collisions.Count > 0);
+        return new GraphPathCollisionResult<TPoint, TLabel>(merged, collisions.Count > 0 || combinedNearbyPoints);
     }
 
     /// <summary>Finds and splits crossings between edges in this graph, then joins nearby graph points.</summary>
@@ -193,18 +206,20 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
         foreach (var (firstCandidate, secondCandidate) in SweepSelf(edges))
         {
-            var firstRef = firstCandidate.Edge;
-            var secondRef = secondCandidate.Edge;
             var firstCurve = firstCandidate.Curve;
             var secondCurve = secondCandidate.Curve;
-            var hits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy)
-                .OrderBy(hit => hit.FirstT).ThenBy(hit => hit.SecondT).ToList();
+            var hits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(firstCurve, secondCurve, accuracy).ToList();
             RemoveAndRoundCloseCollisions(hits, firstCurve, secondCurve);
-            foreach (var (firstT, secondT) in hits)
+            foreach (var (hitFirstT, hitSecondT) in hits)
             {
-                // At the end of either curve the same vertex is represented by its following edge.
-                // The adjacent edge pair will report it at t=0, so discard end-point reports here.
-                if (firstT >= 1d || secondT >= 1d || (firstT <= 0d && secondT <= 0d)) continue;
+                // Rust self-collision ignores hits at either edge end: those shared
+                // endpoint collisions are handled by the adjacent pair instead.
+                if (hitFirstT >= 1d || hitSecondT >= 1d
+                    || (hitFirstT <= 0d && hitSecondT <= 0d)) continue;
+                var firstRef = firstCandidate.Edge;
+                var secondRef = secondCandidate.Edge;
+                var firstT = hitFirstT;
+                var secondT = hitSecondT;
                 var pointIndex = firstT <= 0d ? firstRef.StartIndex
                     : secondT <= 0d ? secondRef.StartIndex
                     : points.Count;
@@ -245,52 +260,66 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
         var roots = Enumerable.Range(0, points.Count).ToArray();
         var positions = points.Select(point => point.Position).ToArray();
-        var moved = new bool[points.Count];
-        var order = Enumerable.Range(0, points.Count).OrderBy(index => positions[index].X).ToArray();
+        var remappedPositions = new TPoint[points.Count];
+        var hasRemappedPosition = new bool[points.Count];
+        var orderedPoints = Enumerable.Range(0, points.Count)
+            .Select(index => (Index: index, Position: positions[index]))
+            .OrderBy(point => point.Position.X,
+                Comparer<double>.Create(FloCurves.Internal.RustFloatMath.PartialCompareOrEqual))
+            .ToArray();
         var combined = false;
         var maxDistanceSquared = accuracy * accuracy;
-        for (var orderIndex = 0; orderIndex < order.Length; orderIndex++)
+        var nearbyPointPairs = FloCurves.V0_8_0.Geometry.SweepOperations.SweepSelf(orderedPoints,
+                point => new Bounds<TPoint>(
+                    PointWithXY(point.Position.X - 1d, point.Position.Y - 1d, double.NegativeInfinity),
+                    PointWithXY(point.Position.X + 1d, point.Position.Y + 1d, double.PositiveInfinity)))
+            .Where(pair => PlanarDistanceSquared(pair.First.Position, pair.Second.Position) < maxDistanceSquared)
+            .Select(pair => (pair.First.Index, pair.Second.Index));
+
+        foreach (var (firstOriginal, secondOriginal) in nearbyPointPairs)
         {
-            var firstOriginal = order[orderIndex];
-            for (var nextIndex = orderIndex + 1; nextIndex < order.Length; nextIndex++)
-            {
-                var secondOriginal = order[nextIndex];
-                if (positions[secondOriginal].X - positions[firstOriginal].X >= accuracy) break;
-                var firstRoot = roots[firstOriginal];
-                var secondRoot = roots[secondOriginal];
-                if (firstRoot == secondRoot) continue;
-                var firstPos = positions[firstRoot];
-                var secondPos = positions[secondRoot];
-                if ((moved[firstRoot] || moved[secondRoot]) && !PointIsNear(firstPos, secondPos, maxDistanceSquared)) continue;
-                if (!PointIsNear(firstPos, secondPos, maxDistanceSquared)) continue;
+            var firstRoot = roots[firstOriginal];
+            var secondRoot = roots[secondOriginal];
+            var firstMoved = hasRemappedPosition[firstOriginal];
+            var secondMoved = hasRemappedPosition[secondOriginal];
+            var firstPos = firstMoved ? remappedPositions[firstOriginal] : positions[firstRoot];
+            var secondPos = secondMoved ? remappedPositions[secondOriginal] : positions[secondRoot];
+            if ((firstMoved || secondMoved) && !PointIsNear(firstPos, secondPos, maxDistanceSquared)) continue;
 
-                var root = Math.Min(firstRoot, secondRoot);
-                var other = Math.Max(firstRoot, secondRoot);
-                var average = TPoint.FromComponents([(firstPos.X + secondPos.X) / 2d, (firstPos.Y + secondPos.Y) / 2d]);
-                positions[root] = average;
-                moved[root] = true;
-                for (var index = 0; index < roots.Length; index++)
-                    if (roots[index] == other || roots[index] == firstRoot || roots[index] == secondRoot)
-                        roots[index] = root;
-                combined = true;
-            }
+            var root = Math.Min(firstRoot, secondRoot);
+            var other = Math.Max(firstRoot, secondRoot);
+            var average = TPoint.FromComponents([(firstPos.X + secondPos.X) / 2d, (firstPos.Y + secondPos.Y) / 2d]);
+
+            // Keep each original slot's latest pairwise snap position. Rust uses these per-slot
+            // positions when a later sweep pair joins two slots that already share one root.
+            roots[firstOriginal] = root;
+            roots[secondOriginal] = root;
+            remappedPositions[firstOriginal] = average;
+            remappedPositions[secondOriginal] = average;
+            hasRemappedPosition[firstOriginal] = true;
+            hasRemappedPosition[secondOriginal] = true;
+
+            for (var index = 0; index < roots.Length; index++)
+                if (roots[index] == other || roots[index] == firstRoot || roots[index] == secondRoot)
+                    roots[index] = root;
+            combined = true;
         }
-
         if (!combined) return false;
 
         var offsets = new int[points.Count];
         for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
         {
-            if (roots[pointIndex] == pointIndex) continue;
+            if (!hasRemappedPosition[pointIndex]) continue;
+            points[pointIndex].Position = remappedPositions[pointIndex];
+
             var target = roots[pointIndex];
-            points[pointIndex].Position = positions[target];
+            if (target == pointIndex) continue;
             offsets[pointIndex] = points[target].ForwardEdges.Count;
             points[target].ForwardEdges.AddRange(points[pointIndex].ForwardEdges);
             points[pointIndex].ForwardEdges.Clear();
         }
         for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
         {
-            points[pointIndex].Position = positions[roots[pointIndex]];
             foreach (var edge in points[pointIndex].ForwardEdges)
             {
                 var oldEnd = edge.EndIndex;
@@ -308,8 +337,28 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
     private static bool PointIsNear(TPoint first, TPoint second, double maxDistanceSquared)
     {
+        return PointDistanceSquared(first, second) <= maxDistanceSquared;
+    }
+
+    private static double PointDistanceSquared(TPoint first, TPoint second)
+    {
         var offset = first - second;
-        return offset.Dot(offset) <= maxDistanceSquared;
+        return offset.Dot(offset);
+    }
+
+    private static double PlanarDistanceSquared(TPoint first, TPoint second)
+    {
+        var dx = second.X - first.X;
+        var dy = second.Y - first.Y;
+        return dx * dx + dy * dy;
+    }
+
+    private static TPoint PointWithXY(double x, double y, double otherComponents)
+    {
+        var components = new double[TPoint.ComponentCount];
+        for (var index = 0; index < components.Length; index++)
+            components[index] = index switch { 0 => x, 1 => y, _ => otherComponents };
+        return TPoint.FromComponents(components);
     }
 
     private bool EdgeIsVeryShort(int pointIndex, int edgeIndex)
@@ -350,12 +399,12 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
     private readonly record struct CollisionEvent(GraphEdgeRef FirstEdge, GraphEdgeRef SecondEdge, double FirstT, double SecondT, int PointIndex);
 
-    private sealed record EdgeCandidate(GraphEdgeRef Edge, Curve<TPoint> Curve, TPoint Min, TPoint Max, int OriginalOrder);
+    private sealed record EdgeCandidate(GraphEdgeRef Edge, Curve<TPoint> Curve, TPoint Min, TPoint Max);
 
     private EdgeCandidate[] CreateEdgeCandidates(IEnumerable<GraphEdgeRef> refs, GraphPath<TPoint, TLabel>? source = null)
     {
         var graph = source ?? this;
-        return refs.Select((edgeRef, order) =>
+        return refs.Select(edgeRef =>
         {
             var edge = graph.GetEdge(edgeRef);
             var controls = edge.ControlPoints;
@@ -365,57 +414,19 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
             var max = TPoint.FromBiggestComponents(edge.StartPoint, edge.EndPoint);
             max = TPoint.FromBiggestComponents(max, controls.Control1);
             max = TPoint.FromBiggestComponents(max, controls.Control2);
-            return new EdgeCandidate(edgeRef, edge.ToCurve(), min, max, order);
-        }).OrderBy(candidate => candidate.Min.X).ThenBy(candidate => candidate.OriginalOrder).ToArray();
+            return new EdgeCandidate(edgeRef, edge.ToCurve(), min, max);
+        }).OrderBy(candidate => candidate.Min.X,
+            Comparer<double>.Create(FloCurves.Internal.RustFloatMath.TotalCompare)).ToArray();
     }
 
     private static IEnumerable<(EdgeCandidate First, EdgeCandidate Second)> SweepAgainst(
         IReadOnlyList<EdgeCandidate> source, IReadOnlyList<EdgeCandidate> target)
-    {
-        var active = new List<EdgeCandidate>();
-        var nextSource = 0;
-        foreach (var targetEdge in target)
-        {
-            while (active.Count > 0 && active[^1].Max.X < targetEdge.Min.X) active.RemoveAt(active.Count - 1);
-            while (nextSource < source.Count && source[nextSource].Min.X <= targetEdge.Max.X)
-                InsertByDescendingMaxX(active, source[nextSource++]);
-
-            // Rust stores active items in descending max-X order, pushes matches to
-            // a stack, then pops them. Iterating from the end preserves that order.
-            for (var index = active.Count - 1; index >= 0; index--)
-            {
-                var sourceEdge = active[index];
-                if (sourceEdge.Min.X <= targetEdge.Max.X && sourceEdge.Min.Y <= targetEdge.Max.Y && sourceEdge.Max.Y >= targetEdge.Min.Y)
-                    yield return (sourceEdge, targetEdge);
-            }
-        }
-    }
+        => FloCurves.V0_8_0.Geometry.SweepOperations.SweepAgainst(source, target,
+            candidate => new Bounds<TPoint>(candidate.Min, candidate.Max));
 
     private static IEnumerable<(EdgeCandidate First, EdgeCandidate Second)> SweepSelf(IReadOnlyList<EdgeCandidate> edges)
-    {
-        var active = new List<EdgeCandidate>();
-        for (var secondIndex = 0; secondIndex < edges.Count; secondIndex++)
-        {
-            var second = edges[secondIndex];
-            while (active.Count > 0 && active[^1].Max.X < second.Min.X) active.RemoveAt(active.Count - 1);
-            for (var index = active.Count - 1; index >= 0; index--)
-            {
-                var first = active[index];
-                if (first.Min.Y <= second.Max.Y && first.Max.Y >= second.Min.Y)
-                    yield return (first, second);
-            }
-            InsertByDescendingMaxX(active, second);
-        }
-    }
-
-    private static void InsertByDescendingMaxX(List<EdgeCandidate> active, EdgeCandidate candidate)
-    {
-        var index = 0;
-        while (index < active.Count && (active[index].Max.X > candidate.Max.X
-            || (active[index].Max.X == candidate.Max.X && active[index].OriginalOrder < candidate.OriginalOrder)))
-            index++;
-        active.Insert(index, candidate);
-    }
+        => FloCurves.V0_8_0.Geometry.SweepOperations.SweepSelf(edges,
+            candidate => new Bounds<TPoint>(candidate.Min, candidate.Max));
 
     private void SplitEdgesAt(IReadOnlyList<CollisionEvent> collisions)
     {
@@ -435,13 +446,15 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
             var originalKind = edgeData.Kind;
             var remaining = Curve<TPoint>.FromPoints(points[edgeRef.StartIndex].Position,
                 (edgeData.Control1, edgeData.Control2), points[originalEnd].Position);
-            var previousT = 0d;
+            var remainingT = 1d;
             var currentPoint = edgeRef.StartIndex;
             (int Point, int Edge)? previousSegment = null;
 
             foreach (var split in edgeSplits.Where(item => item.T > 0d && item.T < 1d).OrderBy(item => item.T))
             {
-                var localT = (split.T - previousT) / (1d - previousT);
+                // Keep the pinned Rust operation order: it derives the consumed parameter
+                // from the remaining fraction rather than subtracting the previous T directly.
+                var localT = (split.T - (1d - remainingT)) / remainingT;
                 var (left, right) = remaining.Subdivide(localT);
                 var controls = left.ControlPoints;
                 var newEdge = new EdgeData(controls.Control1, controls.Control2, split.PointIndex,
@@ -464,7 +477,7 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
                 previousSegment = (currentPoint, newEdgeIndex);
                 currentPoint = split.PointIndex;
                 remaining = right;
-                previousT = split.T;
+                remainingT = 1d - split.T;
             }
 
             if (previousSegment is { } previous)
@@ -488,7 +501,7 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
         {
             if (edge.IsReversed) throw new InvalidOperationException("Collision subdivision expects forward edge references.");
             if (!splits.TryGetValue(edge, out var edgeSplits)) splits.Add(edge, edgeSplits = new());
-            if (!edgeSplits.Any(existing => Math.Abs(existing.T - t) < 1e-9d)) edgeSplits.Add((t, point));
+            edgeSplits.Add((t, point));
         }
     }
 
@@ -578,19 +591,11 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
                 edge.Kind = GraphPathEdgeKind.Uncategorised;
     }
 
-    /// <summary>Rounds graph points and controls to the supplied accuracy grid.</summary>
+    /// <summary>Matches the pinned Rust implementation, which leaves graph points and controls unchanged.</summary>
     public void Round(double accuracy)
     {
-        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
-        foreach (var point in points)
-        {
-            point.Position = CoordinateOperations.Round(point.Position, accuracy);
-            foreach (var edge in point.ForwardEdges)
-            {
-                edge.Control1 = CoordinateOperations.Round(edge.Control1, accuracy);
-                edge.Control2 = CoordinateOperations.Round(edge.Control2, accuracy);
-            }
-        }
+        // The pinned Rust GraphPath::round calls Coordinate::round but discards
+        // each returned value, so it does not change points or edge controls.
     }
 
     /// <summary>Attempts to bridge gaps between exterior edge runs through short interior routes.</summary>
@@ -716,7 +721,8 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
     internal TPoint GetPoint(int index) => points[index].Position;
 
-    private GraphPath<TPoint, TLabel> Clone()
+    /// <summary>Creates a structural copy of this graph path, including its nodes and edge data.</summary>
+    public GraphPath<TPoint, TLabel> Clone()
     {
         var clone = new GraphPath<TPoint, TLabel> { nextPathIndex = nextPathIndex };
         foreach (var sourcePoint in points)
@@ -767,11 +773,16 @@ public sealed class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 }
 
 /// <summary>A view of a graph edge, including its direction and source label.</summary>
-public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint>
+public sealed class GraphEdge<TPoint, TLabel> : FloCurves.V0_8_0.Geometry.IHasBoundingBox<TPoint>,
+    FloCurves.V0_8_0.Bezier.IBezierCurve<GraphEdge<TPoint, TLabel>, TPoint>
+    where TPoint : ICoordinate2D<TPoint>
+    where TLabel : struct
 {
     private readonly GraphPath<TPoint, TLabel> graph;
-    public GraphEdgeRef EdgeRef { get; }
+    internal GraphEdgeRef EdgeRef { get; }
     internal GraphEdge(GraphPath<TPoint, TLabel> graph, GraphEdgeRef edgeRef) => (this.graph, EdgeRef) = (graph, edgeRef);
+    public static explicit operator GraphEdgeRef(GraphEdge<TPoint, TLabel> edge) => edge.EdgeRef;
+    public GraphEdge<TPoint, TLabel> Clone() => new(graph, EdgeRef);
     private GraphPath<TPoint, TLabel>.EdgeData EdgeData => graph.GetEdgeData(EdgeRef);
     public bool IsReversed => EdgeRef.IsReversed;
     public GraphPathEdgeKind Kind => EdgeData.Kind;
@@ -782,7 +793,64 @@ public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     public TPoint EndPoint => graph.GetPoint(EndPointIndex);
     public (TPoint Control1, TPoint Control2) ControlPoints => EdgeRef.IsReversed
         ? (EdgeData.Control2, EdgeData.Control1) : (EdgeData.Control1, EdgeData.Control2);
-    public Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
+    public (TPoint Start, (TPoint Control1, TPoint Control2) Controls, TPoint End) AllPoints()
+        => (StartPoint, ControlPoints, EndPoint);
+    internal Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
+
+    public double? TForPoint(TPoint point)
+        => FloCurves.Internal.BezierPointSolver.SolveCurveForT(StartPoint, ControlPoints.Control1, ControlPoints.Control2,
+            EndPoint, point, PointAtPos, 0.05d, false);
+
+    public Curve<TPoint> Reverse() => ToCurve().Reverse();
+
+    public (Curve<TPoint> Left, Curve<TPoint> Right) Subdivide(double t) => ToCurve().Subdivide(t);
+
+    public CurveSection<TPoint> Section(double tMin, double tMax) => new(ToCurve(), tMin, tMax);
+
+    public (TPoint Min, TPoint Max) BoundingBox()
+    {
+        var controls = ControlPoints;
+        return FloCurves.Internal.CubicBezierGeometry.BoundingBox4(StartPoint, controls.Control1, controls.Control2, EndPoint);
+    }
+
+    public TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = BoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
+
+    public IReadOnlyList<double> SearchWithBounds(double maxError, Func<TPoint, TPoint, bool> match)
+        => Bezier.BezierAlgorithms.SearchBounds4(maxError, StartPoint, ControlPoints.Control1, ControlPoints.Control2,
+            EndPoint, match);
+
+    public IReadOnlyList<double> FindExtremities()
+        => FloCurves.Internal.CubicBezierGeometry.FindExtremities(StartPoint, ControlPoints.Control1,
+            ControlPoints.Control2, EndPoint);
+
+    public Bounds<TPoint> FastBoundingBox()
+    {
+        var controls = ControlPoints;
+        var min = TPoint.FromSmallestComponents(StartPoint, EndPoint);
+        min = TPoint.FromSmallestComponents(min, controls.Control1);
+        min = TPoint.FromSmallestComponents(min, controls.Control2);
+        var max = TPoint.FromBiggestComponents(StartPoint, EndPoint);
+        max = TPoint.FromBiggestComponents(max, controls.Control1);
+        max = TPoint.FromBiggestComponents(max, controls.Control2);
+        return Bounds<TPoint>.FromMinMax(min, max);
+    }
+
+    public TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = FastBoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
+
+    public double CurveLength(double maxError) => ToCurve().CurveLength(maxError);
+    public double EstimateLength() => ToCurve().EstimateLength();
+    public double EstimateLength(double maxError) => ToCurve().EstimateLength(maxError);
+
+    public Bounds<TPoint> GetBoundingBox() => FastBoundingBox();
+
     public TPoint PointAtPos(double t)
     {
         var controls = ControlPoints;
@@ -792,4 +860,5 @@ public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
 
 /// <summary>The merged graph produced by <see cref="GraphPath{TPoint,TLabel}.CollideOrMerge"/>.</summary>
 public sealed record GraphPathCollisionResult<TPoint, TLabel>(GraphPath<TPoint, TLabel> Graph, bool HadCollisions)
-    where TPoint : ICoordinate2D<TPoint>;
+    where TPoint : ICoordinate2D<TPoint>
+    where TLabel : struct;

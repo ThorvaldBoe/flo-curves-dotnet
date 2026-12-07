@@ -1,12 +1,15 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
+
+using FloCurves.Supplemental.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
 public sealed class RangeContourV080Tests
 {
     [Fact]
-    public void AddBasicContourMatchesPinnedRangeContourFixture()
+    public void AddBasicContourMergesSpansWithFractionalOffsets()
     {
         var contour = new RangeContour();
         contour.AddContour(new RectSpanContour(new(64, 64), new(0d, 64d)), (32d, 32d));
@@ -100,6 +103,17 @@ public sealed class RangeContourV080Tests
     }
 
     [Fact]
+    public void NanLineCoordinatesUseRustFloatToIntegerConversion()
+    {
+        var contour = new RangeContour();
+        contour.AddContour(new RectSpanContour(new(1, 1), new(0d, 1d)), (0d, 0d));
+
+        Assert.Equal(contour.InterceptsOnLine(0d), contour.InterceptsOnLine(double.NaN));
+        Assert.Empty(contour.InterceptsOnLine(double.NegativeInfinity));
+        Assert.Empty(contour.InterceptsOnLine(double.PositiveInfinity));
+    }
+
+    [Fact]
     public void ColumnRangeContourCopiesAndAddsBothScanDirections()
     {
         var bitmap = new ColumnBitmapContour(new(3, 2), [true, true, false, false, true, true]);
@@ -107,6 +121,7 @@ public sealed class RangeContourV080Tests
 
         Assert.Equal(new[] { new Interval1D(0d, 2d) }, copied.InterceptsOnLine(0d));
         Assert.Equal(new[] { new Interval1D(1d, 3d) }, copied.InterceptsOnLine(1d));
+        Assert.Equal(bitmap.EdgeCellIterator(), copied.EdgeCellIterator());
         Assert.Equal(new[] { new Interval1D(0d, 1d) }, copied.InterceptsOnColumn(0d));
         Assert.Equal(new[] { new Interval1D(0d, 2d) }, copied.InterceptsOnColumn(1d));
         Assert.Equal(new[] { new Interval1D(1d, 2d) }, copied.InterceptsOnColumn(2d));

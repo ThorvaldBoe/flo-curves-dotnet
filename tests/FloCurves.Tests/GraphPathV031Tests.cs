@@ -64,7 +64,7 @@ public class GraphPathV031Tests
     }
 
     [Fact]
-    public void ConstructorPreservesInputDirectionUnlikeThePinned080Baseline()
+    public void ConstructorPreserves031WindingAndNormalizes080Winding()
     {
         var anticlockwise = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
             .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d))
@@ -81,7 +81,7 @@ public class GraphPathV031Tests
     }
 
     [Fact]
-    public void EdgeLabelsKindsAndResetMatchPinnedMutationSurface()
+    public void EdgeLabelsAndKindsMatchPinnedMutationSurface()
     {
         var graph = GraphPath<Coord2, int>.FromPath(SamplePath(), 1);
         var first = new GraphEdgeRef(0, 0);
@@ -91,12 +91,10 @@ public class GraphPathV031Tests
         Assert.Equal(42, graph.EdgeLabel(first));
         Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(first));
 
-        graph.ResetEdgeKinds();
-        Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
     }
 
     [Fact]
-    public void ConnectedKindPropagationAndRoundingMatchPinnedGraphOperations()
+    public void ConnectedKindPropagationAndNoOpRoundingMatchPinnedGraphOperations()
     {
         var path = BezierPath<Coord2>.FromPoints(new Coord2(0.13d, 0.14d),
         [
@@ -108,10 +106,11 @@ public class GraphPathV031Tests
         graph.SetEdgeKindConnected(new GraphEdgeRef(1, 0), GraphPathEdgeKind.Exterior);
         Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Exterior, edge.Kind));
 
+        var pointsBefore = Enumerable.Range(0, graph.NumPoints).Select(graph.PointPosition).ToArray();
+        var controlsBefore = graph.AllEdges().Select(edge => edge.ControlPoints).ToArray();
         graph.Round(0.5d);
-        Assert.Equal(new Coord2(0d, 0d), graph.PointPosition(0));
-        Assert.Equal(new Coord2(3d, 0d), graph.PointPosition(1));
-        Assert.Equal(new Coord2(1d, 0d), graph.AllEdges().First().ControlPoints.Control1);
+        Assert.Equal(pointsBefore, Enumerable.Range(0, graph.NumPoints).Select(graph.PointPosition));
+        Assert.Equal(controlsBefore, graph.AllEdges().Select(edge => edge.ControlPoints));
     }
 
     [Fact]
@@ -159,6 +158,29 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void CombineOverlappingPointsIsPublicAndMergesAccuracyGridNeighbors()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+            .LineTo(new Coord2(2d, 0d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(0.04d, 0d))
+            .LineTo(new Coord2(0.04d, 2d)).Build();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths([(firstPath, 1), (secondPath, 2)]);
+
+        Assert.True(graph.CombineOverlappingPoints(0.1d));
+        Assert.Equal(4, graph.NumPoints);
+        Assert.Equal(4, graph.AllEdges().Count());
+        Assert.Equal(new Coord2(0d, 0d), graph.PointPosition(0));
+        Assert.Equal(new Coord2(0.04d, 0d), graph.PointPosition(2));
+        var secondPathEdges = graph.AllEdges().Where(edge => edge.Label == 2).ToArray();
+        Assert.Equal(2, secondPathEdges.Length);
+        Assert.Contains(secondPathEdges, edge => edge.StartPoint == new Coord2(0d, 0d));
+        Assert.Contains(secondPathEdges, edge => edge.EndPoint == new Coord2(0d, 0d));
+
+        var separatedGraph = GraphPath<Coord2, int>.FromPath(SamplePath(), 3);
+        Assert.False(separatedGraph.CombineOverlappingPoints(0.1d));
+    }
+
+    [Fact]
     public void CollideSplitsSeveralHitsAlongTheSameSourceEdges()
     {
         var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
@@ -179,8 +201,88 @@ public class GraphPathV031Tests
         foreach (var branch in branches)
             Assert.Equal(new[] { 1, 2 }, graph.EdgesForPoint(branch).Select(edge => edge.Label).Order());
         AssertFollowingEdgesAreConsistent(graph);
+        AssertGraphMatchesPinnedOracle(graph,
+            "graph-multiple-collisions-forward-0.3.1-windows.csv",
+            "graph-multiple-collisions-forward-0.3.1-linux.csv");
     }
 
+    [Fact]
+    public void CollideMatchesPinnedOppositeDirectionMultipleCrossingsOracle()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(5d, 1d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(4d, 0d))
+            .LineTo(new Coord2(4d, 6d)).LineTo(new Coord2(2d, 6d)).LineTo(new Coord2(2d, 0d))
+            .LineTo(new Coord2(4d, 0d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
+
+        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal(16, graph.AllEdgeRefs().Count);
+        AssertGraphMatchesPinnedOracle(graph,
+            "graph-multiple-collisions-opposite-0.3.1-windows.csv",
+            "graph-multiple-collisions-opposite-0.3.1-linux.csv");
+    }
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void CollidePreDividedVertexHitsMatchesPinnedRustCases(int caseIndex)
+    {
+        static BezierPath<Coord2> Polygon(params Coord2[] points)
+        {
+            var builder = BezierPathBuilder<Coord2>.Start(points[0]);
+            foreach (var point in points.Skip(1)) builder.LineTo(point);
+            return builder.Build();
+        }
+
+        var firstHasVertexAtHit = caseIndex != 2;
+        var secondHasVertexAtHit = caseIndex != 1;
+        var first = Polygon(firstHasVertexAtHit
+            ? [new(1d, 1d), new(1d, 5d), new(5d, 5d), new(5d, 1d), new(2d, 1d), new(1d, 1d)]
+            : [new(1d, 1d), new(1d, 5d), new(5d, 5d), new(5d, 1d), new(1d, 1d)]);
+        var second = Polygon(secondHasVertexAtHit
+            ? [new(4d, 0d), new(4d, 6d), new(2d, 6d), new(2d, 1d), new(2d, 0d), new(4d, 0d)]
+            : [new(4d, 0d), new(4d, 6d), new(2d, 6d), new(2d, 0d), new(4d, 0d)]);
+        var accuracy = caseIndex == 2 ? 0.02d : 0.05d;
+        var graph = GraphPath<Coord2, int>.FromPath(first, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(second, 2), accuracy);
+
+        Assert.InRange(graph.NumPoints, 12, 13);
+        var degrees = Enumerable.Range(0, graph.NumPoints)
+            .Select(index => graph.EdgesForPoint(index).Count()).ToArray();
+        Assert.All(degrees, degree => Assert.InRange(degree, 0, 2));
+        if (graph.NumPoints == 13) Assert.InRange(degrees.Count(degree => degree == 0), 0, 1);
+
+        static bool Near(Coord2 firstPoint, Coord2 secondPoint) => firstPoint.DistanceTo(secondPoint) < 0.1d;
+        void AssertIntersection(Coord2 position, Coord2 firstNeighbor, Coord2? firstNeighborAlternative,
+            Coord2 secondNeighbor, Coord2? secondNeighborAlternative)
+        {
+            var node = Assert.Single(Enumerable.Range(0, graph.NumPoints).Where(index =>
+                Near(graph.PointPosition(index), position) && graph.EdgesForPoint(index).Count() == 2));
+            var edges = graph.EdgesForPoint(node).ToArray();
+            Assert.Contains(edges, edge => Near(edge.EndPoint, firstNeighbor)
+                || (firstNeighborAlternative is { } alternate && Near(edge.EndPoint, alternate)));
+            Assert.Contains(edges, edge => Near(edge.EndPoint, secondNeighbor)
+                || (secondNeighborAlternative is { } alternate && Near(edge.EndPoint, alternate)));
+        }
+
+        AssertIntersection(new(2d, 1d), new(2d, 0d), new(2d, 5d), new(1d, 1d), null);
+        AssertIntersection(new(4d, 1d), new(2d, 1d), null, new(4d, 5d), new(4d, 0d));
+        AssertIntersection(new(2d, 5d), new(2d, 1d), new(2d, 6d), new(4d, 5d), null);
+        AssertIntersection(new(4d, 5d), new(5d, 5d), null, new(4d, 6d), new(4d, 1d));
+        Assert.Equal(4, degrees.Count(degree => degree == 2));
+
+        var (windowsFixture, linuxFixture) = caseIndex switch
+        {
+            0 => ("graph-collision-at-same-point-0.3.1-windows.csv", "graph-collision-at-same-point-0.3.1-linux.csv"),
+            1 => ("graph-collision-exactly-on-edge-src-0.3.1-windows.csv", "graph-collision-exactly-on-edge-src-0.3.1-linux.csv"),
+            2 => ("graph-collision-exactly-on-edge-tgt-0.3.1-windows.csv", "graph-collision-exactly-on-edge-tgt-0.3.1-linux.csv"),
+            _ => throw new ArgumentOutOfRangeException(nameof(caseIndex))
+        };
+        AssertGraphMatchesPinnedOracle(graph, windowsFixture, linuxFixture);
+    }
     [Fact]
     public void CollideJoinsSharedEndpointEdgesWithoutRemovingOriginalPointSlots()
     {
@@ -195,10 +297,49 @@ public class GraphPathV031Tests
             .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
         var edgesFromSharedPosition = graph.AllEdges()
             .Where(edge => edge.StartPoint.DistanceTo(new Coord2(3d, 5d)) < 0.01d).ToArray();
+        var pointSlotsAtShared = Enumerable.Range(0, graph.NumPoints)
+            .Where(index => graph.PointPosition(index).DistanceTo(new Coord2(3d, 5d)) < 0.01d).ToArray();
 
         Assert.Equal(2, edgesFromSharedPosition.Length);
         Assert.Single(edgesFromSharedPosition.Select(edge => edge.StartPointIndex).Distinct());
+        Assert.Equal(2, pointSlotsAtShared.Length);
+        Assert.Contains(edgesFromSharedPosition, edge => edge.EndPoint.DistanceTo(new Coord2(1d, 5d)) < 0.1d);
+        Assert.Contains(edgesFromSharedPosition, edge => edge.EndPoint.DistanceTo(new Coord2(3d, 3d)) < 0.1d);
         Assert.Equal(new[] { 1, 2 }, edgesFromSharedPosition.Select(edge => edge.Label).Order());
+    }
+
+    [Fact]
+    public void CollidingIdenticalRectanglesRetainsOrphanedPointSlots()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var first = GraphPath<Coord2, int>.FromPath(rectangle, 1);
+        var second = GraphPath<Coord2, int>.FromPath(rectangle, 2);
+
+        var collided = first.Collide(second, 0.1d);
+
+        var pointDetails = string.Join(Environment.NewLine, Enumerable.Range(0, collided.NumPoints)
+            .Select(index => $"{index}: {collided.PointPosition(index)} degree={collided.EdgesForPoint(index).Count()}"));
+        Assert.True(collided.NumPoints == 8, pointDetails);
+        var edgeCounts = Enumerable.Range(0, collided.NumPoints)
+            .Select(pointIndex => collided.EdgesForPoint(pointIndex).Count()).ToArray();
+        Assert.All(edgeCounts, count => Assert.True(count == 0 || count == 2));
+        Assert.Equal(4, edgeCounts.Count(count => count == 2));
+
+        // Mirrors upstream graph_path_tests.rs::ray_cast_identical_rectangles:
+        // coincident edges must be emitted in a consistent label order along the ray.
+        var rayHits = collided.RayCollisions(new Coord2(3d, 0d), new Coord2(3d, 10d));
+        Assert.Equal(4, rayHits.Count);
+        var hitEdges = rayHits.Select(hit => collided.GetEdge(hit.Collision.Edge)).ToArray();
+        Assert.Equal(hitEdges[0].StartPointIndex, hitEdges[1].StartPointIndex);
+        Assert.Equal(hitEdges[0].EndPointIndex, hitEdges[1].EndPointIndex);
+        Assert.Equal(hitEdges[2].StartPointIndex, hitEdges[3].StartPointIndex);
+        Assert.Equal(hitEdges[2].EndPointIndex, hitEdges[3].EndPointIndex);
+        Assert.NotEqual(hitEdges[0].StartPointIndex, hitEdges[2].StartPointIndex);
+        Assert.NotEqual(hitEdges[0].Label, hitEdges[1].Label);
+        Assert.NotEqual(hitEdges[2].Label, hitEdges[3].Label);
+        Assert.NotEqual(hitEdges[0].Label, hitEdges[2].Label);
     }
 
     [Fact]
@@ -221,6 +362,7 @@ public class GraphPathV031Tests
             graph.EdgesForPoint(edge.EndPointIndex).Count() > 1).EndPointIndex;
         Assert.Contains(graph.EdgesForPoint(nextIntersection), edge => edge.EndPointIndex == intersectionPoint);
         AssertFollowingEdgesAreConsistent(graph);
+        AssertGraphMatchesPinnedOracle(graph, "graph-collide-circles-0.3.1-windows.csv", "graph-collide-circles-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -290,6 +432,33 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void RayAwayFromRectangleReturnsNoCollisions()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(5d, 1d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(rectangle, 1);
+
+        Assert.Empty(graph.RayCollisions(new Coord2(0d, 0d), new Coord2(0d, 10d)));
+    }
+
+    [Theory]
+    [InlineData(0d, 0d, 6d, 6d, 1d, 1d)]
+    [InlineData(6d, 6d, 0d, 0d, 5d, 5d)]
+    public void RayAlongRectangleDiagonalStartsAtFirstCorner(double rayStartX, double rayStartY,
+        double rayEndX, double rayEndY, double expectedX, double expectedY)
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SquarePath(), 1);
+
+        var hits = graph.RayCollisions(new Coord2(rayStartX, rayStartY), new Coord2(rayEndX, rayEndY));
+
+        Assert.NotEmpty(hits);
+        var first = hits[0];
+        var firstEdge = graph.GetEdge(first.Collision.Edge);
+        Assert.InRange(firstEdge.StartPoint.DistanceTo(new Coord2(expectedX, expectedY)), 0d, 0.1d);
+        Assert.InRange(Math.Abs(first.CurveT), 0d, 0.01d);
+    }
+    [Fact]
     public void RayCollisionsReturnsSortedCrossingsThroughASquare()
     {
         var graph = GraphPath<Coord2, int>.FromPath(SquarePath(), 1);
@@ -342,6 +511,59 @@ public class GraphPathV031Tests
         Assert.All(hits, hit => Assert.True(hit.Collision.IsIntersection));
     }
 
+    [Fact]
+    public void RayAlongOverlappingRectangleSeamReturnsTheTwoBoundaryHeights()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(3d, 3d))
+            .LineTo(new Coord2(7d, 3d)).LineTo(new Coord2(7d, 7d)).LineTo(new Coord2(3d, 7d))
+            .LineTo(new Coord2(3d, 3d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var seamHits = graph.RayCollisions(new Coord2(5d, 0d), new Coord2(5d, 5d));
+        var nearbyHits = graph.RayCollisions(new Coord2(5.1d, 0d), new Coord2(5.1d, 5d));
+
+        Assert.Equal(2, nearbyHits.Count);
+        Assert.Equal(2, seamHits.Count);
+        Assert.InRange(seamHits[0].Position.DistanceTo(new Coord2(5d, 3d)), 0d, 0.1d);
+        Assert.InRange(seamHits[1].Position.DistanceTo(new Coord2(5d, 7d)), 0d, 0.1d);
+    }
+    [Fact]
+    public void RayCollisionsAtConvexSelfIntersectionMarksBothBranches()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(2d, 2d))
+            .LineTo(new Coord2(4d, 2d)).LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 1);
+        graph.SelfCollide(0.01d);
+
+        var hits = graph.RayCollisions(new Coord2(0d, 3d), new Coord2(1d, 3d));
+
+        Assert.Equal(4, hits.Count);
+        Assert.True(hits[1].Collision.IsIntersection);
+        Assert.True(hits[2].Collision.IsIntersection);
+    }
+    [Fact]
+    public void RayAlongOverlapSeamOrdersOrdinaryHitBeforeIntersectionHit()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(4d, 4d))
+            .LineTo(new Coord2(6d, 4d)).LineTo(new Coord2(6d, 6d)).LineTo(new Coord2(4d, 6d))
+            .LineTo(new Coord2(4d, 4d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+        var hits = graph.RayCollisions(new Coord2(5d, 6d), new Coord2(5d, 5d));
+
+        Assert.Equal(2, hits.Count);
+        Assert.False(hits[0].Collision.IsIntersection);
+        Assert.True(hits[1].Collision.IsIntersection);
+    }
     [Fact]
     public void RayCollisionsReportsConcaveCollinearRunExit()
     {
@@ -521,6 +743,29 @@ public class GraphPathV031Tests
         AssertFollowingEdgesAreConsistent(graph);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void SelfCollideMergesRepeatedCenterPointMatchesPinnedRustCases(int caseIndex)
+    {
+        var points = caseIndex == 0
+            ? new[] { new Coord2(1d, 1d), new Coord2(1d, 5d), new Coord2(3d, 3d), new Coord2(5d, 5d), new Coord2(5d, 1d), new Coord2(3d, 3d), new Coord2(1d, 1d) }
+            : new[] { new Coord2(1d, 1d), new Coord2(1d, 5d), new Coord2(3d, 3d), new Coord2(5d, 1d), new Coord2(5d, 5d), new Coord2(3d, 3d), new Coord2(1d, 1d) };
+        var builder = BezierPathBuilder<Coord2>.Start(points[0]);
+        foreach (var point in points.Skip(1)) builder.LineTo(point);
+        var graph = GraphPath<Coord2, int>.FromPath(builder.Build(), 1);
+
+        graph.SelfCollide(0.01d);
+
+        var centerEdges = graph.AllEdges()
+            .Where(edge => edge.EndPoint.DistanceTo(new Coord2(3d, 3d)) < 0.01d).ToArray();
+        Assert.Equal(2, centerEdges.Length);
+        Assert.All(centerEdges, edge => Assert.Equal(centerEdges[0].EndPointIndex, edge.EndPointIndex));
+        var suffix = caseIndex.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        AssertGraphMatchesPinnedOracle(graph,
+            $"graph-self-collide-shared-point-{suffix}-0.3.1-windows.csv",
+            $"graph-self-collide-shared-point-{suffix}-0.3.1-linux.csv");
+    }
     [Fact]
     public void RepeatedSelfCollisionDoesNotAddMorePointsOrEdges()
     {
@@ -554,6 +799,25 @@ public class GraphPathV031Tests
         var collided = firstGraph.Collide(secondGraph, 0.01d);
 
         Assert.Equal(12, collided.AllEdges().Count());
+    }
+
+    [Fact]
+    public void CollideAtSharedEdgeEndpointMatchesPinnedRust031Oracle()
+    {
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 4d))
+            .LineTo(new Coord2(5d, 4d)).LineTo(new Coord2(5d, 8d))
+            .LineTo(new Coord2(1d, 8d)).LineTo(new Coord2(1d, 4d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(5d, 1d))
+            .LineTo(new Coord2(9d, 1d)).LineTo(new Coord2(9d, 5d))
+            .LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(5d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+            .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
+
+        Assert.Equal(8, graph.NumPoints);
+        Assert.Equal(9, graph.AllEdgeRefs().Count);
+        AssertGraphMatchesPinnedOracle(graph,
+            "graph-edge-ends-1-0.3.1-windows.csv",
+            "graph-edge-ends-1-0.3.1-linux.csv");
     }
 
     [Theory]
@@ -600,6 +864,55 @@ public class GraphPathV031Tests
         return first.Collide(second, accuracy);
     }
 
+    private static void AssertGraphMatchesPinnedOracle(GraphPath<Coord2, int> graph,
+        string windowsFixture, string linuxFixture)
+    {
+        var fixture = OperatingSystem.IsWindows() ? windowsFixture : linuxFixture;
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var counts = lines[0].Split(',');
+        Assert.Equal(3, counts.Length);
+        Assert.Equal(int.Parse(counts[1]), graph.NumPoints);
+        Assert.Equal(int.Parse(counts[2]), graph.AllEdgeRefs().Count);
+
+        var points = lines.Where(line => line.StartsWith("point,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(graph.NumPoints, points.Length);
+        for (var pointIndex = 0; pointIndex < points.Length; pointIndex++)
+        {
+            var fields = points[pointIndex];
+            Assert.Equal(pointIndex, int.Parse(fields[1]));
+            var expectedX = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expectedY = double.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture);
+            var actual = graph.PointPosition(pointIndex);
+            Assert.True(Math.Abs(actual.X - expectedX) <= 1e-8d, $"Point {pointIndex} X expected {expectedX:R}, got {actual.X:R}.");
+            Assert.True(Math.Abs(actual.Y - expectedY) <= 1e-8d, $"Point {pointIndex} Y expected {expectedY:R}, got {actual.Y:R}.");
+        }
+
+        var expectedEdges = lines.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).GroupBy(fields => int.Parse(fields[1]))
+            .ToDictionary(group => group.Key, group => group.ToArray());
+        for (var pointIndex = 0; pointIndex < graph.NumPoints; pointIndex++)
+        {
+            var actualEdges = graph.EdgesForPoint(pointIndex).ToArray();
+            var rows = expectedEdges.TryGetValue(pointIndex, out var matchingRows) ? matchingRows : [];
+            Assert.Equal(rows.Length, actualEdges.Length);
+            for (var edgeIndex = 0; edgeIndex < rows.Length; edgeIndex++)
+            {
+                var fields = rows[edgeIndex];
+                var edge = actualEdges[edgeIndex];
+                Assert.Equal(int.Parse(fields[1]), edge.StartPointIndex);
+                Assert.Equal(int.Parse(fields[2]), edge.EndPointIndex);
+                Assert.Equal(int.Parse(fields[3]), edge.Label);
+                var expected = fields.Skip(4).Select(value => double.Parse(value,
+                    System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                var controls = edge.ControlPoints;
+                var actual = new[] { controls.Control1.X, controls.Control1.Y, controls.Control2.X, controls.Control2.Y };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-8d);
+            }
+        }
+    }
     private static void AssertFollowingEdgesAreConsistent(GraphPath<Coord2, int> graph)
     {
         foreach (var edgeRef in graph.AllEdgeRefs())

@@ -1,13 +1,16 @@
 using FloCurves.Geometry;
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
+
+using FloCurves.Supplemental.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
 public sealed class RectRegionV080Tests
 {
     [Fact]
-    public void EmptyAndSingleRectangleMatchPinnedBoundsAndInterceptFixtures()
+    public void EmptyAndSingleRectangleProduceExpectedBoundsAndIntercepts()
     {
         var empty = RectRegion.FromBounds(Array.Empty<Bounds<Coord2>>());
         Assert.Empty(empty.InterceptsOnLine(0d));
@@ -46,7 +49,7 @@ public sealed class RectRegionV080Tests
     }
 
     [Fact]
-    public void VerticalGapsStayEmptyAndAdjacentInputRectanglesKeepSourceSlices()
+    public void VerticalGapsStayEmptyAndAdjacentRectanglesKeepSlices()
     {
         var separated = RectRegion.FromBounds([Box(0d, 0d, 10d, 10d), Box(0d, 20d, 10d, 30d)]);
         Assert.Equal(new[] { new Interval1D(0d, 10d) }, separated.InterceptsOnLine(5d));
@@ -164,7 +167,7 @@ public sealed class RectRegionV080Tests
     }
 
     [Fact]
-    public void ManyShortOverlapsSplitAndRejoinTheTallRegionIntoPinnedSlices()
+    public void ManyShortOverlapsSplitAndRejoinTheTallRegion()
     {
         var region = RectRegion.FromBounds([Box(0d, 0d, 15d, 100d)]);
         region.MergeWith(RectRegion.FromBounds([

@@ -4,7 +4,7 @@ using FloCurves.Internal;
 namespace FloCurves.V0_8_0.Bezier;
 
 /// <summary>Fits cubic Bézier curves to ordered point samples.</summary>
-public static class CurveFitting
+public static partial class CurveFitting
 {
     public static IReadOnlyList<Curve<TPoint>>? FitCurve<TPoint>(IReadOnlyList<TPoint> points, double maxError)
         where TPoint : ICoordinate<TPoint>
@@ -18,8 +18,8 @@ public static class CurveFitting
     public static IReadOnlyList<Curve<TPoint>> FitCurveCubic<TPoint>(IReadOnlyList<TPoint> points,
         TPoint startTangent, TPoint endTangent, double maxError)
         where TPoint : ICoordinate<TPoint>
-        => CubicBezierFitter.Fit<TPoint>(points, startTangent, endTangent, maxError,
-            reparameterizeBeforeError: true, maxIterations: 3).Select(ToCurve).ToArray();
+        => CubicBezierFitter.Fit<TPoint>(points, startTangent, endTangent, maxError)
+            .Select(ToCurve).ToArray();
 
     private static IReadOnlyList<Curve<TPoint>>? FitBlocks<TPoint>(IReadOnlyList<TPoint> points, double maxError, bool loop)
         where TPoint : ICoordinate<TPoint>
@@ -59,8 +59,7 @@ public static class CurveFitting
                     ? CubicBezierFitter.EndTangent(points.Skip(start).Take(count + 1).ToArray())
                     : CubicBezierFitter.EndTangent(subset);
             }
-            var fitted = CubicBezierFitter.Fit<TPoint>(subset, startTangent, endTangent, maxError,
-                reparameterizeBeforeError: true, maxIterations: 3);
+            var fitted = CubicBezierFitter.Fit<TPoint>(subset, startTangent, endTangent, maxError);
             results.AddRange(fitted.Select(ToCurve));
         }
         return results;

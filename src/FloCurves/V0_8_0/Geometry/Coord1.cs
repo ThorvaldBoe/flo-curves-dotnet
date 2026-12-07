@@ -10,13 +10,16 @@ public readonly record struct Coord1(double Value) : ICoordinate<Coord1>
     public static int ComponentCount => 1;
     public static Coord1 Origin => new(0d);
 
-    public double GetComponent(int index) => index == 0
-        ? Value
-        : throw new ArgumentOutOfRangeException(nameof(index), "Coord1 only has one component.");
+    public double GetComponent(int index) => Value;
+
+    public double Dot(Coord1 other) => Value * other.Value;
+    public double DistanceTo(Coord1 target) => Math.Abs(Value - target.Value);
+    public bool Equals(Coord1 other) => Value == other.Value;
+    public override int GetHashCode() => Value.GetHashCode();
 
     public static Coord1 FromComponents(ReadOnlySpan<double> components) => new(components[0]);
-    public static Coord1 FromBiggestComponents(Coord1 first, Coord1 second) => new(Math.Max(first.Value, second.Value));
-    public static Coord1 FromSmallestComponents(Coord1 first, Coord1 second) => new(Math.Min(first.Value, second.Value));
+    public static Coord1 FromBiggestComponents(Coord1 first, Coord1 second) => new(first.Value > second.Value ? first.Value : second.Value);
+    public static Coord1 FromSmallestComponents(Coord1 first, Coord1 second) => new(first.Value < second.Value ? first.Value : second.Value);
 
     public static Coord1 operator +(Coord1 first, Coord1 second) => new(first.Value + second.Value);
     public static Coord1 operator -(Coord1 first, Coord1 second) => new(first.Value - second.Value);

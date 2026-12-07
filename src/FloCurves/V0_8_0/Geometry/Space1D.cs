@@ -1,3 +1,5 @@
+using FloCurves.Internal;
+
 namespace FloCurves.V0_8_0.Geometry;
 
 /// <summary>An index that maps non-overlapping one-dimensional regions to the data occupying them.</summary>
@@ -20,38 +22,76 @@ public sealed class Space1D<TData>
     {
         var inputs = data.ToArray();
         if (inputs.Length == 0) return Empty();
-        var events = new SortedDictionary<double, (List<int> Starts, List<int> Ends)>();
-        for (var handle = 0; handle < inputs.Length; handle++)
-        {
-            var range = inputs[handle].Range;
-            if (range.IsEmpty) continue;
-            if (!events.TryGetValue(range.Start, out var startEvent)) startEvent = (new(), new());
-            startEvent.Starts.Add(handle);
-            events[range.Start] = startEvent;
-            if (!events.TryGetValue(range.End, out var endEvent)) endEvent = (new(), new());
-            endEvent.Ends.Add(handle);
-            events[range.End] = endEvent;
-        }
-        var boundaries = events.ToArray();
-        var regions = new List<Region>();
-        var active = new SortedSet<int>();
-        for (var index = 0; index < boundaries.Length - 1; index++)
-        {
-            var (start, currentEvent) = boundaries[index];
-            var end = boundaries[index + 1].Key;
-            foreach (var handle in currentEvent.Ends) active.Remove(handle);
-            foreach (var handle in currentEvent.Starts) active.Add(handle);
-            if (!(start < end)) continue;
-            var handles = active.ToArray();
-            if (handles.Length == 0) continue;
+        var ordered = Enumerable.Range(0, inputs.Length)
+            .Select(handle => (inputs[handle].Range, Handle: handle))
+            .OrderBy(item => item.Range.Start, Comparer<double>.Create(RustFloatMath.TotalCompare))
+            .ThenBy(item => item.Handle)
+            .ToArray();
+        var combined = new List<Region>();
+        var remaining = new List<(Interval1D Range, List<int> Handles)>();
+        var newRemaining = new List<(Interval1D Range, List<int> Handles)>();
 
-            var range = new Interval1D(start, end);
-            if (regions.Count > 0 && regions[^1].Range.End == start && regions[^1].Handles.SequenceEqual(handles))
-                regions[^1] = new Region(new Interval1D(regions[^1].Range.Start, end), handles);
-            else
-                regions.Add(new Region(range, handles));
+        foreach (var (inputRange, handle) in ordered)
+        {
+            var range = inputRange;
+            while (remaining.Count > 0)
+            {
+                var (lastRange, lastHandles) = remaining[^1];
+                if (lastRange.End > range.Start) break;
+
+                if (combined.Count > 0)
+                {
+                    var lastCombined = combined[^1];
+                    if (lastCombined.Range.Start == lastRange.Start)
+                        combined[^1] = new Region(lastCombined.Range, lastCombined.Handles.Concat(lastHandles).ToArray());
+                    else
+                        combined.Add(new Region(lastRange, lastHandles.ToArray()));
+                }
+                else
+                {
+                    combined.Add(new Region(lastRange, lastHandles.ToArray()));
+                }
+                remaining.RemoveAt(remaining.Count - 1);
+            }
+
+            newRemaining.Clear();
+            for (var index = remaining.Count - 1; index >= 0; index--)
+            {
+                var (activeRange, activeHandles) = remaining[index];
+                if (activeRange.End > range.Start && activeRange.Start < range.Start)
+                {
+                    combined.Add(new Region(new Interval1D(activeRange.Start, range.Start), activeHandles.ToArray()));
+                    activeRange = new Interval1D(range.Start, activeRange.End);
+                }
+
+                if (range.Start == range.End)
+                {
+                    newRemaining.Add((activeRange, activeHandles));
+                }
+                else if (activeRange.End <= range.End)
+                {
+                    activeHandles.Add(handle);
+                    range = new Interval1D(activeRange.End, range.End);
+                    newRemaining.Add((activeRange, activeHandles));
+                }
+                else
+                {
+                    var rangeHandles = new List<int>(activeHandles) { handle };
+                    newRemaining.Add((range, rangeHandles));
+                    range = new Interval1D(range.End, range.End);
+                    activeRange = new Interval1D(range.End, activeRange.End);
+                    newRemaining.Add((activeRange, activeHandles));
+                }
+            }
+
+            if (range.Start != range.End) newRemaining.Add((range, [handle]));
+            (remaining, newRemaining) = (newRemaining, remaining);
+            if (remaining.Count > 1) remaining.Reverse();
         }
-        return new Space1D<TData>(inputs.Select(item => item.Data).ToArray(), regions);
+
+        for (var index = remaining.Count - 1; index >= 0; index--)
+            combined.Add(new Region(remaining[index].Range, remaining[index].Handles.ToArray()));
+        return new Space1D<TData>(inputs.Select(item => item.Data).ToArray(), combined);
     }
 
     /// <summary>Returns each datum whose half-open interval contains the specified point.</summary>
@@ -66,10 +106,10 @@ public sealed class Space1D<TData>
     {
         var result = new List<TData>();
         var seen = new HashSet<int>();
-        foreach (var region in regions)
+        for (var index = SearchIndex(range.Start); index < regions.Count; index++)
         {
+            var region = regions[index];
             if (region.Range.Start >= range.End) break;
-            if (region.Range.End <= range.Start) continue;
             foreach (var handle in region.Handles)
                 if (seen.Add(handle)) result.Add(values[handle]);
         }
@@ -83,9 +123,8 @@ public sealed class Space1D<TData>
     /// <summary>Returns regions whose starts precede range.End, beginning at the region containing range.Start.</summary>
     public IReadOnlyList<(Interval1D Range, IReadOnlyList<TData> Data)> RegionsInRange(Interval1D range)
     {
-        if (range.IsEmpty || regions.Count == 0) return Array.Empty<(Interval1D, IReadOnlyList<TData>)>();
-        var index = LowerBound(range.Start);
-        if (index > 0 && regions[index - 1].Range.End > range.Start) index--;
+        if (regions.Count == 0) return Array.Empty<(Interval1D, IReadOnlyList<TData>)>();
+        var index = SearchIndex(range.Start);
         var result = new List<(Interval1D, IReadOnlyList<TData>)>();
         for (; index < regions.Count && regions[index].Range.Start < range.End; index++)
             result.Add((regions[index].Range, GetData(regions[index].Handles)));
@@ -95,9 +134,17 @@ public sealed class Space1D<TData>
     private int FindRegion(double point)
     {
         var index = LowerBound(point);
-        if (index < regions.Count && regions[index].Range.Start == point) return index;
+        if (index < regions.Count && RustFloatMath.TotalCompare(regions[index].Range.Start, point) == 0) return index;
         index--;
         return index >= 0 && regions[index].Range.Contains(point) ? index : -1;
+    }
+
+    private int SearchIndex(double point)
+    {
+        var index = LowerBound(point);
+        if (index < regions.Count && RustFloatMath.TotalCompare(regions[index].Range.Start, point) == 0) return index;
+        if (index == 0) return 0;
+        return regions[index - 1].Range.End > point ? index - 1 : index;
     }
 
     private int LowerBound(double point)
@@ -107,7 +154,7 @@ public sealed class Space1D<TData>
         while (low < high)
         {
             var middle = low + (high - low) / 2;
-            if (regions[middle].Range.Start < point) low = middle + 1;
+            if (RustFloatMath.TotalCompare(regions[middle].Range.Start, point) < 0) low = middle + 1;
             else high = middle;
         }
         return low;

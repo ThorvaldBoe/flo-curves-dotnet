@@ -12,5 +12,10 @@ public sealed class Tangent<TPoint> where TPoint : ICoordinate<TPoint>
     public static Tangent<TPoint> From(Curve<TPoint> curve)
         => new(CubicBezierGeometry.Derivative4(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
+    public static Tangent<TPoint> From<TCurve>(TCurve curve)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        => new(CubicBezierGeometry.Derivative4(curve.StartPoint,
+            curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
     public TPoint At(double t) => CubicBezierCore.DeCasteljau3(t, derivative.First, derivative.Second, derivative.Third);
 }

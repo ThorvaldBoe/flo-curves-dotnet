@@ -3,7 +3,7 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_3_1.Bezier.Path;
 
 /// <summary>Boolean operations following the path graph and ray rules from flo_curves 0.3.1.</summary>
-public static class PathBooleanOperations
+public static partial class PathBooleanOperations
 {
     /// <summary>Returns the even-odd union of two sets of closed paths.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathAdd<TPoint>(IEnumerable<IBezierPath<TPoint>> path1,
@@ -14,7 +14,7 @@ public static class PathBooleanOperations
         if (first.Length == 0) return Copy(second);
         if (second.Length == 0) return Copy(first);
         var graph = Collide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => crossings.Any(count => (count & 1) != 0));
+        graph.SetExteriorByAdding();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -28,7 +28,7 @@ public static class PathBooleanOperations
         if (first.Length == 0) return Copy(second);
         if (second.Length == 0) return Copy(first);
         var graph = Collide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) != 0);
+        graph.SetExteriorByIntersecting();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -42,7 +42,7 @@ public static class PathBooleanOperations
         if (first.Length == 0) return Copy(second);
         if (second.Length == 0) return Copy(first);
         var graph = Collide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
+        graph.SetExteriorBySubtracting();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -78,7 +78,7 @@ public static class PathBooleanOperations
             ((IBezierPath<TPoint>)path, Label(path, 0))));
         graph.SelfCollide(accuracy);
         graph.Round(accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => crossings.Any(count => count != 0));
+        graph.SetExteriorByRemovingInteriorPoints();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -93,7 +93,7 @@ public static class PathBooleanOperations
             ((IBezierPath<TPoint>)path, Label(path, 0))));
         graph.SelfCollide(accuracy);
         graph.Round(accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => crossings.Any(count => (count & 1) != 0));
+        graph.SetExteriorByAdding();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -111,7 +111,7 @@ public static class PathBooleanOperations
     }
 
     private static PathLabel Label<TPoint>(BezierPath<TPoint> path, uint number) where TPoint : ICoordinate2D<TPoint>
-        => new(number, path.IsClockwise() ? PathDirection.Clockwise : PathDirection.Anticlockwise);
+        => new(number, PathDirectionOperations.FromPath(path));
 
     private static BezierPath<TPoint>[] Materialize<TPoint>(IEnumerable<IBezierPath<TPoint>> paths, string parameterName)
         where TPoint : ICoordinate2D<TPoint>

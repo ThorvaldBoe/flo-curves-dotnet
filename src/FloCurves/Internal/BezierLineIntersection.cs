@@ -5,7 +5,8 @@ namespace FloCurves.Internal;
 internal static class BezierLineIntersection
 {
     internal static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> IntersectsRay<TPoint>(
-        TPoint w1, TPoint w2, TPoint w3, TPoint w4, TPoint lineStart, TPoint lineEnd, double endpointTolerance)
+        TPoint w1, TPoint w2, TPoint w3, TPoint w4, TPoint lineStart, TPoint lineEnd, double endpointTolerance,
+        bool useRoots008 = true)
         where TPoint : ICoordinate2D<TPoint>
     {
         var lineA = lineEnd.Y - lineStart.Y;
@@ -28,27 +29,32 @@ internal static class BezierLineIntersection
                 && Math.Abs(coefficients.D) < 1e-8d)
                 roots = [0d, 1d];
             else
-                roots = RealPolynomialRoots.SolveQuadratic(coefficients.B, coefficients.C, coefficients.D);
+                roots = useRoots008
+                    ? RealPolynomialRoots.SolveQuadratic(coefficients.B, coefficients.C, coefficients.D)
+                    : RealPolynomialRoots.SolveQuadratic006(coefficients.B, coefficients.C, coefficients.D);
         }
         else
         {
-            roots = RealPolynomialRoots.SolveCubic(coefficients.A, coefficients.B, coefficients.C, coefficients.D);
+            roots = RealPolynomialRoots.SolveCubic(coefficients.A, coefficients.B, coefficients.C, coefficients.D,
+                useRoots006: !useRoots008);
         }
-
         var result = new List<(double CurveT, double LineT, TPoint Point)>();
         var factor = Math.Sqrt(lineA * lineA + lineB * lineB);
+        var normalizedA = lineA / factor;
+        var normalizedB = lineB / factor;
+        var normalizedC = lineC / factor;
         foreach (var rawT in roots)
         {
             var t = rawT;
             if (t < 0d && t > -0.01d
-                && Math.Abs((lineA * w1.X + lineB * w1.Y + lineC) / factor) < endpointTolerance)
+                && Math.Abs(w1.X * normalizedA + w1.Y * normalizedB + normalizedC) < endpointTolerance)
                 t = 0d;
             else if (t > 1d && t < 1.01d
-                && Math.Abs((lineA * w4.X + lineB * w4.Y + lineC) / factor) < endpointTolerance)
+                && Math.Abs(w4.X * normalizedA + w4.Y * normalizedB + normalizedC) < endpointTolerance)
                 t = 1d;
 
             if (t < 0d || t > 1d) continue;
-            var point = CubicBezierCore.Basis(t, w1, w2, w3, w4);
+            var point = CubicBezierCore.DeCasteljau4(t, w1, w2, w3, w4);
             var lineT = Math.Abs(lineB) > Math.Abs(lineA)
                 ? (point.X - lineStart.X) / (lineEnd.X - lineStart.X)
                 : (point.Y - lineStart.Y) / (lineEnd.Y - lineStart.Y);
@@ -58,17 +64,16 @@ internal static class BezierLineIntersection
     }
 
     internal static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> IntersectsLine<TPoint>(
-        TPoint w1, TPoint w2, TPoint w3, TPoint w4, TPoint lineStart, TPoint lineEnd, double endpointTolerance)
+        TPoint w1, TPoint w2, TPoint w3, TPoint w4, TPoint lineStart, TPoint lineEnd, double endpointTolerance,
+        bool useRoots008 = true)
         where TPoint : ICoordinate2D<TPoint>
-        => IntersectsRay(w1, w2, w3, w4, lineStart, lineEnd, endpointTolerance)
+        => IntersectsRay(w1, w2, w3, w4, lineStart, lineEnd, endpointTolerance, useRoots008)
             .Where(hit => hit.LineT >= 0d && hit.LineT <= 1d)
             .ToArray();
 
     private static (double A, double B, double C, double D) BezierCoefficients(double w1, double w2, double w3, double w4)
-    {
-        var c = 3d * (w2 - w1);
-        var b = 3d * (w3 - w2) - c;
-        var a = w4 - w1 - c - b;
-        return (a, b, c, w1);
-    }
+        => (w4 - (3d * w3) + (3d * w2) - w1,
+            (3d * w3) - (6d * w2) + (3d * w1),
+            (3d * w2) - (3d * w1),
+            w1);
 }

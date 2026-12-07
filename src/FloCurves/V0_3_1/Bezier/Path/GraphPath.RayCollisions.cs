@@ -32,15 +32,76 @@ public sealed partial class GraphPath<TPoint, TLabel>
         hits = FilterHitsAtVertices(hits, ray);
         hits = RemoveTangentHits(hits, ray);
 
-        return hits.Select(hit =>
+        var rayDirection = (ray.EndPoint - ray.StartPoint).ToUnitVector();
+        var orderedHits = hits.OrderBy(hit => hit,
+            Comparer<RayHit>.Create((first, second) => CompareHits(rayDirection, first, second)));
+
+        return orderedHits.Select(hit =>
             {
                 var isIntersection = hit.CurveT <= 0d && points[hit.Edge.StartIndex].ForwardEdges.Count > 1;
                 return (new GraphRayCollision(hit.Edge, isIntersection), hit.CurveT, hit.LineT, hit.Position);
             })
-            .OrderBy(hit => hit.LineT)
-            .ThenBy(hit => hit.Item1.Edge.StartIndex)
-            .ThenBy(hit => hit.Item1.Edge.EdgeIndex)
             .ToArray();
+    }
+
+    /// <summary>Finds graph intersections for any compatible 0.3.1 line implementation.</summary>
+    public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions<TLine>(
+        TLine ray)
+        where TLine : ILine<TLine, TPoint>
+        => RayCollisions(new Line<TPoint>(ray.Points.Start, ray.Points.End));
+
+    private int CompareHits(TPoint rayDirection, RayHit first, RayHit second)
+    {
+        var deltaX = first.Position.X - second.Position.X;
+        var deltaY = first.Position.Y - second.Position.Y;
+        var compareByRayPosition = Math.Abs(deltaX) > RaySmallDistance || Math.Abs(deltaY) > RaySmallDistance
+            || !EdgesOverlap(first.Edge, second.Edge);
+        if (compareByRayPosition)
+            return FloCurves.Internal.RustFloatMath.TotalCompare(first.LineT, second.LineT);
+
+        var startOrder = first.Edge.StartIndex.CompareTo(second.Edge.StartIndex);
+        if (startOrder != 0) return startOrder;
+        var edgeOrder = first.Edge.EdgeIndex.CompareTo(second.Edge.EdgeIndex);
+        if (edgeOrder == 0) return 0;
+
+        var earlier = edgeOrder > 0 ? second : first;
+        var normal = GetEdge(earlier.Edge).ToCurve().NormalAtPos(earlier.CurveT);
+        var direction = CoordinateOperations.Dot(rayDirection, normal);
+        return direction < 0d ? -edgeOrder : edgeOrder;
+    }
+
+    private bool EdgesOverlap(GraphEdgeRef firstRef, GraphEdgeRef secondRef)
+    {
+        var first = GetEdge(firstRef);
+        var second = GetEdge(secondRef);
+        if (first.StartPointIndex == second.StartPointIndex && first.EndPointIndex == second.EndPointIndex)
+            return ControlPointsOverlap(first, second);
+        if (first.StartPointIndex == second.EndPointIndex && first.EndPointIndex == second.StartPointIndex)
+            return ControlPointsOverlap(first, GetEdge(secondRef.Reversed()));
+        return false;
+    }
+
+    private static bool ControlPointsOverlap(GraphEdge<TPoint, TLabel> first, GraphEdge<TPoint, TLabel> second)
+    {
+        const double smallDistance = 0.001d;
+        var firstControls = first.ControlPoints;
+        var secondControls = second.ControlPoints;
+        var delta1 = firstControls.Control1 - secondControls.Control1;
+        var delta2 = firstControls.Control2 - secondControls.Control2;
+        if (CoordinateOperations.Dot(delta1, delta1) <= smallDistance * smallDistance
+            && CoordinateOperations.Dot(delta2, delta2) <= smallDistance * smallDistance)
+            return true;
+
+        var coefficients = LineOperations.Coefficients(first.StartPoint, second.EndPoint);
+        double Distance(TPoint point)
+            => coefficients.A * point.X + coefficients.B * point.Y + coefficients.C;
+
+        var firstControl1Distance = Distance(firstControls.Control1);
+        var firstControl2Distance = Distance(firstControls.Control2);
+        var secondControl1Distance = Distance(secondControls.Control2);
+        var secondControl2Distance = Distance(secondControls.Control2);
+        return firstControl1Distance <= smallDistance && secondControl1Distance <= smallDistance
+            && firstControl2Distance <= smallDistance && secondControl2Distance < smallDistance;
     }
 
     private (List<RayHit> CrossingHits, List<RayHit> CollinearHits) FindRawRayHits(Line<TPoint> ray)
@@ -64,7 +125,8 @@ public sealed partial class GraphPath<TPoint, TLabel>
                 continue;
             }
 
-            var sideSum = Math.Sign(startDistance) + Math.Sign(endDistance) + Math.Sign(cp1Distance) + Math.Sign(cp2Distance);
+            var sideSum = FloCurves.Internal.RustFloatMath.Signum(startDistance) + FloCurves.Internal.RustFloatMath.Signum(endDistance)
+                + FloCurves.Internal.RustFloatMath.Signum(cp1Distance) + FloCurves.Internal.RustFloatMath.Signum(cp2Distance);
             if (sideSum < -3.99d || sideSum > 3.99d) continue;
             foreach (var (curveT, lineT, position) in BezierAlgorithms.CurveIntersectsRay(edge.ToCurve(), ray.Points))
                 raw.Add(new RayHit(edgeRef, curveT, lineT, position));
@@ -110,7 +172,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
         return (raw, collinearHits);
     }
 
-    private IEnumerable<GraphEdgeRef> CrossingEdgesForCollinearSection(IEnumerable<int> section, LineCoefficients coefficients)
+    private IEnumerable<GraphEdgeRef> CrossingEdgesForCollinearSection(IEnumerable<int> section, (double A, double B, double C) coefficients)
     {
         foreach (var pointIndex in section)
         foreach (var reverseEdge in ReverseEdgesForPoint(pointIndex))
@@ -132,7 +194,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
 
             var incomingSide = Side(incoming.ControlPoints.Control2, coefficients);
             var leavingSide = Side(leaving.ControlPoints.Control1, coefficients);
-            if (Math.Sign(incomingSide) != Math.Sign(leavingSide)) yield return leavingRef;
+            if (FloCurves.Internal.RustFloatMath.Signum(incomingSide) != FloCurves.Internal.RustFloatMath.Signum(leavingSide)) yield return leavingRef;
         }
     }
 
@@ -245,7 +307,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
         }).ToList();
     }
 
-    private static bool IsCollinear(GraphEdge<TPoint, TLabel> edge, LineCoefficients coefficients)
+    private static bool IsCollinear(GraphEdge<TPoint, TLabel> edge, (double A, double B, double C) coefficients)
     {
         var controls = edge.ControlPoints;
         return Math.Abs(Side(edge.StartPoint, coefficients)) < RaySmallDistance
@@ -254,9 +316,9 @@ public sealed partial class GraphPath<TPoint, TLabel>
             && Math.Abs(Side(controls.Control2, coefficients)) < RaySmallDistance;
     }
 
-    private static int SignWithTolerance(double value)
-        => Math.Abs(value) < RaySmallDistance ? 0 : Math.Sign(value);
+    private static double SignWithTolerance(double value)
+        => Math.Abs(value) < RaySmallDistance ? 0d : FloCurves.Internal.RustFloatMath.Signum(value);
 
-    private static double Side(TPoint point, LineCoefficients coefficients)
+    private static double Side(TPoint point, (double A, double B, double C) coefficients)
         => coefficients.A * point.X + coefficients.B * point.Y + coefficients.C;
 }

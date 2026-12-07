@@ -1,9 +1,10 @@
 using FloCurves.Geometry;
+using FloCurves.Internal;
 
 namespace FloCurves.V0_8_0.Bezier;
 
 /// <summary>Approximates offset curves for the 0.8.0 algorithm family.</summary>
-public static class CurveOffset
+public static partial class CurveOffset
 {
     /// <summary>Offsets a curve by a constant or linearly varying normal distance.</summary>
     public static IReadOnlyList<Curve<TPoint>> Offset<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset)
@@ -17,7 +18,7 @@ public static class CurveOffset
     {
         var results = new List<Curve<TPoint>>();
         var distance = finalOffset - initialOffset;
-        foreach (var (start, end) in ScalingFeatureSpans(curve))
+        foreach (var (start, end) in ScalingFeatureSpans<Curve<TPoint>, TPoint>(curve))
         {
             if (start == end) continue;
             var section = new CurveSection<TPoint>(curve, start, end);
@@ -36,9 +37,9 @@ public static class CurveOffset
     {
         if (subdivisions < 2) return null;
 
-        var spans = FeatureSpans(curve);
+        var spans = FeatureSpans<Curve<TPoint>, TPoint>(curve);
         var parameters = new List<double>();
-        foreach (var (start, end) in spans)
+        foreach (var (start, end) in spans.Where(span => span.Start != span.End))
         {
             var step = (end - start) / subdivisions;
             for (var index = 0; index < subdivisions; index++)
@@ -51,7 +52,7 @@ public static class CurveOffset
         {
             var point = curve.PointAtPos(t);
             var tangent = curve.TangentAtPos(t).ToUnitVector();
-            var normal = curve.NormalAtPos(t).ToUnitVector();
+            var normal = NormalFromUnitTangent<TPoint>(tangent);
             samples.Add(point + normal * normalOffsetForT(t) + tangent * tangentOffsetForT(t));
         }
 
@@ -66,7 +67,8 @@ public static class CurveOffset
         SubdivisionOffsetOptions options)
         where TPoint : ICoordinate2D<TPoint>
     {
-        var extremities = curve.FindExtremities().Where(t => t >= 0d && t <= 1d).OrderBy(t => t).ToList();
+        var extremities = curve.FindExtremities().Where(t => t >= 0d && t <= 1d)
+            .OrderBy(t => t, Comparer<double>.Create(RustFloatMath.TotalCompare)).ToList();
         if (extremities.Count == 0 || extremities[0] != 0d) extremities.Insert(0, 0d);
         if (extremities[^1] != 1d) extremities.Add(1d);
 
@@ -79,9 +81,9 @@ public static class CurveOffset
                 var (t1, p1) = samples[index];
                 var (t2, _) = samples[index + 1];
                 subdivided.Add((t1, p1));
-                for (var division = 0; division < options.InitialSubdivisions; division++)
+                for (nuint division = 0; division < options.InitialSubdivisions; division++)
                 {
-                    var ratio = (division + 1d) / (options.InitialSubdivisions + 2d);
+                    var ratio = (double)(division + 1) / (double)(options.InitialSubdivisions + 2);
                     var t = (t2 - t1) * ratio + t1;
                     subdivided.Add((t, CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, t)));
                 }
@@ -136,15 +138,18 @@ public static class CurveOffset
         where TPoint : ICoordinate2D<TPoint>
     {
         var point = curve.PointAtPos(t);
+        var normalOffset = normalOffsetForT(t);
+        var tangentOffset = tangentOffsetForT(t);
         var tangent = curve.TangentAtPos(t).ToUnitVector();
-        var normal = curve.NormalAtPos(t).ToUnitVector();
-        return (point + normal * normalOffsetForT(t) + tangent * tangentOffsetForT(t), tangent);
+        var normal = NormalFromUnitTangent<TPoint>(tangent);
+        return (point + normal * normalOffset + tangent * tangentOffset, tangent);
     }
 
-    private static IReadOnlyList<(double Start, double End)> FeatureSpans<TPoint>(Curve<TPoint> curve)
+    private static IReadOnlyList<(double Start, double End)> FeatureSpans<TCurve, TPoint>(TCurve curve)
+        where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : ICoordinate2D<TPoint>
     {
-        var features = BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+        var features = CurveCharacteristics.Features<TCurve, TPoint>(curve, 0.01d);
         static double ClampFeature(double t) => t > 0.9999d ? 1d : t < 0.0001d ? 0d : t;
         return features.Kind switch
         {
@@ -167,10 +172,11 @@ public static class CurveOffset
             : [(0d, last), (last, middle), (middle, first), (first, 1d)];
     }
 
-    private static IReadOnlyList<(double Start, double End)> ScalingFeatureSpans<TPoint>(Curve<TPoint> curve)
+    private static IReadOnlyList<(double Start, double End)> ScalingFeatureSpans<TCurve, TPoint>(TCurve curve)
+        where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : ICoordinate2D<TPoint>
     {
-        var features = BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+        var features = CurveCharacteristics.Features<TCurve, TPoint>(curve, 0.01d);
         static double ClampFeature(double t) => t > 0.9999d ? 1d : t < 0.0001d ? 0d : t;
         return features.Kind switch
         {
@@ -201,12 +207,13 @@ public static class CurveOffset
         {
             var startDistance = intersection.DistanceTo(start);
             var endDistance = intersection.DistanceTo(end);
-            var ratio = Math.Min(startDistance, endDistance) / Math.Max(startDistance, endDistance);
+            var ratio = RustFloatMath.Min(startDistance, endDistance) / RustFloatMath.Max(startDistance, endDistance);
             if (ratio < 0.995d && depth < maxDepth)
             {
                 var control = curve.ControlPoints;
                 var extremities = BezierAlgorithms.FindExtremities(curve.StartPoint, control.Control1, control.Control2, curve.EndPoint)
-                    .Where(t => t > 0.01d && t < 0.99d).OrderBy(t => t).ToArray();
+                    .Where(t => t > 0.01d && t < 0.99d)
+                    .OrderBy(t => t, Comparer<double>.Create(RustFloatMath.PartialCompareOrEqual)).ToArray();
                 if (extremities.Length == 0) return SplitAt(section, initialOffset, finalOffset, 0.5d, depth);
 
                 var positions = new[] { 0d }.Concat(extremities).Append(1d).ToArray();
@@ -244,8 +251,11 @@ public static class CurveOffset
         var newEnd = end + endNormal * finalOffset;
         var startScale = intersection.DistanceTo(newStart) / intersection.DistanceTo(start);
         var endScale = intersection.DistanceTo(newEnd) / intersection.DistanceTo(end);
-        var newControl1 = (control1 - intersection) * (startScale + (endScale - startScale) / 3d) + intersection;
-        var newControl2 = (control2 - intersection) * (startScale + (endScale - startScale) * (2d / 3d)) + intersection;
+        var scaleDelta = endScale - startScale;
+        var control1Scale = scaleDelta * (1d / 3d) + startScale;
+        var control2Scale = scaleDelta * (2d / 3d) + startScale;
+        var newControl1 = (control1 - intersection) * control1Scale + intersection;
+        var newControl2 = (control2 - intersection) * control2Scale + intersection;
         return Curve<TPoint>.FromPoints(newStart, (newControl1, newControl2), newEnd);
     }
 

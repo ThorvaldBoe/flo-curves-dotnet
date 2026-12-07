@@ -3,7 +3,7 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_8_0.Bezier.Path;
 
 /// <summary>A sequence of cubic Bézier segments with an explicit starting point.</summary>
-public sealed class BezierPath<TPoint> : IBezierPath<TPoint> where TPoint : ICoordinate<TPoint>
+public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, TPoint> where TPoint : ICoordinate<TPoint>
 {
     private readonly IReadOnlyList<PathSegment<TPoint>> segments;
 
@@ -21,6 +21,8 @@ public sealed class BezierPath<TPoint> : IBezierPath<TPoint> where TPoint : ICoo
 
     public static BezierPath<TPoint> FromPath<TPath>(TPath path) where TPath : IBezierPath<TPoint>
         => new(path.StartPoint, path.Segments);
+
+    public BezierPath<TPoint> Clone() => new(StartPoint, segments);
 
     /// <summary>Build a path from curves, using only the first curve's start point.</summary>
     public static BezierPath<TPoint> FromConnectedCurves(IEnumerable<Curve<TPoint>> curves)
@@ -40,18 +42,29 @@ public sealed class BezierPath<TPoint> : IBezierPath<TPoint> where TPoint : ICoo
         return new(first.StartPoint, segments);
     }
 
-    public Curve<TPoint>[] ToCurves()
+    public static BezierPath<TPoint> FromConnectedCurves<TCurve>(IEnumerable<TCurve> curves)
+        where TCurve : IBezierCurve<TCurve, TPoint>
     {
-        var curves = new Curve<TPoint>[segments.Count];
-        var start = StartPoint;
-        for (var index = 0; index < segments.Count; index++)
+        using var enumerator = curves.GetEnumerator();
+        if (!enumerator.MoveNext()) return new(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
+        var first = enumerator.Current;
+        var segments = new List<PathSegment<TPoint>>
         {
-            var segment = segments[index];
-            curves[index] = Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint);
-            start = segment.EndPoint;
+            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+        };
+        while (enumerator.MoveNext())
+        {
+            var curve = enumerator.Current;
+            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
         }
-        return curves;
+        return new(first.StartPoint, segments);
     }
+
+    public Curve<TPoint>[] ToCurves()
+        => ToCurves<Curve<TPoint>>();
+
+    public TCurve[] ToCurves<TCurve>() where TCurve : IBezierCurveFactory<TCurve, TPoint>
+        => BezierPathConversions.ToCurves<TPoint, TCurve>(this).ToArray();
 
     public (TPoint Min, TPoint Max) BoundingBox()
     {
@@ -67,6 +80,12 @@ public sealed class BezierPath<TPoint> : IBezierPath<TPoint> where TPoint : ICoo
             max = TPoint.FromBiggestComponents(max, bounds.Max);
         }
         return (min, max);
+    }
+
+    public TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = BoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
     }
 
     /// <summary>Returns the control-hull bounds, which contain the path but may be loose.</summary>
@@ -87,6 +106,12 @@ public sealed class BezierPath<TPoint> : IBezierPath<TPoint> where TPoint : ICoo
         return (min, max);
     }
 
+    public TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = FastBoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
+
     public BezierPath<TPoint> Reversed()
     {
         if (segments.Count == 0) return new(StartPoint, Array.Empty<PathSegment<TPoint>>());
@@ -105,11 +130,20 @@ public sealed class BezierPath<TPoint> : IBezierPath<TPoint> where TPoint : ICoo
         return new(newStart, reversed);
     }
 
+    public TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
+        => IBezierPathOperations.Reverse<TPoint, TPath>(this);
+
     public BezierPath<TPoint> MapPoints(Func<TPoint, TPoint> map)
-        => new(map(StartPoint), segments.Select(segment => new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
+        => MapPoints<BezierPath<TPoint>>(map);
+
+    public TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
+        => TPath.FromPoints(map(StartPoint), segments.Select(segment => new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
 
     public BezierPath<TPoint> WithOffset(TPoint offset)
-        => MapPoints(point => point + offset);
+        => WithOffset<BezierPath<TPoint>>(offset);
+
+    public TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
+        => MapPoints<TPath>(point => point + offset);
 }
 
 public readonly record struct PathSegment<TPoint>(TPoint Control1, TPoint Control2, TPoint EndPoint);
@@ -118,6 +152,70 @@ public interface IBezierPath<TPoint> where TPoint : ICoordinate<TPoint>
 {
     TPoint StartPoint { get; }
     IReadOnlyList<PathSegment<TPoint>> Segments { get; }
+
+    TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = BezierPath<TPoint>.FromPath(this).BoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
+
+    TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = BezierPath<TPoint>.FromPath(this).FastBoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
+}
+
+/// <summary>Self-typed path operations shared by Rust's BezierPath trait.</summary>
+public interface IBezierPath<TSelf, TPoint> : IBezierPath<TPoint>
+    where TSelf : IBezierPath<TSelf, TPoint>
+    where TPoint : ICoordinate<TPoint>
+{
+    TSelf Clone();
+
+    TCurve[] ToCurves<TCurve>() where TCurve : IBezierCurveFactory<TCurve, TPoint>
+        => BezierPathConversions.ToCurves<TPoint, TCurve>((IBezierPath<TPoint>)this).ToArray();
+
+    TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
+        => IBezierPathOperations.Reverse<TPoint, TPath>(this);
+
+    TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
+        => TPath.FromPoints(map(StartPoint), Segments.Select(segment => new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
+
+    TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
+        => MapPoints<TPath>(point => point + offset);
+}
+
+/// <summary>A path type that can be constructed from a starting point and cubic segments.</summary>
+public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
+    where TSelf : IBezierPathFactory<TSelf, TPoint>
+    where TPoint : ICoordinate<TPoint>
+{
+    static abstract TSelf FromPoints(TPoint startPoint, IEnumerable<PathSegment<TPoint>> segments);
+
+    static virtual TSelf FromPath(IBezierPath<TPoint> path)
+        => TSelf.FromPoints(path.StartPoint, path.Segments);
+}
+
+public static class IBezierPathOperations
+{
+    public static TPath Reverse<TPoint, TPath>(IBezierPath<TPoint> path)
+        where TPoint : ICoordinate<TPoint>
+        where TPath : IBezierPathFactory<TPath, TPoint>
+    {
+        if (path.Segments.Count == 0)
+            return TPath.FromPoints(path.StartPoint, Array.Empty<PathSegment<TPoint>>());
+
+        var reversed = new PathSegment<TPoint>[path.Segments.Count];
+        for (var index = 0; index < path.Segments.Count; index++)
+        {
+            var sourceIndex = path.Segments.Count - 1 - index;
+            var oldEnd = sourceIndex == 0 ? path.StartPoint : path.Segments[sourceIndex - 1].EndPoint;
+            var segment = path.Segments[sourceIndex];
+            reversed[index] = new(segment.Control2, segment.Control1, oldEnd);
+        }
+        return TPath.FromPoints(path.Segments[^1].EndPoint, reversed);
+    }
 }
 
 /// <summary>Fluent constructor for line and cubic segments.</summary>
@@ -145,4 +243,7 @@ public sealed class BezierPathBuilder<TPoint> where TPoint : ICoordinate<TPoint>
     }
 
     public BezierPath<TPoint> Build() => BezierPath<TPoint>.FromPoints(startPoint, segments);
+
+    public TPath Build<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
+        => TPath.FromPoints(startPoint, segments);
 }

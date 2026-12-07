@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.Geometry;
@@ -59,6 +60,37 @@ public class DaubBrushDistanceFieldV080Tests
     }
 
     [Fact]
+    public void DaubsWithEqualRowAndColumnOriginsRetainInputOrder()
+    {
+        var accessOrder = new List<int>();
+        var daubs = Enumerable.Range(0, 32)
+            .Select(index => (new TestDistanceField(1d, index, accessOrder), new ContourPosition(0, 0)))
+            .ToArray();
+        var field = DaubBrushDistanceField<TestDistanceField>.FromDaubs(daubs);
+
+        Assert.Equal(1d, field.DistanceAtPoint(new ContourPosition(0, 0)));
+        Assert.Equal(Enumerable.Range(0, 32), accessOrder);
+    }
+
+    [Fact]
+    public void DistanceUnionIgnoresNaNLikeRustFloatMinimum()
+    {
+        var nanField = DaubBrushDistanceField<TestDistanceField>.FromDaubs(
+        [
+            (new TestDistanceField(double.NaN), new ContourPosition(0, 0)),
+            (new TestDistanceField(-3d), new ContourPosition(0, 0))
+        ]);
+        var reversed = DaubBrushDistanceField<TestDistanceField>.FromDaubs(
+        [
+            (new TestDistanceField(-3d), new ContourPosition(0, 0)),
+            (new TestDistanceField(double.NaN), new ContourPosition(0, 0))
+        ]);
+
+        Assert.Equal(-3d, nanField.DistanceAtPoint(new ContourPosition(0, 0)));
+        Assert.Equal(-3d, reversed.DistanceAtPoint(new ContourPosition(0, 0)));
+    }
+
+    [Fact]
     public void ASingleDaubPreservesItsContourAndEdgeOrdering()
     {
         var brush = CircularDistanceField.WithRadius(10d);
@@ -67,6 +99,16 @@ public class DaubBrushDistanceFieldV080Tests
         Assert.Equal(brush.EdgeCellIterator(), field.EdgeCellIterator());
         Assert.Equal(brush.InterceptsOnLine(11d), field.InterceptsOnLine(11d));
         Assert.Equal(brush.InterceptsOnColumn(11d), field.InterceptsOnColumn(11d));
+    }
+
+    [Fact]
+    public void NaNRowAndColumnQueriesAreRejectedLikeTheRustRangeChecks()
+    {
+        var brush = CircularDistanceField.WithRadius(2d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs([(brush, new ContourPosition(0, 0))]);
+
+        Assert.Empty(field.InterceptsOnLine(double.NaN));
+        Assert.Empty(field.InterceptsOnColumn(double.NaN));
     }
 
     [Fact]
@@ -170,6 +212,24 @@ public class DaubBrushDistanceFieldV080Tests
     }
 
     [Fact]
+    public void PinnedFractionalCirclePlacementTracesWithinTheRequestedRadius()
+    {
+        var center = new Coord2(123.4d, 345.6d);
+        const double radius = 32.1d;
+        var placed = CircularDistanceField.CenteredAtPosition(center, radius);
+        Assert.NotNull(placed);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs([placed.Value]);
+        var path = Assert.Single(ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d));
+
+        foreach (var curve in path.ToCurves())
+        for (var step = 0; step < 100; step++)
+        {
+            var distance = curve.PointAtPos(step / 100d).DistanceTo(center);
+            Assert.True(Math.Abs(distance - radius) < 0.2d,
+                $"The traced circle has radial error {Math.Abs(distance - radius)} at {curve.PointAtPos(step / 100d)}.");
+        }
+    }
+    [Fact]
     public void PinnedVariableRadiusBrushStrokeKeepsInterceptsConsistent()
     {
         var angle = 0.3d * 2d * Math.PI;
@@ -201,5 +261,22 @@ public class DaubBrushDistanceFieldV080Tests
             .Select(step => Math.Abs(curve.PointAtPos(step / 100d).DistanceTo(expectedCenter) - 10d))).Max();
         Assert.True(maximumObservedError <= maximumError,
             $"Maximum radial error {maximumObservedError} exceeds {maximumError}.");
+    }
+
+    private sealed class TestDistanceField(double distance, int id = 0, List<int>? accessOrder = null) : IColumnSampledContour, ISampledSignedDistanceField<IColumnSampledContour>
+    {
+        public ContourSize Size => new(1, 1);
+        public ContourSize FieldSize => Size;
+        public IColumnSampledContour AsContour => this;
+        public double DistanceAtPoint(ContourPosition position)
+        {
+            accessOrder?.Add(id);
+            return distance;
+        }
+        public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => Array.Empty<Interval1D>();
+        public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => Array.Empty<Interval1D>();
+        public IReadOnlyList<Interval1D> InterceptsOnColumn(double x) => Array.Empty<Interval1D>();
+        public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => Array.Empty<Interval1D>();
+        public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => Array.Empty<(ContourPosition, ContourCell)>();
     }
 }

@@ -4,15 +4,24 @@ namespace FloCurves.V0_8_0.Bezier.Path;
 
 /// <summary>The inside and outside contours produced by cutting one path set with another.</summary>
 public sealed record PathCutResult<TPoint>(IReadOnlyList<BezierPath<TPoint>> InteriorPath,
-    IReadOnlyList<BezierPath<TPoint>> ExteriorPath) where TPoint : ICoordinate<TPoint>;
+    IReadOnlyList<BezierPath<TPoint>> ExteriorPath) where TPoint : ICoordinate<TPoint>
+{
+    public IReadOnlyList<BezierPath<TPoint>> InteriorPath { get; set; } = InteriorPath;
+    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath { get; set; } = ExteriorPath;
+}
 
 /// <summary>The overlap and non-overlapping contours from two path sets.</summary>
 public sealed record PathFullIntersectionResult<TPoint>(IReadOnlyList<BezierPath<TPoint>> IntersectingPath,
     IReadOnlyList<BezierPath<TPoint>> ExteriorPath1, IReadOnlyList<BezierPath<TPoint>> ExteriorPath2)
-    where TPoint : ICoordinate<TPoint>;
+    where TPoint : ICoordinate<TPoint>
+{
+    public IReadOnlyList<BezierPath<TPoint>> IntersectingPath { get; set; } = IntersectingPath;
+    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath1 { get; set; } = ExteriorPath1;
+    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath2 { get; set; } = ExteriorPath2;
+}
 
 /// <summary>Boolean operations over closed 0.8.0 Bézier path sets.</summary>
-public static class PathBooleanOperations
+public static partial class PathBooleanOperations
 {
     /// <summary>Adds multiple path sets in one even-odd ray-casting pass.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathAddChain<TPoint>(
@@ -45,7 +54,7 @@ public static class PathBooleanOperations
         if (first.Length == 0) return Copy(second);
         if (second.Length == 0) return Copy(first);
         var graph = MergeAndCollide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 || (crossings[1] & 1) != 0);
+        graph.SetExteriorByAdding();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -59,7 +68,7 @@ public static class PathBooleanOperations
         if (first.Length == 0) return Copy(second);
         if (second.Length == 0) return Copy(first);
         var graph = MergeAndCollide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) != 0);
+        graph.SetExteriorByIntersecting();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -73,7 +82,7 @@ public static class PathBooleanOperations
         if (first.Length == 0) return Copy(second);
         if (second.Length == 0) return Copy(first);
         var graph = MergeAndCollide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
+        graph.SetExteriorBySubtracting();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -90,11 +99,11 @@ public static class PathBooleanOperations
             return new(Array.Empty<BezierPath<TPoint>>(), Copy(first));
 
         var graph = MergeAndCollide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) != 0);
+        graph.SetExteriorByIntersecting();
         graph.HealExteriorGaps();
         var interior = graph.ExteriorPaths();
         graph.ResetEdgeKinds();
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
+        graph.SetExteriorBySubtracting();
         graph.HealExteriorGaps();
         return new(interior, graph.ExteriorPaths());
     }
@@ -111,18 +120,18 @@ public static class PathBooleanOperations
             return new(Array.Empty<BezierPath<TPoint>>(), Copy(first), Array.Empty<BezierPath<TPoint>>());
 
         var graph = MergeAndCollide(first, second, accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) != 0);
+        graph.SetExteriorByIntersecting();
         graph.HealExteriorGaps();
         var intersecting = graph.ExteriorPaths();
         graph.ResetEdgeKinds();
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
+        graph.SetExteriorBySubtracting();
         graph.HealExteriorGaps();
         var exterior1 = graph.ExteriorPaths();
 
         var reverseGraph = GraphPath<TPoint, PathLabel>.FromMergedPaths(second.Select(path => (path, new PathLabel(0))))
             .Collide(GraphPath<TPoint, PathLabel>.FromMergedPaths(first.Select(path => (path, new PathLabel(1)))), accuracy);
         reverseGraph.Round(accuracy);
-        reverseGraph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
+        reverseGraph.SetExteriorBySubtracting();
         reverseGraph.HealExteriorGaps();
         return new(intersecting, exterior1, reverseGraph.ExteriorPaths());
     }
@@ -136,7 +145,7 @@ public static class PathBooleanOperations
         var graph = GraphPath<TPoint, PathLabel>.FromMergedPaths(source.Select(path => (path, new PathLabel(0))));
         graph.SelfCollide(accuracy);
         graph.Round(accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => crossings[0] != 0 || crossings[1] != 0);
+        graph.SetExteriorByRemovingInteriorPoints();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }
@@ -150,7 +159,7 @@ public static class PathBooleanOperations
         var graph = GraphPath<TPoint, PathLabel>.FromMergedPaths(source.Select(path => (path, new PathLabel(0))));
         graph.SelfCollide(accuracy);
         graph.Round(accuracy);
-        graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 || (crossings[1] & 1) != 0);
+        graph.SetExteriorByAdding();
         graph.HealExteriorGaps();
         return graph.ExteriorPaths();
     }

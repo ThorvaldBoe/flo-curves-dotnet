@@ -3,11 +3,20 @@ using FloCurves.V0_8_0.Arc;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
 public class PathContourV080Tests
 {
+    [Fact]
+    public void DuplicateInterceptSideCheckMatchesRustForNaNTangents()
+    {
+        Assert.False(PathContour<Coord2>.SameTangentSide(double.NaN, double.NaN));
+        Assert.False(PathContour<Coord2>.SameTangentSide(double.NaN, 1d));
+        Assert.True(PathContour<Coord2>.SameTangentSide(0d, double.NaN));
+    }
+
     [Fact]
     public void CircleRowsStayNearTheCircleAndMatchThePinnedInterceptCount()
     {
@@ -53,6 +62,26 @@ public class PathContourV080Tests
     }
 
     [Fact]
+    public void PathContourCircleTracingFitsOneFinitePathNearItsSourceCircle()
+    {
+        const double radius = 300d;
+        var path = new Circle<Coord2>(new Coord2(500d, 500d), radius).ToPath();
+        var contour = PathContour<Coord2>.FromPath([path], new ContourSize(1000, 1000));
+        var traced = ContourTracing.TracePathsFromSamples<Coord2>(contour, 2d);
+        var tracedPath = Assert.Single(traced);
+        var curves = tracedPath.ToCurves().ToArray();
+
+        Assert.NotEmpty(curves);
+        Assert.True(curves.Length < 40, $"Result has {curves.Length} curves.");
+        foreach (var curve in curves)
+        for (var sample = 0; sample < 100; sample++)
+        {
+            var point = curve.PointAtPos(sample / 100d);
+            var distance = point.DistanceTo(new Coord2(501d, 501d));
+            Assert.True(distance - radius < 2d, $"Sample {point} was {distance} from the Rust fixture center.");
+        }
+    }
+    [Fact]
     public void ConcentricPathsUseEvenOddFillForDoughnutRowsAndColumns()
     {
         var center = new Coord2(500d, 500d);
@@ -61,12 +90,34 @@ public class PathContourV080Tests
         var contour = PathContour<Coord2>.FromPath(new IBezierPath<Coord2>[] { outer, inner }, new ContourSize(1000, 1000));
         var interceptCount = 0;
 
+        static void CheckSpanRadii(IReadOnlyList<Interval1D> spans, Func<double, Coord2> pointAt)
+        {
+            static void CheckRadius(Coord2 point, Coord2 center, double radius)
+                => Assert.True(Math.Abs(point.DistanceTo(center) - radius) < 2d,
+                    $"Point {point} was not within 2px of radius {radius}.");
+
+            if (spans.Count == 1)
+            {
+                CheckRadius(pointAt(spans[0].Start), new Coord2(500d, 500d), 300d);
+                CheckRadius(pointAt(spans[0].End), new Coord2(500d, 500d), 300d);
+            }
+            else if (spans.Count == 2)
+            {
+                CheckRadius(pointAt(spans[0].Start), new Coord2(500d, 500d), 300d);
+                CheckRadius(pointAt(spans[0].End), new Coord2(500d, 500d), 200d);
+                CheckRadius(pointAt(spans[1].Start), new Coord2(500d, 500d), 200d);
+                CheckRadius(pointAt(spans[1].End), new Coord2(500d, 500d), 300d);
+            }
+        }
+
         for (var y = 0; y < contour.Size.Height; y++)
         {
             var row = contour.RoundedInterceptsOnLine(y);
             var column = contour.RoundedInterceptsOnColumn(y);
             Assert.Equal(row.Count, column.Count);
             Assert.InRange(row.Count, 0, 2);
+            CheckSpanRadii(row, x => new Coord2(x, y));
+            CheckSpanRadii(column, yValue => new Coord2(y, yValue));
             interceptCount += contour.InterceptsOnLine(y).Count;
         }
 
@@ -91,5 +142,70 @@ public class PathContourV080Tests
         Assert.Empty(contour.InterceptsOnLine(0d));
         Assert.True(ContourQueries.PointIsInside(contour, new ContourPosition(5, 10)));
         Assert.False(ContourQueries.PointIsInside(contour, new ContourPosition(0, 10)));
+    }
+
+    [Fact]
+    public void CenteringAnEmptyPathSetUsesThePinnedEmptyBounds()
+    {
+        var (contour, offset) = PathContour<Coord2>.CenterPath(Array.Empty<BezierPath<Coord2>>(), border: 3);
+
+        Assert.Equal(new Coord2(-4d, -4d), offset);
+        Assert.Equal(new ContourSize(8, 8), contour.Size);
+        Assert.Empty(contour.InterceptsOnLine(0d));
+        Assert.Empty(contour.InterceptsOnColumn(0d));
+    }
+
+    [Fact]
+    public void SingleCubicLoopPairsItsTwoScanlineCrossingsAndDropsItsZeroWidthClosure()
+    {
+        var loop = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+            .CurveTo((new Coord2(0d, 4d), new Coord2(4d, 4d)), new Coord2(0d, 0d))
+            .Build();
+        var contour = PathContour<Coord2>.FromPath([loop], new ContourSize(5, 4));
+
+        Assert.Empty(contour.InterceptsOnLine(0d));
+        var span = Assert.Single(contour.InterceptsOnLine(1d));
+        var rootOffset = Math.Sqrt(2d / 3d);
+        Assert.InRange(Math.Abs(span.Start - (1d - rootOffset) / 2d), 0d, 1e-8d);
+        Assert.InRange(Math.Abs(span.End - (1d + rootOffset) / 2d), 0d, 1e-8d);
+    }
+
+    [Fact]
+    public void SingleCubicLoopVerticalTangentColumnHasNoFilledSpan()
+    {
+        var loop = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+            .CurveTo((new Coord2(0d, 4d), new Coord2(4d, 4d)), new Coord2(0d, 0d))
+            .Build();
+        var contour = PathContour<Coord2>.FromPath([loop], new ContourSize(5, 4));
+
+        const double tangentX = 16d / 9d;
+        const double offset = 1e-6d;
+        Assert.Empty(contour.InterceptsOnColumn(tangentX));
+        Assert.Empty(contour.InterceptsOnColumn(tangentX + offset));
+
+        var nearTangent = Assert.Single(contour.InterceptsOnColumn(tangentX - offset));
+        Assert.True(nearTangent.Start < nearTangent.End);
+        Assert.InRange(Math.Abs((nearTangent.Start + nearTangent.End) / 2d - 8d / 3d), 0d, 0.01d);
+        var horizontalCrossings = Assert.Single(contour.InterceptsOnLine(8d / 3d));
+        Assert.InRange(Math.Abs(horizontalCrossings.Start - 8d / 9d), 0d, 1e-8d);
+        Assert.InRange(Math.Abs(horizontalCrossings.End - 16d / 9d), 0d, 1e-8d);
+    }
+
+    [Fact]
+    public void PolygonVertexColumnsAndRowsKeepTheirSharedBoundaryCrossings()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(5d, 1d))
+            .LineTo(new Coord2(5d, 5d))
+            .LineTo(new Coord2(1d, 5d))
+            .LineTo(new Coord2(1d, 1d))
+            .Build();
+        var contour = PathContour<Coord2>.FromPath([rectangle], new ContourSize(7, 7));
+        var expected = new[] { new Interval1D(1d, 5d) };
+
+        Assert.Equal(expected, contour.InterceptsOnLine(1d));
+        Assert.Equal(expected, contour.InterceptsOnLine(5d));
+        Assert.Equal(expected, contour.InterceptsOnColumn(1d));
+        Assert.Equal(expected, contour.InterceptsOnColumn(5d));
     }
 }

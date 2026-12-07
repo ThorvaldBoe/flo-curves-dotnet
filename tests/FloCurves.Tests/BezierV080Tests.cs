@@ -5,6 +5,22 @@ namespace FloCurves.Tests;
 public class BezierV080Tests
 {
     [Fact]
+    public void CurveEqualityMatchesPinnedDerivedPartialEq()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(2d, 3d), new Coord2(4d, 5d)), new Coord2(6d, 7d));
+        var equal = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(2d, 3d), new Coord2(4d, 5d)), new Coord2(6d, 7d));
+        var different = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(2d, 3d), new Coord2(4d, 5d)), new Coord2(6d, 8d));
+        var nanCurve = Curve<Coord2>.FromPoints(new Coord2(double.NaN, 1d), (new Coord2(2d, 3d), new Coord2(4d, 5d)), new Coord2(6d, 7d));
+        var nanCopy = nanCurve.Clone();
+
+        Assert.Equal(curve, equal);
+        Assert.True(curve == equal);
+        Assert.Equal(curve.GetHashCode(), equal.GetHashCode());
+        Assert.NotEqual(curve, different);
+        Assert.False(nanCurve == nanCopy);
+    }
+
+    [Fact]
     public void BasisHasExpectedEndpointsAndAgreesWithDeCasteljau()
     {
         Assert.Equal(2d, BezierAlgorithms.Basis(0d, new Coord2(2d, 0d), new Coord2(3d, 0d), new Coord2(4d, 0d), new Coord2(5d, 0d)).X);
@@ -48,5 +64,38 @@ public class BezierV080Tests
         var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(1d / 3d, 0d), new Coord2(2d / 3d, 0d)), new Coord2(1d, 0d));
         Assert.Equal(1d, curve.EstimateLength(), 12);
         Assert.Equal(1d, curve.EstimateLength(0.001d), 12);
+    }
+    [Fact]
+    public void TinyCurveMatchesTheUpstreamPointLengthDefinition()
+    {
+        var tiny = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(1e-7d, 0d), new Coord2(2e-7d, 0d)), new Coord2(3e-7d, 0d));
+        var tinyLoop = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(1e-7d, 1e-7d), new Coord2(-1e-7d, 1e-7d)), new Coord2(0d, 0d));
+        var longCurve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(1d, 0d), new Coord2(2d, 0d)), new Coord2(3d, 0d));
+        var atLengthThreshold = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(0d, 0d), new Coord2(0d, 0d)), new Coord2(1e-6d, 0d));
+        var justBeyondEndpointThreshold = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(0d, 0d), new Coord2(0d, 0d)), new Coord2(1.0001e-6d, 0d));
+        var closedButLongControlPolygon = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(1e-6d, 0d), new Coord2(0d, 0d)), new Coord2(0d, 0d));
+
+        Assert.True(tiny.IsTiny());
+        Assert.True(tinyLoop.IsTiny());
+        Assert.False(longCurve.IsTiny());
+        Assert.True(atLengthThreshold.IsTiny());
+        Assert.False(justBeyondEndpointThreshold.IsTiny());
+        Assert.False(closedButLongControlPolygon.IsTiny());
+    }
+    [Fact]
+    public void BezierCoefficientsExposeTheCubicPowerBasis()
+    {
+        var points = (new Coord2(1d, 2d), new Coord2(4d, 5d), new Coord2(2d, 8d), new Coord2(6d, 3d));
+        Assert.Equal((11d, -15d, 9d, 1d), BezierAlgorithms.BezierCoefficients(0, points.Item1, points.Item2, points.Item3, points.Item4));
+        Assert.Equal((-8d, 0d, 9d, 2d), BezierAlgorithms.BezierCoefficients(1, points.Item1, points.Item2, points.Item3, points.Item4));
+    }
+
+    [Fact]
+    public void DirectCubicCharacterizationMatchesCurveOverloads()
+    {
+        var points = (new Coord2(0d, 0d), new Coord2(1d, 3d), new Coord2(2d, -2d), new Coord2(4d, 1d));
+        var curve = Curve<Coord2>.FromPoints(points.Item1, (points.Item2, points.Item3), points.Item4);
+        Assert.Equal(BezierAlgorithms.CharacterizeCurve(curve), BezierAlgorithms.CharacterizeCubicBezier(points.Item1, points.Item2, points.Item3, points.Item4));
+        Assert.Equal(BezierAlgorithms.FeaturesForCurve(curve, 0.01d), BezierAlgorithms.FeaturesForCubicBezier(points.Item1, points.Item2, points.Item3, points.Item4, 0.01d));
     }
 }

@@ -54,6 +54,35 @@ public class CoordinateDimensionsV080Tests
     }
 
     [Fact]
+    public void ComponentSelectionMatchesRustComparisonsForNaNOperands()
+    {
+        var nanFirst = new Coord1(double.NaN);
+        var number = new Coord1(3d);
+        var nanSecond = new Coord1(double.NaN);
+
+        Assert.Equal(number, Coord1.FromBiggestComponents(nanFirst, number));
+        Assert.Equal(number, Coord1.FromSmallestComponents(nanFirst, number));
+        Assert.True(double.IsNaN(Coord1.FromBiggestComponents(number, nanSecond).Value));
+        Assert.True(double.IsNaN(Coord1.FromSmallestComponents(number, nanSecond).Value));
+
+        var coord2NanFirst = new Coord2(double.NaN, double.NaN);
+        var coord2Number = new Coord2(3d, 4d);
+        var coord2NanSecond = new Coord2(double.NaN, double.NaN);
+        Assert.Equal(coord2Number, Coord2.FromBiggestComponents(coord2NanFirst, coord2Number));
+        Assert.Equal(coord2Number, Coord2.FromSmallestComponents(coord2NanFirst, coord2Number));
+        Assert.True(double.IsNaN(Coord2.FromBiggestComponents(coord2Number, coord2NanSecond).X));
+        Assert.True(double.IsNaN(Coord2.FromSmallestComponents(coord2Number, coord2NanSecond).Y));
+
+        var coord3NanFirst = new Coord3(double.NaN, double.NaN, double.NaN);
+        var coord3Number = new Coord3(3d, 4d, 5d);
+        var coord3NanSecond = new Coord3(double.NaN, double.NaN, double.NaN);
+        Assert.Equal(coord3Number, Coord3.FromBiggestComponents(coord3NanFirst, coord3Number));
+        Assert.Equal(coord3Number, Coord3.FromSmallestComponents(coord3NanFirst, coord3Number));
+        Assert.True(double.IsNaN(Coord3.FromBiggestComponents(coord3Number, coord3NanSecond).Z));
+        Assert.True(double.IsNaN(Coord3.FromSmallestComponents(coord3Number, coord3NanSecond).X));
+    }
+
+    [Fact]
     public void GenericBezierEvaluationWorksInOneAndThreeDimensions()
     {
         var one = OneDimensionalCurve.FromPoints(new Coord1(0d), (new Coord1(1d), new Coord1(2d)), new Coord1(3d));
@@ -63,6 +92,16 @@ public class CoordinateDimensionsV080Tests
             (new Coord3(1d, 2d, 3d), new Coord3(4d, 5d, 6d)), new(7d, 8d, 9d));
         Assert.Equal(new Coord3(2.75d, 3.625d, 4.5d), three.PointAtPos(0.5d));
     }
+    [Fact]
+    public void CoordinateUnitVectorExtensionsMatchRustDefinitions()
+    {
+        Assert.Equal(new Coord1(1d), CoordinateOperations.UnitVector<Coord1>());
+        Assert.Equal(new Coord3(1d, 0d, 0d), CoordinateOperations.UnitVector<Coord3>());
+        Assert.Equal(new FloCurves.Coord2(1d, 0d), CoordinateOperations.UnitVector<FloCurves.Coord2>());
+        Assert.Equal(new FloCurves.Coord2(5d, 6d), FloCurves.Coord2.FromCoordinate(new FloCurves.Coord2(5d, 6d)));
+
+        var angled = CoordinateOperations.UnitVectorAtAngle<FloCurves.Coord2>(Math.PI / 2d);
+        Assert.InRange(Math.Abs(angled.X), 0d, 1e-15d);
+        Assert.Equal(1d, angled.Y, 15);
+    }
 }
-
-

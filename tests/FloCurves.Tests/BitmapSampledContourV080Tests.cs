@@ -1,4 +1,5 @@
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
@@ -43,7 +44,7 @@ public class BitmapSampledContourV080Tests
         Assert.True(boolMask.PointIsInside(new ContourPosition(1, 0)));
         Assert.False(boolMask.PointIsInside(new ContourPosition(0, 0)));
         Assert.False(byteMask.PointIsInside(new ContourPosition(3, 1)));
-        Assert.False(byteMask.PointIsInside(new ContourPosition(6, 0)));
+        Assert.True(byteMask.PointIsInside(new ContourPosition(6, 0)));
     }
 
     [Fact]
@@ -58,6 +59,19 @@ public class BitmapSampledContourV080Tests
         });
         var bytes = new U8SampledContour(size, boolean.Samples.Select(value => value ? (byte)255 : (byte)0));
         Assert.Equal(boolean.EdgeCellIterator(), bytes.EdgeCellIterator());
+    }
+
+    [Fact]
+    public void BitmapSampleCountMismatchFailsWhenTheMissingSampleIsRead()
+    {
+        var size = new ContourSize(2, 2);
+        var boolean = new BoolSampledContour(size, [true]);
+        var bytes = new U8SampledContour(size, new byte[] { 1 });
+
+        Assert.True(boolean.PointIsInside(new ContourPosition(0, 0)));
+        Assert.True(bytes.PointIsInside(new ContourPosition(0, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => boolean.PointIsInside(new ContourPosition(1, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => bytes.PointIsInside(new ContourPosition(1, 0)));
     }
 }
 

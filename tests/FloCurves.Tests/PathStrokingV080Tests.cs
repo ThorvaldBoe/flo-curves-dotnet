@@ -5,6 +5,37 @@ namespace FloCurves.Tests;
 
 public class PathStrokingV080Tests
 {
+    private static void AssertStrokeMatchesPinnedOracle(IBezierPath<Coord2> path, string fixture)
+    {
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var counts = lines[0].Split(',');
+        Assert.Equal("counts", counts[0]);
+        Assert.Equal(1, int.Parse(counts[1], System.Globalization.CultureInfo.InvariantCulture));
+        var pathFields = lines.Single(line => line.StartsWith("path,", StringComparison.Ordinal)).Split(',');
+        Assert.Equal(5, pathFields.Length);
+        static double Number(string value) => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+        var expectedStart = new Coord2(Number(pathFields[2]), Number(pathFields[3]));
+        Assert.InRange(path.StartPoint.DistanceTo(expectedStart), 0d, 1e-6d);
+        Assert.Equal(int.Parse(pathFields[4], System.Globalization.CultureInfo.InvariantCulture), path.Segments.Count);
+        var segmentRows = lines.Where(line => line.StartsWith("segment,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).OrderBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(path.Segments.Count, segmentRows.Length);
+        var currentStart = path.StartPoint;
+        for (var index = 0; index < path.Segments.Count; index++)
+        {
+            var fields = segmentRows[index];
+            Assert.Equal(11, fields.Length);
+            var expected = fields.Skip(3).Select(Number).ToArray();
+            var segment = path.Segments[index];
+            var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+            Assert.Equal(expected.Length, actual.Length);
+            for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+            currentStart = segment.EndPoint;
+        }
+    }
+
     [Fact]
     public void DefaultStrokeOfStraightPathProducesClosedButtOutline()
     {
@@ -22,34 +53,38 @@ public class PathStrokingV080Tests
     }
 
     [Theory]
-    [InlineData(LineCap.Square, -1d, 11d)]
-    [InlineData(LineCap.Round, -1d, 11d)]
-    public void StrokeEndCapsExtendStraightPathByHalfWidth(LineCap cap, double expectedMinX, double expectedMaxX)
+    [InlineData(LineCap.Butt)]
+    [InlineData(LineCap.Square)]
+    [InlineData(LineCap.Round)]
+    public void NonButtCapOptionsRemainNoOpsInThePinned080Baseline(LineCap cap)
     {
         var source = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
             .LineTo(new Coord2(10d, 0d)).Build();
-        var options = new StrokeOptions().WithStartCap(cap).WithEndCap(cap);
 
-        var stroke = Assert.Single(PathStroking.StrokePath(source, 2d, options));
-        var (min, max) = stroke.BoundingBox();
-        Assert.InRange(min.X, expectedMinX - 0.001d, expectedMinX + 0.001d);
-        Assert.InRange(max.X, expectedMaxX - 0.001d, expectedMaxX + 0.001d);
+        // The published 0.8.0 stroke.rs exposes these options but leaves cap
+        // geometry as a TODO, so both settings preserve the butt-cap output.
+        var butt = Assert.Single(PathStroking.StrokePath(source, 2d,
+            new StrokeOptions().WithStartCap(LineCap.Butt).WithEndCap(LineCap.Butt)));
+        var configured = Assert.Single(PathStroking.StrokePath(source, 2d,
+            new StrokeOptions().WithStartCap(cap).WithEndCap(cap)));
+        Assert.Equal(butt.StartPoint, configured.StartPoint);
+        Assert.Equal(butt.Segments, configured.Segments);
     }
 
     [Fact]
-    public void ClosedStrokeAroundRectangleReturnsClosedPath()
+    public void ClosedInputPathProducesAClosedStrokeWithoutASeparateOption()
     {
         var source = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
             .LineTo(new Coord2(20d, 0d)).LineTo(new Coord2(20d, 10d))
             .LineTo(new Coord2(0d, 10d)).LineTo(new Coord2(0d, 0d)).Build();
 
-        var stroke = Assert.Single(PathStroking.StrokePath(source, 2d, new StrokeOptions().WithClosed(true)));
+        var stroke = Assert.Single(PathStroking.StrokePath(source, 2d));
         Assert.NotEmpty(stroke.Segments);
         Assert.Equal(stroke.StartPoint, stroke.Segments[^1].EndPoint);
     }
 
     [Fact]
-    public void PinnedClosedPathStrokeRegressionReturnsOneClosedSubpath()
+    public void PinnedClosedInputStrokeRegressionReturnsOneClosedSubpath()
     {
         var source = BezierPathBuilder<Coord2>.Start(new(-0.4241647720336914, -0.5655260682106018))
             .CurveTo((new(-0.42449551820755005, -0.5624192953109741), new(-0.42483407258987427, -0.5598203539848328)), new(-0.42421942949295044, -0.5567578077316284))
@@ -73,19 +108,38 @@ public class PathStrokingV080Tests
         var stroke = Assert.Single(PathStroking.StrokePath(source, 0.0026041667442768812d, options));
         Assert.NotEmpty(stroke.Segments);
         Assert.Equal(stroke.StartPoint, stroke.Segments[^1].EndPoint);
+        AssertStrokeMatchesPinnedOracle(stroke,
+            OperatingSystem.IsWindows() ? "path-stroke-closed-0.8.0-windows.csv" : "path-stroke-closed-0.8.0-linux.csv");
     }
 
     [Theory]
-    [InlineData(LineJoin.Bevel)]
-    [InlineData(LineJoin.Round)]
-    [InlineData(LineJoin.Miter)]
-    public void StrokeSupportsEveryPinnedJoinStyle(LineJoin join)
+    [InlineData(LineJoin.Bevel, 8)]
+    [InlineData(LineJoin.Round, 8)]
+    [InlineData(LineJoin.Miter, 9)]
+    public void StrokeMatchesPinnedJoinStyleGeometry(LineJoin join, int expectedSegments)
     {
         var source = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
             .LineTo(new Coord2(10d, 0d)).LineTo(new Coord2(10d, 10d)).Build();
 
         var stroke = Assert.Single(PathStroking.StrokePath(source, 2d, new StrokeOptions().WithJoin(join)));
         Assert.Equal(stroke.StartPoint, stroke.Segments[^1].EndPoint);
+        Assert.Equal(expectedSegments, stroke.Segments.Count);
+        if (join == LineJoin.Round)
+        {
+            var outerJoin = stroke.Segments[5];
+            Assert.InRange(outerJoin.Control1.DistanceTo(new Coord2(9d, 3.2189514164974597d)), 0d, 1e-7d);
+            Assert.InRange(outerJoin.Control2.DistanceTo(new Coord2(13.21895141649746d, -1d)), 0d, 1e-7d);
+            Assert.InRange(outerJoin.EndPoint.DistanceTo(new Coord2(10d, -1d)), 0d, 1e-7d);
+        }
+        else if (join == LineJoin.Miter)
+        {
+            Assert.InRange(stroke.Segments[5].EndPoint.DistanceTo(new Coord2(11d, -1d)), 0d, 1e-7d);
+            Assert.InRange(stroke.Segments[6].EndPoint.DistanceTo(new Coord2(10d, -1d)), 0d, 1e-7d);
+        }
+        else
+        {
+            Assert.InRange(stroke.Segments[5].EndPoint.DistanceTo(new Coord2(10d, -1d)), 0d, 1e-7d);
+        }
         Assert.All(stroke.Segments, segment =>
         {
             Assert.True(double.IsFinite(segment.Control1.X) && double.IsFinite(segment.Control1.Y));
@@ -94,6 +148,190 @@ public class PathStrokingV080Tests
         });
     }
 
+    [Theory]
+    [InlineData(LineJoin.Bevel, "bevel")]
+    [InlineData(LineJoin.Round, "round")]
+    [InlineData(LineJoin.Miter, "miter")]
+    public void CurvedStrokeWithLineAndCurveJoinMatchesPinnedRustGeometry(LineJoin join, string joinName)
+    {
+        var source = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+            .LineTo(new Coord2(5d, 0d))
+            .CurveTo((new Coord2(7d, 0d), new Coord2(8d, 2d)), new Coord2(8d, 5d))
+            .Build();
+        var paths = PathStroking.StrokePath(source, 2d, new StrokeOptions()
+            .WithAccuracy(0.002d).WithMinSampleDistance(0.001d).WithJoin(join));
+
+        // The coordinates in this moderate-scale fixture are compared with a 1e-6
+        // tolerance, so the Windows Rust oracle is also suitable for Linux runs.
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-stroke-join-curve-0.8.0-windows.csv"));
+        var rows = lines.Skip(1).Select(line => line.Split(',')).Where(fields => fields[0] == joinName).ToArray();
+        Assert.NotEmpty(rows);
+        var groups = rows.GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .OrderBy(group => group.Key).ToArray();
+        Assert.Equal(groups.Length, paths.Count);
+        static double Number(string value) => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        for (var pathIndex = 0; pathIndex < groups.Length; pathIndex++)
+        {
+            var group = groups[pathIndex];
+            var segmentRows = group.OrderBy(fields => int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var actualPath = paths[pathIndex];
+            Assert.Equal(int.Parse(group.First()[2], System.Globalization.CultureInfo.InvariantCulture), actualPath.Segments.Count);
+            Assert.InRange(actualPath.StartPoint.DistanceTo(new Coord2(Number(group.First()[3]), Number(group.First()[4]))), 0d, 1e-6d);
+            Assert.Equal(actualPath.Segments.Count, segmentRows.Length);
+            var currentStart = actualPath.StartPoint;
+            for (var segmentIndex = 0; segmentIndex < segmentRows.Length; segmentIndex++)
+            {
+                var fields = segmentRows[segmentIndex];
+                Assert.Equal(14, fields.Length);
+                var expected = fields.Skip(6).Select(Number).ToArray();
+                var segment = actualPath.Segments[segmentIndex];
+                var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                    segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                currentStart = segment.EndPoint;
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(LineJoin.Bevel, "bevel")]
+    [InlineData(LineJoin.Round, "round")]
+    [InlineData(LineJoin.Miter, "miter")]
+    public void SelfCrossingStrokeCleanupMatchesPinnedRustGeometry(LineJoin join, string joinName)
+    {
+        var source = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+            .LineTo(new Coord2(10d, 10d)).LineTo(new Coord2(0d, 10d)).LineTo(new Coord2(10d, 0d)).Build();
+        var paths = PathStroking.StrokePath(source, 2d, new StrokeOptions()
+            .WithAccuracy(0.002d).WithMinSampleDistance(0.001d).WithJoin(join).WithRemoveInteriorPoints());
+
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-stroke-self-overlap-0.8.0-windows.csv"));
+        var rows = lines.Skip(1).Select(line => line.Split(',')).Where(fields => fields[0] == joinName).ToArray();
+        Assert.NotEmpty(rows);
+        var groups = rows.GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .OrderBy(group => group.Key).ToArray();
+        Assert.Equal(groups.Length, paths.Count);
+        static double Number(string value) => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        for (var pathIndex = 0; pathIndex < groups.Length; pathIndex++)
+        {
+            var group = groups[pathIndex];
+            var segmentRows = group.OrderBy(fields => int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var actualPath = paths[pathIndex];
+            Assert.Equal(int.Parse(group.First()[2], System.Globalization.CultureInfo.InvariantCulture), actualPath.Segments.Count);
+            Assert.InRange(actualPath.StartPoint.DistanceTo(new Coord2(Number(group.First()[3]), Number(group.First()[4]))), 0d, 1e-6d);
+            Assert.Equal(actualPath.Segments.Count, segmentRows.Length);
+            var currentStart = actualPath.StartPoint;
+            for (var segmentIndex = 0; segmentIndex < segmentRows.Length; segmentIndex++)
+            {
+                var fields = segmentRows[segmentIndex];
+                Assert.Equal(14, fields.Length);
+                var expected = fields.Skip(6).Select(Number).ToArray();
+                var segment = actualPath.Segments[segmentIndex];
+                var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                    segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                currentStart = segment.EndPoint;
+            }
+        }
+    }
+
+    [Fact]
+    public void CircularPathStrokeMatchesPinnedRustGeometry()
+    {
+        var source = new FloCurves.V0_8_0.Arc.Circle<Coord2>(new Coord2(100d, 200d), 20d).ToPath();
+        var paths = PathStroking.StrokePath(source, 3d, new StrokeOptions()
+            .WithAccuracy(0.002d).WithMinSampleDistance(0.001d).WithJoin(LineJoin.Miter));
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            OperatingSystem.IsWindows() ? "path-stroke-circle-0.8.0-windows.csv" : "path-stroke-circle-0.8.0-linux.csv"));
+        var rows = lines.Skip(1).Select(line => line.Split(',')).ToArray();
+        var groups = rows.GroupBy(fields => int.Parse(fields[0], System.Globalization.CultureInfo.InvariantCulture))
+            .OrderBy(group => group.Key).ToArray();
+        Assert.Equal(groups.Length, paths.Count);
+        static double Number(string value) => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        for (var pathIndex = 0; pathIndex < groups.Length; pathIndex++)
+        {
+            var group = groups[pathIndex];
+            var segmentRows = group.OrderBy(fields => int.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var actualPath = paths[pathIndex];
+            Assert.Equal(int.Parse(group.First()[1], System.Globalization.CultureInfo.InvariantCulture), actualPath.Segments.Count);
+            Assert.InRange(actualPath.StartPoint.DistanceTo(new Coord2(Number(group.First()[2]), Number(group.First()[3]))), 0d, 1e-6d);
+            Assert.Equal(actualPath.Segments.Count, segmentRows.Length);
+            var currentStart = actualPath.StartPoint;
+            for (var segmentIndex = 0; segmentIndex < segmentRows.Length; segmentIndex++)
+            {
+                var fields = segmentRows[segmentIndex];
+                Assert.Equal(13, fields.Length);
+                var expected = fields.Skip(5).Select(Number).ToArray();
+                var segment = actualPath.Segments[segmentIndex];
+                var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                    segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                currentStart = segment.EndPoint;
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(1.25d, LineJoin.Bevel, "narrow_bevel")]
+    [InlineData(1.25d, LineJoin.Round, "narrow_round")]
+    [InlineData(1.25d, LineJoin.Miter, "narrow_miter")]
+    [InlineData(3.5d, LineJoin.Bevel, "wide_bevel")]
+    [InlineData(3.5d, LineJoin.Round, "wide_round")]
+    [InlineData(3.5d, LineJoin.Miter, "wide_miter")]
+    public void MultiCubicStrokeWidthsAndJoinsMatchPinnedRustGeometry(double width, LineJoin join, string caseName)
+    {
+        var source = BezierPathBuilder<Coord2>.Start(new(-6d, 0d))
+            .CurveTo((new(-4d, 5d), new(-1d, 5d)), new(0d, 0d))
+            .CurveTo((new(0d, -2d), new(2d, -4d)), new(3d, -1d))
+            .CurveTo((new(4d, 2d), new(6d, 3d)), new(8d, 1d)).Build();
+        var paths = PathStroking.StrokePath(source, width, new StrokeOptions()
+            .WithAccuracy(0.002d).WithMinSampleDistance(0.001d).WithJoin(join));
+        var fixture = OperatingSystem.IsWindows()
+            ? "path-stroke-multi-cubic-0.8.0-windows.csv"
+            : "path-stroke-multi-cubic-0.8.0-linux.csv";
+        var rows = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture))
+            .Skip(1).Select(line => line.Split(','))
+            .Where(fields => fields[0] == caseName).ToArray();
+        Assert.NotEmpty(rows);
+        var groups = rows.GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .OrderBy(group => group.Key).ToArray();
+        Assert.Equal(groups.Length, paths.Count);
+        static double Number(string value) => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        for (var pathIndex = 0; pathIndex < groups.Length; pathIndex++)
+        {
+            var group = groups[pathIndex];
+            var segmentRows = group.OrderBy(fields => int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var actualPath = paths[pathIndex];
+            Assert.Equal(int.Parse(group.First()[2], System.Globalization.CultureInfo.InvariantCulture), actualPath.Segments.Count);
+            Assert.InRange(actualPath.StartPoint.DistanceTo(new Coord2(Number(group.First()[3]), Number(group.First()[4]))), 0d, 1e-6d);
+            Assert.Equal(actualPath.Segments.Count, segmentRows.Length);
+            var currentStart = actualPath.StartPoint;
+            for (var segmentIndex = 0; segmentIndex < segmentRows.Length; segmentIndex++)
+            {
+                var fields = segmentRows[segmentIndex];
+                Assert.Equal(14, fields.Length);
+                var expected = fields.Skip(6).Select(Number).ToArray();
+                var segment = actualPath.Segments[segmentIndex];
+                var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                    segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                currentStart = segment.EndPoint;
+            }
+        }
+    }
     [Fact]
     public void StrokeCanRemoveInteriorOverlaps()
     {
@@ -102,7 +340,7 @@ public class PathStrokingV080Tests
             .LineTo(new Coord2(0d, 10d)).LineTo(new Coord2(0d, 0d)).Build();
 
         var paths = PathStroking.StrokePath(source, 2d,
-            new StrokeOptions().WithClosed(true).WithRemoveInteriorPoints());
+            new StrokeOptions().WithRemoveInteriorPoints());
         Assert.NotEmpty(paths);
         Assert.All(paths, path => Assert.NotEmpty(path.Segments));
     }

@@ -38,8 +38,8 @@ public class BezierPathV031Tests
         var open = Path031.BezierPathBuilder<Coord2>.Start(new(1d, 1d))
             .LineTo(new(1d, 5d)).LineTo(new(5d, 5d)).LineTo(new(5d, 1d)).Build();
         var reversedOpen = open.Reversed();
-        // 0.3.1's pinned implementation retains the original start point on open paths.
-        Assert.Equal(new Coord2(1d, 1d), reversedOpen.StartPoint);
+        // 0.3.1's pinned implementation starts the reversed path at the original final endpoint.
+        Assert.Equal(new Coord2(5d, 1d), reversedOpen.StartPoint);
         Assert.Equal(new[] { new Coord2(5d, 5d), new Coord2(1d, 5d), new Coord2(1d, 1d) },
             reversedOpen.Segments.Select(segment => segment.EndPoint));
 

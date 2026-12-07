@@ -5,14 +5,13 @@ namespace FloCurves.V0_8_0.Bezier.Path;
 /// <summary>Extracts closed Bézier paths from exterior edges in a 0.8.0 graph path.</summary>
 public static class GraphPathExteriorPaths
 {
-    private const double SmallDistance = 0.001d;
-
     private readonly record struct Connection(int OtherPoint, GraphEdgeRef Edge);
     private readonly record struct PreviousPoint(int Point, GraphEdgeRef Edge);
 
     /// <summary>Finds loops made from exterior edges, ordered from left to right.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> ExteriorPaths<TPoint, TLabel>(this GraphPath<TPoint, TLabel> graph)
         where TPoint : ICoordinate2D<TPoint>
+        where TLabel : struct
     {
         ArgumentNullException.ThrowIfNull(graph);
         var connections = Enumerable.Range(0, graph.NumPoints).Select(_ => new List<Connection>()).ToArray();
@@ -24,21 +23,18 @@ public static class GraphPathExteriorPaths
             connections[edge.EndPointIndex].Add(new(edgeRef.StartIndex, edgeRef));
         }
 
+        // In the 0.8.0 baseline, points with X coordinates within 0.01 are
+        // compared by Y directly; the comparator is not a transitive grouping.
         var orderedPoints = Enumerable.Range(0, graph.NumPoints)
-            .OrderBy(index => graph.PointPosition(index).X).ToList();
-        var groupStart = 0;
-        while (groupStart < orderedPoints.Count)
-        {
-            var groupEnd = groupStart + 1;
-            while (groupEnd < orderedPoints.Count
-                && Math.Abs(graph.PointPosition(orderedPoints[groupEnd]).X
-                    - graph.PointPosition(orderedPoints[groupEnd - 1]).X) < SmallDistance)
-                groupEnd++;
-            if (groupEnd - groupStart > 1)
-                orderedPoints.Sort(groupStart, groupEnd - groupStart,
-                    Comparer<int>.Create((a, b) => graph.PointPosition(a).Y.CompareTo(graph.PointPosition(b).Y)));
-            groupStart = groupEnd;
-        }
+            .OrderBy(point => point, Comparer<int>.Create((pointA, pointB) =>
+            {
+                var positionA = graph.PointPosition(pointA);
+                var positionB = graph.PointPosition(pointB);
+                if (Math.Abs(positionA.X - positionB.X) < 0.01d)
+                    return FloCurves.Internal.RustFloatMath.PartialCompareOrEqual(positionA.Y, positionB.Y);
+                return positionA.X < positionB.X ? -1 : 1;
+            }))
+            .ToList();
 
         var includedEdges = new HashSet<GraphEdgeRef>();
         var paths = new List<BezierPath<TPoint>>();
@@ -108,6 +104,7 @@ public static class GraphPathExteriorPaths
     private static BezierPath<TPoint> GeneratePath<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph,
         IReadOnlyList<(int Point, GraphEdgeRef Edge)> loop)
         where TPoint : ICoordinate2D<TPoint>
+        where TLabel : struct
     {
         var segments = new List<PathSegment<TPoint>>(loop.Count);
         for (var index = 0; index < loop.Count; index++)

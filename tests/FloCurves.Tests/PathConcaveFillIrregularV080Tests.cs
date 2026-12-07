@@ -1,0 +1,226 @@
+using FloCurves;
+using FloCurves.V0_8_0.Bezier.Path;
+using FloCurves.V0_8_0.Geometry;
+using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
+
+namespace FloCurves.Tests;
+
+public class PathConcaveFillIrregularV080Tests
+{
+    [Fact]
+    public void FloodFillOfAsymmetricCShapePreservesItsInteriorTopology()
+    {
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 20d), new(25d, 20d),
+            new(25d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        ];
+        var fill = PathConcaveFillAlgorithms.FloodFillConcave(new Coord2(12d, 50d),
+            new FillSettings(), PolygonRayCast(vertices));
+        Assert.NotNull(fill);
+        var tracedPath = Assert.Single(fill!);
+        var contour = PathContour<Coord2>.FromPath([tracedPath], new ContourSize(101, 101));
+
+        for (var y = 3; y < 100; y += 5)
+        for (var x = 3; x < 100; x += 5)
+        {
+            var insideOriginalShape = x < 25 || y < 20 || y > 80;
+            var insideTracedShape = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
+            Assert.True(insideOriginalShape == insideTracedShape,
+                $"Interior mismatch at ({x}, {y}); expected {insideOriginalShape}, got {insideTracedShape}.");
+        }
+    }
+
+    [Fact]
+    public void FloodFillOfAsymmetricSShapePreservesItsInteriorTopology()
+    {
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 20d), new(20d, 20d),
+            new(20d, 40d), new(80d, 40d), new(80d, 60d), new(30d, 60d),
+            new(30d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        ];
+        var fill = PathConcaveFillAlgorithms.FloodFillConcave(new Coord2(10d, 50d),
+            new FillSettings(), PolygonRayCast(vertices));
+        Assert.NotNull(fill);
+        var tracedPath = Assert.Single(fill!);
+        var contour = PathContour<Coord2>.FromPath([tracedPath], new ContourSize(101, 101));
+
+        foreach (var y in new[] { 5, 15, 25, 35, 45, 55, 65, 75, 85, 95 })
+        foreach (var x in new[] { 5, 15, 25, 35, 50, 70, 85, 95 })
+        {
+            var insideOriginalShape = y < 20 || y > 80 || x < 20 || (y > 40 && y < 60 && x < 80) || (y > 60 && y < 80 && x < 30);
+            var insideTracedShape = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
+            Assert.True(insideOriginalShape == insideTracedShape,
+                $"Interior mismatch at ({x}, {y}); expected {insideOriginalShape}, got {insideTracedShape}.");
+        }
+    }
+    [Fact]
+    public void FloodFillOfDiagonalNotchMatchesPolygonInteriorAwayFromBoundary()
+    {
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 30d), new(45d, 38d),
+            new(100d, 48d), new(100d, 100d), new(0d, 100d)
+        ];
+        var fill = PathConcaveFillAlgorithms.FloodFillConcave(new Coord2(20d, 60d),
+            new FillSettings(), PolygonRayCast(vertices));
+        Assert.NotNull(fill);
+        var tracedPath = Assert.Single(fill!);
+        var contour = PathContour<Coord2>.FromPath([tracedPath], new ContourSize(101, 101));
+
+        for (var y = 5; y < 100; y += 5)
+        for (var x = 5; x < 100; x += 5)
+        {
+            var point = new Coord2(x, y);
+            if (DistanceToPolygonBoundary(point, vertices) < 4d) continue;
+            var expected = PointIsInsidePolygon(point, vertices);
+            var actual = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
+            Assert.True(expected == actual,
+                $"Interior mismatch at ({x}, {y}); expected {expected}, got {actual}.");
+        }
+    }
+
+    [Fact]
+    public void IrregularConcaveFillCurvesMatchPinnedRustOracle()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            OperatingSystem.IsWindows()
+                ? "concave-irregular-0.8.0-windows.csv"
+                : "concave-irregular-0.8.0-linux.csv"));
+        var expectedPaths = new List<List<int>>();
+        var expectedCurves = new List<List<(int PathIndex, int CurveIndex, double[] Values)>>();
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            if (fields[0] == "case")
+            {
+                expectedPaths.Add([]);
+                expectedCurves.Add([]);
+            }
+            else
+            {
+                Assert.NotEmpty(expectedPaths);
+                if (fields[0] == "path")
+                    expectedPaths[^1].Add(int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture));
+                else if (fields[0] == "curve")
+                    expectedCurves[^1].Add((int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture),
+                        int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture),
+                        fields.Skip(3).Select(value => double.Parse(value,
+                            System.Globalization.CultureInfo.InvariantCulture)).ToArray()));
+            }
+        }
+
+        Assert.Equal(6, expectedPaths.Count);
+        var inputs = new (Coord2 Center, Coord2[] Vertices)[]
+        {
+            (new(12d, 50d),
+            [new(0d, 0d), new(100d, 0d), new(100d, 20d), new(25d, 20d),
+             new(25d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)]),
+            (new(10d, 50d),
+            [new(0d, 0d), new(100d, 0d), new(100d, 20d), new(20d, 20d),
+             new(20d, 40d), new(80d, 40d), new(80d, 60d), new(30d, 60d),
+             new(30d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)]),
+            (new(20d, 60d),
+            [new(0d, 0d), new(100d, 0d), new(100d, 30d), new(45d, 38d),
+             new(100d, 48d), new(100d, 100d), new(0d, 100d)]),
+            (new(20d, 60d),
+            [new(0d, 0d), new(120d, 0d), new(120d, 120d), new(80d, 120d),
+             new(80d, 30d), new(40d, 30d), new(40d, 120d), new(0d, 120d)]),
+            (new(15d, 50d),
+            [new(0d, 0d), new(140d, 0d), new(140d, 100d), new(110d, 100d),
+             new(110d, 30d), new(85d, 30d), new(85d, 80d), new(60d, 80d),
+             new(60d, 20d), new(30d, 20d), new(30d, 100d), new(0d, 100d)]),
+            (new(20d, 80d),
+            [new(0d, 0d), new(0d, 120d), new(50d, 120d), new(50d, 40d),
+             new(90d, 40d), new(90d, 120d), new(140d, 120d), new(140d, 0d)])
+        };
+
+        for (var caseIndex = 0; caseIndex < inputs.Length; caseIndex++)
+        {
+            var (center, vertices) = inputs[caseIndex];
+            var paths = PathConcaveFillAlgorithms.FloodFillConcave(center, new FillSettings(), PolygonRayCast(vertices));
+            Assert.NotNull(paths);
+            Assert.Equal(expectedPaths[caseIndex].Count, paths!.Count);
+            var expectedPathIndex = 0;
+            foreach (var expectedCurveCount in expectedPaths[caseIndex])
+            {
+                var path = paths[expectedPathIndex];
+                var curves = path.ToCurves().ToArray();
+                Assert.Equal(expectedCurveCount, curves.Length);
+                for (var curveIndex = 0; curveIndex < curves.Length; curveIndex++)
+                {
+                    var expected = Assert.Single(expectedCurves[caseIndex]
+                        .Where(curve => curve.PathIndex == expectedPathIndex && curve.CurveIndex == curveIndex)).Values;
+                    var curve = curves[curveIndex];
+                    var actual = new[]
+                    {
+                        curve.StartPoint.X, curve.StartPoint.Y,
+                        curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                        curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                        curve.EndPoint.X, curve.EndPoint.Y
+                    };
+                    for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                        Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                }
+
+                expectedPathIndex++;
+            }
+        }
+    }
+    private static bool PointIsInsidePolygon(Coord2 point, IReadOnlyList<Coord2> vertices)
+    {
+        var inside = false;
+        var previous = vertices.Count - 1;
+        for (var current = 0; current < vertices.Count; current++)
+        {
+            var a = vertices[current];
+            var b = vertices[previous];
+            if ((a.Y > point.Y) != (b.Y > point.Y)
+                && point.X < (b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y) + a.X)
+                inside = !inside;
+            previous = current;
+        }
+
+        return inside;
+    }
+
+    private static double DistanceToPolygonBoundary(Coord2 point, IReadOnlyList<Coord2> vertices)
+    {
+        var minimum = double.PositiveInfinity;
+        for (var index = 0; index < vertices.Count; index++)
+        {
+            var start = vertices[index];
+            var edge = vertices[(index + 1) % vertices.Count] - start;
+            var lengthSquared = edge.Dot(edge);
+            var position = lengthSquared == 0d ? 0d : Math.Clamp((point - start).Dot(edge) / lengthSquared, 0d, 1d);
+            minimum = Math.Min(minimum, point.DistanceTo(start + edge * position));
+        }
+
+        return minimum;
+    }
+    private static Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>> PolygonRayCast(IReadOnlyList<Coord2> vertices)
+        => (from, to) =>
+        {
+            var ray = to - from;
+            var collisions = new List<(double Position, RayCollision<Coord2, int> Hit)>();
+            for (var index = 0; index < vertices.Count; index++)
+            {
+                var start = vertices[index];
+                var edge = vertices[(index + 1) % vertices.Count] - start;
+                var delta = start - from;
+                var determinant = ray.X * edge.Y - ray.Y * edge.X;
+                if (Math.Abs(determinant) < 1e-12d) continue;
+
+                var rayPosition = (delta.X * edge.Y - delta.Y * edge.X) / determinant;
+                var edgePosition = (delta.X * ray.Y - delta.Y * ray.X) / determinant;
+                if (edgePosition < -1e-12d || edgePosition > 1d + 1e-12d) continue;
+
+                collisions.Add((rayPosition,
+                    new RayCollision<Coord2, int>(from + ray * rayPosition, index)));
+            }
+
+            return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
+        };
+}

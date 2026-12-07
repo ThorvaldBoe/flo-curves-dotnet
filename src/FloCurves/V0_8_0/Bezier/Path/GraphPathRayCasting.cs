@@ -3,11 +3,31 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_8_0.Bezier.Path;
 
 /// <summary>Label identifying an input perimeter when classifying a merged graph.</summary>
-public readonly record struct PathLabel(uint Number);
+public record struct PathLabel(uint Number);
 
 /// <summary>Ray-based edge classification operations for 0.8.0 graph paths.</summary>
 public static class GraphPathRayCasting
 {
+    /// <summary>Marks edges exterior when they lie outside either input path set (even-odd union).</summary>
+    public static void SetExteriorByAdding<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 || (crossings[1] & 1) != 0);
+
+    /// <summary>Marks non-zero-winding edges exterior for a self-intersecting path graph.</summary>
+    public static void SetExteriorByRemovingInteriorPoints<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => crossings[0] != 0 || crossings[1] != 0);
+
+    /// <summary>Marks edges exterior when they lie inside both input path sets (even-odd intersection).</summary>
+    public static void SetExteriorByIntersecting<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) != 0);
+
+    /// <summary>Marks edges exterior when they lie inside the first and outside the second path set.</summary>
+    public static void SetExteriorBySubtracting<TPoint>(this GraphPath<TPoint, PathLabel> graph)
+        where TPoint : ICoordinate2D<TPoint>
+        => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
+
     /// <summary>
     /// Counts the signed edge crossings along a normal ray up to a point on an edge.
     /// Returns <see langword="null"/> when the target point is at an intersection or the ray misses it.
@@ -29,7 +49,7 @@ public static class GraphPathRayCasting
         {
             var hitEdge = graph.GetEdge(collision.Edge);
             var hitNormal = hitEdge.ToCurve().NormalAtPos(curveT);
-            var side = Math.Sign(CoordinateOperations.Dot(rayDirection, hitNormal));
+            var side = GraphPathRayCollisions.RustSignum(CoordinateOperations.Dot(rayDirection, hitNormal));
             count += side;
 
             if (collision.Edge == targetEdge && Math.Abs(curveT - t) < 0.001d)
@@ -54,8 +74,8 @@ public static class GraphPathRayCasting
         {
             foreach (var targetEdge in graph.EdgeRefsForPoint(pointIndex))
             {
-                if (graph.EdgeKind(targetEdge) != GraphPathEdgeKind.Uncategorised) continue;
                 var edge = graph.GetEdge(targetEdge);
+                if (graph.EdgeKind(targetEdge) != GraphPathEdgeKind.Uncategorised) continue;
                 var target = edge.PointAtPos(0.5d);
                 var tangent = edge.ToCurve().TangentAtPos(0.5d);
                 var normal = TPoint.FromComponents([-tangent.Y, tangent.X]);
@@ -85,7 +105,7 @@ public static class GraphPathRayCasting
                         var hitEdge = graph.GetEdge(hit.Collision.Edge);
                         var hitTangent = hitEdge.ToCurve().TangentAtPos(hit.CurveT);
                         var hitNormal = TPoint.FromComponents([-hitTangent.Y, hitTangent.X]);
-                        var side = Math.Sign(CoordinateOperations.Dot(rayDirection, hitNormal));
+                        var side = GraphPathRayCollisions.RustSignum(CoordinateOperations.Dot(rayDirection, hitNormal));
                         var pathNumber = checked((int)hitEdge.Label.Number);
                         while (pathCrossings.Count <= pathNumber) pathCrossings.Add(0);
                         pathCrossings[pathNumber] += side;
@@ -95,7 +115,6 @@ public static class GraphPathRayCasting
                     var edgesToSet = group
                         .Where(hit => !hit.Collision.IsIntersection && hit.CurveT >= 0.01d && hit.CurveT <= 0.99d)
                         .Select(hit => hit.Collision.Edge).ToArray();
-
                     if (wasInside != nowInside)
                     {
                         if (edgesToSet.Length > 0)
@@ -118,6 +137,7 @@ public static class GraphPathRayCasting
         GroupOverlappingCollisions<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph,
             IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> hits)
         where TPoint : ICoordinate2D<TPoint>
+        where TLabel : struct
     {
         var groups = new List<List<(GraphRayCollision, double, double, TPoint)>>();
         foreach (var hit in hits)

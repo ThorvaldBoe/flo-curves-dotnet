@@ -8,8 +8,8 @@ namespace FloCurves.V0_8_0.Arc;
 /// <summary>Represents a circle in two dimensions.</summary>
 public sealed class Circle<TPoint> where TPoint : ICoordinate2D<TPoint>
 {
-    public TPoint Center { get; }
-    public double Radius { get; }
+    public TPoint Center { get; set; }
+    public double Radius { get; set; }
 
     public Circle(TPoint center, double radius) => (Center, Radius) = (center, radius);
 
@@ -17,21 +17,34 @@ public sealed class Circle<TPoint> where TPoint : ICoordinate2D<TPoint>
         => new(Center, Radius, startRadians, endRadians);
 
     public Curve<TPoint>[] ToCurves()
+        => ToCurves<Curve<TPoint>>();
+
+    public TCurve[] ToCurves<TCurve>() where TCurve : IBezierCurveFactory<TCurve, TPoint>
     {
         const double sectionAngle = Math.PI / 2d;
         var startAngle = Math.PI / 4d;
-        return Enumerable.Range(0, 4)
-            .Select(index => Arc(startAngle + index * sectionAngle, startAngle + (index + 1) * sectionAngle)
-                .ToBezierCurve())
+        // Match Rust's materialized angle list and its per-arc end-angle addition order.
+        var angles = new[]
+        {
+            startAngle,
+            startAngle + sectionAngle,
+            startAngle + sectionAngle * 2d,
+            startAngle + sectionAngle * 3d
+        };
+        return angles
+            .Select(angle => Arc(angle, angle + sectionAngle).ToBezierCurve<TCurve>())
             .ToArray();
     }
 
     public BezierPath<TPoint> ToPath()
+        => ToPath<BezierPath<TPoint>>();
+
+    public TPath ToPath<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
     {
-        var curves = ToCurves();
+        var curves = ToCurves<Curve<TPoint>>();
         var segments = curves.Select(curve => new PathSegment<TPoint>(
             curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
-        return BezierPath<TPoint>.FromPoints(curves[0].StartPoint, segments);
+        return TPath.FromPoints(curves[0].StartPoint, segments);
     }
 }
 
@@ -49,8 +62,11 @@ public sealed class CircularArc<TPoint> where TPoint : ICoordinate2D<TPoint>
 
     /// <summary>Approximates this arc with one cubic Bézier curve. Accuracy degrades for sweeps over 90 degrees.</summary>
     public Curve<TPoint> ToBezierCurve()
+        => ToBezierCurve<Curve<TPoint>>();
+
+    public TCurve ToBezierCurve<TCurve>() where TCurve : IBezierCurveFactory<TCurve, TPoint>
     {
         var arc = CircularArcGeometry.ToBezier(center, radius, startRadians, endRadians);
-        return Curve<TPoint>.FromPoints(arc.StartPoint, (arc.Control1, arc.Control2), arc.EndPoint);
+        return TCurve.FromPoints(arc.StartPoint, (arc.Control1, arc.Control2), arc.EndPoint);
     }
 }

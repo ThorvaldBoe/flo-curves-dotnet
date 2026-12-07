@@ -1,8 +1,11 @@
 using FloCurves.V0_8_0.Bezier;
+using FloCurves.Internal;
 using FloCurves.Geometry;
 using FloCurves;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
+
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.V0_8_0.Rasterize;
 
@@ -26,8 +29,8 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
     {
         ArgumentNullException.ThrowIfNull(interceptsForX);
         ArgumentNullException.ThrowIfNull(interceptsForY);
-        if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
+        if (width < 0) throw new ArgumentOutOfRangeException(nameof(width));
+        if (height < 0) throw new ArgumentOutOfRangeException(nameof(height));
 
         var area = checked(width * height);
         var xDistances = Enumerable.Repeat(double.PositiveInfinity, area).ToArray();
@@ -63,7 +66,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 
                         var toStart = Square(position - current.Start);
                         var toEnd = Square(position - current.End);
-                        xDistances[y * width + x] = -Math.Min(toStart, toEnd);
+                        xDistances[y * width + x] = -RustFloatMath.Min(toStart, toEnd);
                         break;
                     }
 
@@ -126,17 +129,17 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
             return pathCurves;
         }).ToArray();
         if (curves.Length == 0) throw new ArgumentException("At least one non-empty path is required.", nameof(paths));
-        var minX = double.PositiveInfinity; var minY = double.PositiveInfinity;
-        var maxX = double.NegativeInfinity; var maxY = double.NegativeInfinity;
+        var minimum = TPoint.FromComponents(stackalloc double[2] { double.PositiveInfinity, double.PositiveInfinity });
+        var maximum = TPoint.FromComponents(stackalloc double[2] { double.NegativeInfinity, double.NegativeInfinity });
         foreach (var curve in curves)
         {
             var bounds = curve.BoundingBox();
-            minX = Math.Min(minX, bounds.Min.X); minY = Math.Min(minY, bounds.Min.Y);
-            maxX = Math.Max(maxX, bounds.Max.X); maxY = Math.Max(maxY, bounds.Max.Y);
+            minimum = TPoint.FromSmallestComponents(minimum, bounds.Min);
+            maximum = TPoint.FromBiggestComponents(maximum, bounds.Max);
         }
-        var originX = minX - 4d; var originY = minY - 4d;
-        var width = checked((int)Math.Ceiling(maxX - originX) + 4);
-        var height = checked((int)Math.Ceiling(maxY - originY) + 4);
+        var originX = minimum.X - 4d; var originY = minimum.Y - 4d;
+        var width = checked((int)Math.Ceiling(maximum.X - originX) + 4);
+        var height = checked((int)Math.Ceiling(maximum.Y - originY) + 4);
         var field = FromPathRegion(originX, originY, width, height, pathArray);
         return (field, new Coord2(originX, originY));
     }
@@ -158,8 +161,8 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         return squaredDistances[position.Y * Size.Width + position.X] <= 0d;
     }
 
-    public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => SpansOnRow((int)Math.Floor(y));
-    public IReadOnlyList<Interval1D> InterceptsOnColumn(double x) => SpansOnColumn((int)Math.Floor(x));
+    public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => SpansOnRow(RasterIndexConversions.FloorToUnsignedInt(y));
+    public IReadOnlyList<Interval1D> InterceptsOnColumn(double x) => SpansOnColumn(RasterIndexConversions.FloorToUnsignedInt(x));
     public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 

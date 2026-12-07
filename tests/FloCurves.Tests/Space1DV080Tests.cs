@@ -44,7 +44,7 @@ public class Space1DV080Tests
     }
 
     [Fact]
-    public void EmptyRangesRemainInDataButDoNotOccupySpace()
+    public void EqualAndInvertedRangesKeepTheirPinnedDistinctBehavior()
     {
         var space = Space1D<int>.FromData(new[]
         {
@@ -52,7 +52,11 @@ public class Space1DV080Tests
             (new Interval1D(4d, 1d), 20)
         });
         Assert.Equal(new[] { 10, 20 }, space.Data);
-        Assert.Empty(space.AllRegions());
+        var regions = space.AllRegions();
+        Assert.Single(regions);
+        Assert.Equal(new Interval1D(4d, 1d), regions[0].Range);
+        Assert.Equal(new[] { 20 }, regions[0].Data);
+        Assert.Equal(new[] { 20 }, space.DataAtPoint(4d));
         Assert.Empty(space.DataAtPoint(2d));
     }
 
@@ -60,9 +64,9 @@ public class Space1DV080Tests
     public void RandomizedRangeQueriesAgreeWithNaiveMembership()
     {
         var random = new Random(148902);
-        for (var round = 0; round < 100; round++)
+        for (var round = 0; round < 2000; round++)
         {
-            var input = Enumerable.Range(0, random.Next(10, 60))
+            var input = Enumerable.Range(0, random.Next(10, 100))
                 .Select(id =>
                 {
                     var start = random.NextDouble() * 100d;
@@ -72,6 +76,8 @@ public class Space1DV080Tests
             var space = Space1D<int>.FromData(input);
 
             var regions = space.AllRegions();
+            Assert.True(regions.Count >= input.Length);
+            Assert.All(regions, region => Assert.NotEqual(region.Range.Start, region.Range.End));
             for (var index = 1; index < regions.Count; index++)
                 Assert.True(regions[index - 1].Range.End <= regions[index].Range.Start);
 

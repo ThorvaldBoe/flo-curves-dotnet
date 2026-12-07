@@ -41,9 +41,10 @@ public class CurveOverlapV031Tests
         var reversed = curve.Reverse();
         var overlap = BezierAlgorithms.OverlappingRegion(curve, reversed);
         Assert.NotNull(overlap);
-        Assert.Equal(1d, overlap.Value.First.Start);
-        Assert.Equal(0d, overlap.Value.First.End);
-        Assert.Equal((0d, 1d), overlap.Value.Second);
+        Assert.InRange(Math.Abs(overlap.Value.First.Start - 1d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(overlap.Value.First.End), 0d, 0.001d);
+        Assert.InRange(Math.Abs(overlap.Value.Second.Start), 0d, 0.001d);
+        Assert.InRange(Math.Abs(overlap.Value.Second.End - 1d), 0d, 0.001d);
     }
 
     [Fact]

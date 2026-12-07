@@ -1,6 +1,8 @@
 using FloCurves.Geometry;
 using FloCurves.V0_8_0.Bezier.Path;
 
+using FloCurves.V0_8_0.Vectorize;
+
 namespace FloCurves.V0_8_0.Rasterize;
 
 /// <summary>A path contour paired with an approximate signed distance field.</summary>
@@ -20,8 +22,13 @@ public sealed class PathDistanceField<TPoint> : ISampledSignedDistanceField<Path
 
     /// <summary>Centers paths into a distance field; add the returned offset to field coordinates to recover source coordinates.</summary>
     public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, int border)
+        => CenterPath<BezierPath<TPoint>>(paths, border);
+
+    /// <summary>Centers any self-typed path factory into a distance field and returns the source-coordinate offset.</summary>
+    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, int border)
+        where TPath : IBezierPathFactory<TPath, TPoint>
     {
-        var (contour, offset) = PathContour<TPoint>.CenterPath(paths, border);
+        var (contour, offset) = PathContour<TPoint>.CenterPath<TPath>(paths, border);
         return (FromContour(contour), offset);
     }
 

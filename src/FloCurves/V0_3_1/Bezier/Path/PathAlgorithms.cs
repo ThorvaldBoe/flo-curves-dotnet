@@ -6,19 +6,31 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 public static class PathAlgorithms
 {
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
-        BezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
         => IntersectsPathLine(path, lineStart, lineEnd);
 
-    /// <summary>Matches the pinned Rust path wrapper, which currently uses the finite-line routine.</summary>
+    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TLine, TPoint>(
+        IBezierPath<TPoint> path, TLine line)
+        where TLine : FloCurves.V0_3_1.Line.ILine<TLine, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
+        => IntersectsPathLine(path, line.Points.Start, line.Points.End);
+
+    /// <summary>Intersects every path segment with the finite line segment between the supplied points.</summary>
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
-        BezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : ICoordinate2D<TPoint>
-        => IntersectsPathLine(path, rayStart, rayEnd);
+        IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : ICoordinate2D<TPoint>
+        => IntersectsPathRay(path, rayStart, rayEnd);
+
+    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TLine, TPoint>(
+        IBezierPath<TPoint> path, TLine ray)
+        where TLine : FloCurves.V0_3_1.Line.ILine<TLine, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
+        => IntersectsPathRay(path, ray.Points.Start, ray.Points.End);
 
     public static IReadOnlyList<((int SegmentIndex, double CurveT) First, (int SegmentIndex, double CurveT) Second)> IntersectsPath<TPoint>(
-        BezierPath<TPoint> first, BezierPath<TPoint> second, double accuracy) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> first, IBezierPath<TPoint> second, double accuracy) where TPoint : ICoordinate2D<TPoint>
     {
-        var firstCurves = first.ToCurves();
-        var secondCurves = second.ToCurves();
+        var firstCurves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(first).ToArray();
+        var secondCurves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(second).ToArray();
         var secondBounds = secondCurves.Select(curve => curve.BoundingBox()).ToArray();
         var intersections = new List<((int, double), (int, double))>();
         for (var firstIndex = 0; firstIndex < firstCurves.Length; firstIndex++)
@@ -35,31 +47,34 @@ public static class PathAlgorithms
         return intersections;
     }
 
-    public static bool ContainsPoint<TPoint>(BezierPath<TPoint> path, TPoint point) where TPoint : ICoordinate2D<TPoint>
+    public static bool ContainsPoint<TPoint>(IBezierPath<TPoint> path, TPoint point) where TPoint : ICoordinate2D<TPoint>
     {
-        var (min, max) = path.BoundingBox();
+        var bounds = path.BoundingBox<Bounds<TPoint>>();
+        var min = bounds.Min;
+        var max = bounds.Max;
         if (min.X > point.X || max.X < point.X || min.Y > point.Y || max.Y < point.Y) return false;
 
         var rayStart = max + TPoint.FromComponents([0.01d, 0.01d]);
         var rayDirection = point - rayStart;
-        var curves = path.ToCurves();
+        var curves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(path).ToArray();
         var segments = curves.Select(curve => new BezierPathRayCollisions.Segment<TPoint>(curve.StartPoint,
             curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint)).ToArray();
         var collisions = BezierPathRayCollisions.Find(segments, rayStart, point,
             index => FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsRay(curves[index], (rayStart, point)),
-            (index, t) => FloCurves.V0_3_1.Bezier.Tangent<TPoint>.From(curves[index]).At(t));
+            (index, t) => FloCurves.V0_3_1.Bezier.Tangent<TPoint>.From(curves[index]).At(t),
+            useTotalLineTOrdering: true);
         var totalDirection = 0;
         foreach (var collision in collisions)
         {
             if (collision.LineT > 1d) break;
             var normal = FloCurves.V0_3_1.Bezier.CurveGeometryExtensions.NormalAtPos(curves[collision.SegmentIndex], collision.CurveT);
-            totalDirection += Math.Sign(rayDirection.X * normal.X + rayDirection.Y * normal.Y);
+            totalDirection += FloCurves.Internal.RustFloatMath.SignumAsInt(rayDirection.X * normal.X + rayDirection.Y * normal.Y);
         }
 
         return totalDirection != 0;
     }
 
-    public static bool IsClockwise<TPoint>(this BezierPath<TPoint> path) where TPoint : ICoordinate2D<TPoint>
+    public static bool IsClockwise<TPoint>(this IBezierPath<TPoint> path) where TPoint : ICoordinate2D<TPoint>
         => PointsAreClockwise(path.Segments.Select(segment => segment.EndPoint));
 
     /// <summary>Tests polygon points using the pinned upward-positive Y convention.</summary>
@@ -81,12 +96,23 @@ public static class PathAlgorithms
     }
 
     private static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsPathLine<TPoint>(
-        BezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
+        IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : ICoordinate2D<TPoint>
     {
         var result = new List<(int, double, double)>();
-        var curves = path.ToCurves();
+        var curves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(path).ToArray();
         for (var segmentIndex = 0; segmentIndex < curves.Length; segmentIndex++)
             result.AddRange(FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsLine(curves[segmentIndex], (lineStart, lineEnd))
+                .Select(hit => (segmentIndex, hit.CurveT, hit.LineT)));
+        return result;
+    }
+
+    private static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsPathRay<TPoint>(
+        IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : ICoordinate2D<TPoint>
+    {
+        var result = new List<(int, double, double)>();
+        var curves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(path).ToArray();
+        for (var segmentIndex = 0; segmentIndex < curves.Length; segmentIndex++)
+            result.AddRange(FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsLine(curves[segmentIndex], (rayStart, rayEnd))
                 .Select(hit => (segmentIndex, hit.CurveT, hit.LineT)));
         return result;
     }

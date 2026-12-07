@@ -1,0 +1,8 @@
+[package]
+name = "roots_polynomial_oracle"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+roots06 = { package = "roots", version = "=0.0.6" }
+roots08 = { package = "roots", version = "=0.0.8" }

@@ -3,7 +3,8 @@ using FloCurves.Internal;
 
 namespace FloCurves.V0_3_1.Bezier;
 
-public sealed class CurveSection<TPoint> where TPoint : ICoordinate<TPoint>
+public sealed class CurveSection<TPoint> : IBezierCurve<CurveSection<TPoint>, TPoint>
+    where TPoint : ICoordinate<TPoint>
 {
     private readonly Curve<TPoint> curve;
     private readonly double tMin;
@@ -14,10 +15,59 @@ public sealed class CurveSection<TPoint> where TPoint : ICoordinate<TPoint>
         => (this.curve, this.tMin, tScale) = (curve, tMin, tMax - tMin);
 
     public double TForT(double t) => t * tScale + tMin;
-    public bool IsTiny => Math.Abs(tScale) < 0.001d;
+    public CurveSection<TPoint> Clone() => (CurveSection<TPoint>)MemberwiseClone();
+    public bool IsTiny => Math.Abs(TForT(1d) - tMin) < 0.001d;
     public TPoint StartPoint => curve.PointAtPos(TForT(0d));
     public TPoint EndPoint => curve.PointAtPos(TForT(1d));
     public TPoint PointAtPos(double t) => curve.PointAtPos(TForT(t));
+
+    public double? TForPoint(TPoint point)
+        => BezierPointSolver.SolveCurveForT(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint,
+            point, PointAtPos, 0.05d, true);
+
+    public Curve<TPoint> Reverse() => Curve<TPoint>.FromPoints(EndPoint, (ControlPoints.Control2, ControlPoints.Control1), StartPoint);
+
+    public (Curve<TPoint> Left, Curve<TPoint> Right) Subdivide(double t) => ToCurve().Subdivide(t);
+
+    public (TPoint Min, TPoint Max) BoundingBox()
+        => CubicBezierGeometry.BoundingBox4(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
+
+    public TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = BoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
+
+    public (TPoint Min, TPoint Max) FastBoundingBox() => ToCurve().FastBoundingBox();
+
+    public TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        var bounds = FastBoundingBox();
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
+
+    public IReadOnlyList<double> SearchWithBounds(double maxError, Func<TPoint, TPoint, bool> match)
+    {
+        var section = ToCurve();
+        return BezierAlgorithms.SearchBounds4(maxError, section.StartPoint, section.ControlPoints.Control1,
+            section.ControlPoints.Control2, section.EndPoint, match);
+    }
+
+    public IReadOnlyList<double> FindExtremities() => ToCurve().FindExtremities();
+
+    public double EstimateLength(double maxT)
+    {
+        var lastPosition = PointAtPos(0d);
+        var length = 0d;
+        for (var subdivision = 1; subdivision < 16; subdivision++)
+        {
+            var t = subdivision / 16d * maxT;
+            var nextPosition = PointAtPos(t);
+            length += lastPosition.DistanceTo(nextPosition);
+            lastPosition = nextPosition;
+        }
+        return length;
+    }
 
     public (TPoint Control1, TPoint Control2) ControlPoints
     {
@@ -35,11 +85,13 @@ public sealed class CurveSection<TPoint> where TPoint : ICoordinate<TPoint>
     public CurveSection<TPoint> Subsection(double tMin, double tMax)
         => new(curve, TForT(tMin), TForT(tMax));
 
+    public CurveSection<TPoint> Section(double tMin, double tMax) => Subsection(tMin, tMax);
+
     public (double Min, double Max) OriginalCurveTValues() => (tMin, tMin + tScale);
 
     public double SectionTForOriginalT(double t) => (t - tMin) / tScale;
 
-    public Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
+    internal Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
 }
 
 public static class CurveSectionExtensions

@@ -16,6 +16,18 @@ public class FatLineTests
         }
     }
 
+    [Fact]
+    public void FatLineBoundsIgnoreOneNaNControlDistanceLikeRustMinAndMax()
+    {
+        var curve = new BezierCurveCurveIntersection.Span<Coord2>(
+            new(0d, 0d), new(1d, double.NaN), new(2d, 1d), new(3d, 0d), 0d, 1d);
+
+        var fatLine = BezierCurveCurveIntersection.FatLine.FromCurve(curve);
+
+        Assert.Equal(0d, fatLine.DMin);
+        Assert.Equal(4d / 9d, fatLine.DMax, 12);
+    }
+
     [Theory]
     [MemberData(nameof(ConvexHullCases))]
     public void DistanceCurveConvexHullMatchesTheUpstreamCases(Coord2[] controls, Coord2[] expected)

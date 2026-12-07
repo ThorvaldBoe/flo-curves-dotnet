@@ -1,10 +1,11 @@
 using FloCurves.Geometry;
+using FloCurves.V0_8_0.Line;
 
 namespace FloCurves.Internal;
 
 internal static class BezierNearestPoint
 {
-    private readonly record struct Point(double X, double Y)
+    internal readonly record struct Point(double X, double Y)
     {
         public static Point operator +(Point a, Point b) => new(a.X + b.X, a.Y + b.Y);
         public static Point operator -(Point a, Point b) => new(a.X - b.X, a.Y - b.Y);
@@ -12,7 +13,7 @@ internal static class BezierNearestPoint
         public double Dot(Point other) => X * other.X + Y * other.Y;
     }
 
-    internal static double Find<TPoint>(CurveData<TPoint> curve, TPoint query)
+    internal static double Find<TPoint>(CurveData<TPoint> curve, TPoint query, Func<double, TPoint> pointAtPos)
         where TPoint : ICoordinate2D<TPoint>
     {
         var p = new Point(query.X, query.Y);
@@ -39,10 +40,10 @@ internal static class BezierNearestPoint
 
         var roots = FindRoots(polynomial);
         var bestT = 0d;
-        var bestDistance = DistanceSquared(Evaluate(controls, 0d), p);
+        var bestDistance = DistanceSquared(pointAtPos(0d), query);
         foreach (var t in roots.Where(t => t > 0d && t < 1d).Append(1d))
         {
-            var distance = DistanceSquared(Evaluate(controls, t), p);
+            var distance = DistanceSquared(pointAtPos(t), query);
             if (distance <= bestDistance) (bestT, bestDistance) = (t, distance);
         }
         return bestT;
@@ -50,20 +51,22 @@ internal static class BezierNearestPoint
 
     private static List<double> FindRoots(Point[] initial)
     {
-        var pending = new Stack<(Point[] Points, int Depth)>();
+        var pending = new Stack<Point[]>();
         var roots = new List<double>();
-        pending.Push((initial, 0));
-        while (pending.TryPop(out var item))
+        pending.Push(initial);
+        while (pending.TryPop(out var points))
         {
-            var points = item.Points;
             var crossings = 0;
             for (var i = 0; i < points.Length - 1; i++)
                 if ((points[i].Y < 0d && points[i + 1].Y >= 0d) || (points[i].Y >= 0d && points[i + 1].Y < 0d)) crossings++;
             if (crossings == 0) continue;
             if (crossings == 1 && FlatEnough(points))
             {
-                var dx = points[^1].X - points[0].X;
-                var guess = dx == 0d ? 0.5d : (-points[0].Y / (points[^1].Y - points[0].Y));
+                var baseline = LineOperations.Coefficients(
+                    new FloCurves.Coord2(points[0].X, points[0].Y),
+                    new FloCurves.Coord2(points[^1].X, points[^1].Y));
+                var xIntercept = -baseline.C / baseline.A;
+                var guess = (xIntercept - points[0].X) / (points[^1].X - points[0].X);
                 var ys = points.Select(point => point.Y).ToArray();
                 var derivative = DerivativeValues(ys);
                 for (var i = 0; i < 30; i++)
@@ -76,27 +79,26 @@ internal static class BezierNearestPoint
                 roots.Add(Evaluate(points, guess).X);
                 continue;
             }
-            if (item.Depth >= 60) continue;
             var split = Subdivide(points, 0.5d);
-            pending.Push((split.Right, item.Depth + 1));
-            pending.Push((split.Left, item.Depth + 1));
+            pending.Push(split.Right);
+            pending.Push(split.Left);
         }
         return roots;
     }
 
-    private static bool FlatEnough(Point[] points)
+    internal static bool FlatEnough(Point[] points)
     {
-        var direction = Math.Sign(points[1].Y - points[0].Y);
+        var direction = RustFloatMath.Signum(points[1].Y - points[0].Y);
         for (var i = 1; i < points.Length - 1; i++)
-            if (Math.Sign(points[i + 1].Y - points[i].Y) != direction) return false;
-        var baseline = points[^1] - points[0];
-        var length = Math.Sqrt(baseline.Dot(baseline));
+            if (RustFloatMath.Signum(points[i + 1].Y - points[i].Y) != direction) return false;
+        var baseline = LineOperations.Coefficients(
+            new FloCurves.Coord2(points[0].X, points[0].Y),
+            new FloCurves.Coord2(points[^1].X, points[^1].Y));
         var maxDistance = 0d;
         foreach (var point in points)
         {
-            var offset = point - points[0];
-            var distance = length == 0d ? Math.Sqrt(offset.Dot(offset)) : Math.Abs(baseline.X * offset.Y - baseline.Y * offset.X) / length;
-            maxDistance = Math.Max(maxDistance, distance);
+            var distance = baseline.DistanceTo(new FloCurves.Coord2(point.X, point.Y));
+            maxDistance = RustFloatMath.Max(maxDistance, distance);
         }
         return maxDistance <= 0.1d;
     }
@@ -141,7 +143,8 @@ internal static class BezierNearestPoint
         return (left, right);
     }
 
-    private static double DistanceSquared(Point a, Point b)
+    private static double DistanceSquared<TPoint>(TPoint a, TPoint b)
+        where TPoint : ICoordinate2D<TPoint>
     {
         var delta = a - b;
         return delta.Dot(delta);

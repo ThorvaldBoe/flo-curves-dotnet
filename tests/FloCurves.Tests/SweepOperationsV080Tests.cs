@@ -23,6 +23,40 @@ public class SweepOperationsV080Tests
     }
 
     [Fact]
+    public void EqualMaximumXBoundsUsePinnedBinarySearchTieOrdering()
+    {
+        var items = Ordered((0, 0, 10, 10), (0, 0, 10, 10), (0, 0, 10, 10));
+
+        var selfPairs = SweepOperations.SweepSelf(items, item => item.Bounds)
+            .Select(pair => (pair.First.Id, pair.Second.Id));
+        var target = new Box(3, BoxBounds(0, 0, 10, 10));
+        var againstPairs = SweepOperations.SweepAgainst(items, [target], item => item.Bounds)
+            .Select(pair => (pair.Source.Id, pair.Target.Id));
+
+        Assert.Equal(new[] { (0, 1), (0, 2), (1, 2) }, selfPairs);
+        Assert.Equal(new[] { (0, 3), (2, 3), (1, 3) }, againstPairs);
+
+        var partialBounds = Ordered((0, 0, 10, 10), (0, 0, 8, 10), (0, 0, 10, 10), (5, 0, 10, 10));
+        var partialSelfPairs = SweepOperations.SweepSelf(partialBounds, item => item.Bounds)
+            .Select(pair => (pair.First.Id, pair.Second.Id));
+        var partialAgainstPairs = SweepOperations.SweepAgainst(partialBounds[..3], [partialBounds[3]], item => item.Bounds)
+            .Select(pair => (pair.Source.Id, pair.Target.Id));
+
+        Assert.Equal(new[] { (0, 1), (1, 2), (0, 2), (1, 3), (0, 3), (2, 3) }, partialSelfPairs);
+        Assert.Equal(new[] { (1, 3), (0, 3), (2, 3) }, partialAgainstPairs);
+
+        var dense = Ordered((0, 0, 10, 10), (0, 20, 8, 30), (0, 0, 10, 30),
+            (3, 0, 10, 10), (5, 20, 8, 30));
+        var denseSelfPairs = SweepOperations.SweepSelf(dense, item => item.Bounds)
+            .Select(pair => (pair.First.Id, pair.Second.Id));
+        var denseAgainstPairs = SweepOperations.SweepAgainst(dense[..3], dense[3..], item => item.Bounds)
+            .Select(pair => (pair.Source.Id, pair.Target.Id));
+
+        Assert.Equal(new[] { (1, 2), (0, 2), (0, 3), (2, 3), (1, 4), (2, 4) }, denseSelfPairs);
+        Assert.Equal(new[] { (0, 3), (2, 3), (1, 4), (2, 4) }, denseAgainstPairs);
+    }
+
+    [Fact]
     public void AgainstSweepReturnsOnlyCrossSetOverlaps()
     {
         var source = Ordered((100, 200, 200, 300), (220, 330, 350, 450));
@@ -60,8 +94,45 @@ public class SweepOperationsV080Tests
         Assert.Equal(expected, actual);
     }
 
+    [Fact]
+    public void SeededThousandBoundsSweepMatchesPinnedRustCollisionPairs()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "sweep-self-1000-v0.8.0.csv"));
+        var expectedCount = int.Parse(fixture.Single(line => line.StartsWith("expected_count,", StringComparison.Ordinal)).Split(',')[1],
+            System.Globalization.CultureInfo.InvariantCulture);
+        var boxes = fixture.Where(line => line.StartsWith("box,", StringComparison.Ordinal))
+            .Select(line =>
+            {
+                var fields = line.Split(',');
+                var id = int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+                var values = fields.Skip(2).Select(value =>
+                    double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                return new Box(id, BoxBounds(values[0], values[1], values[2], values[3]));
+            }).ToArray();
+        var expected = fixture.Where(line => line.StartsWith("pair,", StringComparison.Ordinal))
+            .Select(line =>
+            {
+                var fields = line.Split(',');
+                return (int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture),
+                    int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture));
+            }).ToHashSet();
+
+        Assert.Equal(1000, boxes.Length);
+        Assert.Equal(expectedCount, expected.Count);
+        Assert.Equal(71159, expectedCount);
+        var actual = SweepOperations.SweepSelf(boxes, item => item.Bounds)
+            .Select(pair => pair.First.Id < pair.Second.Id
+                ? (pair.First.Id, pair.Second.Id)
+                : (pair.Second.Id, pair.First.Id))
+            .ToHashSet();
+
+        Assert.Equal(expected, actual);
+    }
     private static Box[] Ordered(params (double MinX, double MinY, double MaxX, double MaxY)[] bounds)
         => bounds.Select((item, id) => new Box(id,
-                Bounds<Coord2>.FromMinMax(new(item.MinX, item.MinY), new(item.MaxX, item.MaxY))))
+                BoxBounds(item.MinX, item.MinY, item.MaxX, item.MaxY)))
             .OrderBy(item => item.Bounds.Min.X).ToArray();
+
+    private static Bounds<Coord2> BoxBounds(double minX, double minY, double maxX, double maxY)
+        => Bounds<Coord2>.FromMinMax(new(minX, minY), new(maxX, maxY));
 }

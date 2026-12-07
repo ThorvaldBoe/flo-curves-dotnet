@@ -8,14 +8,21 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 public enum GraphPathEdgeKind { Uncategorised, Visited, Exterior, Interior }
 
 /// <summary>A directed reference to an edge in a 0.3.1 graph path.</summary>
-public readonly record struct GraphEdgeRef(int StartIndex, int EdgeIndex, bool IsReversed = false)
+public readonly record struct GraphEdgeRef
 {
+    internal int StartIndex { get; init; }
+    internal int EdgeIndex { get; init; }
+    internal bool IsReversed { get; init; }
+
+    internal GraphEdgeRef(int startIndex, int edgeIndex, bool isReversed = false)
+        => (StartIndex, EdgeIndex, IsReversed) = (startIndex, edgeIndex, isReversed);
+
     public GraphEdgeRef Reversed() => this with { IsReversed = !IsReversed };
 }
 
 /// <summary>
 /// A directed Bézier graph using the 0.3.1 construction and traversal rules.
-/// Input winding is retained; unlike 0.8.0, construction does not normalize it.
+/// Input paths retain their original winding, as in the 0.3.1 source; path labels carry direction.
 /// </summary>
 public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint> where TLabel : struct
 {
@@ -47,13 +54,15 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
         where TPath : FloCurves.V0_3_1.Bezier.Path.IBezierPath<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
+        var source = FloCurves.V0_3_1.Bezier.Path.BezierPath<TPoint>.FromPath(path);
+
         var graph = new GraphPath<TPoint, TLabel>();
-        var startPoint = path.StartPoint;
+        var startPoint = source.StartPoint;
         graph.points.Add(new Node(startPoint));
         var lastPoint = startPoint;
         var lastIndex = 0;
 
-        foreach (var segment in path.Segments)
+        foreach (var segment in source.Segments)
         {
             if (segment.EndPoint.IsNearTo(lastPoint, CloseDistance)
                 && segment.Control1.IsNearTo(lastPoint, CloseDistance)
@@ -93,7 +102,7 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
         return graph;
     }
 
-    /// <summary>Merges paths without collision detection, preserving input path winding.</summary>
+    /// <summary>Merges paths without collision detection, normalizing each path to clockwise winding.</summary>
     public static GraphPath<TPoint, TLabel> FromMergedPaths(
         IEnumerable<(FloCurves.V0_3_1.Bezier.Path.IBezierPath<TPoint> Path, TLabel Label)> paths)
     {
@@ -158,26 +167,11 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
     public void SetEdgeKind(GraphEdgeRef edge, GraphPathEdgeKind kind) => GetEdgeData(edge).Kind = kind;
     public void SetEdgeLabel(GraphEdgeRef edge, TLabel label) => GetEdgeData(edge).Label = label;
 
-    public void ResetEdgeKinds()
-    {
-        foreach (var point in points)
-            foreach (var edge in point.ForwardEdges)
-                edge.Kind = GraphPathEdgeKind.Uncategorised;
-    }
-
-    /// <summary>Rounds graph points and control points to the supplied accuracy grid.</summary>
+    /// <summary>Matches the pinned Rust implementation, which leaves graph points and controls unchanged.</summary>
     public void Round(double accuracy)
     {
-        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
-        foreach (var point in points)
-        {
-            point.Position = CoordinateOperations.Round(point.Position, accuracy);
-            foreach (var edge in point.ForwardEdges)
-            {
-                edge.Control1 = CoordinateOperations.Round(edge.Control1, accuracy);
-                edge.Control2 = CoordinateOperations.Round(edge.Control2, accuracy);
-            }
-        }
+        // The pinned Rust GraphPath::round calls Coordinate::round but discards
+        // each returned value, so it does not change points or edge controls.
     }
 
     /// <summary>Marks a connected run of edges until a branch, in both directions from the given edge.</summary>
@@ -288,6 +282,9 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
         return paths;
     }
 
+    public IReadOnlyList<TPath> ExteriorPaths<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
+        => ExteriorPaths().Select(path => TPath.FromPoints(path.StartPoint, path.Segments)).ToArray();
+
     private bool HasSingleExteriorEdge(int pointIndex)
         => EdgesForPoint(pointIndex).Concat(ReverseEdgesForPoint(pointIndex))
             .Count(edge => edge.Kind == GraphPathEdgeKind.Exterior) == 1;
@@ -301,7 +298,8 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
 
     internal EdgeData GetEdgeData(GraphEdgeRef edge) => points[edge.StartIndex].ForwardEdges[edge.EdgeIndex];
 
-    private GraphPath<TPoint, TLabel> Clone()
+    /// <summary>Creates a structural copy of this graph path, including its nodes and edge data.</summary>
+    public GraphPath<TPoint, TLabel> Clone()
     {
         var result = new GraphPath<TPoint, TLabel> { nextPathIndex = nextPathIndex };
         foreach (var source in points)
@@ -335,8 +333,9 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : ICoordinate
 public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoint> where TLabel : struct
 {
     private readonly GraphPath<TPoint, TLabel> graph;
-    public GraphEdgeRef EdgeRef { get; }
+    internal GraphEdgeRef EdgeRef { get; }
     internal GraphEdge(GraphPath<TPoint, TLabel> graph, GraphEdgeRef edgeRef) => (this.graph, EdgeRef) = (graph, edgeRef);
+    public static explicit operator GraphEdgeRef(GraphEdge<TPoint, TLabel> edge) => edge.EdgeRef;
     public bool IsReversed => EdgeRef.IsReversed;
     public GraphPathEdgeKind Kind => graph.EdgeKind(EdgeRef);
     public TLabel Label => graph.EdgeLabel(EdgeRef);
@@ -345,8 +344,8 @@ public sealed class GraphEdge<TPoint, TLabel> where TPoint : ICoordinate2D<TPoin
     public TPoint StartPoint => graph.PointAt(StartPointIndex);
     public TPoint EndPoint => graph.PointAt(EndPointIndex);
     public (TPoint Control1, TPoint Control2) ControlPoints => graph.Controls(EdgeRef);
-    public GraphEdgeRef Reversed() => EdgeRef.Reversed();
-    public Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
+    internal GraphEdgeRef Reversed() => EdgeRef.Reversed();
+    internal Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);
     public TPoint PointAtPos(double t) => ToCurve().PointAtPos(t);
     public TPoint TangentAtPos(double t) => ToCurve().TangentAtPos(t);
     public (TPoint Min, TPoint Max) BoundingBox() => ToCurve().BoundingBox();

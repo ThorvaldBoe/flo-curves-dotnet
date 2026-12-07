@@ -4,6 +4,7 @@ using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
@@ -24,6 +25,31 @@ public class ContourTracingV080Tests
         var loop = Assert.Single(loops);
         Assert.Equal(loop[0], loop[^1]);
         Assert.Equal(5, loop.Count);
+    }
+
+    [Fact]
+    public void TraceContoursFromEdgesConsumesItsInputOnlyOnce()
+    {
+        var contour = new BoolSampledContour(new ContourSize(3, 3), new[]
+        {
+            false, false, false,
+            false, true, false,
+            false, false, false
+        });
+        var edgeCells = contour.EdgeCellIterator().ToArray();
+        var enumerationCount = 0;
+
+        IEnumerable<(ContourPosition Position, ContourCell Cell)> SinglePassEdges()
+        {
+            if (++enumerationCount > 1) throw new InvalidOperationException("The edge source may only be enumerated once.");
+            foreach (var edge in edgeCells) yield return edge;
+        }
+
+        var loops = ContourTracing.TraceContoursFromEdges(SinglePassEdges(), contour.Size);
+
+        Assert.Equal(1, enumerationCount);
+        var loop = Assert.Single(loops);
+        Assert.Equal(loop[0], loop[^1]);
     }
 
     [Fact]
@@ -62,6 +88,22 @@ public class ContourTracingV080Tests
         foreach (var curve in fittedPath.ToCurves())
         for (var step = 0; step < 20; step++)
             Assert.InRange(Math.Abs(curve.PointAtPos(step / 20d).DistanceTo(center) - 80d), 0d, 3d);
+    }
+
+    [Fact]
+    public void DistanceFieldTracingMatchesRustNanClampBehavior()
+    {
+        var field = new NonFiniteDistanceField(
+            new BoolSampledContour(new ContourSize(3, 3), new[]
+            {
+                false, false, false,
+                false, true, false,
+                false, false, false
+            }));
+
+        var points = Assert.Single(ContourTracing.TraceContoursFromDistanceField<Coord2>(field));
+
+        Assert.All(points, point => Assert.True(double.IsFinite(point.X) && double.IsFinite(point.Y)));
     }
 
     [Fact]
@@ -260,5 +302,13 @@ public class ContourTracingV080Tests
             return x * x + y * y <= radius * radius;
         });
         return new BoolSampledContour(new ContourSize(size, size), samples);
+    }
+
+    private sealed class NonFiniteDistanceField(ISampledContour contour) : ISampledSignedDistanceField<ISampledContour>
+    {
+        public ContourSize FieldSize => contour.Size;
+        public ISampledContour AsContour => contour;
+        public double DistanceAtPoint(ContourPosition position)
+            => position.X == 0 && position.Y == 0 ? double.NaN : 1d;
     }
 }

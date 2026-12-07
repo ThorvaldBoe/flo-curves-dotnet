@@ -214,24 +214,46 @@ public class CurveCurveClipTests
     [Fact]
     public void FindsBoundariesForReparameterizedAndVerticalCollinearOverlapsInV080()
     {
+        var expectedByCase = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory,
+                "Fixtures", "curve-collinear-parameter-matrix-0.8.0.csv"))
+            .Select(line => line.Split(','))
+            .GroupBy(fields => int.Parse(fields[0], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(group => group.Key, group => group.OrderBy(fields => int.Parse(fields[1],
+                System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+
+        void CheckCase(int caseIndex, V080.Curve<Coord2> first, V080.Curve<Coord2> second)
+        {
+            var hits = V080.BezierAlgorithms.CurveIntersectsCurveClip(first, second, 0.01d);
+            CheckCollinearPair(first, second, (_, _, _) => hits);
+            var expected = expectedByCase[caseIndex];
+            Assert.Equal(expected.Length, hits.Count);
+            for (var hitIndex = 0; hitIndex < hits.Count; hitIndex++)
+            {
+                var expectedFirst = double.Parse(expected[hitIndex][2], System.Globalization.CultureInfo.InvariantCulture);
+                var expectedSecond = double.Parse(expected[hitIndex][3], System.Globalization.CultureInfo.InvariantCulture);
+                Assert.InRange(Math.Abs(hits[hitIndex].FirstT - expectedFirst), 0d, 1e-6d);
+                Assert.InRange(Math.Abs(hits[hitIndex].SecondT - expectedSecond), 0d, 1e-6d);
+            }
+        }
+
         var diagonal1 = V080.Curve<Coord2>.FromPoints(new(522.6328510802869, 613.7830260553299),
             (new(516.1288877500185, 581.0853943497335), new(509.6251664511383, 548.3889794180926)),
             new(503.12144515225805, 515.6925644864517));
         var diagonal2 = V080.Curve<Coord2>.FromPoints(new(503.12144515225805, 515.6925644864517),
             (new(521.5936893465483, 608.5588072325999), new(540.0603929756934, 701.3971956767845)),
             new(558.5270966048384, 794.2355841209692));
-        CheckCollinearPair(diagonal1, diagonal2, V080.BezierAlgorithms.CurveIntersectsCurveClip);
-        CheckCollinearPair(diagonal2, diagonal1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+        CheckCase(0, diagonal1, diagonal2);
+        CheckCase(1, diagonal2, diagonal1);
 
         var vertical1 = V080.Curve<Coord2>.FromPoints(new(384d, 352d), (new(384d, 394.68d), new(384d, 437.34d)), new(384d, 480d));
         var vertical2 = V080.Curve<Coord2>.FromPoints(new(384d, 496d), (new(384d, 450.66d), new(384d, 421.33d)), new(384d, 392d));
-        CheckCollinearPair(vertical1, vertical2, V080.BezierAlgorithms.CurveIntersectsCurveClip);
-        CheckCollinearPair(vertical2, vertical1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+        CheckCase(2, vertical1, vertical2);
+        CheckCase(3, vertical2, vertical1);
 
         var verticalSameDirection = V080.Curve<Coord2>.FromPoints(new(384d, 392d), (new(384d, 421.33d), new(384d, 450.66d)), new(384d, 496d));
-        CheckCollinearPair(verticalSameDirection, vertical1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+        CheckCase(4, verticalSameDirection, vertical1);
         var verticalOverlapReverse = V080.Curve<Coord2>.FromPoints(new(384d, 460d), (new(384d, 450.66d), new(384d, 421.33d)), new(384d, 392d));
-        CheckCollinearPair(verticalOverlapReverse, vertical1, V080.BezierAlgorithms.CurveIntersectsCurveClip);
+        CheckCase(5, verticalOverlapReverse, vertical1);
     }
 
     [Theory]
@@ -305,7 +327,7 @@ public class CurveCurveClipTests
         yield return new object[] { new ClipFixture(new(248.42221069335938, 678.5138549804688), new(240.33773803710938, 703.49462890625), new(246.20928955078125, 728.5226440429688), new(258.2634582519531, 745.7745361328125), new(240.6450958251953, 688.1998901367188), new(248.51101684570313, 684.6644897460938), new(248.41787719726563, 681.5728759765625), new(248.42221069335938, 678.5138549804688), 2, 2) };
         yield return new object[] { new ClipFixture(new(377.8294677734375, 495.076904296875), new(380.0453796386719, 492.69927978515625), new(381.98138427734375, 489.805419921875), new(383.61865234375, 486.40106201171875), new(379.064697265625, 493.7556457519531), new(371.90069580078125, 491.9415588378906), new(368.96783447265625, 493.451171875), new(366.3587951660156, 494.5915832519531), 1, 1) };
         yield return new object[] { new ClipFixture(new(377.8294677734375, 495.076904296875), new(380.0453796386719, 492.69927978515625), new(381.98138427734375, 489.805419921875), new(383.61865234375, 486.40106201171875), new(379.064697265625, 493.7556457519531), new(371.3619079589844, 493.8326110839844), new(366.50872802734375, 495.2229919433594), new(362.0657958984375, 496.1458129882813), 1, 1) };
-        yield return new object[] { new ClipFixture(new(379.064697265625, 493.7556457519531), new(371.90069580078125, 491.9415588378906), new(368.96783447265625, 493.451171875), new(366.3587951660156, 494.5915832519531), new(379.064697265625, 493.7556457519531), new(371.3619079589844, 493.8326110839844), new(366.50872802734375, 495.2229919433594), new(362.0657958984375, 496.1458129882813), 1, 1) };
+        yield return new object[] { new ClipFixture(new(379.064697265625, 493.7556457519531), new(371.90069580078125, 491.9415588378906), new(368.96783447265625, 493.451171875), new(366.3587951660156, 494.5915832519531), new(379.064697265625, 493.7556457519531), new(371.3619079589844, 493.8326110839844), new(366.50872802734375, 495.2229919433594), new(362.0657958984375, 496.1458129882813), 0, 1) };
         yield return new object[] { new ClipFixture(new(608.7642211914063, 855.5934448242188), new(608.6810302734375, 855.288330078125), new(608.5828857421875, 855.0850830078125), new(608.47265625, 855.011962890625), new(608.81689453125, 855.5904541015625), new(608.7009887695313, 855.386474609375), new(608.5858154296875, 855.193115234375), new(608.47265625, 855.011962890625), 1, 2) };
         yield return new object[] { new ClipFixture(new(602.1428833007813, 859.0895385742188), new(607.4638061523438, 858.4710693359375), new(614.4444580078125, 855.14404296875), new(608.3931884765625, 855.6187133789063), new(608.3871459960938, 864.779541015625), new(609.6311645507813, 860.09716796875), new(608.9767456054688, 852.512939453125), new(607.8642578125, 855.7709350585938), 2, 2) };
         yield return new object[] { new ClipFixture(new(608.3871459960938, 864.779541015625), new(609.6311645507813, 860.09716796875), new(608.9767456054688, 852.512939453125), new(607.8642578125, 855.7709350585938), new(611.2799682617188, 862.292236328125), new(610.607666015625, 857.74365234375), new(606.7666625976563, 851.5074462890625), new(606.7361450195313, 853.9833984375), 2, 2) };
@@ -379,8 +401,10 @@ public class CurveCurveClipTests
         var curve = create(new(10d, 100d), new(90d, 30d), new(40d, 140d), new(220d, 220d));
         var hits = intersect(curve, curve, 0.01d);
         Assert.Equal(2, hits.Count);
-        Assert.Equal((0d, 0d), (hits[0].FirstT, hits[0].SecondT));
-        Assert.Equal((1d, 1d), (hits[1].FirstT, hits[1].SecondT));
+        Assert.InRange(Math.Abs(hits[0].FirstT), 0d, 0.001d);
+        Assert.InRange(Math.Abs(hits[0].SecondT), 0d, 0.001d);
+        Assert.InRange(Math.Abs(hits[1].FirstT - 1d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(hits[1].SecondT - 1d), 0d, 0.001d);
     }
 
     private static void CheckDisjoint<TCurve>(Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,

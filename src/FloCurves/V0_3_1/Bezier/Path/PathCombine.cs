@@ -28,6 +28,11 @@ public sealed record PathCombineIntersect<TPoint>(IReadOnlyList<PathCombine<TPoi
 /// <summary>Evaluates recursive path arithmetic expressions.</summary>
 public static class PathCombination
 {
+    public static IReadOnlyList<TPath> CombinePaths<TPath, TPoint>(PathCombine<TPoint> operation, double accuracy)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
+        => PathBooleanOperations.PathFactoryConversion<TPath, TPoint>(CombinePaths(operation, accuracy));
+
     public static IReadOnlyList<BezierPath<TPoint>> CombinePaths<TPoint>(PathCombine<TPoint> operation, double accuracy)
         where TPoint : ICoordinate2D<TPoint>
     {

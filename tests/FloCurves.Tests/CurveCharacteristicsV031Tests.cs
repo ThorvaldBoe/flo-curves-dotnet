@@ -30,7 +30,21 @@ public class CurveCharacteristicsV031Tests
     {
         var curve = Curve<Coord2>.FromPoints(new(55d, 200d), (new(131d, 200d), new(290d, 200d)), new(290d, 95d));
         Assert.Equal(CurveCategory.SingleInflectionPoint, BezierAlgorithms.CharacterizeCurve(curve));
-        Assert.Equal(CurveFeatureKind.SingleInflectionPoint, BezierAlgorithms.FeaturesForCurve(curve, 0.01d).Kind);
+        var feature = BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+        Assert.Equal(CurveFeatureKind.SingleInflectionPoint, feature.Kind);
+        Assert.Equal(0d, feature.FirstT);
+    }
+
+    [Fact]
+    public void ReversedCollinearityMapsInteriorDoubleInflectionParameterLike031()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(0d, 0d), (new(-4d, 0d), new(-3d, 0d)), new(-5d, -2d));
+
+        Assert.Equal(CurveCategory.SingleInflectionPoint, BezierAlgorithms.CharacterizeCurve(curve));
+        var feature = BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+        Assert.Equal(CurveFeatureKind.DoubleInflectionPoint, feature.Kind);
+        Assert.Equal(0d, feature.FirstT);
+        Assert.Equal(0.8d, feature.SecondT);
     }
 
     [Fact]

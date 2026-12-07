@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 
@@ -7,6 +8,23 @@ namespace FloCurves.Tests;
 
 public class CircularDistanceFieldV080Tests
 {
+    [Fact]
+    public void CircularDistanceFieldEqualityMatchesPinnedDerivedPartialEq()
+    {
+        var first = CircularDistanceField.WithRadius(5d).WithCenterOffset(0.25d, 0.5d);
+        var equal = CircularDistanceField.WithRadius(5d).WithCenterOffset(0.25d, 0.5d);
+        var differentCenter = CircularDistanceField.WithRadius(5d).WithCenterOffset(0.5d, 0.25d);
+        var differentRadius = CircularDistanceField.WithRadius(6d).WithCenterOffset(0.25d, 0.5d);
+
+        Assert.Equal(first, equal);
+        Assert.True(first == equal);
+        Assert.Equal(first.GetHashCode(), equal.GetHashCode());
+        Assert.NotEqual(first, differentCenter);
+        Assert.NotEqual(first, differentRadius);
+        Assert.False(first == differentCenter);
+        Assert.True(first != differentCenter);
+    }
+
     [Fact]
     public void RadiusSetsCenteredGridAndSignedDistance()
     {
@@ -52,6 +70,18 @@ public class CircularDistanceFieldV080Tests
         Assert.Equal(17.3d, circle.CenterX, 12);
         Assert.Equal(17.4d, circle.CenterY, 12);
         Assert.True(circle.DistanceAtPoint(new ContourPosition(17, 17)) < 0d);
+    }
+
+    [Fact]
+    public void CenterOffsetGridUsesRustFloatMaxWhenOneCenterIsNan()
+    {
+        var nanX = CircularDistanceField.WithRadius(16d).WithCenterOffset(double.NaN, 0.4d);
+        var nanY = CircularDistanceField.WithRadius(16d).WithCenterOffset(0.3d, double.NaN);
+
+        Assert.Equal(new ContourSize(35, 35), nanX.Size);
+        Assert.Equal(new ContourSize(35, 35), nanY.Size);
+        Assert.True(double.IsNaN(nanX.CenterX));
+        Assert.True(double.IsNaN(nanY.CenterY));
     }
 
     [Fact]

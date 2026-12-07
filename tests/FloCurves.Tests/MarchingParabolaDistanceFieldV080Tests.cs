@@ -1,10 +1,26 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
 public class MarchingParabolaDistanceFieldV080Tests
 {
+    [Fact]
+    public void ZeroHeightFieldIsAcceptedAndSkipsTheRowPass()
+    {
+        var columnQueries = 0;
+        var rowQueries = 0;
+        var field = MarchingParabolaDistanceField.FromIntercepts(3, 0,
+            _ => { columnQueries++; return Array.Empty<Interval1D>(); },
+            _ => { rowQueries++; return Array.Empty<Interval1D>(); });
+
+        Assert.Equal(new ContourSize(3, 0), field.Size);
+        Assert.Equal(3, columnQueries);
+        Assert.Equal(0, rowQueries);
+        Assert.Empty(field.InterceptsOnLine(0d));
+    }
+
     [Fact]
     public void CircleSignedDistancesMatchTheAnalyticRadiusWithinHalfAPixel()
     {
@@ -71,6 +87,22 @@ public class MarchingParabolaDistanceFieldV080Tests
     }
 
     [Fact]
+    public void NegativeAndNanInterceptCoordinatesUseRustUnsignedIndexConversion()
+    {
+        var field = MarchingParabolaDistanceField.FromIntercepts(4, 4,
+            _ => new[] { new Interval1D(0d, 4d) },
+            _ => new[] { new Interval1D(0d, 4d) });
+        var expected = new[] { new Interval1D(0d, 4d) };
+
+        Assert.Equal(expected, field.InterceptsOnLine(0d));
+        Assert.Equal(expected, field.InterceptsOnColumn(0d));
+        Assert.Equal(expected, field.InterceptsOnLine(-1d));
+        Assert.Equal(expected, field.InterceptsOnColumn(-1d));
+        Assert.Equal(expected, field.InterceptsOnLine(double.NaN));
+        Assert.Equal(expected, field.InterceptsOnColumn(double.NaN));
+    }
+
+    [Fact]
     public void PathConstructorsUseAutomaticBoundsAndFourPixelBorder()
     {
         var center = new FloCurves.Coord2(128d, 128d);
@@ -91,6 +123,64 @@ public class MarchingParabolaDistanceFieldV080Tests
         Assert.True(sourceRegion.DistanceAtPoint(new ContourPosition(0, 0)) > 90d);
         foreach (var position in new[] { new ContourPosition(84, 84), new ContourPosition(0, 0), new ContourPosition(84, 4), new ContourPosition(20, 40) })
             Assert.Equal(automatic.DistanceAtPoint(position), region.DistanceAtPoint(position));
+    }
+
+    [Fact]
+    public void AsymmetricPathRegionOriginsMatchPinnedRustSamples()
+    {
+        var path = FloCurves.V0_8_0.Bezier.Path.BezierPathBuilder<FloCurves.Coord2>.Start(new(15d, 20d))
+            .LineTo(new(35d, 20d)).LineTo(new(35d, 40d)).LineTo(new(15d, 40d)).LineTo(new(15d, 20d)).Build();
+        FloCurves.V0_8_0.Bezier.Path.IBezierPath<FloCurves.Coord2>[] paths = [path];
+        var origins = new[] { (X: 0d, Y: 0d), (X: 5d, Y: 15d), (X: 15d, Y: 5d) };
+        var expectedRows = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory,
+                "Fixtures", "path-distance-field-origin-matrix-0.8.0.csv"))
+            .Select(line => line.Split(','))
+            .GroupBy(row => int.Parse(row[0], System.Globalization.CultureInfo.InvariantCulture));
+
+        foreach (var group in expectedRows)
+        {
+            var origin = origins[group.Key];
+            var field = MarchingParabolaDistanceField.FromPathRegion(origin.X, origin.Y, 64, 64, paths);
+            foreach (var row in group)
+            {
+                var x = int.Parse(row[1], System.Globalization.CultureInfo.InvariantCulture);
+                var y = int.Parse(row[2], System.Globalization.CultureInfo.InvariantCulture);
+                var expected = double.Parse(row[3], System.Globalization.CultureInfo.InvariantCulture);
+                Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(x, y)) - expected), 0d, 1e-10d);
+            }
+        }
+    }
+
+    [Fact]
+    public void AsymmetricPathOriginsFailLikeThePinnedSource()
+    {
+        var path = new FloCurves.V0_8_0.Arc.Circle<FloCurves.Coord2>(new(100d, 105d), 10d).ToPath();
+        FloCurves.V0_8_0.Bezier.Path.IBezierPath<FloCurves.Coord2>[] paths = [path];
+
+        Assert.Throws<ArgumentException>(() => MarchingParabolaDistanceField.FromPathRegion(86d, 88d, 40, 40, paths));
+        Assert.Throws<ArgumentException>(() => MarchingParabolaDistanceField.FromPath(paths));
+    }
+
+    [Fact]
+    public void OffsetOriginPathFieldMatchesPinnedRustSamples()
+    {
+        var path = new FloCurves.V0_8_0.Arc.Circle<FloCurves.Coord2>(new(128d, 132d), 80d).ToPath();
+        FloCurves.V0_8_0.Bezier.Path.IBezierPath<FloCurves.Coord2>[] paths = [path];
+        var field = MarchingParabolaDistanceField.FromPathRegion(44d, 48d, 168, 168, paths);
+        var expected = new (int X, int Y, double Distance)[]
+        {
+            (0, 0, 36.00055938488352d),
+            (4, 4, 30.344764214132653d),
+            (40, 40, -20.012668926945558d),
+            (80, 80, -40d),
+            (84, 84, -36d),
+            (88, 88, -32d),
+            (120, 120, 0d),
+            (160, 160, 41d)
+        };
+
+        foreach (var (x, y, distance) in expected)
+            Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(x, y)) - distance), 0d, 1e-10d);
     }
 
     private static IReadOnlyList<Interval1D> CircleColumn(double position, double centerX, double centerY, double radius)

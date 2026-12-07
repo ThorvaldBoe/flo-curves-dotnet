@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 using FloCurves.V0_8_0.Arc;
 using FloCurves.Geometry;
 using FloCurves.V0_8_0.Bezier;
@@ -13,7 +14,7 @@ public class ScaledDistanceFieldV080Tests
     public void ScaledContourTransformsRowsColumnsAndGridSize()
     {
         var source = CircularDistanceField.WithRadius(10d);
-        var contour = new ScaledContour<CircularDistanceField>(source, 2d, (0.5d, 0.25d));
+        var contour = new ScaledColumnContour<CircularDistanceField>(source, 2d, (0.5d, 0.25d));
 
         Assert.Equal(new ContourSize(47, 47), contour.Size);
         Assert.Equal(new[] { new Interval1D(2.5d, 42.5d) }, contour.InterceptsOnLine(22.25d));
@@ -32,7 +33,35 @@ public class ScaledDistanceFieldV080Tests
         Assert.Equal(4d, field.DistanceAtPoint(new ContourPosition(1, 1)), 12);
         Assert.Equal(0d, field.DistanceAtPoint(new ContourPosition(0, 0)), 12);
         Assert.Same(field, field.AsContour);
-        Assert.Throws<NotSupportedException>(() => field.InterceptsOnColumn(1d));
+        Assert.False(field is IColumnSampledContour);
+        var rowOnlyContour = new ScaledContour<F64SampledDistanceField>(source.AsContour, 2d, (0d, 0d));
+        Assert.False(rowOnlyContour is IColumnSampledContour);
+
+        IDaubBrush<ScaledDistanceField<F64SampledDistanceField>> rowOnlyBrush =
+            ScaledBrush<F64SampledDistanceField>.FromDistanceField(source);
+        var rowOnlyDaub = rowOnlyBrush.CreateDaub(5d, 5d, 1d);
+        Assert.NotNull(rowOnlyDaub);
+        Assert.False(rowOnlyDaub.Value.Daub is IColumnSampledContour);
+
+        var nanXDaub = rowOnlyBrush.CreateDaub(double.NaN, 5d, 1d);
+        Assert.NotNull(nanXDaub);
+        Assert.Equal(0, nanXDaub.Value.Position.X);
+        var nanYDaub = rowOnlyBrush.CreateDaub(5d, double.NaN, 1d);
+        Assert.NotNull(nanYDaub);
+        Assert.Equal(0, nanYDaub.Value.Position.Y);
+    }
+
+    [Fact]
+    public void DegenerateScaleFactorsKeepThePinnedUnvalidatedArithmetic()
+    {
+        var source = new F64SampledDistanceField(new ContourSize(2, 2), [2d, 2d, 2d, 2d]);
+        var zeroScale = new ScaledDistanceField<F64SampledDistanceField>(source, 0d, (0d, 0d));
+        var negativeScale = new ScaledDistanceField<F64SampledDistanceField>(source, -1d, (0d, 0d));
+
+        Assert.Equal(new ContourSize(0, 0), zeroScale.Size);
+        Assert.True(double.IsNaN(zeroScale.DistanceAtPoint(new ContourPosition(0, 0))));
+        Assert.Equal(new ContourSize(0, 0), negativeScale.Size);
+        Assert.Equal(-2d, negativeScale.DistanceAtPoint(new ContourPosition(0, 0)));
     }
 
     [Fact]
@@ -50,7 +79,7 @@ public class ScaledDistanceFieldV080Tests
     public void ScaledBrushPlacesFractionallyAlignedFieldsAndCanFeedDaubUnions()
     {
         var baseField = CircularDistanceField.WithRadius(20d);
-        var brush = ScaledBrush<CircularDistanceField>.FromDistanceField(baseField);
+        var brush = ColumnScaledBrush<CircularDistanceField>.FromDistanceField(baseField);
         var placed = brush.CreateDaub(50.25d, 60.75d, 10d);
 
         Assert.NotNull(placed);
@@ -61,7 +90,7 @@ public class ScaledDistanceFieldV080Tests
         Assert.Null(brush.CreateDaub(50d, 60d, -1d));
         Assert.Null(brush.CreateDaub(50d, 60d, double.NaN));
 
-        var field = DaubBrushDistanceField<ScaledDistanceField<CircularDistanceField>>.FromDaubs([placed.Value]);
+        var field = DaubBrushDistanceField<ColumnScaledDistanceField<CircularDistanceField>>.FromDaubs([placed.Value]);
         Assert.True(field.DistanceAtPoint(new ContourPosition(49, 59)) < 0d);
     }
 
@@ -171,6 +200,17 @@ public class ScaledDistanceFieldV080Tests
     }
 
     [Fact]
+    public void PinnedScaledBrushCurveFixtureHasConsistentContourAndSmoothInterceptTrace()
+    {
+        var field = CreateScaledBrushField(463, fromPath: false);
+
+        CheckContourAgainstBitmap(field);
+        var paths = ContourTracing.TracePathsFromIntercepts<Coord2>(field, 0.5d);
+        Assert.Single(paths);
+        Assert.True(IsSmooth(paths[0]));
+    }
+
+    [Fact]
     public void PinnedScaledBrushPathFixtureHasConsistentContourAndSmoothInterceptTrace()
     {
         var field = CreateScaledBrushField(463, fromPath: true);
@@ -181,14 +221,14 @@ public class ScaledDistanceFieldV080Tests
         Assert.True(IsSmooth(paths[0]));
     }
 
-    private static DaubBrushDistanceField<ScaledDistanceField<PathDistanceField<Coord2>>> CreateScaledBrushField(int counter, bool fromPath)
+    private static DaubBrushDistanceField<ColumnScaledDistanceField<PathDistanceField<Coord2>>> CreateScaledBrushField(int counter, bool fromPath)
     {
         const double baseRadius = 32d;
         var circle = new Circle<Coord2>(new Coord2(baseRadius + 1d, baseRadius + 1d), baseRadius).ToPath();
         var (baseField, _) = PathDistanceField<Coord2>.CenterPath([circle], 0);
-        var brush = ScaledBrush<PathDistanceField<Coord2>>.FromDistanceField(baseField);
+        var brush = ColumnScaledBrush<PathDistanceField<Coord2>>.FromDistanceField(baseField);
         var curve = SourceBrushCurve(counter);
-        IEnumerable<(ScaledDistanceField<PathDistanceField<Coord2>> Daub, ContourPosition Position)> daubs;
+        IEnumerable<(ColumnScaledDistanceField<PathDistanceField<Coord2>> Daub, ContourPosition Position)> daubs;
         if (fromPath)
         {
             var path = BezierPathBuilder<Coord3>.Start(curve.StartPoint)
@@ -201,7 +241,7 @@ public class ScaledDistanceFieldV080Tests
         }
         var list = daubs.ToArray();
         Assert.True(list.Length > 1);
-        return DaubBrushDistanceField<ScaledDistanceField<PathDistanceField<Coord2>>>.FromDaubs(list);
+        return DaubBrushDistanceField<ColumnScaledDistanceField<PathDistanceField<Coord2>>>.FromDaubs(list);
     }
 
     internal static Curve<Coord3> SourceBrushCurve(int counter)

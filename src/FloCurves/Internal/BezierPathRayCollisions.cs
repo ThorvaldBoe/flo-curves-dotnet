@@ -18,7 +18,8 @@ internal static class BezierPathRayCollisions
         TPoint rayStart,
         TPoint rayEnd,
         Func<int, IReadOnlyList<(double CurveT, double LineT, TPoint Point)>> findIntersections,
-        Func<int, double, TPoint> tangentAt)
+        Func<int, double, TPoint> tangentAt,
+        bool useTotalLineTOrdering)
         where TPoint : ICoordinate2D<TPoint>
     {
         var count = segments.Count;
@@ -46,8 +47,8 @@ internal static class BezierPathRayCollisions
             rawBySegment[index] = new();
             if (collinear[index]) continue;
 
-            var sideSum = Math.Sign(Side(curve.Start)) + Math.Sign(Side(curve.Control1))
-                + Math.Sign(Side(curve.Control2)) + Math.Sign(Side(curve.End));
+            var sideSum = RustFloatMath.Signum(Side(curve.Start)) + RustFloatMath.Signum(Side(curve.Control1))
+                + RustFloatMath.Signum(Side(curve.Control2)) + RustFloatMath.Signum(Side(curve.End));
             if (sideSum < -3.99d || sideSum > 3.99d) continue;
 
             var hits = findIntersections(index);
@@ -68,7 +69,7 @@ internal static class BezierPathRayCollisions
             if (leavingIndex == runStart) continue;
             var incomingSide = Side(segments[incomingIndex].Control2);
             var leavingSide = Side(segments[leavingIndex].Control1);
-            if (Math.Sign(incomingSide) == Math.Sign(leavingSide)) continue;
+            if (RustFloatMath.Signum(incomingSide) == RustFloatMath.Signum(leavingSide)) continue;
 
             var point = segments[leavingIndex].Start;
             var lineT = LineParameter(rayStart, rayEnd, point, a, b);
@@ -128,14 +129,71 @@ internal static class BezierPathRayCollisions
             filtered.Add(candidate);
         }
 
-        return filtered.OrderBy(hit => hit.LineT).ThenBy(hit => hit.SegmentIndex).ToArray();
+        var comparer = Comparer<Hit<TPoint>>.Create((first, second) =>
+        {
+            var dx = first.Position.X - second.Position.X;
+            var dy = first.Position.Y - second.Position.Y;
+            if (Math.Abs(dx) > SmallDistance || Math.Abs(dy) > SmallDistance
+                || !EdgesOverlap(segments, first.SegmentIndex, second.SegmentIndex))
+                return CompareLineT(first.LineT, second.LineT, useTotalLineTOrdering);
+
+            // For a simple path, edge_idx is always zero. Once reversed duplicate
+            // edges have been confirmed to overlap, Rust orders by their start index.
+            return first.SegmentIndex.CompareTo(second.SegmentIndex);
+        });
+        return filtered.OrderBy(hit => hit, comparer).ToArray();
+    }
+
+    private static int CompareLineT(double first, double second, bool useTotalOrdering)
+        => useTotalOrdering
+            ? RustFloatMath.TotalCompare(first, second)
+            : RustFloatMath.PartialCompareOrEqual(first, second);
+
+    private static bool EdgesOverlap<TPoint>(IReadOnlyList<Segment<TPoint>> segments, int firstIndex, int secondIndex)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var count = segments.Count;
+        if (count == 0) return false;
+        var firstEnd = (firstIndex + 1) % count;
+        var secondEnd = (secondIndex + 1) % count;
+
+        if (firstIndex == secondIndex && firstEnd == secondEnd)
+            return ControlPointsOverlap(segments[firstIndex], segments[secondIndex], reverseSecond: false);
+        if (firstIndex == secondEnd && firstEnd == secondIndex)
+            return ControlPointsOverlap(segments[firstIndex], segments[secondIndex], reverseSecond: true);
+        return false;
+    }
+
+    private static bool ControlPointsOverlap<TPoint>(Segment<TPoint> first, Segment<TPoint> second, bool reverseSecond)
+        where TPoint : ICoordinate2D<TPoint>
+    {
+        var secondControl1 = reverseSecond ? second.Control2 : second.Control1;
+        var secondControl2 = reverseSecond ? second.Control1 : second.Control2;
+        var control1Delta = first.Control1 - secondControl1;
+        var control2Delta = first.Control2 - secondControl2;
+        var smallDistanceSquared = SmallDistance * SmallDistance;
+        if (FloCurves.CoordinateOperations.Dot(control1Delta, control1Delta) <= smallDistanceSquared
+            && FloCurves.CoordinateOperations.Dot(control2Delta, control2Delta) <= smallDistanceSquared)
+            return true;
+
+        // The Rust source also treats two straight, collinear curves sharing endpoints
+        // as overlapping even when their control points use different parameterizations.
+        var line = FloCurves.V0_3_1.Line.LineOperations.Coefficients(first.Start, reverseSecond ? second.Start : second.End);
+        var firstControl1Distance = line.A * first.Control1.X + line.B * first.Control1.Y + line.C;
+        var firstControl2Distance = line.A * first.Control2.X + line.B * first.Control2.Y + line.C;
+        var secondControl1Distance = line.A * secondControl1.X + line.B * secondControl1.Y + line.C;
+        var secondControl2Distance = line.A * secondControl2.X + line.B * secondControl2.Y + line.C;
+        return firstControl1Distance <= SmallDistance
+            && secondControl1Distance <= SmallDistance
+            && firstControl2Distance <= SmallDistance
+            && secondControl2Distance < SmallDistance;
     }
 
     private static int Previous(int index, int count) => (index + count - 1) % count;
     private static int Next(int index, int count) => (index + 1) % count;
 
-    private static int SignWithTolerance(double value)
-        => Math.Abs(value) < SmallDistance ? 0 : Math.Sign(value);
+    private static double SignWithTolerance(double value)
+        => Math.Abs(value) < SmallDistance ? 0d : RustFloatMath.Signum(value);
 
     private static double LineParameter<TPoint>(TPoint start, TPoint end, TPoint point, double a, double b)
         where TPoint : ICoordinate2D<TPoint>

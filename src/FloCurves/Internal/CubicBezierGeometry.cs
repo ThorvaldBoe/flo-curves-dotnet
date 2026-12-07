@@ -4,6 +4,16 @@ namespace FloCurves.Internal;
 
 internal static class CubicBezierGeometry
 {
+    internal static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
+        where TPoint : ICoordinate<TPoint>
+    {
+        var p1 = w1.GetComponent(dimension);
+        var p2 = w2.GetComponent(dimension);
+        var p3 = w3.GetComponent(dimension);
+        var p4 = w4.GetComponent(dimension);
+        return (p4 - 3d * p3 + 3d * p2 - p1, 3d * p3 - 6d * p2 + 3d * p1, 3d * p2 - 3d * p1, p1);
+    }
+
     internal static (TPoint First, TPoint Second, TPoint Third) Derivative4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4)
         where TPoint : ICoordinate<TPoint> => ((w2 - w1) * 3d, (w3 - w2) * 3d, (w4 - w3) * 3d);
 

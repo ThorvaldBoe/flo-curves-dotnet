@@ -1,5 +1,6 @@
 using FloCurves;
 using FloCurves.Geometry;
+using Bezier = FloCurves.V0_8_0.Bezier;
 using Curve = FloCurves.V0_8_0.Bezier.Curve<FloCurves.Coord2>;
 using Fitting = FloCurves.V0_8_0.Bezier.CurveFitting;
 
@@ -7,6 +8,80 @@ namespace FloCurves.Tests;
 
 public class CurveFittingV0_8_0Tests
 {
+    [Fact]
+    public void PublishedArchiveBasicFitProducesFifteenAccurateSegments()
+    {
+        var source = Curve.FromPoints(new(412d, 500d),
+            (new Coord2(442d, 520d), new Coord2(163d, 504d)), new(308d, 665d));
+        var fitted = FitSamplesFrom(source, 0.01d);
+        Assert.Equal(15, fitted.Count);
+        AssertFitsWithin(source, fitted, 0.02d);
+    }
+
+    [Fact]
+    public void PublishedArchiveDegenerateFitProducesThirteenAccurateSegments()
+    {
+        var source = Curve.FromPoints(new(412d, 500d),
+            (new Coord2(412d, 500d), new Coord2(163d, 504d)), new(308d, 665d));
+        var fitted = FitSamplesFrom(source, 0.01d);
+        Assert.Equal(13, fitted.Count);
+        AssertFitsWithin(source, fitted, 0.02d);
+    }
+
+    [Fact]
+    public void PublishedArchiveStraightLineFitProducesOneAccurateSegment()
+    {
+        var start = new Coord2(412d, 500d);
+        var end = new Coord2(308d, 665d);
+        var direction = end - start;
+        var source = Curve.FromPoints(start,
+            (start + direction * 0.3333d, start + direction * 0.6666d), end);
+        var fitted = FitSamplesFrom(source, 0.01d);
+        Assert.Single(fitted);
+        AssertFitsWithin(source, fitted, 0.001d);
+    }
+
+    [Fact]
+    public void PublishedArchiveSquareFitProducesTwentyFiveSegmentsAlongTheBoundary()
+    {
+        var points = Enumerable.Range(0, 101).Select(index =>
+        {
+            var position = index % 25 / 25d * 100d;
+            if (index < 25) return new Coord2(100d + position, 100d);
+            if (index < 50) return new Coord2(200d, 100d + position);
+            if (index < 75) return new Coord2(200d - position, 200d);
+            return new Coord2(100d, 200d - position);
+        }).ToArray();
+        var fitted = Fitting.FitCurve<Coord2>(points, 0.01d)!;
+        Assert.Equal(25, fitted.Count);
+        foreach (var curve in fitted)
+        for (var step = 0; step <= 20; step++)
+        {
+            var point = curve.PointAtPos(step / 20d);
+            var distanceToSide = Math.Min(Math.Min(Math.Abs(point.X - 100d), Math.Abs(point.X - 200d)),
+                Math.Min(Math.Abs(point.Y - 100d), Math.Abs(point.Y - 200d)));
+            Assert.True(distanceToSide < 0.01d, $"Fitted point {point} left the square boundary.");
+        }
+    }
+
+    private static IReadOnlyList<Curve> FitSamplesFrom(Curve source, double maxError)
+    {
+        var points = Enumerable.Range(0, 101)
+            .Select(index => source.PointAtPos(index / 100d)).ToArray();
+        return Fitting.FitCurve<Coord2>(points, maxError)!;
+    }
+
+    private static void AssertFitsWithin(Curve source,
+        IReadOnlyList<Curve> fitted, double tolerance)
+    {
+        foreach (var curve in fitted)
+        for (var step = 0; step <= 20; step++)
+        {
+            var distance = Bezier.Curve2DExtensions.DistanceTo<Curve, Coord2>(source, curve.PointAtPos(step / 20d));
+            Assert.True(distance < tolerance, $"Fitted point exceeded tolerance: {distance} >= {tolerance}.");
+        }
+    }
+
     [Fact]
     public void FitCurveRejectsInsufficientInputAndFitsTwoPointLine()
     {

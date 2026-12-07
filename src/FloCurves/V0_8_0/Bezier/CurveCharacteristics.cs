@@ -27,7 +27,29 @@ public enum CurveFeatureKind
     Loop
 }
 
-public readonly record struct CurveFeatures(CurveFeatureKind Kind, double FirstT = 0d, double SecondT = 0d);
+public readonly record struct CurveFeatures(CurveFeatureKind Kind, double FirstT = 0d, double SecondT = 0d)
+{
+    public bool Equals(CurveFeatures other)
+    {
+        if (Kind != other.Kind) return false;
+        return Kind switch
+        {
+            CurveFeatureKind.SingleInflectionPoint => FirstT == other.FirstT,
+            CurveFeatureKind.DoubleInflectionPoint or CurveFeatureKind.Loop
+                => FirstT == other.FirstT && SecondT == other.SecondT,
+            CurveFeatureKind.Point or CurveFeatureKind.Linear or CurveFeatureKind.Arch
+                or CurveFeatureKind.Parabolic or CurveFeatureKind.Cusp => true,
+            _ => false
+        };
+    }
+
+    public override int GetHashCode() => Kind switch
+    {
+        CurveFeatureKind.SingleInflectionPoint => HashCode.Combine(Kind, FirstT),
+        CurveFeatureKind.DoubleInflectionPoint or CurveFeatureKind.Loop => HashCode.Combine(Kind, FirstT, SecondT),
+        _ => Kind.GetHashCode()
+    };
+}
 
 internal static class CurveCharacteristics
 {
@@ -38,16 +60,27 @@ internal static class CurveCharacteristics
     private enum Category { Point, Linear, Arch, SingleInflectionPoint, DoubleInflectionPoint, Parabolic, Cusp, Loop }
 
     public static CurveCategory Characterize<TPoint>(Curve<TPoint> curve) where TPoint : ICoordinate2D<TPoint>
-        => (CurveCategory)Characterize(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint);
+        => Characterize<Curve<TPoint>, TPoint>(curve);
+
+    public static CurveCategory Characterize<TCurve, TPoint>(TCurve curve)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
+        => (CurveCategory)Characterize(curve.StartPoint, curve.ControlPoints.Control1,
+            curve.ControlPoints.Control2, curve.EndPoint);
 
     public static CurveFeatures Features<TPoint>(Curve<TPoint> curve, double accuracy) where TPoint : ICoordinate2D<TPoint>
+        => Features<Curve<TPoint>, TPoint>(curve, accuracy);
+
+    public static CurveFeatures Features<TCurve, TPoint>(TCurve curve, double accuracy)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
     {
         var p0 = curve.StartPoint;
         var p1 = curve.ControlPoints.Control1;
         var p2 = curve.ControlPoints.Control2;
         var p3 = curve.EndPoint;
         if (ToCanonical(p0, p1, p2, p3) is { } canonical)
-            return FeaturesFromCanonical(canonical.X, canonical.Y, p0, p1, p2, p3, accuracy);
+            return FeaturesFromCanonical(canonical.X, canonical.Y, p0, p1, p2, p3, accuracy, curve);
 
         if (Near(p1, p2, SmallDistance))
         {
@@ -64,7 +97,7 @@ internal static class CurveCharacteristics
         if (ToCanonical(p3, p2, p1, p0) is not { } reverseCanonical)
             return new(CurveFeatureKind.Linear);
 
-        return FeaturesFromCanonical(reverseCanonical.X, reverseCanonical.Y, p0, p1, p2, p3, accuracy) switch
+        return FeaturesFromCanonical(reverseCanonical.X, reverseCanonical.Y, p0, p1, p2, p3, accuracy, curve) switch
         {
             { Kind: CurveFeatureKind.SingleInflectionPoint } feature => feature with { FirstT = 1d - feature.FirstT },
             { Kind: CurveFeatureKind.DoubleInflectionPoint } feature => feature with { FirstT = 1d - feature.FirstT, SecondT = 1d - feature.SecondT },
@@ -94,7 +127,9 @@ internal static class CurveCharacteristics
             : Category.Linear;
     }
 
-    private static CurveFeatures FeaturesFromCanonical<TPoint>(double x, double y, TPoint p0, TPoint p1, TPoint p2, TPoint p3, double accuracy)
+    private static CurveFeatures FeaturesFromCanonical<TCurve, TPoint>(double x, double y, TPoint p0, TPoint p1,
+        TPoint p2, TPoint p3, double accuracy, TCurve curve)
+        where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : ICoordinate2D<TPoint>
     {
         switch (CharacterizeCanonical(x, y))
@@ -108,7 +143,8 @@ internal static class CurveCharacteristics
             case Category.DoubleInflectionPoint:
                 return FindInflections(x, y);
             case Category.Loop:
-                if (FindSelfIntersectionPoint(Curve<TPoint>.FromPoints(p0, (p1, p2), p3), accuracy) is { } loop)
+                var cubic = Curve<TPoint>.FromPoints(p0, (p1, p2), p3);
+                if (FindSelfIntersectionPoint<Curve<TPoint>, TPoint>(cubic, accuracy) is { } loop)
                     return new(CurveFeatureKind.Loop, loop.FirstT, loop.SecondT);
                 return new(CurveFeatureKind.Arch);
             default:
@@ -157,7 +193,9 @@ internal static class CurveCharacteristics
         where TPoint : ICoordinate2D<TPoint>
     {
         var divisor = (p2.Y - p1.Y) * (p0.X - p1.X) - (p2.X - p1.X) * (p0.Y - p1.Y);
-        if (Math.Abs(divisor) <= SmallDivisor) return null;
+        // Match Rust's `abs(divisor) > SMALL_DIVISOR`: an unordered NaN comparison
+        // must take the degenerate path as well.
+        if (!(Math.Abs(divisor) > SmallDivisor)) return null;
         var a = -(p0.Y - p1.Y) / divisor;
         var b = -(p0.X - p1.X) / ((p2.X - p1.X) * (p0.Y - p1.Y) - (p2.Y - p1.Y) * (p0.X - p1.X));
         var c = -a * p0.X - b * p0.Y;
@@ -185,31 +223,43 @@ internal static class CurveCharacteristics
 
     public static (double FirstT, double SecondT)? FindSelfIntersectionPoint<TPoint>(Curve<TPoint> curve, double accuracy)
         where TPoint : ICoordinate2D<TPoint>
-    {
-        if (Characterize(curve) != CurveCategory.Loop) return null;
-        return FindIntersectionPointInLoop(new CurveSection<TPoint>(curve, 0d, 1d), accuracy);
-    }
+        => FindSelfIntersectionPoint<Curve<TPoint>, TPoint>(curve, accuracy);
 
-    private static (double FirstT, double SecondT)? FindIntersectionPointInLoop<TPoint>(CurveSection<TPoint> section, double accuracy)
+    public static (double FirstT, double SecondT)? FindSelfIntersectionPoint<TCurve, TPoint>(TCurve curve, double accuracy)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        where TPoint : ICoordinate2D<TPoint>
+        => Characterize<TCurve, TPoint>(curve) == CurveCategory.Loop
+            ? FindIntersectionPointInLoop(new CurveSection<TCurve, TPoint>(curve, 0d, 1d), accuracy)
+            : null;
+
+    private static (double FirstT, double SecondT)? FindIntersectionPointInLoop<TCurve, TPoint>(
+        CurveSection<TCurve, TPoint> section, double accuracy)
+        where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : ICoordinate2D<TPoint>
     {
         var left = section.Subsection(0d, 0.5d);
         var right = section.Subsection(0.5d, 1d);
-        var leftKind = Characterize(left.ToCurve());
-        var rightKind = Characterize(right.ToCurve());
+        var leftKind = Characterize<CurveSection<TCurve, TPoint>, TPoint>(left);
+        var rightKind = Characterize<CurveSection<TCurve, TPoint>, TPoint>(right);
 
         if (leftKind == CurveCategory.Loop && rightKind == CurveCategory.Loop)
             throw new NotSupportedException("The pinned Rust implementation does not support splitting a loop at its intersection point.");
         if (leftKind == CurveCategory.Loop) return FindIntersectionPointInLoop(left, accuracy);
         if (rightKind == CurveCategory.Loop) return FindIntersectionPointInLoop(right, accuracy);
 
-        var intersections = BezierAlgorithms.CurveIntersectsCurveClip(left.ToCurve(), right.ToCurve(), accuracy);
-        if (intersections.Count == 0 && left.StartPoint.DistanceTo(right.EndPoint) <= Math.Abs(accuracy))
+        var intersections = BezierAlgorithms.CurveIntersectsCurveClip<CurveSection<TCurve, TPoint>, TPoint>(left, right, accuracy);
+
+        if (intersections.Count == 0 && left.StartPoint.IsNearTo(right.EndPoint, accuracy))
             return (left.TForT(0d), right.TForT(1d));
 
         if (intersections.Count == 1)
         {
             var intersection = intersections[0];
+            // The shared subdivision point is not a self-intersection. If clipping reports
+            // only that seam on a closed curve, preserve the original endpoint pair.
+            if (intersection.FirstT == 1d && intersection.SecondT == 0d
+                && left.StartPoint.IsNearTo(right.EndPoint, accuracy))
+                return (left.TForT(0d), right.TForT(1d));
             return (left.TForT(intersection.FirstT), right.TForT(intersection.SecondT));
         }
 

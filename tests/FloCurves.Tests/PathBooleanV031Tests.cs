@@ -5,6 +5,35 @@ namespace FloCurves.Tests;
 
 public class PathBooleanV031Tests
 {
+    [Fact]
+    public void EmptyPathBooleanInputsMatchPinnedV031ShortCircuitBehavior()
+    {
+        IBezierPath<Coord2> square = Rectangle(0d, 0d, 4d, 4d);
+        IBezierPath<Coord2>[] empty = [];
+        IBezierPath<Coord2>[] one = [square];
+
+        void AssertCopied(IReadOnlyList<BezierPath<Coord2>> result)
+        {
+            var copied = Assert.Single(result);
+            Assert.Equal(square.StartPoint, copied.StartPoint);
+            Assert.Equal(square.Segments, copied.Segments);
+        }
+
+        Assert.Empty(PathBooleanOperations.PathAdd<Coord2>(empty, empty, 0.01d));
+        Assert.Empty(PathBooleanOperations.PathIntersect<Coord2>(empty, empty, 0.01d));
+        Assert.Empty(PathBooleanOperations.PathSubtract<Coord2>(empty, empty, 0.01d));
+
+        // The pinned 0.3.1 add/intersect/subtract functions return the nonempty
+        // operand whenever either input collection is empty.
+        AssertCopied(PathBooleanOperations.PathAdd<Coord2>(empty, one, 0.01d));
+        AssertCopied(PathBooleanOperations.PathAdd<Coord2>(one, empty, 0.01d));
+        AssertCopied(PathBooleanOperations.PathIntersect<Coord2>(empty, one, 0.01d));
+        AssertCopied(PathBooleanOperations.PathIntersect<Coord2>(one, empty, 0.01d));
+        AssertCopied(PathBooleanOperations.PathSubtract<Coord2>(empty, one, 0.01d));
+        AssertCopied(PathBooleanOperations.PathSubtract<Coord2>(one, empty, 0.01d));
+
+    }
+
     private static BezierPath<Coord2> Rectangle(double left, double top, double right, double bottom)
         => BezierPathBuilder<Coord2>.Start(new(left, top))
             .LineTo(new(right, top)).LineTo(new(right, bottom)).LineTo(new(left, bottom)).LineTo(new(left, top)).Build();
@@ -19,6 +48,47 @@ public class PathBooleanV031Tests
         return builder.Build();
     }
 
+    private static void AssertPathsMatchPinnedOracle(IReadOnlyList<IBezierPath<Coord2>> paths, string fixture)
+    {
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var counts = lines[0].Split(',');
+        Assert.Equal("counts", counts[0]);
+        Assert.Equal(paths.Count, int.Parse(counts[1]));
+        var pathRows = lines.Where(line => line.StartsWith("path,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToDictionary(fields => int.Parse(fields[1]));
+        var segmentRows = lines.Where(line => line.StartsWith("segment,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).GroupBy(fields => int.Parse(fields[1]))
+            .ToDictionary(group => group.Key, group => group.OrderBy(fields => int.Parse(fields[2])).ToArray());
+
+        for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+        {
+            var path = paths[pathIndex];
+            var pathFields = pathRows[pathIndex];
+            Assert.Equal(5, pathFields.Length);
+            var expectedStart = new Coord2(double.Parse(pathFields[2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(pathFields[3], System.Globalization.CultureInfo.InvariantCulture));
+            Assert.InRange(path.StartPoint.DistanceTo(expectedStart), 0d, 1e-6d);
+            var expectedSegments = segmentRows[pathIndex];
+            Assert.Equal(int.Parse(pathFields[4]), path.Segments.Count);
+            Assert.Equal(path.Segments.Count, expectedSegments.Length);
+
+            var currentStart = path.StartPoint;
+            for (var segmentIndex = 0; segmentIndex < path.Segments.Count; segmentIndex++)
+            {
+                var fields = expectedSegments[segmentIndex];
+                Assert.Equal(11, fields.Length);
+                var expected = fields.Skip(3).Select(value => double.Parse(value,
+                    System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                var segment = path.Segments[segmentIndex];
+                var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                    segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                currentStart = segment.EndPoint;
+            }
+        }
+    }
     private static void AssertPathStarts(BezierPath<Coord2> path, Coord2[] expected)
     {
         var actual = path.Segments.Select(segment => segment.EndPoint).ToArray();
@@ -54,7 +124,8 @@ public class PathBooleanV031Tests
         var subject = Rectangle(1d, 1d, 5d, 5d);
         var cutter = Rectangle(4d, 4d, 6d, 6d);
 
-        var result = Assert.Single(PathBooleanOperations.PathSubtract<Coord2>([subject], [cutter], 0.01d));
+        var paths = PathBooleanOperations.PathSubtract<Coord2>([subject], [cutter], 0.01d);
+        var result = Assert.Single(paths);
 
         Assert.InRange(result.StartPoint.DistanceTo(new Coord2(1d, 1d)), 0d, 0.1d);
         var endpoints = result.Segments.Select(segment => segment.EndPoint).ToArray();
@@ -66,6 +137,7 @@ public class PathBooleanV031Tests
         Assert.Equal(expected.Length, endpoints.Length);
         for (var index = 0; index < expected.Length; index++)
             Assert.InRange(endpoints[index].DistanceTo(expected[index]), 0d, 0.1d);
+        AssertPathsMatchPinnedOracle(paths, OperatingSystem.IsWindows() ? "path-subtract-corner-0.3.1-windows.csv" : "path-subtract-corner-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -94,6 +166,35 @@ public class PathBooleanV031Tests
         var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
 
         Assert.Single(result);
+    }
+
+    [Fact]
+    public void PathAddChainMatchesPinnedOracleForTwoDoughnuts()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d), Circle(5d, 5d, 3.9d) },
+            new IBezierPath<Coord2>[] { Circle(9d, 5d, 4d), Circle(9d, 5d, 3.9d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.09d);
+
+        Assert.Equal(4, result.Count);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-add-doughnuts-0.3.1-windows.csv" : "path-add-doughnuts-0.3.1-linux.csv");
+    }
+
+    [Fact]
+    public void DirectPathAddMatchesPinnedOracleForTwoDoughnuts()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d), Circle(5d, 5d, 3.9d)];
+        IBezierPath<Coord2>[] second = [Circle(9d, 5d, 4d), Circle(9d, 5d, 3.9d)];
+
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.09d);
+
+        Assert.Equal(4, result.Count);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-add-doughnuts-direct-0.3.1-windows.csv" : "path-add-doughnuts-direct-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -176,6 +277,7 @@ public class PathBooleanV031Tests
         Assert.Equal(2, onlyFirst);
         Assert.Equal(2, onlySecond);
         Assert.Equal(2, onBoth);
+        AssertPathsMatchPinnedOracle(result, OperatingSystem.IsWindows() ? "path-add-circles-0.3.1-windows.csv" : "path-add-circles-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -201,6 +303,24 @@ public class PathBooleanV031Tests
         Assert.Equal(2, onFirstOnly);
         Assert.Equal(2, onSecondOnly);
         Assert.Equal(2, onBoth);
+        AssertPathsMatchPinnedOracle(new IBezierPath<Coord2>[] { path },
+            OperatingSystem.IsWindows() ? "path-add-reversed-circles-0.3.1-windows.csv" : "path-add-reversed-circles-0.3.1-linux.csv");
+    }
+
+    [Fact]
+    public void PathAddChainWithOneReversedCircleMatchesPinnedOracle()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) },
+            new IBezierPath<Coord2>[] { Circle(7d, 5d, 4d).Reversed() }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-add-reversed-circles-0.3.1-windows.csv" : "path-add-reversed-circles-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -209,7 +329,8 @@ public class PathBooleanV031Tests
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
         IBezierPath<Coord2>[] second = [Circle(12.9d, 5d, 4d)];
 
-        var path = Assert.Single(PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d));
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d);
+        var path = Assert.Single(result);
         var onFirstOnly = 0;
         var onSecondOnly = 0;
         var onBoth = 0;
@@ -226,6 +347,8 @@ public class PathBooleanV031Tests
         Assert.Equal(4, onFirstOnly);
         Assert.Equal(4, onSecondOnly);
         Assert.Equal(2, onBoth);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-add-wide-circles-0.3.1-windows.csv" : "path-add-wide-circles-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -238,7 +361,33 @@ public class PathBooleanV031Tests
 
         var outer = Assert.Single(nested);
         Assert.Equal(4, outer.Segments.Count);
+        AssertPathsMatchPinnedOracle(nested,
+            OperatingSystem.IsWindows() ? "path-add-nested-circles-0.3.1-windows.csv" : "path-add-nested-circles-0.3.1-linux.csv");
         Assert.Equal(2, disjoint.Count);
+        AssertPathsMatchPinnedOracle(disjoint,
+            OperatingSystem.IsWindows() ? "path-add-disjoint-circles-0.3.1-windows.csv" : "path-add-disjoint-circles-0.3.1-linux.csv");
+    }
+
+    [Fact]
+    public void PathAddChainMatchesPinnedOracleForNestedWideAndDisjointCircles()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] nestedSets =
+        [new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) }, new IBezierPath<Coord2>[] { Circle(5d, 5d, 3.9d) }];
+        IEnumerable<IBezierPath<Coord2>>[] wideSets =
+        [new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) }, new IBezierPath<Coord2>[] { Circle(12.9d, 5d, 4d) }];
+        IEnumerable<IBezierPath<Coord2>>[] disjointSets =
+        [new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) }, new IBezierPath<Coord2>[] { Circle(20d, 5d, 4d) }];
+
+        var nested = PathBooleanOperations.PathAddChain<Coord2>(nestedSets, 0.01d);
+        var wide = PathBooleanOperations.PathAddChain<Coord2>(wideSets, 0.01d);
+        var disjoint = PathBooleanOperations.PathAddChain<Coord2>(disjointSets, 0.1d);
+
+        AssertPathsMatchPinnedOracle(nested,
+            OperatingSystem.IsWindows() ? "path-add-nested-circles-0.3.1-windows.csv" : "path-add-nested-circles-0.3.1-linux.csv");
+        AssertPathsMatchPinnedOracle(wide,
+            OperatingSystem.IsWindows() ? "path-add-wide-circles-0.3.1-windows.csv" : "path-add-wide-circles-0.3.1-linux.csv");
+        AssertPathsMatchPinnedOracle(disjoint,
+            OperatingSystem.IsWindows() ? "path-add-disjoint-circles-0.3.1-windows.csv" : "path-add-disjoint-circles-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -251,6 +400,7 @@ public class PathBooleanV031Tests
 
         Assert.Equal(2, result.Count);
         Assert.All(result, path => Assert.Equal(4, path.Segments.Count));
+        AssertPathsMatchPinnedOracle(result, OperatingSystem.IsWindows() ? "path-intersect-doughnuts-0.3.1-windows.csv" : "path-intersect-doughnuts-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -264,6 +414,7 @@ public class PathBooleanV031Tests
         Assert.Equal(2, outer.Count);
         Assert.All(outer, path => Assert.Equal(4, path.Segments.Count));
         Assert.Empty(erased);
+        AssertPathsMatchPinnedOracle(outer, OperatingSystem.IsWindows() ? "path-subtract-doughnut-0.3.1-windows.csv" : "path-subtract-doughnut-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -272,7 +423,8 @@ public class PathBooleanV031Tests
         IBezierPath<Coord2>[] subject = [Circle(5d, 5d, 4d)];
         IBezierPath<Coord2>[] cutter = [Circle(7d, 5d, 4d)];
 
-        var path = Assert.Single(PathBooleanOperations.PathSubtract<Coord2>(subject, cutter, 0.01d));
+        var result = PathBooleanOperations.PathSubtract<Coord2>(subject, cutter, 0.01d);
+        var path = Assert.Single(result);
         var onSubjectOnly = 0;
         var onCutterOnly = 0;
         var onBoth = 0;
@@ -289,6 +441,7 @@ public class PathBooleanV031Tests
         Assert.Equal(2, onSubjectOnly);
         Assert.Equal(2, onCutterOnly);
         Assert.Equal(2, onBoth);
+        AssertPathsMatchPinnedOracle(result, OperatingSystem.IsWindows() ? "path-subtract-circles-0.3.1-windows.csv" : "path-subtract-circles-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -300,6 +453,8 @@ public class PathBooleanV031Tests
 
         Assert.Equal(2, result.Count);
         Assert.All(result, path => Assert.Equal(4, path.Segments.Count));
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-overlapped-ring-0.3.1-windows.csv" : "path-remove-overlapped-ring-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -385,6 +540,42 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void RemoveInteriorPointsPreservesAnIsolatedCircle()
+    {
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([Circle(2d, 2d, 2d)], 0.1d);
+
+        Assert.Single(result);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-outer-circle-0.3.1-windows.csv" : "path-remove-outer-circle-0.3.1-linux.csv");
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsRemovesTheCenterOfARing()
+    {
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>(
+            [Circle(2d, 2d, 2d), Circle(2d, 2d, 1.5d)], 0.01d);
+
+        Assert.Single(result);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-outer-circle-0.3.1-windows.csv" : "path-remove-outer-circle-0.3.1-linux.csv");
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsBasicMatchesPinnedOracle()
+    {
+        var path = Polygon(
+            new Coord2(1d, 1d), new Coord2(5d, 1d), new Coord2(5d, 5d),
+            new Coord2(2d, 2d), new Coord2(4d, 2d), new Coord2(1d, 5d), new Coord2(1d, 1d));
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([path], 0.1d);
+
+        var exterior = Assert.Single(result);
+        Assert.Equal(5, exterior.Segments.Count);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-interior-basic-0.3.1-windows.csv" : "path-remove-interior-basic-0.3.1-linux.csv");
+    }
+
+    [Fact]
     public void RemoveInteriorPointsCleansSelfIntersectingPolygon()
     {
         var selfCrossing = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
@@ -418,6 +609,8 @@ public class PathBooleanV031Tests
         Assert.Equal(4, outline.Segments.Count);
         foreach (var point in outline.Segments.Select(segment => segment.EndPoint))
             Assert.True(Math.Abs(point.DistanceTo(new Coord2(2d, 2d)) - 2d) < 0.01d);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-outer-circle-0.3.1-windows.csv" : "path-remove-outer-circle-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -432,6 +625,24 @@ public class PathBooleanV031Tests
         var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([outer, inner, crossbar], 0.01d);
 
         Assert.Single(result);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-offset38-0.3.1-windows.csv" : "path-remove-offset38-0.3.1-linux.csv");
+    }
+
+    [Fact]
+    public void RemoveInteriorPointsHandlesOffsetCrossbarEndingAtX4()
+    {
+        var outer = Circle(2d, 2d, 2d);
+        var inner = Circle(2d, 2d, 1.7d);
+        var crossbar = BezierPathBuilder<Coord2>.Start(new Coord2(0.2d, 0.9d))
+            .LineTo(new(0.2d, 1.1d)).LineTo(new(4d, 1.1d)).LineTo(new(4d, 0.9d))
+            .LineTo(new(0.2d, 0.9d)).Build();
+
+        var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([outer, inner, crossbar], 0.01d);
+
+        Assert.Single(result);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-offset40-0.3.1-windows.csv" : "path-remove-offset40-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -443,7 +654,7 @@ public class PathBooleanV031Tests
             .LineTo(new(0.2d, 1.1d)).LineTo(new(3.8d, 1.1d)).LineTo(new(3.8d, 0.9d))
             .LineTo(new(0.2d, 0.9d)).Build();
         static PathLabel Label(BezierPath<Coord2> path)
-            => new(0, path.IsClockwise() ? PathDirection.Clockwise : PathDirection.Anticlockwise);
+            => new(0, PathDirectionOperations.FromPath(path));
 
         var graph = GraphPath<Coord2, PathLabel>.FromMergedPaths(
             [(outer, Label(outer)), (inner, Label(inner)), (crossbar, Label(crossbar))]);
@@ -471,6 +682,8 @@ public class PathBooleanV031Tests
         var result = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([outer, inner, horizontal, vertical], 0.01d);
 
         Assert.Single(result);
+        AssertPathsMatchPinnedOracle(result,
+            OperatingSystem.IsWindows() ? "path-remove-outer-circle-0.3.1-windows.csv" : "path-remove-outer-circle-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -491,7 +704,11 @@ public class PathBooleanV031Tests
             [outer, inner, floatingCrossbar], 0.01d);
 
         Assert.Equal(5, overlapping.Count);
+        AssertPathsMatchPinnedOracle(overlapping,
+            OperatingSystem.IsWindows() ? "path-remove-overlapped-crossbar-0.3.1-windows.csv" : "path-remove-overlapped-crossbar-0.3.1-linux.csv");
         Assert.Equal(3, floating.Count);
+        AssertPathsMatchPinnedOracle(floating,
+            OperatingSystem.IsWindows() ? "path-remove-overlapped-floating-0.3.1-windows.csv" : "path-remove-overlapped-floating-0.3.1-linux.csv");
     }
 
     [Fact]
@@ -727,7 +944,8 @@ public class PathBooleanV031Tests
         var path = CreateComplicatedSelfOverlapPathThree();
         Assert.NotEmpty(PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([path], 0.01d));
 
-        var graph = GraphPath<Coord2, PathLabel>.FromPath(path, new PathLabel(0, PathDirection.Clockwise));
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(path,
+            new PathLabel(0, PathDirectionOperations.FromPath(path)));
         graph.SelfCollide(0.01d);
         graph.SetEdgeKindsByRayCasting(crossings => crossings.Any(count => count != 0));
         Assert.Equal(3, graph.ExteriorPaths().Count);
@@ -868,7 +1086,8 @@ public class PathBooleanV031Tests
     public void ComplexSelfOverlapPathTwoProducesOneExteriorLoopWithoutGapHealing()
     {
         var path = CreateComplexSelfOverlapPathTwo();
-        var graph = GraphPath<Coord2, PathLabel>.FromPath(path, new PathLabel(0, PathDirection.Clockwise));
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(path,
+            new PathLabel(0, PathDirectionOperations.FromPath(path)));
         graph.SelfCollide(0.01d);
         graph.SetEdgeKindsByRayCasting(crossings => crossings.Any(count => count != 0));
 

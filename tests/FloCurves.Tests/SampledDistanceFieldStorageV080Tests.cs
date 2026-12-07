@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
@@ -25,6 +26,10 @@ public class SampledDistanceFieldStorageV080Tests
         Assert.Equal(1d, field.DistanceAtPoint(new ContourPosition(2, 0)));
         Assert.Equal(new[] { new Interval1D(0d, 1d) }, field.InterceptsOnLine(0d));
         Assert.Empty(field.InterceptsOnLine(1d));
-        Assert.Throws<IndexOutOfRangeException>(() => field.DistanceAtPoint(new ContourPosition(0, 2)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => field.DistanceAtPoint(new ContourPosition(0, 2)));
+
+        // Rust's U8 contour adapter uses flat indexing without clipping y to the declared height.
+        var oversized = new U8SampledDistanceField(new ContourSize(2, 1), new byte[] { 126, 127, 126, 128 });
+        Assert.Equal(new[] { new Interval1D(0d, 1d) }, oversized.InterceptsOnLine(1d));
     }
 }

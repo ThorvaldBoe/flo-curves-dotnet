@@ -1,7 +1,10 @@
+using FloCurves.V0_8_0.Geometry;
+
 namespace FloCurves.Geometry;
 
 /// <summary>A generic axis-aligned bounding box represented by its minimum and maximum coordinates.</summary>
-public readonly record struct Bounds<TPoint>(TPoint Min, TPoint Max)
+public record struct Bounds<TPoint>(TPoint Min, TPoint Max)
+    : IBoundingBox<Bounds<TPoint>, TPoint>, IHasBoundingBox<TPoint>
     where TPoint : ICoordinate<TPoint>
 {
     public static Bounds<TPoint> Empty => new(TPoint.Origin, TPoint.Origin);
@@ -26,6 +29,11 @@ public readonly record struct Bounds<TPoint>(TPoint Min, TPoint Max)
     }
 
     public bool IsEmpty => Min == Max;
+
+    public Bounds<TPoint> GetBoundingBox() => this;
+
+    public TBounds GetBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+        => TBounds.FromMinMax(Min, Max);
 
     public Bounds<TPoint> UnionBounds(Bounds<TPoint> other)
     {

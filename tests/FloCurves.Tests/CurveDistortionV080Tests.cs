@@ -10,6 +10,7 @@ public class CurveDistortionV080Tests
     [Fact]
     public void DistortingStraightCurveIntoSineWavePreservesMappingWithinPinnedTolerance()
     {
+        // Port of distort.rs::line_to_sine_wave; retain its distance-walk sampling as well as denser supplemental samples.
         var source = Curve<Coord2>.FromPoints(new(100d, 100d),
             (new Coord2(100d, 100d), new Coord2(400d, 100d)), new(400d, 100d));
         var output = CurveDistortion.DistortCurve(source,
@@ -20,6 +21,16 @@ public class CurveDistortionV080Tests
         for (var index = 0; index <= 100; index++)
         {
             var point = curve.PointAtPos(index / 100d);
+            var expected = 100d + Math.Sin(point.X * 20d);
+            Assert.InRange(Math.Abs(point.Y - expected), 0d, 4d);
+        }
+
+        foreach (var curve in output!)
+        foreach (var section in CurveWalking.WalkCurveEvenly(curve, 1d, 0.1d))
+        {
+            var (tMin, tMax) = section.OriginalCurveTValues();
+            var tMid = (tMin + tMax) / 2d;
+            var point = section.PointAtPos(tMid);
             var expected = 100d + Math.Sin(point.X * 20d);
             Assert.InRange(Math.Abs(point.Y - expected), 0d, 4d);
         }
