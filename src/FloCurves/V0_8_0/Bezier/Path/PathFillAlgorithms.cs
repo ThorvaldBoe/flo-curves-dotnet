@@ -5,11 +5,13 @@ using FloCurves.V0_8_0.Bezier;
 namespace FloCurves.V0_8_0.Bezier.Path;
 
 /// <summary>Options for ray-cast path outline tracing and flood filling.</summary>
-public sealed record FillSettings
+public readonly record struct FillSettings
 {
-    public double Step { get; init; } = 2d;
-    public double FitError { get; init; } = 0.5d;
-    public double? MinGap { get; init; } = 5d;
+    public double Step { get; init; }
+    public double FitError { get; init; }
+    public double? MinGap { get; init; }
+
+    public FillSettings() => (Step, FitError, MinGap) = (2d, 0.5d, 5d);
 
     public FillSettings WithStep(double value) => this with { Step = value };
     public FillSettings WithFitError(double value) => this with { FitError = value };

@@ -222,4 +222,27 @@ public class VersionedApiBoundaryTests
         Assert.Equal(1d, original.MaxError);
         Assert.Equal(2d, modified.MaxError);
     }
+
+    [Fact]
+    public void FillAndStrokeOptionsRetainRustCopyValueSemanticsIn080Baseline()
+    {
+        var fillType = typeof(FloCurves.V0_8_0.Bezier.Path.FillSettings);
+        var strokeType = typeof(FloCurves.V0_8_0.Bezier.Path.StrokeOptions);
+        Assert.True(fillType.IsValueType);
+        Assert.True(strokeType.IsValueType);
+        Assert.Contains(fillType.GetCustomAttributesData(), attribute =>
+            attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+        Assert.Contains(strokeType.GetCustomAttributesData(), attribute =>
+            attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+
+        var fill = new FloCurves.V0_8_0.Bezier.Path.FillSettings();
+        var adjustedFill = fill.WithStep(1d);
+        Assert.Equal(2d, fill.Step);
+        Assert.Equal(1d, adjustedFill.Step);
+
+        var stroke = new FloCurves.V0_8_0.Bezier.Path.StrokeOptions();
+        var adjustedStroke = stroke.WithAccuracy(0.25d);
+        Assert.Equal(0.1d, stroke.Accuracy);
+        Assert.Equal(0.25d, adjustedStroke.Accuracy);
+    }
 }

@@ -10,14 +10,18 @@ public enum LineJoin { Miter, Round, Bevel }
 public enum LineCap { Butt, Round, Square }
 
 /// <summary>Controls the 0.8.0 path thickening algorithm.</summary>
-public sealed record StrokeOptions
+public readonly record struct StrokeOptions
 {
-    public double Accuracy { get; init; } = 0.1d;
-    public double MinSampleDistance { get; init; } = 0.1d;
-    public LineJoin Join { get; init; } = LineJoin.Bevel;
-    public LineCap StartCap { get; init; } = LineCap.Butt;
-    public LineCap EndCap { get; init; } = LineCap.Butt;
+    public double Accuracy { get; init; }
+    public double MinSampleDistance { get; init; }
+    public LineJoin Join { get; init; }
+    public LineCap StartCap { get; init; }
+    public LineCap EndCap { get; init; }
     public bool RemoveInteriorPoints { get; init; }
+
+    public StrokeOptions()
+        => (Accuracy, MinSampleDistance, Join, StartCap, EndCap, RemoveInteriorPoints)
+            = (0.1d, 0.1d, LineJoin.Bevel, LineCap.Butt, LineCap.Butt, false);
 
     public StrokeOptions WithAccuracy(double value) => this with { Accuracy = value };
     public StrokeOptions WithMinSampleDistance(double value) => this with { MinSampleDistance = value };
@@ -40,15 +44,15 @@ public static partial class PathStroking
         where TPoint : struct, ICoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
-        options ??= new StrokeOptions();
+        var resolvedOptions = options ?? new StrokeOptions();
         var source = ToCurves(path);
         if (source.Length == 0) return Array.Empty<BezierPath<TPoint>>();
 
         var halfWidth = width / 2d;
-        var join = GetJoin<TPoint>(options.Join);
+        var join = GetJoin<TPoint>(resolvedOptions.Join);
         var subdivision = new SubdivisionOffsetOptions()
-            .WithMinDistance(options.MinSampleDistance)
-            .WithMaxError(options.Accuracy)
+            .WithMinDistance(resolvedOptions.MinSampleDistance)
+            .WithMaxError(resolvedOptions.Accuracy)
             .WithMaxDistance(width * 20d);
         (TPoint Point, TPoint Tangent)? start = null;
         var output = new List<Curve<TPoint>>();
@@ -68,8 +72,8 @@ public static partial class PathStroking
         if (start is not { } initial || output.Count == 0) return Array.Empty<BezierPath<TPoint>>();
         AppendLine(output, output[^1].EndPoint, initial.Point);
         var result = new[] { BezierPath<TPoint>.FromConnectedCurves(output) };
-        if (!options.RemoveInteriorPoints) return result;
-        return PathBooleanOperations.PathRemoveInteriorPoints(result, options.Accuracy);
+        if (!resolvedOptions.RemoveInteriorPoints) return result;
+        return PathBooleanOperations.PathRemoveInteriorPoints(result, resolvedOptions.Accuracy);
     }
 
     private static Curve<TPoint>[] ToCurves<TPoint>(IBezierPath<TPoint> path)
