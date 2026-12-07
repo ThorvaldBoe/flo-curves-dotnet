@@ -26,6 +26,23 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void GraphEdgeCloneCopiesTheViewAndRetainsTheSameGraphReference()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SamplePath(), 7);
+        var edge = graph.AllEdges().First();
+        var clone = edge.Clone();
+
+        Assert.NotSame(edge, clone);
+        Assert.Equal(edge.StartPoint, clone.StartPoint);
+        Assert.Equal(edge.EndPoint, clone.EndPoint);
+        Assert.Equal(edge.ControlPoints, clone.ControlPoints);
+        Assert.Equal(edge.Label, clone.Label);
+
+        graph.SetEdgeLabel((GraphEdgeRef)edge, 42);
+        Assert.Equal(42, clone.Label);
+    }
+
+    [Fact]
     public void ReverseEdgesForPointMatchesPinnedDirectionAndControlOrder()
     {
         var graph = GraphPath<Coord2, int>.FromPath(SamplePath(), 1);

@@ -336,6 +336,7 @@ public sealed class GraphEdge<TPoint, TLabel> where TPoint : struct, ICoordinate
     internal GraphEdgeRef EdgeRef { get; }
     internal GraphEdge(GraphPath<TPoint, TLabel> graph, GraphEdgeRef edgeRef) => (this.graph, EdgeRef) = (graph, edgeRef);
     public static explicit operator GraphEdgeRef(GraphEdge<TPoint, TLabel> edge) => edge.EdgeRef;
+    public GraphEdge<TPoint, TLabel> Clone() => new(graph, EdgeRef);
     public bool IsReversed => EdgeRef.IsReversed;
     public GraphPathEdgeKind Kind => graph.EdgeKind(EdgeRef);
     public TLabel Label => graph.EdgeLabel(EdgeRef);

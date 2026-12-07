@@ -674,3 +674,7 @@ The pinned Rust `RayCollision<Coord, Item>` derives `Clone` and exposes mutable 
 ## 0.8.0 Parabola field API — 2026-12-07
 
 The pinned Rust `Parabola` and `ParabolaIntercept` derive `Copy`, `Clone`, and `Debug` but do not implement `PartialEq`. Replaced the C# positional record structs with mutable structs and settable properties, removing synthesized equality operators and deconstruction while preserving the constructor and rasterization behavior. Updated the constructor regression to compare fields and added reflection and mutability checks. Focused tests pass 10/10; the complete .NET 8 suite passes 1,274/1,274 with no skips on Windows and offline Linux.
+
+## 0.3.1 GraphEdge Clone and 0.8.0 scanline iterator API — 2026-12-07
+
+The pinned 0.3.1 Rust `GraphEdge` derives `Clone`; its C# view now exposes `Clone()` that creates a separate edge view over the same graph and edge handle. A regression verifies the cloned geometry and that graph mutations remain visible through the clone. The pinned 0.8.0 API exposes the generic `EdgesByScanlineIterator<TIterator>` with a `From` constructor; removed the extra C# static `GroupByScanline` helper and moved its empty-input, ordered-grouping, and lazy-consumption checks onto that generic iterator. Focused tests pass 4/4. The full .NET 8 suite passes 1,275/1,275 with no skips on Windows and offline Linux.

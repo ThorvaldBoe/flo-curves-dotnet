@@ -7,7 +7,10 @@ public class EdgesByScanlineIteratorV080Tests
 {
     [Fact]
     public void EmptyInputProducesNoScanlines()
-        => Assert.Empty(EdgesByScanlineIterator.GroupByScanline([]));
+    {
+        using var groups = Create([]);
+        Assert.False(groups.MoveNext());
+    }
 
     [Fact]
     public void ConsecutiveRowsAreGroupedAndCellOrderIsPreserved()
@@ -21,7 +24,7 @@ public class EdgesByScanlineIteratorV080Tests
             (new ContourPosition(8, 1), new ContourCell(5))
         };
 
-        var groups = EdgesByScanlineIterator.GroupByScanline(edges).ToArray();
+        var groups = ReadAll(Create(edges));
 
         Assert.Equal(3, groups.Length);
         Assert.Equal(2, groups[0].Y);
@@ -51,7 +54,7 @@ public class EdgesByScanlineIteratorV080Tests
             }
         }
 
-        using var groups = EdgesByScanlineIterator.GroupByScanline(Edges()).GetEnumerator();
+        using var groups = Create(Edges());
 
         Assert.True(groups.MoveNext());
         Assert.Equal(0, groups.Current.Y);
@@ -59,5 +62,20 @@ public class EdgesByScanlineIteratorV080Tests
         Assert.True(groups.MoveNext());
         Assert.Equal(1, groups.Current.Y);
         Assert.Equal(4, consumed);
+    }
+
+    private static EdgesByScanlineIterator<IEnumerator<(ContourPosition Position, ContourCell Cell)>> Create(
+        IEnumerable<(ContourPosition Position, ContourCell Cell)> edges)
+        => EdgesByScanlineIterator<IEnumerator<(ContourPosition Position, ContourCell Cell)>>.From(edges.GetEnumerator());
+
+    private static (int Y, IReadOnlyList<(int X, ContourCell Cell)> Cells)[] ReadAll(
+        EdgesByScanlineIterator<IEnumerator<(ContourPosition Position, ContourCell Cell)>> groups)
+    {
+        using (groups)
+        {
+            var result = new List<(int Y, IReadOnlyList<(int X, ContourCell Cell)> Cells)>();
+            while (groups.MoveNext()) result.Add(groups.Current);
+            return result.ToArray();
+        }
     }
 }
