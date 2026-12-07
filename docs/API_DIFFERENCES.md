@@ -218,6 +218,6 @@ The exact 0.3.1 `GraphPath::combine_overlapping_points` is public and returns wh
 
 The pinned 0.8.0 baseline publicly exposes `GraphPath::edge_collision_count`, returning no count when the target point lies at an intersection or the ray misses the target edge; its C# extension is under `FloCurves.V0_8_0.Bezier.Path`. This method and the associated converging-curves regression are absent from the exact 0.3.1 commit and are not part of that versioned C# namespace.
 
-## 0.8.0 GraphPath label bound
+## GraphPath label bounds
 
-The pinned Rust 0.8.0 GraphPath implementation requires labels to implement Copy. C# constrains TLabel to struct across GraphPath, GraphEdge, collision results, and their generic helpers, preventing reference-type labels. This approximates Rust's bound: C# value types can contain references or mutable state and therefore do not guarantee Rust Copy semantics.
+Both pinned Rust GraphPath implementations (0.3.1 and 0.8.0) require labels to implement Copy. C# constrains TLabel to struct on GraphPath, GraphEdge, and collision results in both versioned namespaces; the 0.8.0 generic exterior-path and ray-collision helpers carry the same bound. Reflection tests guard these public generic constraints. This approximates Rust's bound: C# value types can contain references or mutable state and therefore do not guarantee Rust Copy semantics.

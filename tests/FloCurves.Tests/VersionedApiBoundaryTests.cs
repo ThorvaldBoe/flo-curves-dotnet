@@ -117,4 +117,26 @@ public class VersionedApiBoundaryTests
         foreach (var type in types)
             Assert.Null(type.GetMethod("ToCurve"));
     }
+
+    [Fact]
+    public void GraphPathLabelsRequireCopyCompatibleValueTypesInBothBaselines()
+    {
+        var types = new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.GraphPath<Coord2, int>).GetGenericTypeDefinition(),
+            typeof(FloCurves.V0_8_0.Bezier.Path.GraphPath<Coord2, int>).GetGenericTypeDefinition(),
+            typeof(FloCurves.V0_3_1.Bezier.Path.GraphEdge<Coord2, int>).GetGenericTypeDefinition(),
+            typeof(FloCurves.V0_8_0.Bezier.Path.GraphEdge<Coord2, int>).GetGenericTypeDefinition(),
+            typeof(FloCurves.V0_3_1.Bezier.Path.GraphPathCollisionResult<Coord2, int>).GetGenericTypeDefinition(),
+            typeof(FloCurves.V0_8_0.Bezier.Path.GraphPathCollisionResult<Coord2, int>).GetGenericTypeDefinition()
+        };
+
+        foreach (var type in types)
+        {
+            var label = type.GetGenericArguments()[1];
+            Assert.True((label.GenericParameterAttributes &
+                System.Reflection.GenericParameterAttributes.NotNullableValueTypeConstraint) != 0,
+                $"{type.FullName} must require a value-type label to match Rust Copy.");
+        }
+    }
 }
