@@ -27,15 +27,15 @@ public class PathFillConvexV031Tests
         }
     }
 
-    private static Func<Coord2, Coord2, IEnumerable<FloCurves.V0_3_1.Bezier.Path.RayCollision<Coord2, int>>>
+    private static Func<Coord2, Coord2, IEnumerable<Coord2>>
         CircleRayCast(Coord2 center, double radius)
         => (from, to) =>
         {
             var direction = (to - from).ToUnitVector();
             return
             [
-                new FloCurves.V0_3_1.Bezier.Path.RayCollision<Coord2, int>(center + direction * radius, 0),
-                new FloCurves.V0_3_1.Bezier.Path.RayCollision<Coord2, int>(center - direction * radius, 0)
+                center + direction * radius,
+                center - direction * radius
             ];
         };
 }
