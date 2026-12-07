@@ -1,5 +1,6 @@
 using FloCurves;
 using FloCurves.Supplemental.V0_3_1.Geometry;
+using FloCurves.V0_3_1.Bezier.Path;
 
 namespace FloCurves.Tests;
 
@@ -60,6 +61,25 @@ public class PathFillConvexV031Tests
     }
 
     [Fact]
+    public void ConvexFloodFillSupportsCallerPathFactoriesAndOptionalFailure()
+    {
+        var center = new Coord2(10d, 10d);
+        var options = new FillOptions();
+
+        var filled = PathFillAlgorithms.FloodFillConvex<RecordingPath, Coord2>(
+            center, options, CircleRayCast(center, 5d));
+
+        Assert.True(filled.HasValue);
+        Assert.NotEmpty(filled.Value.Segments);
+        Assert.Equal(filled.Value.StartPoint,
+            PathFillAlgorithms.FloodFillConvex(center, options, CircleRayCast(center, 5d))!.StartPoint);
+
+        var empty = PathFillAlgorithms.FloodFillConvex<RecordingPath, Coord2>(
+            center, options, static (_, _) => Array.Empty<Coord2>());
+        Assert.False(empty.HasValue);
+    }
+
+    [Fact]
     public void ConvexCircleFloodFillMatchesPinnedV031RadiusTolerance()
     {
         var center = new Coord2(10d, 10d);
@@ -107,4 +127,18 @@ public class PathFillConvexV031Tests
                 new Coord2(xc2, yc2) + center
             ];
         };
+
+    private sealed class RecordingPath : IBezierPathFactory<RecordingPath, Coord2>
+    {
+        private readonly BezierPath<Coord2> path;
+
+        private RecordingPath(BezierPath<Coord2> path) => this.path = path;
+
+        public Coord2 StartPoint => path.StartPoint;
+        public IReadOnlyList<PathSegment<Coord2>> Segments => path.Segments;
+        public RecordingPath Clone() => new(path.Clone());
+
+        public static RecordingPath FromPoints(Coord2 startPoint, IEnumerable<PathSegment<Coord2>> segments)
+            => new(BezierPath<Coord2>.FromPoints(startPoint, segments));
+    }
 }

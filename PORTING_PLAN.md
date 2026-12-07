@@ -662,3 +662,7 @@ Source comparison showed that 0.3.1 uses incremental ray stepping and plain poin
 ## 0.3.1 convex-fill behavior coverage — 2026-12-07
 
 Replaced the simplified radial test callback with the exact circle/ray intersection formula from the pinned Rust test. Added direct trace checks for the default 17-sample angular progression, nearest-forward-hit selection (including a behind-ray candidate), and continuing with the previous angular step after a missed ray. Focused fill tests pass 4/4; the full .NET 8 suite passes 1,271/1,271 with no skips on Windows and offline Linux.
+
+## 0.3.1 caller-selected fill path factory — 2026-12-07
+
+Covered the generic Rust `flood_fill_convex<Path, ...>` factory contract with a caller-defined C# path factory and verified that a ray cast with no points returns the generic optional result as empty. Focused fill tests pass 5/5; the full .NET 8 suite passes 1,272/1,272 with no skips on Windows and offline Linux.
