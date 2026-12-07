@@ -83,6 +83,10 @@ public static partial class LineOperations
         return true;
     }
 
+    public static bool TryLineIntersection<TPoint>(
+        (TPoint Start, TPoint End) line1, (TPoint Start, TPoint End) line2, out TPoint intersection)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TryLineIntersection(line1.Start, line1.End, line2.Start, line2.End, out intersection);
     public static bool TryLineIntersection<TLine, TPoint>(TLine line1, TLine line2, out TPoint intersection)
         where TLine : ILine<TLine, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
@@ -124,6 +128,10 @@ public static partial class LineOperations
         return true;
     }
 
+    public static bool TryClipToBounds<TPoint>(
+        (TPoint Start, TPoint End) line, TPoint min, TPoint max, out (TPoint Start, TPoint End) clipped)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TryClipToBounds(line.Start, line.End, min, max, out clipped);
     public static bool TryClipToBounds<TLine, TPoint>(TLine line, TPoint min, TPoint max, out TLine clipped)
         where TLine : ILine<TLine, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
@@ -142,6 +150,9 @@ public static partial class LineOperations
     public static Curve<TPoint> ToBezierCurve<TPoint>(TPoint start, TPoint end) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => Curve<TPoint>.FromPoints(start, (start + (end - start) * 0.3333d, start + (end - start) * 0.6666d), end);
 
+    public static Curve<TPoint> ToBezierCurve<TPoint>((TPoint Start, TPoint End) line)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => ToBezierCurve(line.Start, line.End);
     private static double Cross<TPoint>(TPoint a, TPoint b) where TPoint : struct, IVectorCoordinate2D<TPoint> => a.X * b.Y - a.Y * b.X;
     private static (double A, double B, double C) Normalize((double A, double B, double C) coefficients)
     {

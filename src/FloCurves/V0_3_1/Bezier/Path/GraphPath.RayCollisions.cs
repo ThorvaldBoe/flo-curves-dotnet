@@ -44,6 +44,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
             .ToArray();
     }
 
+    /// <summary>Finds this graph's intersections with a tuple line, matching the Rust line representation.</summary>
+    public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions(
+        (TPoint Start, TPoint End) ray)
+        => RayCollisions(ray.Start, ray.End);
     /// <summary>Finds graph intersections for any compatible 0.3.1 line implementation.</summary>
     public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions<TLine>(
         TLine ray)

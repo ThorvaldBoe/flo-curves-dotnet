@@ -67,4 +67,50 @@ public static class Line2DExtensions
         var delta = line.Angle() - otherLine.Angle();
         return delta < 0d ? delta + 2d * Math.PI : delta;
     }
+
+    public static LineCoefficients Coefficients<TPoint>(this (TPoint Start, TPoint End) line)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TupleLine<TPoint>.FromTuple(line).Coefficients();
+
+    public static LineCoefficients UnnormalizedCoefficients<TPoint>(this (TPoint Start, TPoint End) line)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TupleLine<TPoint>.FromTuple(line).UnnormalizedCoefficients();
+
+    public static double DistanceTo<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TupleLine<TPoint>.FromTuple(line).DistanceTo(point);
+
+    public static int WhichSide<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TupleLine<TPoint>.FromTuple(line).WhichSide(point);
+
+    public static TPoint NearestPoint<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TupleLine<TPoint>.FromTuple(line).NearestPoint(point);
+
+    public static double NearestPos<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TupleLine<TPoint>.FromTuple(line).NearestPos(point);
+
+    public static double Angle<TPoint>(this (TPoint Start, TPoint End) line)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => TupleLine<TPoint>.FromTuple(line).Angle();
+
+    public static double AngleTo<TPoint>(this (TPoint Start, TPoint End) line,
+        (TPoint Start, TPoint End) otherLine)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => AngleTo<TupleLine<TPoint>, TupleLine<TPoint>, TPoint>(
+            TupleLine<TPoint>.FromTuple(line), TupleLine<TPoint>.FromTuple(otherLine));
+
+    public static double AngleTo<TLine, TPoint>(this (TPoint Start, TPoint End) line,
+        ILine<TLine, TPoint> otherLine)
+        where TLine : ILine<TLine, TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => AngleTo<TupleLine<TPoint>, TLine, TPoint>(TupleLine<TPoint>.FromTuple(line), otherLine);
+
+    public static double AngleTo<TLine, TPoint>(this ILine<TLine, TPoint> line,
+        (TPoint Start, TPoint End) otherLine)
+        where TLine : ILine<TLine, TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => AngleTo<TLine, TupleLine<TPoint>, TPoint>(line, TupleLine<TPoint>.FromTuple(otherLine));
 }

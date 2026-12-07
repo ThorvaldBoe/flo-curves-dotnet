@@ -153,6 +153,9 @@ public sealed partial class GraphPath<TPoint, TLabel>
         where TLine : ILine<TLine, TPoint>
         => GraphPathRayCollisions.Find(this, ray.Points.Start, ray.Points.End);
 
+    public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions(
+        (TPoint Start, TPoint End) ray)
+        => GraphPathRayCollisions.Find(this, ray.Start, ray.End);
     private GraphPathCollisionResult<TPoint, TLabel> CollideCore(GraphPath<TPoint, TLabel> collidePath, double accuracy)
     {
         ArgumentNullException.ThrowIfNull(collidePath);

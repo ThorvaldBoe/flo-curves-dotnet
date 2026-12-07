@@ -40,4 +40,28 @@ public static class Line2DExtensions
         var sign = RustFloatMath.Signum(value);
         return sign < 0d ? -1 : sign > 0d ? 1 : 0;
     }
+
+    public static (double A, double B, double C) Coefficients<TPoint>(this (TPoint Start, TPoint End) line)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => LineOperations.Coefficients(line.Start, line.End);
+
+    public static (double A, double B, double C) UnnormalizedCoefficients<TPoint>(this (TPoint Start, TPoint End) line)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => LineOperations.UnnormalizedCoefficients(line.Start, line.End);
+
+    public static double DistanceTo<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        var (a, b, c) = LineOperations.Coefficients(line.Start, line.End);
+        return a * point.X + b * point.Y + c;
+    }
+
+    public static int WhichSide<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        var value = (point.X - line.Start.X) * (line.End.Y - line.Start.Y)
+            - (point.Y - line.Start.Y) * (line.End.X - line.Start.X);
+        var sign = RustFloatMath.Signum(value);
+        return sign < 0d ? -1 : sign > 0d ? 1 : 0;
+    }
 }

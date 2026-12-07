@@ -16,6 +16,10 @@ public static class PathAlgorithms
         => IntersectsPathLine(path, line.Points.Start, line.Points.End);
 
     /// <summary>Intersects every path segment with the finite line segment between the supplied points.</summary>
+    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
+        IBezierPath<TPoint> path, (TPoint Start, TPoint End) line)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => IntersectsLine(path, line.Start, line.End);
     public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
         IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsPathRay(path, rayStart, rayEnd);
@@ -26,6 +30,10 @@ public static class PathAlgorithms
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsPathRay(path, ray.Points.Start, ray.Points.End);
 
+    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
+        IBezierPath<TPoint> path, (TPoint Start, TPoint End) ray)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => IntersectsRay(path, ray.Start, ray.End);
     public static IReadOnlyList<((int SegmentIndex, double CurveT) First, (int SegmentIndex, double CurveT) Second)> IntersectsPath<TPoint>(
         IBezierPath<TPoint> first, IBezierPath<TPoint> second, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {

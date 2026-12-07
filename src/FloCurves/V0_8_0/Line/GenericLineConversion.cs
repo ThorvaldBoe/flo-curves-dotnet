@@ -15,4 +15,10 @@ public static partial class LineOperations
         var delta = end - start;
         return TCurve.FromPoints(start, (start + delta * 0.3333d, start + delta * 0.6666d), end);
     }
+
+    /// <summary>Creates a caller-selected curve factory from a value-tuple line.</summary>
+    public static TCurve ToBezierCurve<TCurve, TPoint>((TPoint Start, TPoint End) line)
+        where TCurve : IBezierCurveFactory<TCurve, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+        => ToBezierCurve<TCurve, TupleLine<TPoint>, TPoint>(TupleLine<TPoint>.FromTuple(line));
 }
