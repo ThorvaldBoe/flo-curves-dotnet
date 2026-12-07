@@ -207,6 +207,10 @@ Both pinned `path/arithmetic/{add,intersect,sub}.rs` implementations expose `set
 
 The pinned `tests/bezier/path/graph_path_tests.rs::set_collision_as_exterior` case collides two rectangles, marks one edge connected as exterior, and verifies propagation around the original rectangle while stopping at the new collision branches. The C# port now translates that topology and checks both outgoing and reverse edges on the original four vertices, plus the uncategorised branch edges on newly created vertices.
 
+## 0.3.1 cubic-endpoint ray counts
+
+Translated the pinned `tests/bezier/path/rays.rs::ray_hitting_start_and_end_of_curve_1` and `_2` cases for outward- and inward-bowing cubic endpoints on the vertical ray. Each source case expects exactly two hits; separate C# tests preserve the 0.3.1 policy and complement the existing 0.8.0 fixtures.
+
 ## Floating-point wrapper equality
 
 The C# `CurveFeatures` value represents the Rust `CurveFeatures` enum; its equality compares the variant and only the active payload using IEEE `==`, so NaN feature parameters are unequal and inactive payload slots do not affect valid variants. The 0.8.0 `DistanceSquared` wrapper now uses IEEE `==` and scalar comparison operators, matching the pinned `PartialEq`/`PartialOrd` behavior, including unordered NaN comparisons.
