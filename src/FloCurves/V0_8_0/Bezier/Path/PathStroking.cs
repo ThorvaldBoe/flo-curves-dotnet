@@ -31,6 +31,29 @@ public readonly record struct StrokeOptions
     public override int GetHashCode()
         => HashCode.Combine(Accuracy, MinSampleDistance, Join, StartCap, EndCap, RemoveInteriorPoints);
 
+    /// <summary>Compares fields in Rust's derived <c>PartialOrd</c> order, returning null when a float is unordered.</summary>
+    public int? PartialCompareTo(StrokeOptions other)
+    {
+        var comparison = CompareFloat(Accuracy, other.Accuracy);
+        if (comparison is null || comparison != 0) return comparison;
+        comparison = CompareFloat(MinSampleDistance, other.MinSampleDistance);
+        if (comparison is null || comparison != 0) return comparison;
+        comparison = Join.CompareTo(other.Join);
+        if (comparison != 0) return comparison;
+        comparison = StartCap.CompareTo(other.StartCap);
+        if (comparison != 0) return comparison;
+        comparison = EndCap.CompareTo(other.EndCap);
+        if (comparison != 0) return comparison;
+        return RemoveInteriorPoints.CompareTo(other.RemoveInteriorPoints);
+    }
+
+    private static int? CompareFloat(double left, double right)
+    {
+        if (left == right) return 0;
+        if (double.IsNaN(left) || double.IsNaN(right)) return null;
+        return left < right ? -1 : 1;
+    }
+
     public StrokeOptions WithAccuracy(double value) => this with { Accuracy = value };
     public StrokeOptions WithMinSampleDistance(double value) => this with { MinSampleDistance = value };
     public StrokeOptions WithJoin(LineJoin value) => this with { Join = value };

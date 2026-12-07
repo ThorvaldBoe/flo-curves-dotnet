@@ -5,6 +5,24 @@ namespace FloCurves.Tests;
 
 public class PathStrokingV080Tests
 {
+    [Fact]
+    public void StrokeOptionsPartialOrderingMatchesRustFieldOrderAndNanUnorderedness()
+    {
+        var defaults = new StrokeOptions();
+        var higherAccuracy = defaults.WithAccuracy(0.2d);
+        Assert.Equal(-1, defaults.PartialCompareTo(higherAccuracy));
+        Assert.Equal(1, higherAccuracy.PartialCompareTo(defaults));
+        Assert.Equal(0, defaults.PartialCompareTo(new StrokeOptions()));
+
+        var laterEnumField = defaults.WithJoin(LineJoin.Miter);
+        Assert.Equal(1, defaults.PartialCompareTo(laterEnumField));
+        Assert.Equal(1, higherAccuracy.PartialCompareTo(defaults.WithMinSampleDistance(double.NaN)));
+
+        var nanAccuracy = defaults.WithAccuracy(double.NaN);
+        Assert.Null(nanAccuracy.PartialCompareTo(defaults));
+        Assert.Null(defaults.PartialCompareTo(nanAccuracy));
+    }
+
     private static void AssertStrokeMatchesPinnedOracle(IBezierPath<Coord2> path, string fixture)
     {
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
