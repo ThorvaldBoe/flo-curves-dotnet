@@ -26,8 +26,14 @@ public readonly record struct FillSettings
 }
 
 /// <summary>A ray collision and the caller-defined item associated with it.</summary>
-public record struct RayCollision<TPoint, TItem>(TPoint Position, TItem What)
-    where TPoint : struct, ICoordinate2D<TPoint>;
+public struct RayCollision<TPoint, TItem>
+    where TPoint : struct, ICoordinate2D<TPoint>
+{
+    public TPoint Position { get; set; }
+    public TItem What { get; set; }
+
+    public RayCollision(TPoint position, TItem what) => (Position, What) = (position, what);
+}
 
 /// <summary>Convex ray outline tracing and flood-fill helpers from flo_curves 0.8.0.</summary>
 public static class PathFillAlgorithms

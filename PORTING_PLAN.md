@@ -666,3 +666,7 @@ Replaced the simplified radial test callback with the exact circle/ray intersect
 ## 0.3.1 caller-selected fill path factory — 2026-12-07
 
 Covered the generic Rust `flood_fill_convex<Path, ...>` factory contract with a caller-defined C# path factory and verified that a ray cast with no points returns the generic optional result as empty. Focused fill tests pass 5/5; the full .NET 8 suite passes 1,272/1,272 with no skips on Windows and offline Linux.
+
+## 0.8.0 RayCollision public-field API — 2026-12-07
+
+The pinned Rust `RayCollision<Coord, Item>` derives `Clone` and exposes mutable public `position` and `what` fields, but does not implement `PartialEq`. Replaced the C# positional record struct with a mutable struct exposing settable `Position` and `What` properties, removing record-generated equality operators and deconstruction. Added a reflection and mutation regression. Focused test passes 1/1; the full .NET 8 suite passes 1,273/1,273 with no skips on Windows and offline Linux.

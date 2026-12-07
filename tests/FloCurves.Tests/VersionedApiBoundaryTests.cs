@@ -303,4 +303,29 @@ public class VersionedApiBoundaryTests
         Assert.Equal(1d, fitErrorProperty?.GetValue(defaults));
         Assert.False(defaults.WithStep(double.NaN).Equals(defaults.WithStep(double.NaN)));
     }
+
+    [Fact]
+    public void V080RayCollisionMatchesMutableFieldsWithoutRecordEqualitySurface()
+    {
+        var collisionType = typeof(FloCurves.V0_8_0.Bezier.Path.RayCollision<Coord2, int>);
+        Assert.True(collisionType.IsValueType);
+        Assert.Null(collisionType.GetMethod("Deconstruct", System.Reflection.BindingFlags.Instance
+            | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+        Assert.Null(collisionType.GetMethod("op_Equality", System.Reflection.BindingFlags.Static
+            | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+        Assert.DoesNotContain(collisionType.GetInterfaces(), type => type.IsGenericType
+            && type.GetGenericTypeDefinition() == typeof(IEquatable<>));
+        Assert.True(collisionType.GetProperty(nameof(FloCurves.V0_8_0.Bezier.Path.RayCollision<Coord2, int>.Position))
+            ?.SetMethod?.IsPublic);
+        Assert.True(collisionType.GetProperty(nameof(FloCurves.V0_8_0.Bezier.Path.RayCollision<Coord2, int>.What))
+            ?.SetMethod?.IsPublic);
+
+        var collision = new FloCurves.V0_8_0.Bezier.Path.RayCollision<Coord2, int>(new Coord2(1d, 2d), 3)
+        {
+            Position = new Coord2(4d, 5d),
+            What = 6
+        };
+        Assert.Equal(new Coord2(4d, 5d), collision.Position);
+        Assert.Equal(6, collision.What);
+    }
 }
