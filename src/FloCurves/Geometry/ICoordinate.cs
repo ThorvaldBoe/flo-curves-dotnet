@@ -33,7 +33,7 @@ public interface ICoordinate<TSelf> :
     }
 }
 
-public interface ICoordinate2D<TSelf> : ICoordinate<TSelf>
+public interface ICoordinate2D<TSelf>
     where TSelf : struct, ICoordinate2D<TSelf>
 {
     double X { get; }
@@ -43,10 +43,22 @@ public interface ICoordinate2D<TSelf> : ICoordinate<TSelf>
 }
 
 /// <summary>A coordinate with three components. It intentionally does not imply the 2D-only interface.</summary>
-public interface ICoordinate3D<TSelf> : ICoordinate<TSelf>
+public interface ICoordinate3D<TSelf>
     where TSelf : struct, ICoordinate3D<TSelf>
 {
     double X { get; }
     double Y { get; }
     double Z { get; }
+}
+
+/// <summary>A 2D coordinate that also supports the algebraic operations used by vector algorithms.</summary>
+public interface IVectorCoordinate2D<TSelf> : ICoordinate<TSelf>, ICoordinate2D<TSelf>
+    where TSelf : struct, IVectorCoordinate2D<TSelf>
+{
+}
+
+/// <summary>A 3D coordinate that also supports the algebraic operations used by vector algorithms.</summary>
+public interface IVectorCoordinate3D<TSelf> : ICoordinate<TSelf>, ICoordinate3D<TSelf>
+    where TSelf : struct, IVectorCoordinate3D<TSelf>
+{
 }

@@ -73,7 +73,7 @@ public sealed class RectRegion : ISampledContour
         => (this.slices, this.xRegion, this.yRegion) = (slices, xRegion, yRegion);
 
     public static RectRegion FromBounds<TCoord>(IEnumerable<Bounds<TCoord>> bounds)
-        where TCoord : struct, ICoordinate2D<TCoord>
+        where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(bounds);
         var ordered = bounds.OrderBy(bound => bound.Min.Y,
@@ -112,7 +112,7 @@ public sealed class RectRegion : ISampledContour
     }
 
     private static void ProcessSlices<TCoord>(List<RegionSlice> slices, List<Bounds<TCoord>> activeBounds,
-        double minY, double maxY) where TCoord : struct, ICoordinate2D<TCoord>
+        double minY, double maxY) where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         activeBounds.RemoveAll(bounds => !(bounds.Max.Y > minY));
         if (activeBounds.Count == 0) return;
@@ -247,12 +247,12 @@ public sealed class RectRegion : ISampledContour
         }
     }
 
-    public Bounds<TCoord> Bounds<TCoord>() where TCoord : struct, ICoordinate2D<TCoord>
+    public Bounds<TCoord> Bounds<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
         => new(TCoord.FromComponents([xRegion.Start, yRegion.Start]), TCoord.FromComponents([xRegion.End, yRegion.End]));
 
     public IReadOnlyList<RegionSlice> Slices => slices;
 
-    public IEnumerable<Bounds<TCoord>> ToBoundingBoxes<TCoord>() where TCoord : struct, ICoordinate2D<TCoord>
+    public IEnumerable<Bounds<TCoord>> ToBoundingBoxes<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         foreach (var slice in slices)
         foreach (var range in slice.XRanges)
@@ -261,7 +261,7 @@ public sealed class RectRegion : ISampledContour
     }
 
     public RectRegion TransformAxisAligned<TCoord>(Func<TCoord, TCoord> transformPoint)
-        where TCoord : struct, ICoordinate2D<TCoord>
+        where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(transformPoint);
         return FromBounds(ToBoundingBoxes<TCoord>().Select(bounds =>

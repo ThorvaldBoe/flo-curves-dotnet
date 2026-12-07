@@ -25,7 +25,7 @@ public static class PathFillAlgorithms
     /// <summary>Samples the full convex outline using the pinned 0.3.1 adaptive angular step.</summary>
     public static IReadOnlyList<TPoint> TraceOutlineConvex<TPoint>(TPoint center, FillOptions options,
         Func<TPoint, TPoint, IEnumerable<TPoint>> castRay)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(castRay);
 
@@ -72,7 +72,7 @@ public static class PathFillAlgorithms
     /// <summary>Fits the traced convex outline to a closed Bézier path.</summary>
     public static BezierPath<TPoint>? FloodFillConvex<TPoint>(TPoint center, FillOptions options,
         Func<TPoint, TPoint, IEnumerable<TPoint>> castRay)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var result = FloodFillConvex<BezierPath<TPoint>, TPoint>(center, options, castRay);
         return result.HasValue ? result.Value : null;
@@ -82,7 +82,7 @@ public static class PathFillAlgorithms
     public static OptionalValue<TPath> FloodFillConvex<TPath, TPoint>(TPoint center, FillOptions options,
         Func<TPoint, TPoint, IEnumerable<TPoint>> castRay)
         where TPath : IBezierPathFactory<TPath, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var outline = TraceOutlineConvex(center, options, castRay);
         var curves = CurveFitting.FitCurve<Curve<TPoint>, TPoint>(outline, options.FitError);

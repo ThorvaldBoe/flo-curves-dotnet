@@ -6,12 +6,12 @@ internal static class CircularArcGeometry
 {
     internal static (TPoint StartPoint, TPoint Control1, TPoint Control2, TPoint EndPoint) ToBezierV031<TPoint>(
         TPoint center, double radius, double startRadians, double endRadians)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => ToBezier(center, radius, startRadians, endRadians);
 
     internal static (TPoint StartPoint, TPoint Control1, TPoint Control2, TPoint EndPoint) ToBezier<TPoint>(
         TPoint center, double radius, double startRadians, double endRadians)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var theta = endRadians - startRadians;
         var halfTheta = theta / 2d;

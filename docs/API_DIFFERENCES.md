@@ -244,7 +244,7 @@ Both pinned Rust GraphPath implementations (0.3.1 and 0.8.0) require labels to i
 
 ## Coordinate value-type bound
 
-Both pinned Rust baselines define Coordinate with Copy as a supertrait bound. The C# ICoordinate, ICoordinate2D, and ICoordinate3D contracts now require struct self types, and that value-type requirement is propagated through generic APIs in both namespaces. This prevents reference-type coordinate implementations, which the Rust trait cannot represent. The mapping is still approximate because C# structs can contain references or mutable state. Reflection coverage guards the public interface constraints.
+Both pinned Rust baselines define `Coordinate2D` (`x`, `y`, `coords`) and `Coordinate3D` (`x`, `y`, `z`) independently of the algebraic `Coordinate` trait. C# now mirrors that split: `ICoordinate2D<T>` exposes only X/Y/Coords, `ICoordinate3D<T>` exposes only X/Y/Z, and `ICoordinate<T>` retains arithmetic and component operations. `IVectorCoordinate2D<T>` and `IVectorCoordinate3D<T>` combine the dimension view with algebra for algorithms that need both. Dimension-only test structs verify that custom coordinates can implement the source accessor traits without vector arithmetic; algorithm constraints were updated to request the composites where needed.
 
 ## Generic curve-factory conversion
 

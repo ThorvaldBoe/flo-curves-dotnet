@@ -2,7 +2,7 @@ using FloCurves.Geometry;
 
 namespace FloCurves;
 
-public record struct Coord2 : ICoordinate2D<Coord2>
+public record struct Coord2 : IVectorCoordinate2D<Coord2>
 {
     public double X { get; set; }
     public double Y { get; set; }

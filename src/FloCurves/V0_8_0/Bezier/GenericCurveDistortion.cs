@@ -10,7 +10,7 @@ public static partial class CurveDistortion
         Func<TPoint, double, TPoint> distort, double stepLength, double maxError)
         where TCurveIn : IBezierCurve<TCurveIn, TPoint>
         where TCurveOut : IBezierCurveFactory<TCurveOut, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(distort);
         var points = CurveWalking.WalkCurveEvenly<TCurveIn, TPoint>(curve, stepLength, stepLength / 4d)
@@ -24,7 +24,7 @@ public static partial class CurveDistortion
     public static OptionalValue<TPathOut> DistortPath<TPathOut, TPoint>(IBezierPath<TPoint> path,
         Func<TPoint, Curve<TPoint>, double, TPoint> distort, double stepLength, double maxError)
         where TPathOut : IBezierPathFactory<TPathOut, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(distort);

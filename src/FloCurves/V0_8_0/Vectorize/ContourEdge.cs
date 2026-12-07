@@ -48,7 +48,7 @@ public readonly record struct ContourEdge
 
     /// <summary>Returns the edge midpoint in a caller-selected 2D coordinate type.</summary>
     public TCoord ToCoords<TCoord>(ContourSize size)
-        where TCoord : struct, ICoordinate2D<TCoord>
+        where TCoord : struct, ICoordinate<TCoord>, ICoordinate2D<TCoord>
     {
         var edgeWidth = checked(size.Width + 1);
         var coordinateIndex = Value >> 1;

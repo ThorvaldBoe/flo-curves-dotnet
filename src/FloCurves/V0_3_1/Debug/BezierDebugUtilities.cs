@@ -11,7 +11,7 @@ namespace FloCurves.V0_3_1.Debug;
 public static class BezierDebugUtilities
 {
     /// <summary>Formats a path as a Rust SimpleBezierPath builder expression for reproducible diagnostics.</summary>
-    public static string BezierPathToRustDefinition<TPoint>(IBezierPath<TPoint> path) where TPoint : struct, ICoordinate2D<TPoint>
+    public static string BezierPathToRustDefinition<TPoint>(IBezierPath<TPoint> path) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
         var output = new StringBuilder("BezierPathBuilder::<SimpleBezierPath>::start(Coord2(");
@@ -28,7 +28,7 @@ public static class BezierDebugUtilities
 
     /// <summary>Formats a labeled graph path and optional rays as an SVG debugging scene.</summary>
     public static string GraphPathSvgString<TPoint>(GraphPath<TPoint, PathLabel> path, IEnumerable<(TPoint Start, TPoint End)> rays)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(rays);
@@ -107,19 +107,19 @@ public static class BezierDebugUtilities
         return output.ToString();
     }
 
-    private static TPoint Scale<TPoint>(TPoint point, TPoint origin, double scale) where TPoint : struct, ICoordinate2D<TPoint>
+    private static TPoint Scale<TPoint>(TPoint point, TPoint origin, double scale) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => (point - origin) * scale;
     private static string F(double value) => value.ToString("R", CultureInfo.InvariantCulture);
     private static void Point<TPoint>(StringBuilder output, TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
         => output.Append(F(point.X)).Append(", ").Append(F(point.Y));
     private static void CurveDefinition<TPoint>(StringBuilder output, TPoint start, TPoint cp1, TPoint cp2, TPoint end)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         output.Append("Curve::from_points(Coord2("); Point(output, start); output.Append("), (Coord2("); Point(output, cp1);
         output.Append("), Coord2("); Point(output, cp2); output.Append(")), Coord2("); Point(output, end); output.Append("))");
     }
     private static void WriteSvgCurve<TPoint>(StringBuilder output, TPoint start, TPoint cp1, TPoint cp2, TPoint end, TPoint origin, double scale, string color)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         start = Scale(start, origin, scale); cp1 = Scale(cp1, origin, scale); cp2 = Scale(cp2, origin, scale); end = Scale(end, origin, scale);
         output.Append("<path d=\"M ").Append(F(start.X)).Append(' ').Append(F(start.Y)).Append(" C ").Append(F(cp1.X)).Append(' ').Append(F(cp1.Y))

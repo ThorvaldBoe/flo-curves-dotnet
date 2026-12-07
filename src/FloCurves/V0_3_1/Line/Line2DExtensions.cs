@@ -8,7 +8,7 @@ public static class Line2DExtensions
 {
     public static (double A, double B, double C) Coefficients<TLine, TPoint>(this ILine<TLine, TPoint> line)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         return LineOperations.Coefficients(start, end);
@@ -16,7 +16,7 @@ public static class Line2DExtensions
 
     public static (double A, double B, double C) UnnormalizedCoefficients<TLine, TPoint>(this ILine<TLine, TPoint> line)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         return LineOperations.UnnormalizedCoefficients(start, end);
@@ -24,7 +24,7 @@ public static class Line2DExtensions
 
     public static double DistanceTo<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var (a, b, c) = line.Coefficients();
         return a * point.X + b * point.Y + c;
@@ -32,7 +32,7 @@ public static class Line2DExtensions
 
     public static int WhichSide<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
         where TLine : ILine<TLine, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var (start, end) = line.Points;
         var value = (point.X - start.X) * (end.Y - start.Y)

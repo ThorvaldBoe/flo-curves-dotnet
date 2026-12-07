@@ -40,7 +40,7 @@ internal static class BezierArbitraryDegree
     }
 
     internal static TPoint[] PolynomialToBezier<TPoint>(IReadOnlyList<double> coefficients)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(coefficients);
         var controlY = coefficients.ToArray();
@@ -85,7 +85,7 @@ internal static class BezierArbitraryDegree
     }
 
     internal static IReadOnlyList<double> FindRoots<TPoint>(IReadOnlyList<TPoint> controlPoints)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(controlPoints);
         if (controlPoints.Count == 0) return Array.Empty<double>();
@@ -110,7 +110,7 @@ internal static class BezierArbitraryDegree
         return roots;
     }
 
-    private static int CountXAxisCrossings<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate2D<TPoint>
+    private static int CountXAxisCrossings<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var crossings = 0;
         for (var index = 0; index < points.Count - 1; index++)
@@ -122,7 +122,7 @@ internal static class BezierArbitraryDegree
         return crossings;
     }
 
-    private static bool IsFlatEnough<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate2D<TPoint>
+    private static bool IsFlatEnough<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var direction = RustFloatMath.Signum(points[1].Y - points[0].Y);
         for (var index = 1; index < points.Count - 1; index++)
@@ -135,7 +135,7 @@ internal static class BezierArbitraryDegree
         return maxDistance <= 0.1d;
     }
 
-    private static double FindXIntercept<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, ICoordinate2D<TPoint>
+    private static double FindXIntercept<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var baseline = LineOperations.Coefficients(points[0], points[^1]);
         var xIntercept = -baseline.C / baseline.A;

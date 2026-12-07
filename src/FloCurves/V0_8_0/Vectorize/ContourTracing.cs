@@ -66,7 +66,7 @@ public static partial class ContourTracing
     }
 
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromIntercepts<TCoord>(IColumnSampledContour contour)
-        where TCoord : struct, ICoordinate2D<TCoord>
+        where TCoord : struct, ICoordinate<TCoord>, ICoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(contour);
         var size = contour.Size;
@@ -109,7 +109,7 @@ public static partial class ContourTracing
     }
 
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromIntercepts<TPoint>(IColumnSampledContour contour, double accuracy)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var paths = new List<BezierPath<TPoint>>();
         foreach (var points in TraceContoursFromIntercepts<TPoint>(contour))
@@ -121,7 +121,7 @@ public static partial class ContourTracing
     }
 
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromSamples<TPoint>(ISampledContour contour, double accuracy)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var paths = new List<BezierPath<TPoint>>();
         foreach (var edgeLoop in TraceContoursFromSamples(contour))
@@ -135,7 +135,7 @@ public static partial class ContourTracing
 
     public static IReadOnlyList<IReadOnlyList<TCoord>> TraceContoursFromDistanceField<TCoord>(
         ISampledSignedDistanceField<ISampledContour> distanceField)
-        where TCoord : struct, ICoordinate2D<TCoord>
+        where TCoord : struct, ICoordinate<TCoord>, ICoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(distanceField);
         var size = distanceField.FieldSize;
@@ -175,7 +175,7 @@ public static partial class ContourTracing
     public static IReadOnlyList<BezierPath<TPoint>> TracePathsFromDistanceField<TPoint>(
         ISampledSignedDistanceField<ISampledContour> distanceField,
         double accuracy)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var paths = new List<BezierPath<TPoint>>();
         foreach (var points in TraceContoursFromDistanceField<TPoint>(distanceField))

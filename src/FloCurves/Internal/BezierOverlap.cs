@@ -11,7 +11,7 @@ internal static class BezierOverlap
         TPoint start1, (TPoint Control1, TPoint Control2) controls1, TPoint end1,
         TPoint start2, (TPoint Control1, TPoint Control2) controls2, TPoint end2,
         bool use080Behavior)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var t2Start = 0d;
         var t2End = 1d;
@@ -108,7 +108,7 @@ internal static class BezierOverlap
     }
 
     private static double? Solve<TPoint>(TPoint start, (TPoint Control1, TPoint Control2) controls, TPoint end, TPoint point, bool use080Behavior)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => BezierPointSolver.SolveCurveForT(start, controls.Control1, controls.Control2, end, point,
             t => CubicBezierCore.Basis(t, start, controls.Control1, controls.Control2, end), 0.05d, !use080Behavior);
 
@@ -131,7 +131,7 @@ internal static class BezierOverlap
     }
 
     private static (double A, double B, double C) NormalizedLine<TPoint>(TPoint start, TPoint end)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var dx = end.X - start.X;
         var dy = end.Y - start.Y;
@@ -143,6 +143,6 @@ internal static class BezierOverlap
     }
 
     private static bool IsCollinear<TPoint>(TPoint point, (double A, double B, double C) line)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => Math.Abs(line.A * point.X + line.B * point.Y + line.C) < SmallDistance;
 }

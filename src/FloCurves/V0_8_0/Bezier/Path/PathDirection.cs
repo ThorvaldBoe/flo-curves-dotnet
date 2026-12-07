@@ -14,7 +14,7 @@ public static class PathDirectionExtensions
 {
     /// <summary>Returns whether the path winds clockwise or anticlockwise.</summary>
     public static PathDirection ToPathDirection<TPoint>(this IBezierPath<TPoint> path)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
         return PathAlgorithms.IsClockwise(path) ? PathDirection.Clockwise : PathDirection.Anticlockwise;

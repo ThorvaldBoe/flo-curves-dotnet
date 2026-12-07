@@ -104,7 +104,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 
     /// <summary>Builds a distance field for a path set sampled inside a caller-selected world-coordinate region.</summary>
     public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin, int width, int height, IEnumerable<IBezierPath<TPoint>> paths)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var contour = PathContour<TPoint>.FromPath(paths, new ContourSize(width, height));
         return FromIntercepts(width, height,
@@ -114,7 +114,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 
     /// <summary>Calculates a path bounding region with a four-pixel border and returns its world-coordinate origin.</summary>
     public static (MarchingParabolaDistanceField Field, Coord2 Origin) FromPath<TPoint>(IEnumerable<IBezierPath<TPoint>> paths)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var pathArray = paths.ToArray();
         var curves = pathArray.SelectMany(path =>

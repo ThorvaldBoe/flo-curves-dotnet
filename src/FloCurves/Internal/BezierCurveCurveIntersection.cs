@@ -65,17 +65,17 @@ internal static class BezierCurveCurveIntersection
 
     internal readonly record struct FatLine(double DMin, double DMax, double A, double B, double C)
     {
-        internal double Distance<TPoint>(TPoint point) where TPoint : struct, ICoordinate2D<TPoint> => A * point.X + B * point.Y + C;
+        internal double Distance<TPoint>(TPoint point) where TPoint : struct, IVectorCoordinate2D<TPoint> => A * point.X + B * point.Y + C;
         internal bool IsFlat => Math.Abs(DMin) < SmallDistance && Math.Abs(DMax) < SmallDistance;
 
         internal static FatLine FromBand<TPoint>(TPoint lineStart, TPoint lineEnd, double dMin, double dMax)
-            where TPoint : struct, ICoordinate2D<TPoint>
+            where TPoint : struct, IVectorCoordinate2D<TPoint>
         {
             var line = Coefficients(lineStart, lineEnd);
             return new(dMin, dMax, line.A, line.B, line.C);
         }
 
-        internal static FatLine FromCurve<TPoint>(Span<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+        internal static FatLine FromCurve<TPoint>(Span<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
         {
             var end = curve.End;
             if (curve.Start.IsNearTo(curve.End, 1e-7d)) end = curve.Start + (curve.Control2 - curve.Control1);
@@ -86,7 +86,7 @@ internal static class BezierCurveCurveIntersection
             return new(scale * RustFloatMath.Min(RustFloatMath.Min(d1, d2), 0d), scale * RustFloatMath.Max(RustFloatMath.Max(d1, d2), 0d), line.A, line.B, line.C);
         }
 
-        internal static FatLine FromCurvePerpendicular<TPoint>(Span<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+        internal static FatLine FromCurvePerpendicular<TPoint>(Span<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
         {
             var end = curve.End;
             if (curve.Start.IsNearTo(curve.End, 1e-7d)) end = curve.Start + (curve.Control2 - curve.Control1);
@@ -101,7 +101,7 @@ internal static class BezierCurveCurveIntersection
             return new(RustFloatMath.Min(RustFloatMath.Min(d1, d2), RustFloatMath.Min(d3, d4)), RustFloatMath.Max(RustFloatMath.Max(d1, d2), RustFloatMath.Max(d3, d4)), line.A, line.B, line.C);
         }
 
-        internal (double Min, double Max)? ClipT<TPoint>(Span<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+        internal (double Min, double Max)? ClipT<TPoint>(Span<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
         {
             var distancePoints = new[]
             {
@@ -181,7 +181,7 @@ internal static class BezierCurveCurveIntersection
             return [start, cp1, end, cp2];
         }
 
-        private static (double A, double B, double C) Coefficients<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
+        private static (double A, double B, double C) Coefficients<TPoint>(TPoint start, TPoint end) where TPoint : struct, IVectorCoordinate2D<TPoint>
         {
             var dx = end.X - start.X;
             var dy = end.Y - start.Y;
@@ -217,7 +217,7 @@ internal static class BezierCurveCurveIntersection
         TPoint start1, TPoint control11, TPoint control12, TPoint end1,
         TPoint start2, TPoint control21, TPoint control22, TPoint end2,
         double accuracy, bool use080Behavior)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var first = new Span<TPoint>(start1, control11, control12, end1, 0d, 1d, 1d);
         var second = new Span<TPoint>(start2, control21, control22, end2, 0d, 1d, 1d);
@@ -225,7 +225,7 @@ internal static class BezierCurveCurveIntersection
     }
 
     private static IReadOnlyList<(double FirstT, double SecondT)> IntersectionsInner<TPoint>(Span<TPoint> first, Span<TPoint> second, double accuracy, double accuracySquared, bool use080Behavior, int depth)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (depth > MaximumSubdivisionDepth) return [];
         var overlap = BezierOverlap.Find(first.Start, (first.Control1, first.Control2), first.End,
@@ -298,7 +298,7 @@ internal static class BezierCurveCurveIntersection
     private enum ClipKind { None, Some, Linear }
     private readonly record struct ClipResult(ClipKind Kind, double Min = 0d, double Max = 0d);
 
-    private static ClipResult Clip<TPoint>(Span<TPoint> clip, Span<TPoint> against) where TPoint : struct, ICoordinate2D<TPoint>
+    private static ClipResult Clip<TPoint>(Span<TPoint> clip, Span<TPoint> against) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var fat = FatLine.FromCurve(against);
         var result = fat.ClipT(clip);
@@ -312,7 +312,7 @@ internal static class BezierCurveCurveIntersection
     }
 
     private static IReadOnlyList<(double FirstT, double SecondT)> IntersectionsWithLinear<TPoint>(Span<TPoint> linear, Span<TPoint> curved, double accuracy, bool use080Behavior, bool linearIsFirst)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var hits = BezierLineIntersection.IntersectsRay(curved.Start, curved.Control1, curved.Control2, curved.End,
             linear.Start, linear.End, use080Behavior ? SmallDistance : 1e-8d, useRoots008: use080Behavior);
@@ -341,7 +341,7 @@ internal static class BezierCurveCurveIntersection
     }
 
     private static IReadOnlyList<(double FirstT, double SecondT)> Join<TPoint>(Span<TPoint> curve, IReadOnlyList<(double FirstT, double SecondT)> left, IReadOnlyList<(double FirstT, double SecondT)> right, double accuracySquared)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (left.Count == 0) return right;
         if (right.Count == 0) return left;

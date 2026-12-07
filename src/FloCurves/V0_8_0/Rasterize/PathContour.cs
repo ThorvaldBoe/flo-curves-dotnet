@@ -9,7 +9,7 @@ using FloCurves.V0_8_0.Vectorize;
 namespace FloCurves.V0_8_0.Rasterize;
 
 /// <summary>A scan-converted contour generated from Bézier paths using an even-odd winding rule.</summary>
-public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : struct, ICoordinate2D<TPoint>
+public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : struct, IVectorCoordinate2D<TPoint>
 {
     private sealed record CurveEntry(Curve<FloCurves.V0_8_0.Geometry.Coord1> XCurve,
         Curve<FloCurves.V0_8_0.Geometry.Coord1> YCurve, double MinX, double MinY, double MaxX, double MaxY);

@@ -5,7 +5,7 @@ public static class BoundsOperations
 {
     /// <summary>Transforms all four corners and returns the smallest axis-aligned bounds containing them.</summary>
     internal static Bounds<TPoint> TransformBoundingBoxAxisAligned<TPoint>(Bounds<TPoint> source, Func<TPoint, TPoint> transformPoint)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(transformPoint);
         var min = source.Min;

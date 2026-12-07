@@ -8,10 +8,10 @@ internal static class BezierPathRayCollisions
     private const double CloseDistance = 0.01d;
 
     internal readonly record struct Segment<TPoint>(TPoint Start, TPoint Control1, TPoint Control2, TPoint End)
-        where TPoint : struct, ICoordinate2D<TPoint>;
+        where TPoint : struct, IVectorCoordinate2D<TPoint>;
 
     internal readonly record struct Hit<TPoint>(int SegmentIndex, double CurveT, double LineT, TPoint Position)
-        where TPoint : struct, ICoordinate2D<TPoint>;
+        where TPoint : struct, IVectorCoordinate2D<TPoint>;
 
     internal static IReadOnlyList<Hit<TPoint>> Find<TPoint>(
         IReadOnlyList<Segment<TPoint>> segments,
@@ -20,7 +20,7 @@ internal static class BezierPathRayCollisions
         Func<int, IReadOnlyList<(double CurveT, double LineT, TPoint Point)>> findIntersections,
         Func<int, double, TPoint> tangentAt,
         bool useTotalLineTOrdering)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var count = segments.Count;
         if (count == 0) return Array.Empty<Hit<TPoint>>();
@@ -150,7 +150,7 @@ internal static class BezierPathRayCollisions
             : RustFloatMath.PartialCompareOrEqual(first, second);
 
     private static bool EdgesOverlap<TPoint>(IReadOnlyList<Segment<TPoint>> segments, int firstIndex, int secondIndex)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var count = segments.Count;
         if (count == 0) return false;
@@ -165,7 +165,7 @@ internal static class BezierPathRayCollisions
     }
 
     private static bool ControlPointsOverlap<TPoint>(Segment<TPoint> first, Segment<TPoint> second, bool reverseSecond)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var secondControl1 = reverseSecond ? second.Control2 : second.Control1;
         var secondControl2 = reverseSecond ? second.Control1 : second.Control2;
@@ -196,7 +196,7 @@ internal static class BezierPathRayCollisions
         => Math.Abs(value) < SmallDistance ? 0d : RustFloatMath.Signum(value);
 
     private static double LineParameter<TPoint>(TPoint start, TPoint end, TPoint point, double a, double b)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => Math.Abs(b) > Math.Abs(a)
             ? (point.X - start.X) / (end.X - start.X)
             : (point.Y - start.Y) / (end.Y - start.Y);

@@ -7,7 +7,7 @@ public static partial class PathBooleanOperations
 {
     /// <summary>Returns the even-odd union of two sets of closed paths.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathAdd<TPoint>(IEnumerable<IBezierPath<TPoint>> path1,
-        IEnumerable<IBezierPath<TPoint>> path2, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
+        IEnumerable<IBezierPath<TPoint>> path2, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var first = Materialize(path1, nameof(path1));
         var second = Materialize(path2, nameof(path2));
@@ -21,7 +21,7 @@ public static partial class PathBooleanOperations
 
     /// <summary>Returns the even-odd intersection of two sets of closed paths.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathIntersect<TPoint>(IEnumerable<IBezierPath<TPoint>> path1,
-        IEnumerable<IBezierPath<TPoint>> path2, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
+        IEnumerable<IBezierPath<TPoint>> path2, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var first = Materialize(path1, nameof(path1));
         var second = Materialize(path2, nameof(path2));
@@ -35,7 +35,7 @@ public static partial class PathBooleanOperations
 
     /// <summary>Subtracts the even-odd fill of the second path set from the first.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathSubtract<TPoint>(IEnumerable<IBezierPath<TPoint>> path1,
-        IEnumerable<IBezierPath<TPoint>> path2, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
+        IEnumerable<IBezierPath<TPoint>> path2, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var first = Materialize(path1, nameof(path1));
         var second = Materialize(path2, nameof(path2));
@@ -49,7 +49,7 @@ public static partial class PathBooleanOperations
 
     /// <summary>Adds multiple path sets in one graph and ray-classification pass.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathAddChain<TPoint>(
-        IEnumerable<IEnumerable<IBezierPath<TPoint>>> pathSets, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
+        IEnumerable<IEnumerable<IBezierPath<TPoint>>> pathSets, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(pathSets);
         var graph = new GraphPath<TPoint, PathLabel>();
@@ -70,7 +70,7 @@ public static partial class PathBooleanOperations
 
     /// <summary>Removes interior edges using the non-zero winding rule.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathRemoveInteriorPoints<TPoint>(
-        IEnumerable<IBezierPath<TPoint>> paths, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
+        IEnumerable<IBezierPath<TPoint>> paths, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var source = Materialize(paths, nameof(paths));
         if (source.Length == 0) return Array.Empty<BezierPath<TPoint>>();
@@ -85,7 +85,7 @@ public static partial class PathBooleanOperations
 
     /// <summary>Removes obscured edges using the even-odd winding rule.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> PathRemoveOverlappedPoints<TPoint>(
-        IEnumerable<IBezierPath<TPoint>> paths, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
+        IEnumerable<IBezierPath<TPoint>> paths, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var source = Materialize(paths, nameof(paths));
         if (source.Length == 0) return Array.Empty<BezierPath<TPoint>>();
@@ -99,7 +99,7 @@ public static partial class PathBooleanOperations
     }
 
     private static GraphPath<TPoint, PathLabel> Collide<TPoint>(IReadOnlyList<BezierPath<TPoint>> first,
-        IReadOnlyList<BezierPath<TPoint>> second, double accuracy) where TPoint : struct, ICoordinate2D<TPoint>
+        IReadOnlyList<BezierPath<TPoint>> second, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var graph = GraphPath<TPoint, PathLabel>.FromMergedPaths(first.Select(path =>
             ((IBezierPath<TPoint>)path, Label(path, 0))));
@@ -110,11 +110,11 @@ public static partial class PathBooleanOperations
         return graph;
     }
 
-    private static PathLabel Label<TPoint>(BezierPath<TPoint> path, uint number) where TPoint : struct, ICoordinate2D<TPoint>
+    private static PathLabel Label<TPoint>(BezierPath<TPoint> path, uint number) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => new(number, PathDirectionOperations.FromPath(path));
 
     private static BezierPath<TPoint>[] Materialize<TPoint>(IEnumerable<IBezierPath<TPoint>> paths, string parameterName)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(paths, parameterName);
         return paths.Select(BezierPath<TPoint>.FromPath).ToArray();

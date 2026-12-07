@@ -68,11 +68,11 @@ public static partial class PathStroking
     private const double VeryClose = 1e-5d;
     private delegate IReadOnlyList<Curve<TPoint>> Join<TPoint>(TPoint center,
         (TPoint Point, TPoint Direction) start, (TPoint Point, TPoint Direction) end, double limit)
-        where TPoint : struct, ICoordinate2D<TPoint>;
+        where TPoint : struct, IVectorCoordinate2D<TPoint>;
 
     public static IReadOnlyList<BezierPath<TPoint>> StrokePath<TPoint>(
         IBezierPath<TPoint> path, double width, StrokeOptions? options = null)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
         var resolvedOptions = options ?? new StrokeOptions();
@@ -108,7 +108,7 @@ public static partial class PathStroking
     }
 
     private static Curve<TPoint>[] ToCurves<TPoint>(IBezierPath<TPoint> path)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var curves = new Curve<TPoint>[path.Segments.Count];
         var start = path.StartPoint;
@@ -121,7 +121,7 @@ public static partial class PathStroking
         return curves;
     }
 
-    private static Join<TPoint> GetJoin<TPoint>(LineJoin kind) where TPoint : struct, ICoordinate2D<TPoint>
+    private static Join<TPoint> GetJoin<TPoint>(LineJoin kind) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => kind switch
         {
             LineJoin.Miter => MiterJoin,
@@ -131,11 +131,11 @@ public static partial class PathStroking
 
     private static IReadOnlyList<Curve<TPoint>> BevelJoin<TPoint>(TPoint _,
         (TPoint Point, TPoint Direction) start, (TPoint Point, TPoint Direction) end, double _limit)
-        where TPoint : struct, ICoordinate2D<TPoint> => [Line(start.Point, end.Point)];
+        where TPoint : struct, IVectorCoordinate2D<TPoint> => [Line(start.Point, end.Point)];
 
     private static IReadOnlyList<Curve<TPoint>> MiterJoin<TPoint>(TPoint center,
         (TPoint Point, TPoint Direction) start, (TPoint Point, TPoint Direction) end, double limit)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var startAngle = PositiveAngle(start.Direction - start.Point);
         var endAngle = PositiveAngle(end.Direction - end.Point);
@@ -155,7 +155,7 @@ public static partial class PathStroking
 
     private static IReadOnlyList<Curve<TPoint>> RoundJoin<TPoint>(TPoint center,
         (TPoint Point, TPoint Direction) start, (TPoint Point, TPoint Direction) end, double limit)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (start.Point.IsNearTo(end.Point, VeryClose)) return BevelJoin(center, start, end, limit);
         var startTangent = (start.Point - start.Direction).ToUnitVector();
@@ -173,7 +173,7 @@ public static partial class PathStroking
         return [arc];
     }
 
-    private static double PositiveAngle<TPoint>(TPoint vector) where TPoint : struct, ICoordinate2D<TPoint>
+    private static double PositiveAngle<TPoint>(TPoint vector) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var angle = Math.Atan2(vector.Y, vector.X);
         return angle >= 0d ? angle : angle + 2d * Math.PI;
@@ -181,7 +181,7 @@ public static partial class PathStroking
 
     private static bool StrokeEdge<TPoint>(ref (TPoint Point, TPoint Tangent)? start,
         List<Curve<TPoint>> output, Curve<TPoint> curve, SubdivisionOffsetOptions options, double width, Join<TPoint> join)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var offset = CurveOffset.OffsetLmsSubdivisions(curve, _ => width, _ => 0d, options);
         if (offset is null || offset.Count == 0) return false;
@@ -200,7 +200,7 @@ public static partial class PathStroking
         return true;
     }
 
-    private static Curve<TPoint> Line<TPoint>(TPoint start, TPoint end) where TPoint : struct, ICoordinate2D<TPoint>
+    private static Curve<TPoint> Line<TPoint>(TPoint start, TPoint end) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var delta = end - start;
         return Curve<TPoint>.FromPoints(start,
@@ -208,5 +208,5 @@ public static partial class PathStroking
     }
 
     private static void AppendLine<TPoint>(List<Curve<TPoint>> output, TPoint start, TPoint end)
-        where TPoint : struct, ICoordinate2D<TPoint> => output.Add(Line(start, end));
+        where TPoint : struct, IVectorCoordinate2D<TPoint> => output.Add(Line(start, end));
 }

@@ -25,7 +25,7 @@ public static class PathConcaveFillAlgorithms
     }
 
     private sealed class LongEdge<TPoint>(TPoint start, TPoint end, int startIndex, int endIndex)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         public TPoint Start { get; set; } = start;
         public TPoint End { get; set; } = end;
@@ -37,7 +37,7 @@ public static class PathConcaveFillAlgorithms
     /// <summary>Traces a concave outline, marking generated self-intersection hits with a null item.</summary>
     public static IReadOnlyList<RayCollision<TPoint, OptionalValue<TItem>>> TraceOutlineConcave<TPoint, TItem>(
         TPoint center, FillSettings settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(castRay);
@@ -119,7 +119,7 @@ public static class PathConcaveFillAlgorithms
     /// <summary>Fits and removes interior overlaps from a concave ray-traced region.</summary>
     public static IReadOnlyList<BezierPath<TPoint>>? FloodFillConcave<TPoint, TItem>(TPoint center,
         FillSettings settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var result = FloodFillConcave<BezierPath<TPoint>, TPoint, TItem>(center, settings, castRay);
         return result.HasValue ? result.Value : null;
@@ -129,7 +129,7 @@ public static class PathConcaveFillAlgorithms
     public static OptionalValue<IReadOnlyList<TPath>> FloodFillConcave<TPath, TPoint, TItem>(TPoint center,
         FillSettings settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPath : IBezierPathFactory<TPath, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var outline = TraceOutlineConcave(center, settings, castRay);
         var curves = CurveFitting.FitCurveLoop(outline.Select(hit => hit.Position).ToArray(), settings.FitError);
@@ -142,7 +142,7 @@ public static class PathConcaveFillAlgorithms
 
     private static List<LongEdge<TPoint>> FindLongEdges<TPoint, TItem>(
         IReadOnlyList<RayCollision<TPoint, TItem>> edges, double minimumLengthSquared)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var result = new List<LongEdge<TPoint>>();
         for (var index = 0; index < edges.Count; index++)
@@ -158,12 +158,12 @@ public static class PathConcaveFillAlgorithms
     }
 
     private static bool IsMovingOutwards<TPoint>(TPoint center, TPoint from, TPoint to)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => new Line<TPoint>(center, from).PosForPoint(to) > 1d;
 
     private static void RemoveSmallGaps<TPoint, TItem>(TPoint center,
         List<RayCollision<TPoint, TItem>> edges, List<LongEdge<TPoint>> longEdges, double minimumGap)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var minimumGapSquared = minimumGap * minimumGap;
         var remove = new HashSet<int>();

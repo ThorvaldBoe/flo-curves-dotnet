@@ -8,21 +8,21 @@ public static partial class CurveOffset
 {
     public static IReadOnlyList<TCurve> Offset<TCurve, TPoint>(TCurve curve, double initialOffset, double finalOffset)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => OffsetLmsSamplingCore<TCurve, TPoint>(curve,
             t => (finalOffset - initialOffset) * t + initialOffset, _ => 0d, 32, 0.1d)
             ?? Array.Empty<TCurve>();
 
     public static IReadOnlyList<TCurve> OffsetScaling<TCurve, TPoint>(TCurve curve, double initialOffset, double finalOffset)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => OffsetScalingCore<TCurve, TPoint>(curve, initialOffset, finalOffset);
 
     public static IReadOnlyList<TCurve>? OffsetLmsSampling<TCurve, TPoint>(TCurve curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         uint subdivisions, double maxError)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => OffsetLmsSamplingCore<TCurve, TPoint>(curve,
             normalOffsetForT, tangentOffsetForT, subdivisions, maxError);
 
@@ -30,7 +30,7 @@ public static partial class CurveOffset
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         SubdivisionOffsetOptions options)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => OffsetLmsSubdivisionsCore<TCurve, TPoint>(curve,
             normalOffsetForT, tangentOffsetForT, options);
 
@@ -38,7 +38,7 @@ public static partial class CurveOffset
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         uint subdivisions, double maxError)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (subdivisions < 2) return null;
 
@@ -69,7 +69,7 @@ public static partial class CurveOffset
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         SubdivisionOffsetOptions options)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var extremities = BezierAlgorithms.FindExtremities(curve.StartPoint, curve.ControlPoints.Control1,
                 curve.ControlPoints.Control2, curve.EndPoint)
@@ -146,7 +146,7 @@ public static partial class CurveOffset
     private static IReadOnlyList<TCurve> OffsetScalingCore<TCurve, TPoint>(
         TCurve curve, double initialOffset, double finalOffset)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var results = new List<TCurve>();
         var distance = finalOffset - initialOffset;
@@ -165,7 +165,7 @@ public static partial class CurveOffset
         CurveSection<TCurveRoot, TPoint> curve, double initialOffset, double finalOffset, int depth)
         where TCurveRoot : IBezierCurve<TCurveRoot, TPoint>
         where TCurveOut : IBezierCurveFactory<TCurveOut, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         const int maxDepth = 5;
         var start = curve.StartPoint;
@@ -223,7 +223,7 @@ public static partial class CurveOffset
         CurveSection<TCurveRoot, TPoint> curve, double initialOffset, double finalOffset, double split, int depth)
         where TCurveRoot : IBezierCurve<TCurveRoot, TPoint>
         where TCurveOut : IBezierCurveFactory<TCurveOut, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var middleOffset = initialOffset + (finalOffset - initialOffset) * split;
         var left = curve.Subsection(0d, split);
@@ -271,7 +271,7 @@ public static partial class CurveOffset
     private static (TPoint Point, TPoint Tangent) CalcOffsetPoint<TCurve, TPoint>(TCurve curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT, double t)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var point = curve.PointAtPos(t);
         var normalOffset = normalOffsetForT(t);
@@ -292,7 +292,7 @@ public static partial class CurveOffset
     }
 
     private static TPoint NormalFromUnitTangent<TPoint>(TPoint tangent)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => TPoint.FromComponents(stackalloc double[2] { -tangent.Y, tangent.X });
 }
 

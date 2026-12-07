@@ -3,7 +3,7 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_8_0.Geometry;
 
 /// <summary>A three-dimensional coordinate for generic curve evaluation and geometry operations.</summary>
-public record struct Coord3 : ICoordinate3D<Coord3>
+public record struct Coord3 : IVectorCoordinate3D<Coord3>
 {
     public double X { get; set; }
     public double Y { get; set; }

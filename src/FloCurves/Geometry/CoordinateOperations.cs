@@ -18,7 +18,7 @@ public static class CoordinateOperations
         return TCoordinate.FromComponents(components);
     }
 
-    public static TCoordinate UnitVectorAtAngle<TCoordinate>(double radians) where TCoordinate : struct, ICoordinate2D<TCoordinate>
+    public static TCoordinate UnitVectorAtAngle<TCoordinate>(double radians) where TCoordinate : struct, IVectorCoordinate2D<TCoordinate>
         => TCoordinate.FromComponents(stackalloc double[2] { Math.Cos(radians), Math.Sin(radians) });
 
     public static double Dot<TCoordinate>(this TCoordinate point, TCoordinate other)

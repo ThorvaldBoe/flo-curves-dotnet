@@ -30,7 +30,7 @@ public readonly record struct GraphEdgeRef
 /// collision, merge, exterior extraction, and edge-classification operations.
 /// </summary>
 public sealed partial class GraphPath<TPoint, TLabel>
-    where TPoint : struct, ICoordinate2D<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
     where TLabel : struct
 {
     private const double CloseDistance = 0.01d;
@@ -775,7 +775,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
 /// <summary>A view of a graph edge, including its direction and source label.</summary>
 public sealed class GraphEdge<TPoint, TLabel> : FloCurves.V0_8_0.Geometry.IHasBoundingBox<TPoint>,
     FloCurves.V0_8_0.Bezier.IBezierCurve<GraphEdge<TPoint, TLabel>, TPoint>
-    where TPoint : struct, ICoordinate2D<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
     where TLabel : struct
 {
     private readonly GraphPath<TPoint, TLabel> graph;
@@ -860,7 +860,7 @@ public sealed class GraphEdge<TPoint, TLabel> : FloCurves.V0_8_0.Geometry.IHasBo
 
 /// <summary>The merged graph produced by <see cref="GraphPath{TPoint,TLabel}.CollideOrMerge"/>.</summary>
 public sealed class GraphPathCollisionResult<TPoint, TLabel>
-    where TPoint : struct, ICoordinate2D<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
     where TLabel : struct
 {
     public GraphPath<TPoint, TLabel> Graph { get; }

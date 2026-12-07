@@ -10,7 +10,7 @@ public static class GraphPathExteriorPaths
 
     /// <summary>Finds loops made from exterior edges, ordered from left to right.</summary>
     public static IReadOnlyList<BezierPath<TPoint>> ExteriorPaths<TPoint, TLabel>(this GraphPath<TPoint, TLabel> graph)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         where TLabel : struct
     {
         ArgumentNullException.ThrowIfNull(graph);
@@ -103,7 +103,7 @@ public static class GraphPathExteriorPaths
 
     private static BezierPath<TPoint> GeneratePath<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph,
         IReadOnlyList<(int Point, GraphEdgeRef Edge)> loop)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         where TLabel : struct
     {
         var segments = new List<PathSegment<TPoint>>(loop.Count);

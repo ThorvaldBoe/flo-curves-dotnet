@@ -8,13 +8,13 @@ public static partial class CurveOffset
 {
     /// <summary>Offsets a curve by a constant or linearly varying normal distance.</summary>
     public static IReadOnlyList<Curve<TPoint>> Offset<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => OffsetLmsSampling(curve, t => (finalOffset - initialOffset) * t + initialOffset,
             _ => 0d, 32, 0.1d) ?? Array.Empty<Curve<TPoint>>();
 
     /// <summary>Approximates a variable-width offset by scaling each feature section around its normal intersection.</summary>
     public static IReadOnlyList<Curve<TPoint>> OffsetScaling<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var results = new List<Curve<TPoint>>();
         var distance = finalOffset - initialOffset;
@@ -33,7 +33,7 @@ public static partial class CurveOffset
     public static IReadOnlyList<Curve<TPoint>>? OffsetLmsSampling<TPoint>(Curve<TPoint> curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         uint subdivisions, double maxError)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (subdivisions < 2) return null;
 
@@ -65,7 +65,7 @@ public static partial class CurveOffset
     public static IReadOnlyList<Curve<TPoint>>? OffsetLmsSubdivisions<TPoint>(Curve<TPoint> curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         SubdivisionOffsetOptions options)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var extremities = curve.FindExtremities().Where(t => t >= 0d && t <= 1d)
             .OrderBy(t => t, Comparer<double>.Create(RustFloatMath.TotalCompare)).ToList();
@@ -135,7 +135,7 @@ public static partial class CurveOffset
 
     private static (TPoint Point, TPoint Tangent) CalcOffsetPoint<TPoint>(Curve<TPoint> curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT, double t)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var point = curve.PointAtPos(t);
         var normalOffset = normalOffsetForT(t);
@@ -147,7 +147,7 @@ public static partial class CurveOffset
 
     private static IReadOnlyList<(double Start, double End)> FeatureSpans<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var features = CurveCharacteristics.Features<TCurve, TPoint>(curve, 0.01d);
         static double ClampFeature(double t) => t > 0.9999d ? 1d : t < 0.0001d ? 0d : t;
@@ -174,7 +174,7 @@ public static partial class CurveOffset
 
     private static IReadOnlyList<(double Start, double End)> ScalingFeatureSpans<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var features = CurveCharacteristics.Features<TCurve, TPoint>(curve, 0.01d);
         static double ClampFeature(double t) => t > 0.9999d ? 1d : t < 0.0001d ? 0d : t;
@@ -189,7 +189,7 @@ public static partial class CurveOffset
     }
 
     private static IReadOnlyList<Curve<TPoint>> SubdivideScaling<TPoint>(CurveSection<TPoint> section,
-        double initialOffset, double finalOffset, int depth) where TPoint : struct, ICoordinate2D<TPoint>
+        double initialOffset, double finalOffset, int depth) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         const int maxDepth = 5;
         var curve = section.ToCurve();
@@ -235,7 +235,7 @@ public static partial class CurveOffset
     }
 
     private static IReadOnlyList<Curve<TPoint>> SplitAt<TPoint>(CurveSection<TPoint> section,
-        double initialOffset, double finalOffset, double split, int depth) where TPoint : struct, ICoordinate2D<TPoint>
+        double initialOffset, double finalOffset, double split, int depth) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var middleOffset = initialOffset + (finalOffset - initialOffset) * split;
         return SubdivideScaling(section.Subsection(0d, split), initialOffset, middleOffset, depth + 1)
@@ -243,7 +243,7 @@ public static partial class CurveOffset
     }
 
     private static Curve<TPoint> OffsetByScaling<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset,
-        TPoint intersection, TPoint startNormal, TPoint endNormal) where TPoint : struct, ICoordinate2D<TPoint>
+        TPoint intersection, TPoint startNormal, TPoint endNormal) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var start = curve.StartPoint; var end = curve.EndPoint;
         var (control1, control2) = curve.ControlPoints;
@@ -260,7 +260,7 @@ public static partial class CurveOffset
     }
 
     private static Curve<TPoint> OffsetByMoving<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset,
-        TPoint startNormal, TPoint endNormal) where TPoint : struct, ICoordinate2D<TPoint>
+        TPoint startNormal, TPoint endNormal) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var (control1, control2) = curve.ControlPoints;
         return Curve<TPoint>.FromPoints(curve.StartPoint + startNormal * initialOffset,

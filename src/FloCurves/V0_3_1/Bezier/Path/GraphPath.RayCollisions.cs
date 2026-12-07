@@ -8,7 +8,7 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 public readonly record struct GraphRayCollision(GraphEdgeRef Edge, bool IsIntersection);
 
 public sealed partial class GraphPath<TPoint, TLabel>
-    where TPoint : struct, ICoordinate2D<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
     where TLabel : struct
 {
     private const double RaySmallDistance = 0.001d;

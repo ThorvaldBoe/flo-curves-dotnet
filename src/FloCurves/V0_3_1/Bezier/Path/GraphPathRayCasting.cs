@@ -8,28 +8,28 @@ public static class GraphPathRayCasting
 {
     /// <summary>Marks edges exterior when they lie outside either input path set (even-odd union).</summary>
     public static void SetExteriorByAdding<TPoint>(this GraphPath<TPoint, PathLabel> graph)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 || (crossings[1] & 1) != 0);
 
     /// <summary>Marks non-zero-winding edges exterior for a self-intersecting path graph.</summary>
     public static void SetExteriorByRemovingInteriorPoints<TPoint>(this GraphPath<TPoint, PathLabel> graph)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => graph.SetEdgeKindsByRayCasting(crossings => crossings[0] != 0 || crossings[1] != 0);
 
     /// <summary>Marks edges exterior when they lie inside both input path sets (even-odd intersection).</summary>
     public static void SetExteriorByIntersecting<TPoint>(this GraphPath<TPoint, PathLabel> graph)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) != 0);
 
     /// <summary>Marks edges exterior when they lie inside the first and outside the second path set.</summary>
     public static void SetExteriorBySubtracting<TPoint>(this GraphPath<TPoint, PathLabel> graph)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => graph.SetEdgeKindsByRayCasting(crossings => (crossings[0] & 1) != 0 && (crossings[1] & 1) == 0);
 
     /// <summary>Classifies edges using signed crossings grouped by source path set.</summary>
     public static void SetEdgeKindsByRayCasting<TPoint>(this GraphPath<TPoint, PathLabel> graph,
         Func<IReadOnlyList<int>, bool> isInside)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(isInside);

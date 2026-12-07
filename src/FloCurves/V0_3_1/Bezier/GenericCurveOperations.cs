@@ -8,7 +8,7 @@ public static partial class CurveOffset
 {
     public static IReadOnlyList<TCurve> Offset<TCurve, TPoint>(TCurve curve, double initialOffset, double finalOffset)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => OffsetCore<TCurve, TPoint>(curve, initialOffset, finalOffset);
 }
 

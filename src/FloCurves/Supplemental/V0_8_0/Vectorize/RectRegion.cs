@@ -35,7 +35,7 @@ public sealed class RectRegion : ISampledContour
     }
 
     public static RectRegion FromBounds<TCoord>(IEnumerable<Bounds<TCoord>> bounds)
-        where TCoord : struct, ICoordinate2D<TCoord>
+        where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(bounds);
         var rectangles = bounds.Select(bound =>
@@ -81,10 +81,10 @@ public sealed class RectRegion : ISampledContour
 
     public IReadOnlyList<RegionSlice> Slices => slices;
 
-    public Bounds<TCoord> Bounds<TCoord>() where TCoord : struct, ICoordinate2D<TCoord>
+    public Bounds<TCoord> Bounds<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
         => new(TCoord.FromComponents([xRegion.Start, yRegion.Start]), TCoord.FromComponents([xRegion.End, yRegion.End]));
 
-    public IEnumerable<Bounds<TCoord>> ToBoundingBoxes<TCoord>() where TCoord : struct, ICoordinate2D<TCoord>
+    public IEnumerable<Bounds<TCoord>> ToBoundingBoxes<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         foreach (var slice in slices)
         foreach (var range in slice.XRanges)
@@ -94,7 +94,7 @@ public sealed class RectRegion : ISampledContour
     }
 
     public RectRegion TransformAxisAligned<TCoord>(Func<TCoord, TCoord> transformPoint)
-        where TCoord : struct, ICoordinate2D<TCoord>
+        where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(transformPoint);
         var transformed = ToBoundingBoxes<TCoord>().Select(box => FloCurves.Geometry.Bounds<TCoord>.FromPoints(new[]

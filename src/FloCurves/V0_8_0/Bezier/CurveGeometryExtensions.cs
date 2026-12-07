@@ -10,7 +10,7 @@ public static class CurveGeometryExtensions
 
     /// <summary>Returns the 2D normal components for a tangent, matching the pinned Normalize implementation.</summary>
     public static TPoint ToNormal<TPoint>(this TPoint point, TPoint tangent)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => TPoint.FromComponents(stackalloc double[2] { -tangent.Y, tangent.X });
 
     /// <summary>Evaluates a generic curve's tangent with the pinned endpoint adjustment.</summary>
@@ -40,12 +40,12 @@ public static class CurveGeometryExtensions
     }
 
     /// <summary>Returns the maximum perpendicular distance of either control point from the endpoint baseline.</summary>
-    public static double Flatness<TPoint>(this Curve<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+    public static double Flatness<TPoint>(this Curve<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => Flatness<TPoint>(curve.StartPoint, curve.ControlPoints.Control1,
             curve.ControlPoints.Control2, curve.EndPoint);
 
     private static double Flatness<TPoint>(TPoint start, TPoint control1, TPoint control2, TPoint end)
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var baseline = LineOperations.Coefficients(start, end);
         return RustFloatMath.Max(
@@ -74,7 +74,7 @@ public static class CurveGeometryExtensions
 
     public static TPoint NormalAtPos<TCurve, TPoint>(this TCurve curve, double t)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (t == 0d) t = MachineEpsilon;
         else if (t == 1d) t = 1d - MachineEpsilon;
@@ -84,7 +84,7 @@ public static class CurveGeometryExtensions
         return ToNormal(point, tangent);
     }
 
-    public static TPoint NormalAtPos<TPoint>(this Curve<TPoint> curve, double t) where TPoint : struct, ICoordinate2D<TPoint>
+    public static TPoint NormalAtPos<TPoint>(this Curve<TPoint> curve, double t) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (t == 0d) t = MachineEpsilon;
         else if (t == 1d) t = 1d - MachineEpsilon;

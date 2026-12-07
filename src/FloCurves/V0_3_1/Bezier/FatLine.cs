@@ -13,11 +13,11 @@ public sealed class FatLine
 
     public bool IsFlat => inner.IsFlat;
 
-    public double Distance<TPoint>(TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
+    public double Distance<TPoint>(TPoint point) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => inner.Distance(point);
 
     /// <summary>Maps the curve to signed distance from this line and its corresponding uniform parameter.</summary>
-    public Curve<TPoint> DistanceCurve<TPoint>(Curve<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+    public Curve<TPoint> DistanceCurve<TPoint>(Curve<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(curve);
         var control = curve.ControlPoints;
@@ -31,7 +31,7 @@ public sealed class FatLine
     public TCurveOut DistanceCurve<TCurveIn, TCurveOut, TPoint>(TCurveIn curve)
         where TCurveIn : IBezierCurve<TCurveIn, TPoint>
         where TCurveOut : IBezierCurveFactory<TCurveOut, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var controls = curve.ControlPoints;
         return TCurveOut.FromPoints(
@@ -42,7 +42,7 @@ public sealed class FatLine
     }
 
     /// <summary>Returns the parameter interval that may intersect this fat line, or null when disjoint.</summary>
-    public (double Min, double Max)? ClipT<TPoint>(Curve<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+    public (double Min, double Max)? ClipT<TPoint>(Curve<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(curve);
         var controls = curve.ControlPoints;
@@ -53,10 +53,10 @@ public sealed class FatLine
 
     public (double Min, double Max)? ClipT<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => inner.ClipT<TPoint>(GetSpan<TCurve, TPoint>(curve));
 
-    public static FatLine FromCurve<TPoint>(Curve<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+    public static FatLine FromCurve<TPoint>(Curve<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(curve);
         var controls = curve.ControlPoints;
@@ -67,10 +67,10 @@ public sealed class FatLine
 
     public static FatLine FromCurve<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => new(BezierCurveCurveIntersection.FatLine.FromCurve<TPoint>(GetSpan<TCurve, TPoint>(curve)));
 
-    public static FatLine FromCurvePerpendicular<TPoint>(Curve<TPoint> curve) where TPoint : struct, ICoordinate2D<TPoint>
+    public static FatLine FromCurvePerpendicular<TPoint>(Curve<TPoint> curve) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(curve);
         var controls = curve.ControlPoints;
@@ -81,12 +81,12 @@ public sealed class FatLine
 
     public static FatLine FromCurvePerpendicular<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
         => new(BezierCurveCurveIntersection.FatLine.FromCurvePerpendicular<TPoint>(GetSpan<TCurve, TPoint>(curve)));
 
     private static BezierCurveCurveIntersection.Span<TPoint> GetSpan<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
-        where TPoint : struct, ICoordinate2D<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var controls = curve.ControlPoints;
         return new BezierCurveCurveIntersection.Span<TPoint>(
