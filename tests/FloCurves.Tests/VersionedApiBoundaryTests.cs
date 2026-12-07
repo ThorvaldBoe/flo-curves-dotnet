@@ -161,16 +161,23 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
-    public void V031CircleAndArcRetainRustCopyValueSemantics()
+    public void CircleAndCircularArcRetainRustCopyValueSemanticsInBothBaselines()
     {
         Assert.True(typeof(FloCurves.V0_3_1.Arc.Circle<Coord2>).IsValueType);
         Assert.True(typeof(FloCurves.V0_3_1.Arc.CircularArc<Coord2>).IsValueType);
+        Assert.True(typeof(FloCurves.V0_8_0.Arc.Circle<Coord2>).IsValueType);
+        Assert.True(typeof(FloCurves.V0_8_0.Arc.CircularArc<Coord2>).IsValueType);
 
-        var original = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(2d, 3d), 4d);
-        var copy = original;
-        copy.Radius = 8d;
+        var original031 = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(2d, 3d), 4d);
+        var copy031 = original031;
+        copy031.Radius = 8d;
+        Assert.Equal(4d, original031.Radius);
+        Assert.Equal(8d, copy031.Radius);
 
-        Assert.Equal(4d, original.Radius);
-        Assert.Equal(8d, copy.Radius);
+        var original080 = new FloCurves.V0_8_0.Arc.Circle<Coord2>(new Coord2(2d, 3d), 4d);
+        var copy080 = original080;
+        copy080.Radius = 8d;
+        Assert.Equal(4d, original080.Radius);
+        Assert.Equal(8d, copy080.Radius);
     }
 }
