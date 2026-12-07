@@ -4,16 +4,19 @@ using FloCurves.V0_3_1.Bezier;
 
 namespace FloCurves.V0_3_1.Bezier.Path;
 
-/// <summary>Options for ray-cast path outline tracing and flood filling.</summary>
-public sealed record FillSettings
+/// <summary>Options for the 0.3.1 ray-cast path fill algorithm.</summary>
+public readonly record struct FillOptions
 {
-    public double Step { get; init; } = 2d;
-    public double FitError { get; init; } = 0.5d;
-    public double? MinGap { get; init; } = 5d;
+    internal double Step { get; init; }
+    internal double FitError { get; init; }
 
-    public FillSettings WithStep(double value) => this with { Step = value };
-    public FillSettings WithFitError(double value) => this with { FitError = value };
-    public FillSettings WithMinGap(double? value) => this with { MinGap = value };
+    public FillOptions() => (Step, FitError) = (2d, 1d);
+
+    public bool Equals(FillOptions other) => Step == other.Step && FitError == other.FitError;
+    public override int GetHashCode() => HashCode.Combine(Step, FitError);
+
+    public FillOptions WithStep(double value) => this with { Step = value };
+    public FillOptions WithFitError(double value) => this with { FitError = value };
 }
 
 /// <summary>A ray collision and the caller-defined item associated with it.</summary>
@@ -33,12 +36,12 @@ public static class PathFillAlgorithms
 
     /// <summary>Traces a full 2π outline around a center known to lie within the filled area.</summary>
     public static IReadOnlyList<RayCollision<TPoint, TItem>> TraceOutlineConvex<TPoint, TItem>(
-        TPoint center, FillSettings settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
+        TPoint center, FillOptions settings, Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPoint : struct, ICoordinate2D<TPoint>
         => TraceOutlineConvexPartial(center, settings, 0d, 2d * Math.PI, castRay);
 
     /// <summary>Fits the traced convex outline to a closed Bézier path.</summary>
-    public static BezierPath<TPoint>? FloodFillConvex<TPoint, TItem>(TPoint center, FillSettings settings,
+    public static BezierPath<TPoint>? FloodFillConvex<TPoint, TItem>(TPoint center, FillOptions settings,
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPoint : struct, ICoordinate2D<TPoint>
     {
@@ -47,7 +50,7 @@ public static class PathFillAlgorithms
     }
 
     /// <summary>Fits the traced convex outline into a caller-selected path type.</summary>
-    public static OptionalValue<TPath> FloodFillConvex<TPath, TPoint, TItem>(TPoint center, FillSettings settings,
+    public static OptionalValue<TPath> FloodFillConvex<TPath, TPoint, TItem>(TPoint center, FillOptions settings,
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPath : IBezierPathFactory<TPath, TPoint>
         where TPoint : struct, ICoordinate2D<TPoint>
@@ -62,11 +65,10 @@ public static class PathFillAlgorithms
     }
 
     internal static IReadOnlyList<RayCollision<TPoint, TItem>> TraceOutlineConvexPartial<TPoint, TItem>(
-        TPoint center, FillSettings settings, double startAngle, double endAngle,
+        TPoint center, FillOptions settings, double startAngle, double endAngle,
         Func<TPoint, TPoint, IEnumerable<RayCollision<TPoint, TItem>>> castRay)
         where TPoint : struct, ICoordinate2D<TPoint>
     {
-        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(castRay);
         var stepSize = settings.Step;
         var maxStepSquared = stepSize * stepSize * 4d;

@@ -283,4 +283,24 @@ public class VersionedApiBoundaryTests
         var nanStroke = new FloCurves.V0_8_0.Bezier.Path.StrokeOptions { Accuracy = double.NaN };
         Assert.False(nanStroke.Equals(nanStroke));
     }
+
+    [Fact]
+    public void V031FillOptionsMatchThePinnedNameDefaultsAndCopyContract()
+    {
+        var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;
+        Assert.Null(assembly.GetType("FloCurves.V0_3_1.Bezier.Path.FillSettings"));
+
+        var optionsType = typeof(FloCurves.V0_3_1.Bezier.Path.FillOptions);
+        Assert.True(optionsType.IsValueType);
+        Assert.Contains(optionsType.GetCustomAttributesData(), attribute =>
+            attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+        Assert.Null(optionsType.GetProperty("MinGap"));
+
+        var defaults = new FloCurves.V0_3_1.Bezier.Path.FillOptions();
+        var stepProperty = optionsType.GetProperty("Step", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var fitErrorProperty = optionsType.GetProperty("FitError", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.Equal(2d, stepProperty?.GetValue(defaults));
+        Assert.Equal(1d, fitErrorProperty?.GetValue(defaults));
+        Assert.False(defaults.WithStep(double.NaN).Equals(defaults.WithStep(double.NaN)));
+    }
 }
