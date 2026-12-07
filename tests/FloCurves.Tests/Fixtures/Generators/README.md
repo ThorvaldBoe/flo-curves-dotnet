@@ -720,6 +720,15 @@ The pinned `remove_interior_points_1` test inputs in the 0.3.1 release archive a
 | `graph-collide-two-rectangles-0.8.0-windows.csv` | `BF5991FE6B5A10DCC6EF9B0CA2934F9251FA1AF0A0339E1132CE398A52620A99` |
 | `graph-collide-two-rectangles-0.8.0-linux.csv` | `BF5991FE6B5A10DCC6EF9B0CA2934F9251FA1AF0A0339E1132CE398A52620A99` |
 
+## flo_curves 0.3.1 offset-crossbar ray collisions
+
+`graph_offset_crossbar_ray_oracle_031.rs` reproduces `tests/bezier/path/arithmetic_add.rs::ring_with_offset_crossbar_ray_casting_issue` from exact source commit `fccd933942532562557be2a61a706ebc0a1f1888` with `roots` 0.0.6. It records the ordered collision kind, edge ordinal, curve parameter, ray parameter, and position for the source's near-vertical ray after `self_collide(0.01)` and `round(0.01)`. Native Windows and offline Linux Rust 1.100.1 each return six hits; tiny host math differences are retained in separate fixtures. The C# test compares the hit order, edge identity, and classification exactly and all four floating-point values within `1e-6`.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graph-offset-crossbar-ray-0.3.1-windows.csv` | `4609F31A139D727A47E7DF944283813EE61F9B1D1A6141EBFDA98DBDF939D477` |
+| `graph-offset-crossbar-ray-0.3.1-linux.csv` | `D82CF63932B6A7F8D9F3D13536021CC954F699C4D87842F1889CA9D370E62E38` |
+
 ## flo_curves 0.8.0 collision at a shared path vertex
 
 `graph_collide_shared_point_oracle_080.rs` uses the exact path coordinates and collision tolerance from `tests/bezier/path/graph_path_tests.rs::collide_at_shared_point` in the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. It uses labels 1 and 2 so the full graph oracle can verify which source path contributes each edge. The output records all 11 point slots and 12 edges; C# also checks the two point slots at the shared coordinate and the common outgoing start node. Windows/MSVC and offline Linux Rust 1.100.1 output is byte-identical.

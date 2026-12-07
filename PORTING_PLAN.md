@@ -678,3 +678,7 @@ The pinned Rust `Parabola` and `ParabolaIntercept` derive `Copy`, `Clone`, and `
 ## 0.3.1 GraphEdge Clone and 0.8.0 scanline iterator API — 2026-12-07
 
 The pinned 0.3.1 Rust `GraphEdge` derives `Clone`; its C# view now exposes `Clone()` that creates a separate edge view over the same graph and edge handle. A regression verifies the cloned geometry and that graph mutations remain visible through the clone. The pinned 0.8.0 API exposes the generic `EdgesByScanlineIterator<TIterator>` with a `From` constructor; removed the extra C# static `GroupByScanline` helper and moved its empty-input, ordered-grouping, and lazy-consumption checks onto that generic iterator. Focused tests pass 4/4. The full .NET 8 suite passes 1,275/1,275 with no skips on Windows and offline Linux.
+
+## 0.3.1 offset-crossbar ray collision oracle — 2026-12-07
+
+Strengthened the exact `arithmetic_add.rs::ring_with_offset_crossbar_ray_casting_issue` scenario from a six-hit count check to an ordered Rust-output comparison. The oracle uses source commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 and preserves each collision classification, edge ordinal, curve parameter, ray parameter, and hit coordinate. Windows/MSVC and offline Linux Rust 1.100.1 generated host-specific fixtures; C# compares topology exactly and numeric values within `1e-6`. The focused test passes 1/1 and the full .NET 8 suite passes 1,275/1,275 with no skips on Windows and offline Linux.

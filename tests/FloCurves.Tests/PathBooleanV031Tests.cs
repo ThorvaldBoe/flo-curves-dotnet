@@ -665,6 +665,33 @@ public class PathBooleanV031Tests
             new Coord2(0.385337879662404d, 1.0999999999999999d));
 
         Assert.Equal(6, hits.Count);
+        var fixture = OperatingSystem.IsWindows()
+            ? "graph-offset-crossbar-ray-0.3.1-windows.csv"
+            : "graph-offset-crossbar-ray-0.3.1-linux.csv";
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var count = lines[0].Split(',');
+        Assert.Equal("hits", count[0]);
+        Assert.Equal(hits.Count, int.Parse(count[1]));
+
+        var edgeRefs = graph.AllEdges().Select((edge, index) => (Reference: (GraphEdgeRef)edge, Index: index)).ToArray();
+        var expectedHits = lines.Skip(1).Select(line => line.Split(',')).ToArray();
+        Assert.Equal(hits.Count, expectedHits.Length);
+        for (var hitIndex = 0; hitIndex < hits.Count; hitIndex++)
+        {
+            var fields = expectedHits[hitIndex];
+            Assert.Equal(8, fields.Length);
+            Assert.Equal("hit", fields[0]);
+            Assert.Equal(hitIndex, int.Parse(fields[1]));
+            Assert.Equal(int.Parse(fields[2]) == 1, hits[hitIndex].Collision.IsIntersection);
+
+            var edgeIndex = Array.FindIndex(edgeRefs,
+                candidate => candidate.Reference.Equals(hits[hitIndex].Collision.Edge));
+            Assert.Equal(int.Parse(fields[3]), edgeIndex);
+            Assert.InRange(Math.Abs(hits[hitIndex].CurveT - double.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+            Assert.InRange(Math.Abs(hits[hitIndex].LineT - double.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+            Assert.InRange(Math.Abs(hits[hitIndex].Position.X - double.Parse(fields[6], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+            Assert.InRange(Math.Abs(hits[hitIndex].Position.Y - double.Parse(fields[7], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+        }
     }
 
     [Fact]
