@@ -7,7 +7,7 @@ using FloCurves.V0_8_0.Rasterize;
 namespace FloCurves.V0_8_0.Vectorize;
 
 /// <summary>Views any signed distance field as a sampled contour, using negative distances as inside.</summary>
-public sealed class ContourFromDistanceField<TDistanceField> : ISampledContour, IEquatable<ContourFromDistanceField<TDistanceField>>
+public struct ContourFromDistanceField<TDistanceField> : ISampledContour, IEquatable<ContourFromDistanceField<TDistanceField>>
     where TDistanceField : ISampledSignedDistanceField
 {
     public ContourFromDistanceField(TDistanceField distanceField)
@@ -20,18 +20,18 @@ public sealed class ContourFromDistanceField<TDistanceField> : ISampledContour, 
         set => distanceField = value ?? throw new ArgumentNullException(nameof(value));
     }
 
-    public bool Equals(ContourFromDistanceField<TDistanceField>? other)
-        => other is not null && EqualityComparer<TDistanceField>.Default.Equals(DistanceField, other.DistanceField);
+    public bool Equals(ContourFromDistanceField<TDistanceField> other)
+        => EqualityComparer<TDistanceField>.Default.Equals(DistanceField, other.DistanceField);
 
     public override bool Equals(object? obj)
         => obj is ContourFromDistanceField<TDistanceField> other && Equals(other);
 
     public override int GetHashCode() => EqualityComparer<TDistanceField>.Default.GetHashCode(DistanceField);
 
-    public static bool operator ==(ContourFromDistanceField<TDistanceField>? left, ContourFromDistanceField<TDistanceField>? right)
-        => left is null ? right is null : left.Equals(right);
+    public static bool operator ==(ContourFromDistanceField<TDistanceField> left, ContourFromDistanceField<TDistanceField> right)
+        => left.Equals(right);
 
-    public static bool operator !=(ContourFromDistanceField<TDistanceField>? left, ContourFromDistanceField<TDistanceField>? right)
+    public static bool operator !=(ContourFromDistanceField<TDistanceField> left, ContourFromDistanceField<TDistanceField> right)
         => !(left == right);
     public ContourSize Size => DistanceField.FieldSize;
 

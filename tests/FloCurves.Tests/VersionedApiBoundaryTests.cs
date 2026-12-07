@@ -245,4 +245,23 @@ public class VersionedApiBoundaryTests
         Assert.Equal(0.1d, stroke.Accuracy);
         Assert.Equal(0.25d, adjustedStroke.Accuracy);
     }
+
+    [Fact]
+    public void ContourFromDistanceFieldRetainsRustCopyValueKindIn080Baseline()
+    {
+        var wrapperType = typeof(FloCurves.V0_8_0.Vectorize.ContourFromDistanceField<
+            FloCurves.V0_8_0.Vectorize.F32SampledDistanceField>);
+        Assert.True(wrapperType.IsValueType);
+
+        var originalField = new FloCurves.V0_8_0.Vectorize.F32SampledDistanceField(
+            new FloCurves.V0_8_0.Vectorize.ContourSize(1, 1), [1f]);
+        var replacementField = new FloCurves.V0_8_0.Vectorize.F32SampledDistanceField(
+            new FloCurves.V0_8_0.Vectorize.ContourSize(1, 1), [2f]);
+        var original = new FloCurves.V0_8_0.Vectorize.ContourFromDistanceField<
+            FloCurves.V0_8_0.Vectorize.F32SampledDistanceField>(originalField);
+        var copy = original;
+        copy.DistanceField = replacementField;
+        Assert.Equal(originalField, original.DistanceField);
+        Assert.Equal(replacementField, copy.DistanceField);
+    }
 }
