@@ -13,10 +13,10 @@ public class EdgeCellIteratorV080Tests
 
         Assert.Equal(new[]
         {
-            (new ContourPosition(0, 0), new ContourCell(8)),
-            (new ContourPosition(1, 0), new ContourCell(4)),
-            (new ContourPosition(0, 1), new ContourCell(2)),
-            (new ContourPosition(1, 1), new ContourCell(1))
+            (new ContourPosition(0, 0), ContourCellTestData.FromValue((byte)8)),
+            (new ContourPosition(1, 0), ContourCellTestData.FromValue((byte)4)),
+            (new ContourPosition(0, 1), ContourCellTestData.FromValue((byte)2)),
+            (new ContourPosition(1, 1), ContourCellTestData.FromValue((byte)1))
         }, contour.EdgeCellIterator());
     }
 
@@ -24,25 +24,25 @@ public class EdgeCellIteratorV080Tests
     public void CellHelpersFollowPinnedBitLayout()
     {
         var cell = ContourCell.FromCorners(true, false, true, false);
-        Assert.Equal((byte)5, cell.Value);
+        Assert.Equal(ContourCellTestData.FromValue((byte)5), cell);
         Assert.True(cell.IsOnEdge);
         Assert.False(cell.IsEmpty);
         Assert.False(cell.IsFull);
-        Assert.Equal(new ContourCell(13), cell.Merge(new ContourCell(8)));
-        Assert.Equal(new ContourCell(0), new ContourCell(5).ShiftLeft());
-        Assert.True(new ContourCell(0).IsEmpty);
-        Assert.True(new ContourCell(15).IsFull);
+        Assert.Equal(ContourCellTestData.FromValue((byte)13), cell.Merge(ContourCellTestData.FromValue((byte)8)));
+        Assert.Equal(ContourCellTestData.FromValue((byte)0), ContourCellTestData.FromValue((byte)5).ShiftLeft());
+        Assert.True(ContourCellTestData.FromValue((byte)0).IsEmpty);
+        Assert.True(ContourCellTestData.FromValue((byte)15).IsFull);
     }
 
     [Fact]
     public void SampledContourShiftAndMergeMatchPinnedCornerCases()
     {
-        Assert.Equal(new ContourCell(5), ContourCell.FromCorners(true, true, true, true).ShiftLeft());
-        Assert.Equal(new ContourCell(1), ContourCell.FromCorners(true, true, true, false).ShiftLeft());
-        Assert.Equal(new ContourCell(4), ContourCell.FromCorners(true, false, true, true).ShiftLeft());
-        Assert.Equal(new ContourCell(0), ContourCell.FromCorners(true, false, true, false).ShiftLeft());
-        Assert.Equal(new ContourCell(5), ContourCell.FromCorners(false, true, false, true).ShiftLeft());
-        Assert.Equal(new ContourCell(7), ContourCell.FromCorners(true, false, true, false)
+        Assert.Equal(ContourCellTestData.FromValue((byte)5), ContourCell.FromCorners(true, true, true, true).ShiftLeft());
+        Assert.Equal(ContourCellTestData.FromValue((byte)1), ContourCell.FromCorners(true, true, true, false).ShiftLeft());
+        Assert.Equal(ContourCellTestData.FromValue((byte)4), ContourCell.FromCorners(true, false, true, true).ShiftLeft());
+        Assert.Equal(ContourCellTestData.FromValue((byte)0), ContourCell.FromCorners(true, false, true, false).ShiftLeft());
+        Assert.Equal(ContourCellTestData.FromValue((byte)5), ContourCell.FromCorners(false, true, false, true).ShiftLeft());
+        Assert.Equal(ContourCellTestData.FromValue((byte)7), ContourCell.FromCorners(true, false, true, false)
             .Merge(ContourCell.FromCorners(true, true, false, false)));
     }
 
@@ -52,18 +52,18 @@ public class EdgeCellIteratorV080Tests
         var filled = new U8SampledContour(new ContourSize(3, 3), Enumerable.Repeat((byte)1, 9));
         Assert.Equal(new[]
         {
-            (new ContourPosition(0, 0), new ContourCell(8)),
-            (new ContourPosition(1, 0), new ContourCell(12)),
-            (new ContourPosition(2, 0), new ContourCell(12)),
-            (new ContourPosition(3, 0), new ContourCell(4)),
-            (new ContourPosition(0, 1), new ContourCell(10)),
-            (new ContourPosition(3, 1), new ContourCell(5)),
-            (new ContourPosition(0, 2), new ContourCell(10)),
-            (new ContourPosition(3, 2), new ContourCell(5)),
-            (new ContourPosition(0, 3), new ContourCell(2)),
-            (new ContourPosition(1, 3), new ContourCell(3)),
-            (new ContourPosition(2, 3), new ContourCell(3)),
-            (new ContourPosition(3, 3), new ContourCell(1))
+            (new ContourPosition(0, 0), ContourCellTestData.FromValue((byte)8)),
+            (new ContourPosition(1, 0), ContourCellTestData.FromValue((byte)12)),
+            (new ContourPosition(2, 0), ContourCellTestData.FromValue((byte)12)),
+            (new ContourPosition(3, 0), ContourCellTestData.FromValue((byte)4)),
+            (new ContourPosition(0, 1), ContourCellTestData.FromValue((byte)10)),
+            (new ContourPosition(3, 1), ContourCellTestData.FromValue((byte)5)),
+            (new ContourPosition(0, 2), ContourCellTestData.FromValue((byte)10)),
+            (new ContourPosition(3, 2), ContourCellTestData.FromValue((byte)5)),
+            (new ContourPosition(0, 3), ContourCellTestData.FromValue((byte)2)),
+            (new ContourPosition(1, 3), ContourCellTestData.FromValue((byte)3)),
+            (new ContourPosition(2, 3), ContourCellTestData.FromValue((byte)3)),
+            (new ContourPosition(3, 3), ContourCellTestData.FromValue((byte)1))
         }, filled.EdgeCellIterator());
 
         var bordered = new U8SampledContour(new ContourSize(5, 5), new byte[]
@@ -76,18 +76,18 @@ public class EdgeCellIteratorV080Tests
         });
         Assert.Equal(new[]
         {
-            (new ContourPosition(1, 1), new ContourCell(8)),
-            (new ContourPosition(2, 1), new ContourCell(12)),
-            (new ContourPosition(3, 1), new ContourCell(12)),
-            (new ContourPosition(4, 1), new ContourCell(4)),
-            (new ContourPosition(1, 2), new ContourCell(10)),
-            (new ContourPosition(4, 2), new ContourCell(5)),
-            (new ContourPosition(1, 3), new ContourCell(10)),
-            (new ContourPosition(4, 3), new ContourCell(5)),
-            (new ContourPosition(1, 4), new ContourCell(2)),
-            (new ContourPosition(2, 4), new ContourCell(3)),
-            (new ContourPosition(3, 4), new ContourCell(3)),
-            (new ContourPosition(4, 4), new ContourCell(1))
+            (new ContourPosition(1, 1), ContourCellTestData.FromValue((byte)8)),
+            (new ContourPosition(2, 1), ContourCellTestData.FromValue((byte)12)),
+            (new ContourPosition(3, 1), ContourCellTestData.FromValue((byte)12)),
+            (new ContourPosition(4, 1), ContourCellTestData.FromValue((byte)4)),
+            (new ContourPosition(1, 2), ContourCellTestData.FromValue((byte)10)),
+            (new ContourPosition(4, 2), ContourCellTestData.FromValue((byte)5)),
+            (new ContourPosition(1, 3), ContourCellTestData.FromValue((byte)10)),
+            (new ContourPosition(4, 3), ContourCellTestData.FromValue((byte)5)),
+            (new ContourPosition(1, 4), ContourCellTestData.FromValue((byte)2)),
+            (new ContourPosition(2, 4), ContourCellTestData.FromValue((byte)3)),
+            (new ContourPosition(3, 4), ContourCellTestData.FromValue((byte)3)),
+            (new ContourPosition(4, 4), ContourCellTestData.FromValue((byte)1))
         }, bordered.EdgeCellIterator());
 
         var perimeter = new U8SampledContour(new ContourSize(3, 3), new byte[]

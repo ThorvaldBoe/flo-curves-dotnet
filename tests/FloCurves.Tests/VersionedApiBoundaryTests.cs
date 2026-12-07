@@ -343,6 +343,32 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
+    public void V080ContourCellAndEdgeKeepRawPayloadsCratePrivate()
+    {
+        var assembly = typeof(FloCurves.V0_8_0.Vectorize.ContourCell).Assembly;
+        var cellType = typeof(FloCurves.V0_8_0.Vectorize.ContourCell);
+        var edgeType = typeof(FloCurves.V0_8_0.Vectorize.ContourEdge);
+        var instance = System.Reflection.BindingFlags.Instance;
+        var publicMembers = System.Reflection.BindingFlags.Public | instance;
+        var nonPublicMembers = System.Reflection.BindingFlags.NonPublic | instance;
+
+        Assert.Null(cellType.GetConstructor([typeof(byte)]));
+        Assert.NotNull(cellType.GetConstructor(nonPublicMembers, null, [typeof(byte)], null));
+        Assert.Null(cellType.GetProperty("Value", publicMembers));
+        Assert.NotNull(cellType.GetProperty("Value", nonPublicMembers));
+        Assert.NotNull(cellType.GetMethod("FromCorners", System.Reflection.BindingFlags.Public
+            | System.Reflection.BindingFlags.Static));
+
+        Assert.Null(edgeType.GetConstructor([typeof(int)]));
+        Assert.NotNull(edgeType.GetConstructor(nonPublicMembers, null, [typeof(int)], null));
+        Assert.Null(edgeType.GetProperty("Value", publicMembers));
+        Assert.NotNull(edgeType.GetProperty("Value", nonPublicMembers));
+        Assert.Null(edgeType.GetMethod("AtCoordinates", System.Reflection.BindingFlags.Public
+            | System.Reflection.BindingFlags.Static));
+        Assert.True(assembly.GetType("FloCurves.V0_8_0.Vectorize.ContourEdgeSide")?.IsNotPublic);
+    }
+
+    [Fact]
     public void V031FillOptionsMatchThePinnedNameDefaultsAndCopyContract()
     {
         var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;

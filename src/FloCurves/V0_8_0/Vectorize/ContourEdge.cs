@@ -6,12 +6,16 @@ using FloCurves.V0_8_0.Rasterize;
 
 namespace FloCurves.V0_8_0.Vectorize;
 
-public enum ContourEdgeSide { Left = 0, Top = 1, Right = 2, Bottom = 3 }
+internal enum ContourEdgeSide { Left = 0, Top = 1, Right = 2, Bottom = 3 }
 
 /// <summary>An encoded horizontal or vertical edge in the contour sample grid.</summary>
-public readonly record struct ContourEdge(int Value)
+public readonly record struct ContourEdge
 {
-    public static ContourEdge AtCoordinates(ContourEdgeSide side, ContourSize size, ContourPosition position)
+    internal int Value { get; }
+
+    internal ContourEdge(int value) => Value = value;
+
+    internal static ContourEdge AtCoordinates(ContourEdgeSide side, ContourSize size, ContourPosition position)
     {
         var edgeWidth = checked(size.Width + 1);
         var offset = checked(edgeWidth * position.Y + position.X);

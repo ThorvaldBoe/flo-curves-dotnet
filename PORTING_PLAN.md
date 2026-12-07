@@ -690,3 +690,7 @@ Both pinned Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug` but not e
 ## CollidedGraphPath clone ownership — 2026-12-07
 
 Both pinned Rust `CollidedGraphPath` enums derive `Clone` without equality. Replaced the C# record result wrappers with ordinary classes and added `Clone()` that deep-copies the contained mutable `GraphPath`. Reflection checks the result surface has no record equality/deconstruction, and both graph suites verify cloned results retain the collision flag while edge-label mutations remain isolated. Focused tests pass 3/3; the full .NET 8 suite passes 1,277/1,277 with no skips on Windows and offline Linux.
+
+## 0.8.0 contour encoding visibility — 2026-12-07
+
+Matched the pinned Rust visibility of `ContourCell` and `ContourEdge`: raw constructors and encoded `Value` payloads remain internal in C#, as do `ContourEdge.AtCoordinates` and `ContourEdgeSide`; the supported corner factory and returned-edge accessors remain public. Added API-boundary reflection coverage and adjusted tests to use black-box tracing or an internal raw-pattern helper. Focused tests pass 14/14. The full .NET 8 suite passes 1,275/1,275 with no skips on Windows and offline Linux.

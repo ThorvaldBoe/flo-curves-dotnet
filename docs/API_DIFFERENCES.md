@@ -207,6 +207,10 @@ Both pinned `path/arithmetic/{add,intersect,sub}.rs` implementations expose `set
 
 The C# `CurveFeatures` value represents the Rust `CurveFeatures` enum; its equality compares the variant and only the active payload using IEEE `==`, so NaN feature parameters are unequal and inactive payload slots do not affect valid variants. The 0.8.0 `DistanceSquared` wrapper now uses IEEE `==` and scalar comparison operators, matching the pinned `PartialEq`/`PartialOrd` behavior, including unordered NaN comparisons.
 
+## 0.8.0 contour encoding visibility
+
+At the pinned 0.8.0 crate-source baseline, `ContourCell` and `ContourEdge` expose public construction and behavior but keep their raw encoded values crate-private; `ContourEdge::at_coordinates` and `ContourEdgeSide` are also crate-private. The C# 0.8.0 API now keeps the raw constructors and `Value` properties internal, and keeps `AtCoordinates` and `ContourEdgeSide` internal. Public callers retain `ContourCell.FromCorners` and the contour edge coordinate/orientation accessors. Tests use an internal helper to construct raw test patterns and verify the public API boundary by reflection.
+
 
 ## C# runtime compatibility notes
 

@@ -5,21 +5,32 @@ namespace FloCurves.Tests;
 
 public class BitmapSampledContourV080Tests
 {
-    [Theory]
-    [InlineData(ContourEdgeSide.Left, 0, 7, 8, 7, 9)]
-    [InlineData(ContourEdgeSide.Right, 2, 8, 8, 8, 9)]
-    [InlineData(ContourEdgeSide.Top, 1, 7, 8, 8, 8)]
-    [InlineData(ContourEdgeSide.Bottom, 3, 7, 9, 8, 9)]
-    public void EncodedEdgesRoundTripToExpectedGridCoordinates(ContourEdgeSide side, int edgeValue, int x, int y, int endX, int endY)
+    [Fact]
+    public void TracedEdgesExposeGridCoordinatesAndMidpointsWithoutRawEdgeConstruction()
     {
-        var size = new ContourSize(80, 80);
-        var edge = ContourEdge.AtCoordinates(side, size, new ContourPosition(7, 8));
-        Assert.Equal(edgeValue % 2 == 1, edge.IsHorizontal);
-        Assert.Equal(edgeValue % 2 == 0, edge.IsVertical);
-        Assert.Equal((new ContourPosition(x, y), new ContourPosition(endX, endY)), edge.ToContourCoords(size));
-        var midpoint = edge.ToCoords(size);
-        Assert.Equal((x + endX) / 2d, midpoint.X);
-        Assert.Equal((y + endY) / 2d, midpoint.Y);
+        var size = new ContourSize(1, 1);
+        var contour = new U8SampledContour(size, [1]);
+        var edges = ContourTracing.TraceContoursFromSamples(contour).Single().ToArray();
+        var actual = edges.Take(edges.Length - 1).Select(edge =>
+        {
+            var coordinates = edge.ToContourCoords(size);
+            var midpoint = edge.ToCoords(size);
+            Assert.Equal(coordinates.Start.Y == coordinates.End.Y, edge.IsHorizontal);
+            Assert.Equal(coordinates.Start.X == coordinates.End.X, edge.IsVertical);
+            Assert.Equal((coordinates.Start.X + coordinates.End.X) / 2d, midpoint.X);
+            Assert.Equal((coordinates.Start.Y + coordinates.End.Y) / 2d, midpoint.Y);
+            return coordinates;
+        }).OrderBy(edge => edge.Start.Y).ThenBy(edge => edge.Start.X).ThenBy(edge => edge.End.Y).ThenBy(edge => edge.End.X);
+
+        var expected = new[]
+        {
+            (Start: new ContourPosition(1, 0), End: new ContourPosition(1, 1)),
+            (Start: new ContourPosition(0, 1), End: new ContourPosition(1, 1)),
+            (Start: new ContourPosition(1, 1), End: new ContourPosition(2, 1)),
+            (Start: new ContourPosition(1, 1), End: new ContourPosition(1, 2))
+        }.OrderBy(edge => edge.Start.Y).ThenBy(edge => edge.Start.X).ThenBy(edge => edge.End.Y).ThenBy(edge => edge.End.X);
+
+        Assert.Equal(expected, actual);
     }
 
     [Fact]

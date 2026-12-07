@@ -13,8 +13,12 @@ public record struct ContourSize(int Width, int Height);
 public record struct ContourPosition(int X, int Y);
 
 /// <summary>A 2×2 sample cell, with bits ordered TL=1, TR=2, BL=4, BR=8.</summary>
-public readonly record struct ContourCell(byte Value)
+public readonly record struct ContourCell
 {
+    internal byte Value { get; }
+
+    internal ContourCell(byte value) => Value = value;
+
     public static ContourCell FromCorners(bool topLeft, bool topRight, bool bottomLeft, bool bottomRight)
         => new((byte)((topLeft ? 1 : 0) | (topRight ? 2 : 0) | (bottomLeft ? 4 : 0) | (bottomRight ? 8 : 0)));
 
