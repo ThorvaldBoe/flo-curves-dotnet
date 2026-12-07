@@ -670,3 +670,7 @@ Covered the generic Rust `flood_fill_convex<Path, ...>` factory contract with a 
 ## 0.8.0 RayCollision public-field API — 2026-12-07
 
 The pinned Rust `RayCollision<Coord, Item>` derives `Clone` and exposes mutable public `position` and `what` fields, but does not implement `PartialEq`. Replaced the C# positional record struct with a mutable struct exposing settable `Position` and `What` properties, removing record-generated equality operators and deconstruction. Added a reflection and mutation regression. Focused test passes 1/1; the full .NET 8 suite passes 1,273/1,273 with no skips on Windows and offline Linux.
+
+## 0.8.0 Parabola field API — 2026-12-07
+
+The pinned Rust `Parabola` and `ParabolaIntercept` derive `Copy`, `Clone`, and `Debug` but do not implement `PartialEq`. Replaced the C# positional record structs with mutable structs and settable properties, removing synthesized equality operators and deconstruction while preserving the constructor and rasterization behavior. Updated the constructor regression to compare fields and added reflection and mutability checks. Focused tests pass 10/10; the complete .NET 8 suite passes 1,274/1,274 with no skips on Windows and offline Linux.

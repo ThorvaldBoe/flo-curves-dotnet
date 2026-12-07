@@ -29,6 +29,7 @@ public class ContourInterceptsIteratorV080Tests
     {
         var value = new ParabolaIntercept(2.5d, new Parabola(3d, 4d));
         Assert.Equal(2.5d, value.InterceptXPosition);
-        Assert.Equal(new Parabola(3d, 4d), value.Parabola);
+        Assert.Equal(3d, value.Parabola.X);
+        Assert.Equal(4d, value.Parabola.Y);
     }
 }

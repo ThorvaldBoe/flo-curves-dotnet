@@ -16,10 +16,22 @@ public record struct DistanceSquared(double Value)
 }
 
 /// <summary>A parabola of the form (x - X)² + Y.</summary>
-public record struct ParabolaIntercept(double InterceptXPosition, Parabola Parabola);
-
-public record struct Parabola(double X, double Y)
+public struct ParabolaIntercept
 {
+    public double InterceptXPosition { get; set; }
+    public Parabola Parabola { get; set; }
+
+    public ParabolaIntercept(double interceptXPosition, Parabola parabola)
+        => (InterceptXPosition, Parabola) = (interceptXPosition, parabola);
+}
+
+public struct Parabola
+{
+    public double X { get; set; }
+    public double Y { get; set; }
+
+    public Parabola(double x, double y) => (X, Y) = (x, y);
+
     public double Intercepts(Parabola other)
     {
         var denominator = 2d * other.X - 2d * X;

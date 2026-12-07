@@ -328,4 +328,34 @@ public class VersionedApiBoundaryTests
         Assert.Equal(new Coord2(4d, 5d), collision.Position);
         Assert.Equal(6, collision.What);
     }
+
+    [Fact]
+    public void V080ParabolaTypesMatchMutableFieldsWithoutGeneratedEqualitySurface()
+    {
+        var parabolaType = typeof(FloCurves.V0_8_0.Rasterize.Parabola);
+        var interceptType = typeof(FloCurves.V0_8_0.Rasterize.ParabolaIntercept);
+        foreach (var type in new[] { parabolaType, interceptType })
+        {
+            Assert.True(type.IsValueType);
+            Assert.Null(type.GetMethod("Deconstruct", System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.Null(type.GetMethod("op_Equality", System.Reflection.BindingFlags.Static
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.DoesNotContain(type.GetInterfaces(), implemented => implemented.IsGenericType
+                && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
+        }
+
+        var parabola = new FloCurves.V0_8_0.Rasterize.Parabola(1d, 2d) { X = 3d, Y = 4d };
+        Assert.Equal(3d, parabola.X);
+        Assert.Equal(4d, parabola.Y);
+
+        var intercept = new FloCurves.V0_8_0.Rasterize.ParabolaIntercept(5d, parabola)
+        {
+            InterceptXPosition = 6d,
+            Parabola = new FloCurves.V0_8_0.Rasterize.Parabola(7d, 8d)
+        };
+        Assert.Equal(6d, intercept.InterceptXPosition);
+        Assert.Equal(7d, intercept.Parabola.X);
+        Assert.Equal(8d, intercept.Parabola.Y);
+    }
 }
