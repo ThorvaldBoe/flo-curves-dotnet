@@ -25,7 +25,7 @@ public static partial class ContourTracing
     {
         ArgumentNullException.ThrowIfNull(edgeCells);
         var cells = edgeCells.ToArray();
-        var graph = new Dictionary<int, List<int>>();
+        var graph = new Dictionary<nuint, List<nuint>>();
         foreach (var (position, cell) in cells)
         foreach (var pair in ConnectedPairs(cell.Value))
         {
@@ -231,9 +231,9 @@ public static partial class ContourTracing
         }
     }
 
-    private static void AddLink(Dictionary<int, List<int>> graph, int from, int to)
+    private static void AddLink(Dictionary<nuint, List<nuint>> graph, nuint from, nuint to)
     {
-        if (!graph.TryGetValue(from, out var links)) graph[from] = links = new List<int>(2);
+        if (!graph.TryGetValue(from, out var links)) graph[from] = links = new List<nuint>(2);
         links.Add(to);
     }
 

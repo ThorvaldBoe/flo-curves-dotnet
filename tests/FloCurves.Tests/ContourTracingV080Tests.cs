@@ -64,7 +64,33 @@ public class ContourTracingV080Tests
 
         var loop = Assert.Single(loops);
         Assert.Equal(loop[0], loop[^1]);
-        Assert.All(loop, edge => Assert.InRange(edge.Value, 0, 2 * 7 * 7 - 1));
+        Assert.All(loop, edge => Assert.InRange(edge.Value, (nuint)0, (nuint)(2 * 7 * 7 - 1)));
+    }
+
+    [Fact]
+    public void TraceContoursFromEdgesPreservesEdgeIdsForWideNativeContourSizes()
+    {
+        var size = new ContourSize((nuint)2_147_483_648, 3);
+        var edgeCells = new (ContourPosition Position, ContourCell Cell)[]
+        {
+            (new ContourPosition(0, 0), ContourCell.FromCorners(false, false, false, true)),
+            (new ContourPosition(1, 0), ContourCell.FromCorners(false, false, true, false)),
+            (new ContourPosition(0, 1), ContourCell.FromCorners(false, true, false, false)),
+            (new ContourPosition(1, 1), ContourCell.FromCorners(true, false, false, false))
+        };
+
+        var loop = Assert.Single(ContourTracing.TraceContoursFromEdges(edgeCells, size));
+
+        Assert.Equal(5, loop.Count);
+        Assert.Equal(loop[0], loop[^1]);
+        Assert.All(loop, edge =>
+        {
+            var (start, end) = edge.ToContourCoords(size);
+            Assert.InRange(start.X, (nuint)0, (nuint)2);
+            Assert.InRange(start.Y, (nuint)0, (nuint)2);
+            Assert.InRange(end.X, (nuint)0, (nuint)2);
+            Assert.InRange(end.Y, (nuint)0, (nuint)2);
+        });
     }
 
     [Fact]

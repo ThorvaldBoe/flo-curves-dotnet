@@ -48,6 +48,8 @@ The generic `GraphPath.RayCollisions<TLine>` overload now forwards the supplied 
 
 `CircularDistanceField` now retains its analytic diameter as `nuint`, matching Rust's `usize`-sized `ContourSize`, including radii and center offsets whose calculated diameter exceeds `int.MaxValue`. This preserves dimension reporting; allocating an array or span from dimensions beyond .NET's supported indexing range remains subject to the checked conversion at that allocation boundary.
 
+`ContourEdge` IDs and the direct `TraceContoursFromEdges` graph now use `nuint`, matching Rust's `usize` encoding and allowing a small supplied edge stream to be traced against a contour width above `int.MaxValue`. The scan-generated `TraceContoursFromSamples` path still has an `int`-based iterator implementation and remains an open native-width audit item; APIs that materialize arrays also retain checked .NET allocation limits.
+
 ## 0.8.0 path-stroking output factories
 
 Rust `stroke_path<TPathFactory, TCoord>` returns paths from a caller-selected `BezierPathFactory`. C# exposes `PathStroking.StrokePath<TPath,TPoint>` with the same factory constraint and retains the default `BezierPath<TPoint>` overload. Tests exercise custom output through the tuple-path factory both with and without interior-point removal.

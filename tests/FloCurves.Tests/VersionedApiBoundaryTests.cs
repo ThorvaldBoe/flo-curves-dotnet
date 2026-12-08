@@ -575,7 +575,7 @@ public class VersionedApiBoundaryTests
             | System.Reflection.BindingFlags.Static));
 
         Assert.Null(edgeType.GetConstructor([typeof(int)]));
-        Assert.NotNull(edgeType.GetConstructor(nonPublicMembers, null, [typeof(int)], null));
+        Assert.NotNull(edgeType.GetConstructor(nonPublicMembers, null, [typeof(nuint)], null));
         Assert.Null(edgeType.GetProperty("Value", publicMembers));
         Assert.NotNull(edgeType.GetProperty("Value", nonPublicMembers));
         Assert.Null(edgeType.GetMethod("AtCoordinates", System.Reflection.BindingFlags.Public

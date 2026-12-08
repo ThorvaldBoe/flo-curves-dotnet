@@ -69,7 +69,7 @@ public static class ContourTracing
 
     private static IReadOnlyList<IReadOnlyList<ContourEdge>> ConvertEdges(
         IReadOnlyList<IReadOnlyList<FloCurves.V0_8_0.Vectorize.ContourEdge>> loops)
-        => loops.Select(loop => (IReadOnlyList<ContourEdge>)loop.Select(edge => new ContourEdge(edge.Value)).ToArray()).ToArray();
+        => loops.Select(loop => (IReadOnlyList<ContourEdge>)loop.Select(edge => new ContourEdge(checked((int)edge.Value))).ToArray()).ToArray();
 
     private static IReadOnlyList<BezierPath<TPoint>> FitClosedContours<TPoint>(
         IEnumerable<IReadOnlyList<TPoint>> contours, double accuracy)

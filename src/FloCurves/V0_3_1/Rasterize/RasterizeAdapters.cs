@@ -24,7 +24,7 @@ internal static class RasterizeAdapters
         => new(checked((int)position.X), checked((int)position.Y));
 
     internal static IReadOnlyList<Vectorize.ContourEdge> FromV080(IEnumerable<FloCurves.V0_8_0.Vectorize.ContourEdge> edges)
-        => edges.Select(edge => new Vectorize.ContourEdge(edge.Value)).ToArray();
+        => edges.Select(edge => new Vectorize.ContourEdge(checked((int)edge.Value))).ToArray();
 
     internal static IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> ToV080(
         IEnumerable<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> intervals)
