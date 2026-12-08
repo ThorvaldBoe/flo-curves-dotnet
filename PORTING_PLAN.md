@@ -999,3 +999,7 @@ Added four cases matching `tests/bezier/path/rays.rs::ray_hitting_start_and_end_
 ## 0.8.0 ordinary-scale raw line normal — 2026-12-08
 
 Added `OrdinaryScaleStraightLineHasRawUpwardNormal` to `CurveNormalV080Tests.cs`, translating the exact published 0.8.0 `tests/bezier/normal.rs::normal_for_line_is_straight_up` input `(0,0),(3,0),(7,0),(10,0)` at `t=0.5`. The assertion checks `NormalAtPos` directly without unit normalization, as the Rust test does. The focused test passes 1/1; full Windows and offline Linux .NET 8 suites both pass 1,393/1,393 with no skips. The overall rough parity estimate remains near 77%; this closes one named assertion and does not cross a requested quarter milestone.
+
+## 0.3.1 dimension-generic tuple-line APIs — 2026-12-08
+
+Added `TupleLineAndCurveConversionSupportThreeDimensionalCoordinates` to `TupleLineV031Tests.cs`. A custom `ICoordinate` with three components verifies the pinned `Line::pos_for_point` behavior on `(1,2,3)`–`(1,2,9)` for `(1,2,6)`, then exercises generic tuple-line-to-Bézier conversion and checks all endpoints and controls. This extends the line API regression coverage beyond `Coord2` without changing production code. Focused validation passes; full Windows and offline Linux .NET 8 suites both pass 1,394/1,394 with no skips. The rough parity estimate remains near 77%, with no requested quarter milestone crossed.

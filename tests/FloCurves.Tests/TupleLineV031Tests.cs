@@ -25,6 +25,28 @@ public class TupleLineV031Tests
     }
 
     [Fact]
+    public void TupleLineAndCurveConversionSupportThreeDimensionalCoordinates()
+    {
+        var start = new TestCoord3(1d, 2d, 3d);
+        var end = new TestCoord3(1d, 2d, 9d);
+        var line = new Line031.TupleLine<TestCoord3>(start, end);
+
+        Assert.Equal(0.5d, line.PosForPoint(new TestCoord3(1d, 2d, 6d)));
+        Assert.Equal(new TestCoord3(1d, 2d, 6d), line.PointAtPos(0.5d));
+
+        var curve = Line031.LineOperations.ToBezierCurve<
+            FloCurves.V0_3_1.Bezier.Curve<TestCoord3>, Line031.TupleLine<TestCoord3>, TestCoord3>(line);
+        Assert.Equal(start, curve.StartPoint);
+        Assert.InRange(Math.Abs(curve.ControlPoints.Control1.Z - 4.9998d), 0d, 1e-14d);
+        Assert.InRange(Math.Abs(curve.ControlPoints.Control2.Z - 6.9996d), 0d, 1e-14d);
+        Assert.Equal(1d, curve.ControlPoints.Control1.X);
+        Assert.Equal(2d, curve.ControlPoints.Control1.Y);
+        Assert.Equal(1d, curve.ControlPoints.Control2.X);
+        Assert.Equal(2d, curve.ControlPoints.Control2.Y);
+        Assert.Equal(end, curve.EndPoint);
+    }
+
+    [Fact]
     public void TupleLineSupportsTwoDimensionalOperationsAndConversion()
     {
         (Coord2 Start, Coord2 End) horizontal = (new(-2d, 5d), new(12d, 5d));
@@ -62,5 +84,30 @@ public class TupleLineV031Tests
 
         var graph = Path031.GraphPath<Coord2, int>.FromPath(path, 1);
         Assert.Equal(2, graph.RayCollisions(query).Count);
+    }
+
+    private readonly record struct TestCoord3(double X, double Y, double Z) : IVectorCoordinate3D<TestCoord3>
+    {
+        public static int ComponentCount => 3;
+        public static TestCoord3 Origin => new(0d, 0d, 0d);
+        public static TestCoord3 FromComponents(ReadOnlySpan<double> components)
+            => new(components[0], components[1], components[2]);
+        public static TestCoord3 FromBiggestComponents(TestCoord3 first, TestCoord3 second)
+            => new(Math.Max(first.X, second.X), Math.Max(first.Y, second.Y), Math.Max(first.Z, second.Z));
+        public static TestCoord3 FromSmallestComponents(TestCoord3 first, TestCoord3 second)
+            => new(Math.Min(first.X, second.X), Math.Min(first.Y, second.Y), Math.Min(first.Z, second.Z));
+        public double GetComponent(int index) => index switch
+        {
+            0 => X,
+            1 => Y,
+            2 => Z,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+        public static TestCoord3 operator +(TestCoord3 first, TestCoord3 second)
+            => new(first.X + second.X, first.Y + second.Y, first.Z + second.Z);
+        public static TestCoord3 operator -(TestCoord3 first, TestCoord3 second)
+            => new(first.X - second.X, first.Y - second.Y, first.Z - second.Z);
+        public static TestCoord3 operator *(TestCoord3 point, double scale)
+            => new(point.X * scale, point.Y * scale, point.Z * scale);
     }
 }

@@ -22,7 +22,7 @@ The 0.8.0 `PathContour` clone copies its stored curve-entry array. `PathDistance
 
 ## Tuple-backed lines
 
-Both Rust baselines implement `Line` for `(Point, Point)`. Each C# version namespace now provides `TupleLine<TPoint>` as an adapter, tuple extensions for line interpolation and parameter lookup, and direct tuple overloads for the supported 2D line, intersection/clipping, curve-conversion, and path-query operations. APIs whose generic contract requires `ILine<TSelf,TPoint>` still need the adapter because a C# tuple cannot implement that self-typed interface. The 0.8.0 direct generic curve-factory overload needs explicit `<TCurve,TPoint>` type arguments because C# cannot infer the output-only type parameter; `TupleLine<TPoint>.ToBezierCurve<TCurve>()` is an alternative.
+Both Rust baselines implement `Line` for `(Point, Point)`. Each C# version namespace now provides `TupleLine<TPoint>` as an adapter, tuple extensions for line interpolation and parameter lookup, and direct tuple overloads for the supported 2D line, intersection/clipping, curve-conversion, and path-query operations. APIs whose generic contract requires `ILine<TSelf,TPoint>` still need the adapter because a C# tuple cannot implement that self-typed interface. The 0.8.0 direct generic curve-factory overload needs explicit `<TCurve,TPoint>` type arguments because C# cannot infer the output-only type parameter; `TupleLine<TPoint>.ToBezierCurve<TCurve>()` is an alternative. A 0.3.1 regression uses a custom three-dimensional coordinate to verify dimension-generic tuple-line parameter lookup and line-to-curve conversion, beyond the Coord2-only geometry helpers.
 
 ## Scalar coordinates
 
