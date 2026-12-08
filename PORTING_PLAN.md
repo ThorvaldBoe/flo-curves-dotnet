@@ -1183,3 +1183,7 @@ Aligned generic flatness, tiny-curve detection, and subdivision-offset extremity
 ## 0.8.0 named tuple-path and dynamic ray-cast aliases — 2026-12-08
 
 Added source-compatible `SimpleBezierPath` and `SimpleBezierPath3` types backed by the tuple-path implementation, and the `DynRayCastContour` name as a dynamically dispatched wrapper over the existing ray-cast contour. Added regressions for both path dimensions, fluent path operations, and ray-cast clone/scale behavior. Full Windows and offline Linux .NET 8 suites pass 1,467/1,467 with no skips at `b983f7f590053e91a1940a648892a84dc1ae2de2`. The rough overall parity estimate remains near 81%; no requested milestone threshold crossed.
+
+## Known GraphPath high-valence behavior difference — 2026-12-08
+
+The pinned 0.8.0 Rust `GraphPath::find_loop` uses fixed-width visited-edge bit masks and explicitly warns that exterior loop search malfunctions when a point has more than 32 edges. C# uses `HashSet<GraphEdgeRef>` and therefore avoids that source limitation. This is a deliberate robustness deviation in a narrow high-valence case; preserve it unless a concrete compatibility requirement justifies reproducing the Rust bug. A >32-edge Rust differential fixture has not been run.
