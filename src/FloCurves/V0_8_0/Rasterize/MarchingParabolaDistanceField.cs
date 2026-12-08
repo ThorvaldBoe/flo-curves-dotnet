@@ -6,6 +6,7 @@ using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
 
 using FloCurves.V0_8_0.Vectorize;
+using FloCurves.Supplemental.V0_8_0.Rasterize;
 
 namespace FloCurves.V0_8_0.Rasterize;
 

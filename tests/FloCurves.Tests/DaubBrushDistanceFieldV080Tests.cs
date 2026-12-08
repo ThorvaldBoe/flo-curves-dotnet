@@ -150,6 +150,20 @@ public class DaubBrushDistanceFieldV080Tests
         Assert.Null(brush.CreateDaub(20d, 20d, 0d));
     }
 
+    [Fact]
+    public void ScaledBrushVariantsPreserveRustSubtractionOrderAtLargeCoordinates()
+    {
+        var field = CircularDistanceField.WithRadius(0d);
+        const double radius = 1e308d;
+        var centerTimesScale = 1.5d * (radius * (1d / 3d));
+
+        var scaled = ScaledBrush<CircularDistanceField>.FromDistanceField(field);
+        var columnScaled = ColumnScaledBrush<CircularDistanceField>.FromDistanceField(field);
+
+        Assert.Null(scaled.CreateDaub(centerTimesScale, centerTimesScale, radius));
+        Assert.Null(columnScaled.CreateDaub(centerTimesScale, centerTimesScale, radius));
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(0, 18)]

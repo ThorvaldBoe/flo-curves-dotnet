@@ -2,7 +2,7 @@ using System.Collections;
 
 using FloCurves.V0_8_0.Vectorize;
 
-namespace FloCurves.V0_8_0.Rasterize;
+namespace FloCurves.Supplemental.V0_8_0.Rasterize;
 
 /// <summary>Squared distance from a sample to the nearest parabola source.</summary>
 public record struct DistanceSquared(double Value)

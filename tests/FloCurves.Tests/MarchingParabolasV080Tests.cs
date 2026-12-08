@@ -1,5 +1,6 @@
 using FloCurves.V0_8_0.Rasterize;
 using FloCurves.V0_8_0.Vectorize;
+using FloCurves.Supplemental.V0_8_0.Rasterize;
 
 namespace FloCurves.Tests;
 

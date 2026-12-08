@@ -29,8 +29,8 @@ public sealed class ScaledBrush<TDistanceField> : IDaubBrush<ScaledDistanceField
     {
         if (!(radius > 0d)) return null;
         var scale = radius * radiusScale;
-        x -= centerX * scale + 1d;
-        y -= centerY * scale + 1d;
+        x = (x - centerX * scale) - 1d;
+        y = (y - centerY * scale) - 1d;
         if (x < 0d || y < 0d) return null;
 
         var offsetX = x - Math.Floor(x);
@@ -65,8 +65,8 @@ public sealed class ColumnScaledBrush<TDistanceField> : IDaubBrush<ColumnScaledD
     {
         if (!(radius > 0d)) return null;
         var scale = radius * radiusScale;
-        x -= centerX * scale + 1d;
-        y -= centerY * scale + 1d;
+        x = (x - centerX * scale) - 1d;
+        y = (y - centerY * scale) - 1d;
         if (x < 0d || y < 0d) return null;
 
         var offsetX = x - Math.Floor(x);

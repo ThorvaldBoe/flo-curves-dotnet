@@ -67,6 +67,19 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
+    public void MarchingParabolaHelpersRemainSupplementalInBothBaselines()
+    {
+        var assembly = typeof(FloCurves.V0_8_0.Bezier.Curve<Coord2>).Assembly;
+        foreach (var name in new[] { "MarchingParabolasIterator", "DistanceSquared", "Parabola", "ParabolaIntercept" })
+        {
+            Assert.Null(assembly.GetType($"FloCurves.V0_3_1.Rasterize.{name}"));
+            Assert.Null(assembly.GetType($"FloCurves.V0_8_0.Rasterize.{name}"));
+            Assert.NotNull(assembly.GetType($"FloCurves.Supplemental.V0_3_1.Rasterize.{name}"));
+            Assert.NotNull(assembly.GetType($"FloCurves.Supplemental.V0_8_0.Rasterize.{name}"));
+        }
+    }
+
+    [Fact]
     public void FatLineImplementationHelpersAreNotBaselineApis()
     {
         var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;
@@ -646,8 +659,8 @@ public class VersionedApiBoundaryTests
     [Fact]
     public void V080ParabolaTypesMatchMutableFieldsWithoutGeneratedEqualitySurface()
     {
-        var parabolaType = typeof(FloCurves.V0_8_0.Rasterize.Parabola);
-        var interceptType = typeof(FloCurves.V0_8_0.Rasterize.ParabolaIntercept);
+        var parabolaType = typeof(FloCurves.Supplemental.V0_8_0.Rasterize.Parabola);
+        var interceptType = typeof(FloCurves.Supplemental.V0_8_0.Rasterize.ParabolaIntercept);
         foreach (var type in new[] { parabolaType, interceptType })
         {
             Assert.True(type.IsValueType);
@@ -659,14 +672,14 @@ public class VersionedApiBoundaryTests
                 && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
         }
 
-        var parabola = new FloCurves.V0_8_0.Rasterize.Parabola(1d, 2d) { X = 3d, Y = 4d };
+        var parabola = new FloCurves.Supplemental.V0_8_0.Rasterize.Parabola(1d, 2d) { X = 3d, Y = 4d };
         Assert.Equal(3d, parabola.X);
         Assert.Equal(4d, parabola.Y);
 
-        var intercept = new FloCurves.V0_8_0.Rasterize.ParabolaIntercept(5d, parabola)
+        var intercept = new FloCurves.Supplemental.V0_8_0.Rasterize.ParabolaIntercept(5d, parabola)
         {
             InterceptXPosition = 6d,
-            Parabola = new FloCurves.V0_8_0.Rasterize.Parabola(7d, 8d)
+            Parabola = new FloCurves.Supplemental.V0_8_0.Rasterize.Parabola(7d, 8d)
         };
         Assert.Equal(6d, intercept.InterceptXPosition);
         Assert.Equal(7d, intercept.Parabola.X);
