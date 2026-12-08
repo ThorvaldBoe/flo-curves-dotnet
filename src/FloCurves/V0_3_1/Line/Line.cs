@@ -21,8 +21,12 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : st
     {
         var direction = EndPoint - StartPoint;
         var offset = point - StartPoint;
-        if (Math.Abs(direction.X) > 0.000001d) return offset.X / direction.X;
-        if (Math.Abs(direction.Y) > 0.000001d) return offset.Y / direction.Y;
+        for (var index = 0; index < TPoint.ComponentCount; index++)
+        {
+            var lineComponent = direction.GetComponent(index);
+            if (Math.Abs(lineComponent) > 0.000001d)
+                return offset.GetComponent(index) / lineComponent;
+        }
         return 0d;
     }
 
