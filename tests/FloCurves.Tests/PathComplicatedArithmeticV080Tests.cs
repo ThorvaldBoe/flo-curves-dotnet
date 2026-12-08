@@ -231,9 +231,9 @@ public class PathComplicatedArithmeticV080Tests
         AssertPathSetMatches(removed, ReadExpectedPathSet(lines, "removed"));
         Assert.Single(removed);
 
-        // The upstream test's repeat-collision assertions are commented out because this
-        // input reveals extra points/edges on the second pass. Keep the observed Rust counts
-        // as parity data rather than treating that known upstream behavior as a fixed-point invariant.
+        // The upstream repeat-stability assertions are commented out because Rust adds
+        // points and edges on the second pass. Compare that non-idempotent output directly
+        // rather than treating repeat collision as a fixed-point invariant.
         var repeatCounts = Assert.Single(lines.Where(line => line.StartsWith("repeat_collision,", StringComparison.Ordinal)))
             .Split(',').Skip(1).Select(value => int.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         Assert.Equal(4, repeatCounts.Length);
@@ -259,8 +259,7 @@ public class PathComplicatedArithmeticV080Tests
         repeatedGraph.SelfCollide(0.01d);
         var repeatedPointCount = repeatedGraph.NumPoints;
         var repeatedEdgeCount = repeatedGraph.AllEdges().Count();
-        // This exact source case exposes a remaining port gap on the second pass. Pin the
-        // current C# result while keeping Rust's point/edge output as the target for a future fix.
+        // Pin the second-pass counts and complete ordered output against the host-specific Rust oracle.
         Assert.Equal(447, repeatCounts[1]);
         Assert.Equal(OperatingSystem.IsWindows() ? 764 : 762, repeatCounts[3]);
         Assert.Equal(repeatCounts[1], repeatedPointCount);
