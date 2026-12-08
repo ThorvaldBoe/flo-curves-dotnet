@@ -66,6 +66,32 @@ public class PathContourChiselParityV080Tests
         Assert.True(maximumError < 0.4d, $"Maximum non-corner error was {maximumError}.");
     }
 
+    [Fact]
+    public void ChiselPathDistanceFieldTraceMeetsPinnedCurveErrorAndCountLimits()
+    {
+        // Port of path_distance_field_tests.rs::trace_chisel_paths.
+        var chisel = CreateChisel();
+        var (field, offset) = PathDistanceField<Coord2>.CenterPath([chisel], 4);
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d);
+        var path = Assert.Single(paths);
+        var sourceCurves = chisel.ToCurves().ToArray();
+        var tracedCurves = path.ToCurves().ToArray();
+
+        Assert.True(tracedCurves.Length < 24, $"Distance-field trace used {tracedCurves.Length} curves.");
+        var maximumError = 0d;
+        foreach (var curve in tracedCurves)
+        for (var step = 0; step < 100; step++)
+        {
+            var point = curve.PointAtPos(step / 100d) + offset - new Coord2(1d, 1d);
+            var nearestDistance = sourceCurves.Min(sourceCurve => sourceCurve.DistanceTo(point));
+            maximumError = Math.Max(maximumError, nearestDistance);
+            Assert.True(Math.Abs(nearestDistance) < 0.4d,
+                $"Traced point is {nearestDistance} from the source chisel curve.");
+        }
+
+        Assert.True(maximumError < 0.4d, $"Maximum chisel trace error was {maximumError}.");
+    }
+
     private static (PathContour<Coord2> Contour, Coord2 Offset) CenteredChisel()
         => PathContour<Coord2>.CenterPath([CreateChisel()], 4);
 
