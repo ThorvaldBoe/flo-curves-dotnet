@@ -9,4 +9,21 @@ public static class BoundsOperations
     public static Bounds<TPoint> TransformBoundingBoxAxisAligned<TPoint>(Bounds<TPoint> source,
         Func<TPoint, TPoint> transformPoint) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => FloCurves.Geometry.BoundsOperations.TransformBoundingBoxAxisAligned(source, transformPoint);
+
+    /// <summary>Transforms any supported axis-aligned bounding-box type, preserving its concrete type.</summary>
+    public static TBounds TransformBoundingBoxAxisAligned<TBounds, TPoint>(TBounds source,
+        Func<TPoint, TPoint> transformPoint)
+        where TBounds : IBoundingBox<TBounds, TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => FloCurves.Geometry.BoundsOperations.TransformBoundingBoxAxisAligned<TBounds, TPoint>(source, transformPoint);
+
+    /// <summary>Transforms a pair of points interpreted as minimum and maximum bounds.</summary>
+    public static (TPoint Min, TPoint Max) TransformBoundingBoxAxisAligned<TPoint>(
+        (TPoint First, TPoint Second) source, Func<TPoint, TPoint> transformPoint)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        var bounds = Bounds<TPoint>.FromCorners(source.First, source.Second);
+        var transformed = FloCurves.Geometry.BoundsOperations.TransformBoundingBoxAxisAligned(bounds, transformPoint);
+        return (transformed.Min, transformed.Max);
+    }
 }
