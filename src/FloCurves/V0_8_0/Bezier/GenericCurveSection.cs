@@ -29,6 +29,15 @@ public sealed class CurveSection<TCurve, TPoint> : IBezierCurve<CurveSection<TCu
     public CurveSection<TCurve, TPoint> Clone() => (CurveSection<TCurve, TPoint>)MemberwiseClone();
     public Curve<TPoint> Reverse() => ToCurve().Reverse();
     public (Curve<TPoint> Left, Curve<TPoint> Right) Subdivide(double t) => ToCurve().Subdivide(t);
+    public TResultCurve Reverse<TResultCurve>() where TResultCurve : IBezierCurveFactory<TResultCurve, TPoint>
+        => TResultCurve.FromPoints(EndPoint, (ControlPoints.Control2, ControlPoints.Control1), StartPoint);
+    public (TResultCurve Left, TResultCurve Right) Subdivide<TResultCurve>(double t)
+        where TResultCurve : IBezierCurveFactory<TResultCurve, TPoint>
+    {
+        var pieces = BezierAlgorithms.Subdivide4(t, StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
+        return (TResultCurve.FromPoints(pieces.Left.Start, (pieces.Left.Control1, pieces.Left.Control2), pieces.Left.End),
+            TResultCurve.FromPoints(pieces.Right.Start, (pieces.Right.Control1, pieces.Right.Control2), pieces.Right.End));
+    }
     public (double Min, double Max) OriginalCurveTValues() => (tMin, tMin + tScale);
     public double SectionTForOriginalT(double t) => (t - tMin) / tScale;
 

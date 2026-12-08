@@ -29,8 +29,17 @@ public sealed class CurveSection<TPoint> : IBezierCurve<CurveSection<TPoint>, TP
             point, PointAtPos, 0.05d, false);
 
     public Curve<TPoint> Reverse() => Curve<TPoint>.FromPoints(EndPoint, (ControlPoints.Control2, ControlPoints.Control1), StartPoint);
+    public TResultCurve Reverse<TResultCurve>() where TResultCurve : IBezierCurveFactory<TResultCurve, TPoint>
+        => TResultCurve.FromPoints(EndPoint, (ControlPoints.Control2, ControlPoints.Control1), StartPoint);
 
     public (Curve<TPoint> Left, Curve<TPoint> Right) Subdivide(double t) => ToCurve().Subdivide(t);
+    public (TResultCurve Left, TResultCurve Right) Subdivide<TResultCurve>(double t)
+        where TResultCurve : IBezierCurveFactory<TResultCurve, TPoint>
+    {
+        var pieces = BezierAlgorithms.Subdivide4(t, StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
+        return (TResultCurve.FromPoints(pieces.Left.Start, (pieces.Left.Control1, pieces.Left.Control2), pieces.Left.End),
+            TResultCurve.FromPoints(pieces.Right.Start, (pieces.Right.Control1, pieces.Right.Control2), pieces.Right.End));
+    }
 
     public (TPoint Min, TPoint Max) BoundingBox()
         => CubicBezierGeometry.BoundingBox4(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
