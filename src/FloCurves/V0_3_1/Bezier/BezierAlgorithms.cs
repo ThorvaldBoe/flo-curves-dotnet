@@ -66,6 +66,13 @@ public static class BezierAlgorithms
     public static IReadOnlyList<(double CurveT, double LineT, TPoint Point)> CurveIntersectsLine<TPoint>(Curve<TPoint> curve, (TPoint Start, TPoint End) line) where TPoint : struct, IVectorCoordinate2D<TPoint> => BezierLineIntersection.IntersectsLine(curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, line.Start, line.End, 1e-8d, useRoots008: false);
     public static IReadOnlyList<double> FindExtremities<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.FindExtremities(w1, w2, w3, w4);
     public static (TPoint Min, TPoint Max) BoundingBox4<TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.BoundingBox4(w1, w2, w3, w4);
+    public static TBounds BoundingBox4<TBounds, TPoint>(TPoint w1, TPoint w2, TPoint w3, TPoint w4)
+        where TBounds : IBoundingBox<TBounds, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        var bounds = CubicBezierGeometry.BoundingBox4(w1, w2, w3, w4);
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
+    }
     public static ((double Start, double End) First, (double Start, double End) Second)? OverlappingRegion<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => BezierOverlap.Find(curve1.StartPoint, curve1.ControlPoints, curve1.EndPoint, curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint, use080Behavior: false);
     public static IReadOnlyList<(double FirstT, double SecondT)> CurveIntersectsCurveClip<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>

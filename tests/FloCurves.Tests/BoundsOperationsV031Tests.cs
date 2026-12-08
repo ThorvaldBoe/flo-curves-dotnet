@@ -1,10 +1,27 @@
 using FloCurves.Geometry;
+using BezierAlgorithmsV031 = FloCurves.V0_3_1.Bezier.BezierAlgorithms;
 using BoundsOperationsV031 = FloCurves.V0_3_1.Geometry.BoundsOperations;
 
 namespace FloCurves.Tests;
 
 public class BoundsOperationsV031Tests
 {
+    [Fact]
+    public void CubicBoundingBoxPreservesCallerSelectedBoundingBoxType()
+    {
+        var start = new Coord2(0d, 0d);
+        var control1 = new Coord2(0d, 10d);
+        var control2 = new Coord2(10d, 10d);
+        var end = new Coord2(10d, 0d);
+
+        var tuple = BezierAlgorithmsV031.BoundingBox4(start, control1, control2, end);
+        var custom = BezierAlgorithmsV031.BoundingBox4<CustomBounds<Coord2>, Coord2>(
+            start, control1, control2, end);
+
+        Assert.Equal(tuple.Min, custom.Min);
+        Assert.Equal(tuple.Max, custom.Max);
+    }
+
     [Fact]
     public void AxisAlignedTransformPreservesCustomBoundingBoxType()
     {

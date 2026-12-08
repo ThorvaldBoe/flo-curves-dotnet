@@ -45,6 +45,13 @@ public class BezierV031Tests
             Assert.InRange(Math.Abs(basis - deCasteljau), 0d, 0.0001d);
         }
     }
+
+    [Fact]
+    public void ScalarDerivativeReturnsPinnedFirstDerivative()
+    {
+        Assert.Equal((3d, 3d, 3d), BezierAlgorithms.Derivative4(1d, 2d, 3d, 4d));
+    }
+
     [Fact]
     public void CurveEvaluationAndSubdivisionsMatchTheOriginalParameterRanges()
     {
