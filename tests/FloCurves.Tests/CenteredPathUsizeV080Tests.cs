@@ -56,6 +56,24 @@ public class CenteredPathUsizeV080Tests
         Assert.True(field.DistanceAtPoint(new ContourPosition(9, 9)) < 0d);
     }
 
+    [Fact]
+    public void CenterPathIgnoresDistantZeroAreaPathBoundsDuringUnion()
+    {
+        var distant = new Coord2(100d, 100d);
+        var pointPath = BezierPathBuilder<Coord2>.Start(distant)
+            .CurveTo((distant, distant), distant)
+            .Build();
+        var paths = new[] { RectanglePath(), pointPath };
+
+        var (contour, offset) = PathContour<Coord2>.CenterPath(paths, 0);
+        var (field, fieldOffset) = PathDistanceField<Coord2>.CenterPath(paths, 0);
+
+        Assert.Equal(new ContourSize(12, 12), contour.Size);
+        Assert.Equal(new Coord2(1d, 1d), offset);
+        Assert.Equal(new ContourSize(12, 12), field.FieldSize);
+        Assert.Equal(offset, fieldOffset);
+    }
+
     private static BezierPath<Coord2> RectanglePath()
         => BezierPathBuilder<Coord2>.Start(new Coord2(2d, 2d))
             .LineTo(new Coord2(12d, 2d))

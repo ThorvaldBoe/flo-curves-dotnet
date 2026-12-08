@@ -80,10 +80,9 @@ public static partial class BrushStrokeSampling
             curves.Add(ProjectCurve(curve));
             start = segment.EndPoint;
         }
-        if (curves.Count == 0) return (Enumerable.Empty<(TDaub Daub, ContourPosition Position)>(), Coord2.Origin);
-
-        var minX = double.PositiveInfinity;
-        var minY = double.PositiveInfinity;
+        // Rust's empty Bounds uses the origin for both endpoints, then applies the usual two-pixel margin.
+        var minX = curves.Count == 0 ? 0d : double.PositiveInfinity;
+        var minY = curves.Count == 0 ? 0d : double.PositiveInfinity;
         var maxRadius = 0d;
         foreach (var (positionCurve, radiusCurve) in curves)
         {

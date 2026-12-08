@@ -69,17 +69,14 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
             return (empty, TPoint.FromComponents(stackalloc double[2] { -1d - border, -1d - border }));
         }
 
-        var minimum = TPoint.FromComponents(stackalloc double[2] { double.PositiveInfinity, double.PositiveInfinity });
-        var maximum = TPoint.FromComponents(stackalloc double[2] { double.NegativeInfinity, double.NegativeInfinity });
-        foreach (var curve in allCurves)
+        var bounds = Bounds<TPoint>.Empty;
+        foreach (var path in paths)
         {
-            var bounds = curve.BoundingBox();
-            minimum = TPoint.FromSmallestComponents(minimum, bounds.Min);
-            maximum = TPoint.FromBiggestComponents(maximum, bounds.Max);
+            bounds = bounds.UnionBounds(path.BoundingBox<Bounds<TPoint>>());
         }
 
-        var minX = minimum.X; var minY = minimum.Y;
-        var maxX = maximum.X; var maxY = maximum.Y;
+        var minX = bounds.Min.X; var minY = bounds.Min.Y;
+        var maxX = bounds.Max.X; var maxY = bounds.Max.Y;
         var offset = TPoint.FromComponents(stackalloc double[2] { minX - border - 1d, minY - border - 1d });
         var width = ContourIndexConversions.CeilingToUnsigned(Math.Ceiling(maxX - minX + 2d * border) + 2d);
         var height = ContourIndexConversions.CeilingToUnsigned(Math.Ceiling(maxY - minY + 2d * border) + 2d);

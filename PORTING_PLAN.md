@@ -1139,3 +1139,11 @@ The pinned adapter floors the requested row and scans the field width without an
 ## roots 0.0.6 and 0.0.8 signed-zero cubic root — 2026-12-08
 
 Both exact roots release tags use `-a0.cbrt()` for the depressed-cubic `a1 == 0` branch. With `a0 = -0.0`, Rust preserves the cube-root sign and returns positive zero after negation; C#'s `Math.Pow` path had returned negative zero. `RustCbrt` now returns either signed zero unchanged before the power fallback. The bit-level regression failed before the change and now passes for both roots-version modes; the focused polynomial random/stress oracle tests pass 3/3. Full Windows and offline Linux .NET 8 suites both pass 1,447/1,447 with no skips. The rough overall estimate remains near 77%; no milestone threshold crossed.
+
+## 0.8.0 empty-path brush-stroke offset — 2026-12-08
+
+`DaubsFromPath` now computes the offset for an empty path instead of returning the origin early. The pinned `Bounds::empty()` uses the origin, and the source still applies the radius and one-pixel margins when no curves exist, yielding `(-2,-2)` with no daubs. The existing test's origin expectation failed against the source; it now checks the pinned offset. The focused test passes.
+
+## 0.8.0 path-centering zero-area bounds union — 2026-12-08
+
+`PathContour.CenterPath` now computes each input path's bounding box and folds those boxes with `UnionBounds`, matching Rust's path-level bounds reduction. A zero-area distant path bound is treated as empty when unioned with a nondegenerate rectangle and no longer inflates the centered contour to 100×100. A regression checks the resulting 12×12 contour, offset, and the delegated `PathDistanceField` result. Both focused regressions pass 2/2; full Windows and offline Linux .NET 8 suites both pass 1,448/1,448 with no skips. The rough parity estimate remains near 77%, with no new milestone crossed.

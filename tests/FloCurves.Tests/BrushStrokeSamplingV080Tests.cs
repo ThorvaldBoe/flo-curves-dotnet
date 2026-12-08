@@ -61,7 +61,7 @@ public class BrushStrokeSamplingV080Tests
 
         Assert.Empty(curveDaubs);
         Assert.Empty(pathDaubs);
-        Assert.Equal(Coord2.Origin, offset);
+        Assert.Equal(new Coord2(-2d, -2d), offset);
     }
 
     [Fact]
