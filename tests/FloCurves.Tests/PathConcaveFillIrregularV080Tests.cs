@@ -112,7 +112,7 @@ public class PathConcaveFillIrregularV080Tests
             }
         }
 
-        Assert.Equal(10, expectedPaths.Count);
+        Assert.Equal(11, expectedPaths.Count);
         var inputs = new (Coord2 Center, Coord2[] Vertices)[]
         {
             (new(12d, 50d),
@@ -154,7 +154,10 @@ public class PathConcaveFillIrregularV080Tests
              new(145d, 30d), new(125d, 30d), new(125d, 100d), new(105d, 100d),
              new(105d, 15d), new(85d, 15d), new(85d, 85d), new(65d, 85d),
              new(65d, 45d), new(45d, 45d), new(45d, 110d), new(25d, 110d),
-             new(25d, 60d), new(0d, 60d)])
+             new(25d, 60d), new(0d, 60d)]),
+            (new(20d, 60d),
+            [new(0d, 0d), new(0d, 100d), new(100d, 100d), new(100d, 48d),
+             new(45d, 38d), new(100d, 30d), new(100d, 0d)])
         };
 
         for (var caseIndex = 0; caseIndex < inputs.Length; caseIndex++)
