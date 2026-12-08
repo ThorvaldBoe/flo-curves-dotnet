@@ -1179,3 +1179,7 @@ Updated connected-curve path factories to read controls and endpoints through ea
 ## 0.8.0 generic `AllPoints` dispatch follow-up — 2026-12-08
 
 Aligned generic flatness, tiny-curve detection, and subdivision-offset extremity search with Rust calls to `all_points()`. Added custom-curve regressions where the override intentionally differs from the ordinary properties, including a recorded sample at the override's interior extremity. Focused regressions pass 3/3. Full Windows and offline Linux .NET 8 suites pass 1,465/1,465 with no skips.
+
+## 0.8.0 named tuple-path and dynamic ray-cast aliases — 2026-12-08
+
+Added source-compatible `SimpleBezierPath` and `SimpleBezierPath3` types backed by the tuple-path implementation, and the `DynRayCastContour` name as a dynamically dispatched wrapper over the existing ray-cast contour. Added regressions for both path dimensions, fluent path operations, and ray-cast clone/scale behavior. Full Windows and offline Linux .NET 8 suites pass 1,467/1,467 with no skips at `b983f7f590053e91a1940a648892a84dc1ae2de2`. The rough overall parity estimate remains near 81%; no requested milestone threshold crossed.
