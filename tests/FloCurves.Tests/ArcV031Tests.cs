@@ -15,6 +15,21 @@ public class ArcV0_3_1Tests
         Assert.InRange(arc.EndPoint.DistanceTo(new Coord2(1d, 0d)), 0d, 0.01d);
     }
 
+    [Fact]
+    public void ZeroSweepArcPreservesThePinnedNonFiniteControlBehavior()
+    {
+        var center = new Coord2(4d, 3d);
+        var curve = new FloCurves.V0_3_1.Arc.Circle<Coord2>(center, 3d)
+            .Arc(0.7d, 0.7d).ToBezierCurve();
+
+        Assert.InRange(curve.StartPoint.DistanceTo(curve.EndPoint), 0d, 1e-12d);
+        Assert.True(double.IsNaN(curve.ControlPoints.Control1.X));
+        Assert.True(double.IsNaN(curve.ControlPoints.Control1.Y));
+        Assert.True(double.IsNaN(curve.ControlPoints.Control2.X));
+        Assert.True(double.IsNaN(curve.ControlPoints.Control2.Y));
+        Assert.True(double.IsNaN(curve.PointAtPos(0.5d).X));
+    }
+
     [Theory]
     [InlineData(0d, 0d, 1d)]
     [InlineData(0d, 0d, 2d)]
