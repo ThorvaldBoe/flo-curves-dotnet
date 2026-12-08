@@ -1059,3 +1059,7 @@ Replaced the C# `CloseDistance` fallback in edge-overlap classification with the
 ## Native-width lazy contour scanline iteration — 2026-12-08
 
 Updated the 0.3.1 and 0.8.0 `ContourInterceptsIterator` implementations to use a `double` height/scan position like the Rust iterator, removing the eager checked cast to `int`. Added custom-contour regressions that request only the first row from a height of `int.MaxValue + 1`, proving enumeration remains lazy and native-width. Focused iterator tests pass 4/4; complete Windows and offline Linux suites both pass 1,422/1,422 with no skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.
+
+## Supplemental row/column span native-width parity — 2026-12-08
+
+Removed the supplemental rounded-intercept clamp at `int.MaxValue`; row and column bounds now retain ceiling-rounded values up to the native unsigned coordinate limit, consistent with Rust's `f64 as usize` behavior. Added custom row/column span coverage at 2,147,483,648..2,147,483,649. Focused range tests pass 6/6; full Windows and offline Linux suites both pass 1,423/1,423 without skips. This corrects a retained supplemental facade; the exact 0.3.1 Rust tag has no rasterization/vectorization modules. The rough non-binding parity estimate remains near 77%; no milestone crossed.

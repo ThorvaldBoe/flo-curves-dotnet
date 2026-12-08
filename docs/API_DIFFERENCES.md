@@ -336,3 +336,7 @@ The C# ray-ordering predicate follows the published Rust `control_points_overlap
 ## Lazy contour scanline iteration
 
 Both versioned `ContourInterceptsIterator` implementations convert contour height to `double` and increment a floating scan position, matching Rust's lazy iterator. They do not narrow height to `int` before yielding the first scanline; this matters for custom contours whose `usize` height exceeds the .NET array-index range.
+
+## Supplemental 0.3.1-inspired rounded spans
+
+The retained `FloCurves.Supplemental.V0_3_1.Vectorize` facade rounds interval bounds with saturating native-width unsigned semantics, following the upstream sampled-contour algorithms. Its `Interval1D` representation remains `double`, so values above the exact-integer range of `double` retain that representation limit.

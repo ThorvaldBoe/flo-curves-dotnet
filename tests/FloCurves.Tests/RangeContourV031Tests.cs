@@ -86,4 +86,15 @@ public sealed class RangeContourV031Tests
         public IReadOnlyList<Interval1D> InterceptsOnColumn(double x)
             => (int)Math.Floor(x) is >= 0 and < 3 ? [columns[(int)Math.Floor(x)]] : [];
     }
-}
+
+    [Fact]
+    public void RoundedRowAndColumnSpansPreserveCoordinatesBeyondInt32()
+    {
+        const double first = 2147483648d;
+        var contour = new ColumnContour(new(1, 1), [new(first, first + 1d)], [new(first, first + 1d)]);
+
+        Assert.Equal(new[] { new Interval1D(first, first + 1d) },
+            ((ISampledContour)contour).RoundedInterceptsOnLine(0d));
+        Assert.Equal(new[] { new Interval1D(first, first + 1d) },
+            ((IColumnSampledContour)contour).RoundedInterceptsOnColumn(0d));
+    }}

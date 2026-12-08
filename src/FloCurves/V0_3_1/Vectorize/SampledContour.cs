@@ -103,7 +103,7 @@ internal static class VectorizeAdapters
 
     private static double ToUnsignedSampleCoordinate(double value)
         => double.IsNaN(value) || value <= 0d ? 0d
-            : value >= int.MaxValue ? int.MaxValue
+            : value >= (double)nuint.MaxValue ? (double)nuint.MaxValue
             : Math.Ceiling(value);
 
     private sealed class V080ContourAdapter(ISampledContour contour) : V080Contour
