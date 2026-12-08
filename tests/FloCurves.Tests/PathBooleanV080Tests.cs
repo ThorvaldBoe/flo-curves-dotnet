@@ -1099,6 +1099,7 @@ public class PathBooleanV080Tests
         const double centerX = 500d;
         const double centerY = 500d;
         IBezierPath<Coord2>[] remaining = [Circle(centerX, centerY, 116d)];
+        var slices = new List<BezierPath<Coord2>>();
 
         for (var sliceIndex = 0; sliceIndex < 16; sliceIndex++)
         {
@@ -1109,11 +1110,27 @@ public class PathBooleanV080Tests
 
             var result = PathBooleanOperations.PathFullIntersect<Coord2>([fragment], remaining, 0.01d);
 
-            Assert.Single(result.IntersectingPath);
+            slices.Add(Assert.Single(result.IntersectingPath));
             Assert.Single(result.ExteriorPath1);
             var remainderSummary = string.Join(" ; ", result.ExteriorPath2.Select(path => $"start={path.StartPoint}; end={path.Segments[^1].EndPoint}; segments={path.Segments.Count}"));
             Assert.True(result.ExteriorPath2.Count == 1, $"slice {sliceIndex} produced {result.ExteriorPath2.Count} exterior paths: {remainderSummary}");
             remaining = [result.ExteriorPath2[0]];
+        }
+
+        foreach (var slice in slices)
+        foreach (var point in new[] { slice.StartPoint }.Concat(slice.Segments.Select(segment => segment.EndPoint)))
+        {
+            var radius = point.DistanceTo(new Coord2(centerX, centerY));
+            Assert.True(Math.Abs(radius - 16d) < 0.1d || Math.Abs(radius - 116d) < 1d,
+                $"slice vertex {point} was at radius {radius:R}");
+        }
+
+        var finalRemainder = Assert.Single(remaining);
+        foreach (var point in new[] { finalRemainder.StartPoint }.Concat(finalRemainder.Segments.Select(segment => segment.EndPoint)))
+        {
+            var radius = point.DistanceTo(new Coord2(centerX, centerY));
+            Assert.True(Math.Abs(radius) < 0.1d || Math.Abs(radius - 16d) < 1d,
+                $"final remainder vertex {point} was at radius {radius:R}");
         }
     }
 
