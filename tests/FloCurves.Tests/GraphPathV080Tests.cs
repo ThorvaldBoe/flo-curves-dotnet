@@ -1510,15 +1510,17 @@ public class GraphPathV080Tests
 
         Assert.Equal(10, graph.NumPoints);
         var expectedByEdge = new Dictionary<GraphEdgeRef, int>();
-        foreach (var t in new[] { 0.5d, 0.1d, 0.9d, 0.01d, 0.99d, 0.001d, 0.999d })
+        foreach (var edge in graph.AllEdgeRefs())
+        {
+            // The Rust test seeds its expected count from t=0.5 with unwrap().
+            expectedByEdge[edge] = Assert.IsType<int>(graph.EdgeCollisionCount(edge, 0.5d));
+        }
+
+        foreach (var t in new[] { 0.1d, 0.9d, 0.01d, 0.99d, 0.001d, 0.999d })
         foreach (var edge in graph.AllEdgeRefs())
         {
             var actual = graph.EdgeCollisionCount(edge, t);
-            if (actual is int count)
-            {
-                if (!expectedByEdge.TryGetValue(edge, out var expected)) expectedByEdge[edge] = count;
-                else Assert.Equal(expected, count);
-            }
+            if (actual is int count) Assert.Equal(expectedByEdge[edge], count);
         }
 
         Assert.Equal(graph.AllEdgeRefs().Count(), expectedByEdge.Count);
