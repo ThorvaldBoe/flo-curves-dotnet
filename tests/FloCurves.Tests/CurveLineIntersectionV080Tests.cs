@@ -23,6 +23,8 @@ public class CurveLineIntersectionV080Tests
         var rayHits = BezierAlgorithms.CurveIntersectsRay(curve, line);
         Assert.Single(rayHits);
         Assert.True(rayHits[0].Point.DistanceTo(new Coord2(5d, 5d)) < 0.01d);
+        var dot = new Coord2(4d, 4d);
+        Assert.Empty(BezierAlgorithms.CurveIntersectsLine(curve, (dot, dot)));
         Assert.Empty(BezierAlgorithms.CurveIntersectsRay(curve, (new Coord2(4d, 4d), new Coord2(4d, 4d))));
     }
 
