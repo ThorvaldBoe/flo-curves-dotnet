@@ -580,6 +580,10 @@ concave_irregular_polygons_oracle_080.rs runs the pinned PathConcaveFillAlgorith
 | --- | --- |
 | `concave-irregular-0.8.0-windows.csv` | `226B1B278260B7EA0F0340EDF1205E0FEC0AA935C54418E59E9C57CCBB0956C7` |
 | `concave-irregular-0.8.0-linux.csv` | `91F799E45D29155D97BB203B45D8E38844CD3C205A43E900C712FC47262C26D3` |
+
+## 0.8.0 narrow-channel concave-fill GraphPath oracle
+
+`concave_narrow_channel_graphpath_oracle_080.rs` flood-fills a new orthogonal U-shaped polygon whose re-entrant channel is 10 units wide, then converts the returned contour to a labeled `GraphPath`. The fixture records fill contour count, all ordered graph point coordinates, and each ordered edge's endpoints, kind, label, and controls. The result has one contour, 14 graph points, and 14 edges. Generated from published archive commit `59e235e20cf1d2de919d257a9eead53f49671128` (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8 under Rust 1.100.1 on Windows/MSVC. Fixture SHA-256: `2953A75FDF81DEF3EAF4DE956BAAFC31CFA7CC51B575B61A53BBD92AF60E0CCA`.
 ## 0.8.0 remove_interior_points_4 arithmetic oracle
 
 remove_interior_points_4_oracle_080.rs embeds the exact 49-cubic path from tests/bezier/path/arithmetic_complicated_paths.rs::remove_interior_points_4 at source commit 59e235e20cf1d2de919d257a9eead53f49671128. It records the input path and every output path curve from path_remove_interior_points with roots 0.0.8. The upstream test only requires a nonempty result; C# additionally compares all 43 returned curves. Windows and Linux Rust geometry differs slightly, so the tests select host-specific fixtures and use a 1e-6 coordinate tolerance. Fixture SHA-256 values: Windows 33F9D0B6F3D39A0367A39DC2BC92F44863071083BE2B944A8DEB12ED7E8D9740; Linux 50C27FB84099BF8885F5868E0AF53BD9C68E191F0C3AB47AC7B67B6DC15E57A3.
