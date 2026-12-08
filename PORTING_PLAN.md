@@ -1175,3 +1175,7 @@ Replaced rounded row/column intercept endpoints represented as `double` with `In
 ## 0.8.0 connected-curve `AllPoints` dispatch — 2026-12-08
 
 Updated connected-curve path factories to read controls and endpoints through each curve's `AllPoints()` override, matching Rust `Path::from_connected_curves`; the path start still comes from the first curve's `StartPoint`. Added a custom curve whose override differs from its properties and checked both built-in and custom path factories. Focused regression passes 1/1. Full Windows and offline Linux .NET 8 suites pass 1,462/1,462 with no skips.
+
+## 0.8.0 generic `AllPoints` dispatch follow-up — 2026-12-08
+
+Aligned generic flatness, tiny-curve detection, and subdivision-offset extremity search with Rust calls to `all_points()`. Added custom-curve regressions where the override intentionally differs from the ordinary properties, including a recorded sample at the override's interior extremity. Focused regressions pass 3/3. Full Windows and offline Linux .NET 8 suites pass 1,465/1,465 with no skips.

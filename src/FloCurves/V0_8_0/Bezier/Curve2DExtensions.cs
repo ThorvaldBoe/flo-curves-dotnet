@@ -36,5 +36,8 @@ public static class Curve2DExtensions
     public static double Flatness<TCurve, TPoint>(this IBezierCurve<TCurve, TPoint> curve)
         where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => CurveGeometryExtensions.Flatness(Curve<TPoint>.FromPoints(curve.StartPoint, curve.ControlPoints, curve.EndPoint));
+    {
+        var (start, controls, end) = curve.AllPoints();
+        return CurveGeometryExtensions.Flatness(Curve<TPoint>.FromPoints(start, controls, end));
+    }
 }

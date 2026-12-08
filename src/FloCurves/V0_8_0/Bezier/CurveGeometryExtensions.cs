@@ -66,8 +66,9 @@ public static class CurveGeometryExtensions
         where TPoint : struct, ICoordinate<TPoint>
     {
         const double maximumDistance = 1e-6d;
-        var (start, control1, control2, end) =
-            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint);
+        var (start, controls, end) = curve.AllPoints();
+        var control1 = controls.Control1;
+        var control2 = controls.Control2;
         return start.IsNearTo(end, maximumDistance)
             && start.DistanceTo(control1) + control1.DistanceTo(control2) + control2.DistanceTo(end) <= maximumDistance;
     }

@@ -71,8 +71,9 @@ public static partial class CurveOffset
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
-        var extremities = BezierAlgorithms.FindExtremities(curve.StartPoint, curve.ControlPoints.Control1,
-                curve.ControlPoints.Control2, curve.EndPoint)
+        var (startPoint, controls, endPoint) = curve.AllPoints();
+        var extremities = BezierAlgorithms.FindExtremities(startPoint, controls.Control1,
+                controls.Control2, endPoint)
             .Where(t => t >= 0d && t <= 1d)
             .OrderBy(t => t, Comparer<double>.Create(RustFloatMath.TotalCompare)).ToList();
         if (extremities.Count == 0 || extremities[0] != 0d) extremities.Insert(0, 0d);
