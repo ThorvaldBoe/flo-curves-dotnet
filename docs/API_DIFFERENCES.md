@@ -6,6 +6,8 @@ This is a partial, source-based inventory for Bézier derivatives, tangents/norm
 
 At 0.3.1, Rust `GraphEdge` derives `Clone`; the C# edge view exposes `Clone()` and retains its reference to the same graph. At 0.8.0, scanline grouping is represented by the generic `EdgesByScanlineIterator<TIterator>` and its `From` constructor. The C#-only static `GroupByScanline` helper was removed so the versioned public API follows that iterator surface.
 
+Both Rust `GraphPath<Point, Label>` types themselves have no label bound, while their operational implementations require `Label: Copy`. The C# graph types accept value and reference labels because C# cannot express that conditional implementation boundary. Default graph copies assign labels as-is; `Clone(Func<TLabel,TLabel>)` and the matching collision-result overload let callers explicitly clone mutable reference labels. Immutable reference labels such as `string` behave as copyable values for these operations.
+
 Both Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug`, without `PartialEq`, `Eq`, or `Hash`. Their C# counterparts are mutable value structs with settable named properties; they do not add record-generated equality, hash, or deconstruction APIs.
 
 Both Rust `CollidedGraphPath` results derive `Clone` only. Their C# `GraphPathCollisionResult` wrappers are ordinary classes without record equality/deconstruction, and `Clone()` deep-copies the owned graph so later graph mutations stay independent.

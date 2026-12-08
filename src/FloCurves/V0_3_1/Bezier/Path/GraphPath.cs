@@ -24,7 +24,7 @@ public readonly record struct GraphEdgeRef
 /// A directed Bézier graph using the 0.3.1 construction and traversal rules.
 /// Input paths retain their original winding, as in the 0.3.1 source; path labels carry direction.
 /// </summary>
-public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVectorCoordinate2D<TPoint> where TLabel : struct
+public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVectorCoordinate2D<TPoint>
 {
     private const double CloseDistance = 0.01d;
     private readonly List<Node> points = new();
@@ -300,7 +300,12 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
 
     /// <summary>Creates a structural copy of this graph path, including its nodes and edge data.</summary>
     public GraphPath<TPoint, TLabel> Clone()
+        => Clone(static label => label);
+
+    /// <summary>Creates a structural graph copy and applies the supplied clone operation to every edge label.</summary>
+    public GraphPath<TPoint, TLabel> Clone(Func<TLabel, TLabel> cloneLabel)
     {
+        ArgumentNullException.ThrowIfNull(cloneLabel);
         var result = new GraphPath<TPoint, TLabel> { nextPathIndex = nextPathIndex };
         foreach (var source in points)
         {
@@ -308,7 +313,7 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
             node.ConnectedFrom.AddRange(source.ConnectedFrom);
             foreach (var edge in source.ForwardEdges)
                 node.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex,
-                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+                    cloneLabel(edge.Label), edge.FollowingEdgeIndex) { Kind = edge.Kind });
             result.points.Add(node);
         }
         return result;
@@ -330,7 +335,7 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
 }
 
 /// <summary>A directed view of one 0.3.1 graph edge.</summary>
-public sealed class GraphEdge<TPoint, TLabel> where TPoint : struct, IVectorCoordinate2D<TPoint> where TLabel : struct
+public sealed class GraphEdge<TPoint, TLabel> where TPoint : struct, IVectorCoordinate2D<TPoint>
 {
     private readonly GraphPath<TPoint, TLabel> graph;
     internal GraphEdgeRef EdgeRef { get; }

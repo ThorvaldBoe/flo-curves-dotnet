@@ -31,7 +31,6 @@ public readonly record struct GraphEdgeRef
 /// </summary>
 public sealed partial class GraphPath<TPoint, TLabel>
     where TPoint : struct, IVectorCoordinate2D<TPoint>
-    where TLabel : struct
 {
     private const double CloseDistance = 0.01d;
     private readonly List<Node> points = new();
@@ -726,7 +725,12 @@ public sealed partial class GraphPath<TPoint, TLabel>
 
     /// <summary>Creates a structural copy of this graph path, including its nodes and edge data.</summary>
     public GraphPath<TPoint, TLabel> Clone()
+        => Clone(static label => label);
+
+    /// <summary>Creates a structural graph copy and applies the supplied clone operation to every edge label.</summary>
+    public GraphPath<TPoint, TLabel> Clone(Func<TLabel, TLabel> cloneLabel)
     {
+        ArgumentNullException.ThrowIfNull(cloneLabel);
         var clone = new GraphPath<TPoint, TLabel> { nextPathIndex = nextPathIndex };
         foreach (var sourcePoint in points)
         {
@@ -734,7 +738,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
             point.ConnectedFrom.AddRange(sourcePoint.ConnectedFrom);
             foreach (var edge in sourcePoint.ForwardEdges)
                 point.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex,
-                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+                    cloneLabel(edge.Label), edge.FollowingEdgeIndex) { Kind = edge.Kind });
             clone.points.Add(point);
         }
         return clone;
@@ -779,7 +783,6 @@ public sealed partial class GraphPath<TPoint, TLabel>
 public sealed class GraphEdge<TPoint, TLabel> : FloCurves.V0_8_0.Geometry.IHasBoundingBox<TPoint>,
     FloCurves.V0_8_0.Bezier.IBezierCurve<GraphEdge<TPoint, TLabel>, TPoint>
     where TPoint : struct, IVectorCoordinate2D<TPoint>
-    where TLabel : struct
 {
     private readonly GraphPath<TPoint, TLabel> graph;
     internal GraphEdgeRef EdgeRef { get; }
@@ -864,7 +867,6 @@ public sealed class GraphEdge<TPoint, TLabel> : FloCurves.V0_8_0.Geometry.IHasBo
 /// <summary>The merged graph produced by <see cref="GraphPath{TPoint,TLabel}.CollideOrMerge"/>.</summary>
 public sealed class GraphPathCollisionResult<TPoint, TLabel>
     where TPoint : struct, IVectorCoordinate2D<TPoint>
-    where TLabel : struct
 {
     public GraphPath<TPoint, TLabel> Graph { get; }
     public bool HadCollisions { get; }
@@ -874,4 +876,8 @@ public sealed class GraphPathCollisionResult<TPoint, TLabel>
 
     /// <summary>Copies the collision result and its owned graph.</summary>
     public GraphPathCollisionResult<TPoint, TLabel> Clone() => new(Graph.Clone(), HadCollisions);
+
+    /// <summary>Clones the result graph using a caller-provided operation for reference-type labels.</summary>
+    public GraphPathCollisionResult<TPoint, TLabel> Clone(Func<TLabel, TLabel> cloneLabel)
+        => new(Graph.Clone(cloneLabel), HadCollisions);
 }

@@ -9,7 +9,6 @@ public readonly record struct GraphRayCollision(GraphEdgeRef Edge, bool IsInters
 
 public sealed partial class GraphPath<TPoint, TLabel>
     where TPoint : struct, IVectorCoordinate2D<TPoint>
-    where TLabel : struct
 {
     private const double RaySmallDistance = 0.001d;
     private const double RayCloseDistance = 0.01d;

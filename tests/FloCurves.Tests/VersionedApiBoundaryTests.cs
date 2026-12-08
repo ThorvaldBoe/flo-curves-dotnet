@@ -119,7 +119,7 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
-    public void GraphPathLabelsRequireCopyCompatibleValueTypesInBothBaselines()
+    public void GraphPathTypesKeepUnboundedLabelParametersInBothBaselines()
     {
         var types = new[]
         {
@@ -134,9 +134,9 @@ public class VersionedApiBoundaryTests
         foreach (var type in types)
         {
             var label = type.GetGenericArguments()[1];
-            Assert.True((label.GenericParameterAttributes &
+            Assert.False((label.GenericParameterAttributes &
                 System.Reflection.GenericParameterAttributes.NotNullableValueTypeConstraint) != 0,
-                $"{type.FullName} must require a value-type label to match Rust Copy.");
+                $"{type.FullName} should not impose a type-level label bound absent from Rust GraphPath.");
         }
     }
 

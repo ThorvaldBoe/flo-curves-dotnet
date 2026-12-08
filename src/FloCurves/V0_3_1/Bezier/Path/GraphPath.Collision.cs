@@ -6,7 +6,6 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 
 public sealed partial class GraphPath<TPoint, TLabel>
     where TPoint : struct, IVectorCoordinate2D<TPoint>
-    where TLabel : struct
 {
     private const double CollisionCloseDistance = 0.01d;
     private const double SmallParameterDistance = 0.000001d;
@@ -354,7 +353,6 @@ public sealed partial class GraphPath<TPoint, TLabel>
 /// <summary>Result of the pinned 0.3.1 collide-or-merge operation.</summary>
 public sealed class GraphPathCollisionResult<TPoint, TLabel>
     where TPoint : struct, IVectorCoordinate2D<TPoint>
-    where TLabel : struct
 {
     public GraphPath<TPoint, TLabel> Graph { get; }
     public bool HadCollisions { get; }
@@ -364,4 +362,8 @@ public sealed class GraphPathCollisionResult<TPoint, TLabel>
 
     /// <summary>Copies the collision result and its owned graph.</summary>
     public GraphPathCollisionResult<TPoint, TLabel> Clone() => new(Graph.Clone(), HadCollisions);
+
+    /// <summary>Clones the result graph using a caller-provided operation for reference-type labels.</summary>
+    public GraphPathCollisionResult<TPoint, TLabel> Clone(Func<TLabel, TLabel> cloneLabel)
+        => new(Graph.Clone(cloneLabel), HadCollisions);
 }

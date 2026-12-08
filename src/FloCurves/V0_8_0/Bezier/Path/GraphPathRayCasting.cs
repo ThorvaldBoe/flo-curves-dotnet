@@ -142,7 +142,6 @@ public static class GraphPathRayCasting
         GroupOverlappingCollisions<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph,
             IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> hits)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        where TLabel : struct
     {
         var groups = new List<List<(GraphRayCollision, double, double, TPoint)>>();
         foreach (var hit in hits)

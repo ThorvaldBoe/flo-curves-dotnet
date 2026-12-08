@@ -8,6 +8,5 @@ public static class GraphEdgeExtensions
 {
     public static GraphEdgeRef Reversed<TPoint, TLabel>(this GraphEdge<TPoint, TLabel> edge)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        where TLabel : struct
         => ((GraphEdgeRef)edge).Reversed();
 }

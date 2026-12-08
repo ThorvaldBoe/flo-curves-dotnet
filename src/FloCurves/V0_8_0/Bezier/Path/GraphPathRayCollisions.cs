@@ -22,7 +22,6 @@ internal static class GraphPathRayCollisions
     internal static IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> Find<TPoint, TLabel>(
         GraphPath<TPoint, TLabel> graph, TPoint rayStart, TPoint rayEnd)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        where TLabel : struct
     {
         var rayVector = rayEnd - rayStart;
         var rayLength = rayVector.Magnitude();
@@ -167,7 +166,6 @@ internal static class GraphPathRayCollisions
 
     private static int Compare<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, TPoint rayDirection, Hit<TPoint> first, Hit<TPoint> second)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        where TLabel : struct
     {
         var dx = first.Position.X - second.Position.X;
         var dy = first.Position.Y - second.Position.Y;
@@ -188,7 +186,6 @@ internal static class GraphPathRayCollisions
 
     internal static bool EdgesOverlap<TPoint, TLabel>(GraphPath<TPoint, TLabel> graph, GraphEdgeRef firstRef, GraphEdgeRef secondRef)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        where TLabel : struct
     {
         var first = graph.GetEdge(firstRef);
         var second = graph.GetEdge(secondRef);
