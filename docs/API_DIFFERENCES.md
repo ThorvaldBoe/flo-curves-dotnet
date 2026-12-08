@@ -40,6 +40,10 @@ Both pinned Rust versions implement the path traits for `(Point, Vec<(Point, Poi
 
 The pinned 0.3.1 source preserves the original start point when reversing an open path, then reverses curve order and each curve's control-point order. This differs from 0.8.0, which begins the reversed path at the original final endpoint. The C# concrete, generic-interface, tuple-backed, and streaming paths now retain this baseline-specific behavior. For both versions, exact and fast generic path bounds compute each curve's caller-selected bounds and fold them through `UnionBounds`; an empty path returns `FromMinMax(origin, origin)` without calling `UnionBounds`.
 
+## 0.8.0 custom GraphPath ray parameterization
+
+The generic `GraphPath.RayCollisions<TLine>` overload now forwards the supplied line's `PosForPoint` operation for collision points discovered at the ends of collinear edge runs, matching Rust's `ray_collisions` implementation. Ordinary curve-ray intersections continue to derive `LineT` from the endpoint pair, as the Rust `curve_intersects_ray` helper does. A custom `ILine` regression verifies the collinear-exit path uses its override.
+
 ## 0.8.0 path-stroking output factories
 
 Rust `stroke_path<TPathFactory, TCoord>` returns paths from a caller-selected `BezierPathFactory`. C# exposes `PathStroking.StrokePath<TPath,TPoint>` with the same factory constraint and retains the default `BezierPath<TPoint>` overload. Tests exercise custom output through the tuple-path factory both with and without interior-point removal.

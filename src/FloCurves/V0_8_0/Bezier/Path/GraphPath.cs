@@ -150,7 +150,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
     /// <summary>Finds and orders graph intersections for any compatible line implementation.</summary>
     public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions<TLine>(TLine ray)
         where TLine : ILine<TLine, TPoint>
-        => GraphPathRayCollisions.Find(this, ray.Points.Start, ray.Points.End);
+        => GraphPathRayCollisions.Find(this, ray.Points.Start, ray.Points.End, ray.PosForPoint);
 
     public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions(
         (TPoint Start, TPoint End) ray)

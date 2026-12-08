@@ -5,6 +5,14 @@ namespace FloCurves.Tests;
 
 public class GraphPathRayBranchesV080Tests
 {
+    private readonly record struct ParameterizedRay(Coord2 Start, Coord2 End)
+        : FloCurves.V0_8_0.Line.ILine<ParameterizedRay, Coord2>
+    {
+        public (Coord2 Start, Coord2 End) Points => (Start, End);
+        public static ParameterizedRay FromPoints(Coord2 startPoint, Coord2 endPoint) => new(startPoint, endPoint);
+        public double PosForPoint(Coord2 point) => 100d + point.X;
+    }
+
     private static BezierPath<Coord2> Path(Coord2 start, params Coord2[] points)
     {
         var builder = BezierPathBuilder<Coord2>.Start(start);
@@ -94,5 +102,20 @@ public class GraphPathRayBranchesV080Tests
         Assert.NotEqual(3, hits.Count);
         Assert.Equal(0, hits.Count % 2);
         Assert.Equal(2, hits.Count);
+    }
+
+    [Fact]
+    public void GenericRayCollisionUsesCustomLineParameterizationForCollinearExits()
+    {
+        var left = Path(new(1d, 1d), new(1d, 3d), new(3d, 2d), new(1d, 1d));
+        var right = Path(new(3d, 2d), new(7d, 2d), new(5d, 3d), new(3d, 2d));
+        var graph = GraphPath<Coord2, int>.FromPath(left, 0)
+            .Collide(GraphPath<Coord2, int>.FromPath(right, 0), 0.01d);
+        var ray = new ParameterizedRay(new(8d, 2d), new(7d, 2d));
+
+        var hits = graph.RayCollisions(ray);
+
+        Assert.Equal(2, hits.Count);
+        Assert.Contains(hits, hit => hit.LineT == ray.PosForPoint(hit.Position));
     }
 }

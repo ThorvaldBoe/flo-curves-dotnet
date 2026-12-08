@@ -20,13 +20,14 @@ internal static class GraphPathRayCollisions
         where TPoint : struct, IVectorCoordinate2D<TPoint>;
 
     internal static IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> Find<TPoint, TLabel>(
-        GraphPath<TPoint, TLabel> graph, TPoint rayStart, TPoint rayEnd)
+        GraphPath<TPoint, TLabel> graph, TPoint rayStart, TPoint rayEnd, Func<TPoint, double>? lineParameter = null)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var rayVector = rayEnd - rayStart;
         var rayLength = rayVector.Magnitude();
         if (rayLength == 0d) return Array.Empty<(GraphRayCollision, double, double, TPoint)>();
         var rayCoefficients = LineOperations.Coefficients(rayStart, rayEnd);
+        lineParameter ??= point => LineParameter(rayStart, rayEnd, point);
         double Side(TPoint point) => rayCoefficients.A * point.X + rayCoefficients.B * point.Y + rayCoefficients.C;
         bool Collinear(GraphEdge<TPoint, TLabel> edge)
         {
@@ -82,7 +83,7 @@ internal static class GraphPathRayCollisions
                     if (RustFloatMath.Signum(incomingSide) != RustFloatMath.Signum(leavingSide))
                     {
                         var point = leaving.StartPoint;
-                        candidates.Add(new(leavingRef, 0d, LineParameter(rayStart, rayEnd, point), point));
+                        candidates.Add(new(leavingRef, 0d, lineParameter(point), point));
                     }
                 }
             }
