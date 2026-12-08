@@ -200,6 +200,27 @@ public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
 
     static virtual TSelf FromPath(IBezierPath<TPoint> path)
         => TSelf.FromPoints(path.StartPoint, path.GetSegments());
+
+    /// <summary>Builds a path from built-in cubic curves; arbitrary curve types can use <see cref="PathFactoryOperations.FromConnectedCurves{TPath, TCurve, TPoint}"/>.</summary>
+    static virtual TSelf FromConnectedCurves(IEnumerable<FloCurves.V0_8_0.Bezier.Curve<TPoint>> curves)
+    {
+        ArgumentNullException.ThrowIfNull(curves);
+        using var enumerator = curves.GetEnumerator();
+        if (!enumerator.MoveNext())
+            return TSelf.FromPoints(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
+
+        var first = enumerator.Current;
+        var segments = new List<PathSegment<TPoint>>
+        {
+            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+        };
+        while (enumerator.MoveNext())
+        {
+            var curve = enumerator.Current;
+            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+        }
+        return TSelf.FromPoints(first.StartPoint, segments);
+    }
 }
 
 /// <summary>Generic path-factory operations that construct caller-selected path types.</summary>

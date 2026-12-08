@@ -11,14 +11,14 @@ public class BezierPathV080Tests
         var first = Curve<Coord2>.FromPoints(new(1d, 2d), (new(3d, 4d), new(5d, 6d)), new(7d, 8d));
         var second = Curve<Coord2>.FromPoints(new(7d, 8d), (new(9d, 10d), new(11d, 12d)), new(13d, 14d));
 
-        var path = CreateFromConnectedCurves<RecordingPath, Curve<Coord2>>(new[] { first, second });
+        var path = CreateFromConnectedCurves<RecordingPath>(new[] { first, second });
 
         Assert.Equal(first.StartPoint, path.StartPoint);
         Assert.Equal(2, path.Segments.Count);
         Assert.Equal(first.ControlPoints.Control1, path.Segments[0].Control1);
         Assert.Equal(second.EndPoint, path.Segments[1].EndPoint);
 
-        var empty = CreateFromConnectedCurves<RecordingPath, Curve<Coord2>>(Array.Empty<Curve<Coord2>>());
+        var empty = CreateFromConnectedCurves<RecordingPath>(Array.Empty<Curve<Coord2>>());
         Assert.Equal(Coord2.Origin, empty.StartPoint);
         Assert.Empty(empty.Segments);
     }
@@ -255,10 +255,9 @@ public class BezierPathV080Tests
         Assert.Equal(Coord2.Origin, emptyResult.Point);
     }
 
-    private static TPath CreateFromConnectedCurves<TPath, TCurve>(IEnumerable<TCurve> curves)
+    private static TPath CreateFromConnectedCurves<TPath>(IEnumerable<Curve<Coord2>> curves)
         where TPath : Path080.IBezierPathFactory<TPath, Coord2>
-        where TCurve : IBezierCurve<TCurve, Coord2>
-        => Path080.PathFactoryOperations.FromConnectedCurves<TPath, TCurve, Coord2>(curves);
+        => TPath.FromConnectedCurves(curves);
 
     private sealed class RecordingPath : Path080.IBezierPathFactory<RecordingPath, Coord2>
     {
