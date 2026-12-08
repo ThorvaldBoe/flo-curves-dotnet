@@ -340,3 +340,7 @@ Both versioned `ContourInterceptsIterator` implementations convert contour heigh
 ## Supplemental 0.3.1-inspired rounded spans
 
 The retained `FloCurves.Supplemental.V0_3_1.Vectorize` facade rounds interval bounds with saturating native-width unsigned semantics, following the upstream sampled-contour algorithms. Its `Interval1D` representation remains `double`, so values above the exact-integer range of `double` retain that representation limit.
+
+## 0.3.1 GraphPath ray collision ordering
+
+The exact tag sorts ray collisions by partial `LineT` comparison (unordered values compare equal), then `GraphEdgeRef.StartIndex`, then `EdgeIndex`. It does not apply the 0.8.0 overlap-aware or direction-dependent tie ordering. The C# 0.3.1 `GraphPath.RayCollisions` comparator follows these source keys.

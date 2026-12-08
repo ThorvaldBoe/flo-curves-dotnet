@@ -31,9 +31,8 @@ public sealed partial class GraphPath<TPoint, TLabel>
         hits = FilterHitsAtVertices(hits, ray);
         hits = RemoveTangentHits(hits, ray);
 
-        var rayDirection = (ray.EndPoint - ray.StartPoint).ToUnitVector();
         var orderedHits = hits.OrderBy(hit => hit,
-            Comparer<RayHit>.Create((first, second) => CompareHits(rayDirection, first, second)));
+            Comparer<RayHit>.Create(CompareHits));
 
         return orderedHits.Select(hit =>
             {
@@ -53,60 +52,14 @@ public sealed partial class GraphPath<TPoint, TLabel>
         where TLine : ILine<TLine, TPoint>
         => RayCollisions(new Line<TPoint>(ray.Points.Start, ray.Points.End));
 
-    private int CompareHits(TPoint rayDirection, RayHit first, RayHit second)
+    private static int CompareHits(RayHit first, RayHit second)
     {
-        var deltaX = first.Position.X - second.Position.X;
-        var deltaY = first.Position.Y - second.Position.Y;
-        var compareByRayPosition = Math.Abs(deltaX) > RaySmallDistance || Math.Abs(deltaY) > RaySmallDistance
-            || !EdgesOverlap(first.Edge, second.Edge);
-        if (compareByRayPosition)
-            return FloCurves.Internal.RustFloatMath.TotalCompare(first.LineT, second.LineT);
+        var lineOrder = FloCurves.Internal.RustFloatMath.PartialCompareOrEqual(first.LineT, second.LineT);
+        if (lineOrder != 0) return lineOrder;
 
         var startOrder = first.Edge.StartIndex.CompareTo(second.Edge.StartIndex);
-        if (startOrder != 0) return startOrder;
-        var edgeOrder = first.Edge.EdgeIndex.CompareTo(second.Edge.EdgeIndex);
-        if (edgeOrder == 0) return 0;
-
-        var earlier = edgeOrder > 0 ? second : first;
-        var normal = GetEdge(earlier.Edge).ToCurve().NormalAtPos(earlier.CurveT);
-        var direction = CoordinateOperations.Dot(rayDirection, normal);
-        return direction < 0d ? -edgeOrder : edgeOrder;
+        return startOrder != 0 ? startOrder : first.Edge.EdgeIndex.CompareTo(second.Edge.EdgeIndex);
     }
-
-    private bool EdgesOverlap(GraphEdgeRef firstRef, GraphEdgeRef secondRef)
-    {
-        var first = GetEdge(firstRef);
-        var second = GetEdge(secondRef);
-        if (first.StartPointIndex == second.StartPointIndex && first.EndPointIndex == second.EndPointIndex)
-            return ControlPointsOverlap(first, second);
-        if (first.StartPointIndex == second.EndPointIndex && first.EndPointIndex == second.StartPointIndex)
-            return ControlPointsOverlap(first, GetEdge(secondRef.Reversed()));
-        return false;
-    }
-
-    private static bool ControlPointsOverlap(GraphEdge<TPoint, TLabel> first, GraphEdge<TPoint, TLabel> second)
-    {
-        const double smallDistance = 0.001d;
-        var firstControls = first.ControlPoints;
-        var secondControls = second.ControlPoints;
-        var delta1 = firstControls.Control1 - secondControls.Control1;
-        var delta2 = firstControls.Control2 - secondControls.Control2;
-        if (CoordinateOperations.Dot(delta1, delta1) <= smallDistance * smallDistance
-            && CoordinateOperations.Dot(delta2, delta2) <= smallDistance * smallDistance)
-            return true;
-
-        var coefficients = LineOperations.Coefficients(first.StartPoint, second.EndPoint);
-        double Distance(TPoint point)
-            => coefficients.A * point.X + coefficients.B * point.Y + coefficients.C;
-
-        var firstControl1Distance = Distance(firstControls.Control1);
-        var firstControl2Distance = Distance(firstControls.Control2);
-        var secondControl1Distance = Distance(secondControls.Control2);
-        var secondControl2Distance = Distance(secondControls.Control2);
-        return firstControl1Distance <= smallDistance && secondControl1Distance <= smallDistance
-            && firstControl2Distance <= smallDistance && secondControl2Distance < smallDistance;
-    }
-
     private (List<RayHit> CrossingHits, List<RayHit> CollinearHits) FindRawRayHits(Line<TPoint> ray)
     {
         var coefficients = ray.Coefficients();

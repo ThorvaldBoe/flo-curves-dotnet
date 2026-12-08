@@ -374,7 +374,7 @@ public class GraphPathV031Tests
     }
 
     [Fact]
-    public void CollidingIdenticalRectanglesRetainsOrphanedPointSlots()
+    public void CollidingIdenticalRectanglesRetainsOrphanedSlotsAndUsesPinnedRayOrder()
     {
         var rectangle = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
             .LineTo(new Coord2(5d, 1d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(1d, 5d))
@@ -392,19 +392,21 @@ public class GraphPathV031Tests
         Assert.All(edgeCounts, count => Assert.True(count == 0 || count == 2));
         Assert.Equal(4, edgeCounts.Count(count => count == 2));
 
-        // Mirrors upstream graph_path_tests.rs::ray_cast_identical_rectangles:
-        // coincident edges must be emitted in a consistent label order along the ray.
+        // The pinned 0.3.1 comparator orders by LineT, then graph start and edge indices.
         var rayHits = collided.RayCollisions(new Coord2(3d, 0d), new Coord2(3d, 10d));
         Assert.Equal(4, rayHits.Count);
-        var hitEdges = rayHits.Select(hit => collided.GetEdge(hit.Collision.Edge)).ToArray();
-        Assert.Equal(hitEdges[0].StartPointIndex, hitEdges[1].StartPointIndex);
-        Assert.Equal(hitEdges[0].EndPointIndex, hitEdges[1].EndPointIndex);
-        Assert.Equal(hitEdges[2].StartPointIndex, hitEdges[3].StartPointIndex);
-        Assert.Equal(hitEdges[2].EndPointIndex, hitEdges[3].EndPointIndex);
-        Assert.NotEqual(hitEdges[0].StartPointIndex, hitEdges[2].StartPointIndex);
-        Assert.NotEqual(hitEdges[0].Label, hitEdges[1].Label);
-        Assert.NotEqual(hitEdges[2].Label, hitEdges[3].Label);
-        Assert.NotEqual(hitEdges[0].Label, hitEdges[2].Label);
+        var expectedOrder = rayHits.OrderBy(hit => hit.LineT)
+            .ThenBy(hit => hit.Collision.Edge.StartIndex)
+            .ThenBy(hit => hit.Collision.Edge.EdgeIndex)
+            .Select(hit => hit.Collision.Edge);
+        Assert.Equal(expectedOrder, rayHits.Select(hit => hit.Collision.Edge));
+
+        var reverseHits = collided.RayCollisions(new Coord2(3d, 10d), new Coord2(3d, 0d));
+        var expectedReverseOrder = reverseHits.OrderBy(hit => hit.LineT)
+            .ThenBy(hit => hit.Collision.Edge.StartIndex)
+            .ThenBy(hit => hit.Collision.Edge.EdgeIndex)
+            .Select(hit => hit.Collision.Edge);
+        Assert.Equal(expectedReverseOrder, reverseHits.Select(hit => hit.Collision.Edge));
     }
 
     [Fact]

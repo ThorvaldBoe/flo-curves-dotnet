@@ -1063,3 +1063,7 @@ Updated the 0.3.1 and 0.8.0 `ContourInterceptsIterator` implementations to use a
 ## Supplemental row/column span native-width parity — 2026-12-08
 
 Removed the supplemental rounded-intercept clamp at `int.MaxValue`; row and column bounds now retain ceiling-rounded values up to the native unsigned coordinate limit, consistent with Rust's `f64 as usize` behavior. Added custom row/column span coverage at 2,147,483,648..2,147,483,649. Focused range tests pass 6/6; full Windows and offline Linux suites both pass 1,423/1,423 without skips. This corrects a retained supplemental facade; the exact 0.3.1 Rust tag has no rasterization/vectorization modules. The rough non-binding parity estimate remains near 77%; no milestone crossed.
+
+## 0.3.1 GraphPath ray ordering parity — 2026-12-08
+
+Replaced the C# 0.3.1 overlap-aware, direction-dependent tie handling and total float ordering with the exact tag comparator: partial `LineT`, then start-point index, then edge index. The identical-rectangle regression now checks the pinned sort keys for forward and reverse rays instead of imposing label ordering absent from the source comparator. All 58 `GraphPathV031Tests` pass; the complete Windows and offline Linux .NET 8 suites both pass 1,423/1,423 without skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.
