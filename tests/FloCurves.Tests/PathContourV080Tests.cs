@@ -1,5 +1,6 @@
 using FloCurves;
 using FloCurves.V0_8_0.Arc;
+using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
@@ -97,6 +98,35 @@ public class PathContourV080Tests
             Assert.True(distance - radius < 2d, $"Sample {point} was {distance} from the Rust fixture center.");
         }
     }
+
+    [Fact]
+    public void DirectCircleFitWithoutDistanceFieldMatchesPinnedRustTolerance()
+    {
+        // Port of path_distance_field_tests.rs::trace_circle_without_distance_field.
+        const double radius = 300d;
+        var center = new Coord2(500d, 500d);
+        var circlePath = new Circle<Coord2>(center, radius).ToPath();
+        var circlePoints = circlePath.ToCurves<Curve<Coord2>>()
+            .SelectMany(curve => CurveWalking.WalkCurveEvenlyMap(
+                curve, 1d, 0.1d, section => section.PointAtPos(1d)))
+            .ToArray();
+        var tracedCircle = CurveFitting.FitCurve<Coord2>(circlePoints, 0.1d);
+
+        Assert.NotNull(tracedCircle);
+        Assert.True(tracedCircle.Count < 20, $"Result has {tracedCircle.Count} curves.");
+
+        var sampleNumber = 0;
+        foreach (var curve in tracedCircle)
+        for (var sample = 0; sample < 100; sample++)
+        {
+            sampleNumber++;
+            var point = curve.PointAtPos(sample / 100d);
+            var distance = point.DistanceTo(center);
+            Assert.True(distance - radius < 1d,
+                $"Point #{sampleNumber} at distance {distance:R} from {center}.");
+        }
+    }
+
     [Fact]
     public void ConcentricPathsUseEvenOddFillForDoughnutRowsAndColumns()
     {

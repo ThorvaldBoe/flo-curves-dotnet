@@ -117,6 +117,27 @@ public class RayCastContourV080Tests
         AssertContourMatchesRoundedSpanBitmap(CreateCircle(2345.1234d));
     }
 
+    [Fact]
+    public void CirclePathFromRayCastContourMatchesPinnedRustTolerance()
+    {
+        // Port of ray_cast_contour_tests.rs::circle_path_from_contours.
+        const double radius = 30d;
+        var contour = CreateCircle(radius);
+        var center = Math.Floor(contour.Size.Width / 2d) + 1d;
+        var circle = Assert.Single(ContourTracing.TracePathsFromSamples<Coord2>(contour, 1.5d));
+        var maxError = 0d;
+
+        foreach (var curve in circle.ToCurves())
+        for (var sample = 0; sample < 100; sample++)
+        {
+            var point = curve.PointAtPos(sample / 100d);
+            var distance = point.DistanceTo(new Coord2(center, center));
+            maxError = Math.Max(maxError, Math.Abs(distance - radius));
+        }
+
+        Assert.True(maxError <= 1.5d, $"Maximum radial error was {maxError:R}px.");
+    }
+
     private static RayCastContour CreateCircle(double radius)
     {
         var center = Math.Ceiling(radius) + 1d;
