@@ -7,19 +7,19 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
 {
     private readonly IEnumerator<IEnumerable<Interval1D>> lineIterator;
     private bool finished;
-    private int yPosition;
+    private double yPosition;
     private List<Interval1D> previousLine = [];
     private List<Interval1D> currentLine = [];
     private int previousPosition;
     private int currentPosition;
-    private int xPosition;
+    private nuint xPosition;
     private (ContourPosition Position, ContourCell Cell) current;
 
     private InterceptScanEdgeIterator(IEnumerable<IEnumerable<Interval1D>> lineIterator)
     {
         ArgumentNullException.ThrowIfNull(lineIterator);
         this.lineIterator = lineIterator.GetEnumerator();
-        LoadLine(0);
+        LoadLine(0d);
     }
 
     /// <summary>Creates a consuming edge cursor from rounded x-intercept ranges, one sequence per y row.</summary>
@@ -35,9 +35,8 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
 
     private static IEnumerable<IEnumerable<Interval1D>> RoundedRows(ISampledContour contour)
     {
-        var height = ContourIndexConversions.ToInt32(contour.Size.Height, nameof(contour));
-        for (var y = 0; y < height; y++)
-            yield return contour.RoundedInterceptsOnLine(y);
+        for (nuint y = 0; y < contour.Size.Height; y = checked(y + 1))
+            yield return contour.RoundedInterceptsOnLine(ContourIndexConversions.ToDouble(y));
     }
 
     public (ContourPosition Position, ContourCell Cell) Current => current;
@@ -71,10 +70,10 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
                 if ((upper is null || x < upper.Value.Start) && (lower is null || x < lower.Value.Start))
                 {
                     xPosition = upper is Interval1D upperStart && lower is Interval1D lowerStart
-                        ? checked((int)Math.Min(upperStart.Start, lowerStart.Start))
+                        ? ContourIndexConversions.FloorToUnsigned(Math.Min(upperStart.Start, lowerStart.Start))
                         : upper is Interval1D onlyUpper
-                            ? checked((int)onlyUpper.Start)
-                            : checked((int)lower!.Value.Start);
+                            ? ContourIndexConversions.FloorToUnsigned(onlyUpper.Start)
+                            : ContourIndexConversions.FloorToUnsigned(lower!.Value.Start);
                     continue;
                 }
 
@@ -82,18 +81,18 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
                     && x > upperFilled.Start && x < upperFilled.End
                     && x > lowerFilled.Start && x < lowerFilled.End)
                 {
-                    xPosition = checked((int)Math.Min(upperFilled.End, lowerFilled.End));
+                    xPosition = ContourIndexConversions.FloorToUnsigned(Math.Min(upperFilled.End, lowerFilled.End));
                     continue;
                 }
 
                 var (topLeft, topRight) = CornersAt(upper, x);
                 var (bottomLeft, bottomRight) = CornersAt(lower, x);
                 xPosition = checked(xPosition + 1);
-                current = (new ContourPosition(x, yPosition), ContourCell.FromCorners(topLeft, topRight, bottomLeft, bottomRight));
+                current = (new ContourPosition(x, ContourIndexConversions.FloorToUnsigned(yPosition)), ContourCell.FromCorners(topLeft, topRight, bottomLeft, bottomRight));
                 return true;
             }
 
-            LoadLine(checked(yPosition + 1));
+            LoadLine(yPosition + 1d);
         }
     }
 
@@ -104,7 +103,7 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
     public IEnumerator<(ContourPosition Position, ContourCell Cell)> GetEnumerator() => this;
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 
-    private void LoadLine(int y)
+    private void LoadLine(double y)
     {
         while (true)
         {
@@ -118,15 +117,15 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
                 currentLine.Clear();
             }
 
-            int? nextX = null;
-            if (previousLine.Count > 0) nextX = checked((int)previousLine[0].Start);
+            nuint? nextX = null;
+            if (previousLine.Count > 0) nextX = ContourIndexConversions.FloorToUnsigned(previousLine[0].Start);
             if (currentLine.Count > 0)
             {
-                var currentStart = checked((int)currentLine[0].Start);
-                nextX = nextX is int previousStart ? Math.Min(previousStart, currentStart) : currentStart;
+                var currentStart = ContourIndexConversions.FloorToUnsigned(currentLine[0].Start);
+                nextX = nextX is nuint previousStart ? Math.Min(previousStart, currentStart) : currentStart;
             }
 
-            if (nextX is int startX)
+            if (nextX is nuint startX)
             {
                 previousPosition = 0;
                 currentPosition = 0;
@@ -135,7 +134,7 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
                 return;
             }
 
-            y = checked(y + 1);
+            y += 1d;
             if (finished)
             {
                 previousPosition = 0;
@@ -147,8 +146,9 @@ public sealed class InterceptScanEdgeIterator : IEnumerator<(ContourPosition Pos
         }
     }
 
-    private static (bool Left, bool Right) CornersAt(Interval1D? range, int x)
+    private static (bool Left, bool Right) CornersAt(Interval1D? range, nuint x)
         => range is Interval1D value
-            ? (x > value.Start && x <= value.End, x >= value.Start && x < value.End)
+            ? (ContourIndexConversions.ToDouble(x) > value.Start && ContourIndexConversions.ToDouble(x) <= value.End,
+                ContourIndexConversions.ToDouble(x) >= value.Start && ContourIndexConversions.ToDouble(x) < value.End)
             : (false, false);
 }

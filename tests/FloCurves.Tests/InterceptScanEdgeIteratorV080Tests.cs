@@ -46,4 +46,44 @@ public class InterceptScanEdgeIteratorV080Tests
         Assert.All(edges, edge => Assert.InRange(edge.Position.Y, (nuint)0, (nuint)2));
         Assert.Empty(secondPass);
     }
+
+    [Fact]
+    public void ScanYieldsTheFirstEdgeForAContourTallerThanInt32()
+    {
+        var contour = new DelegateContour(
+            new ContourSize(1, (nuint)int.MaxValue + 1),
+            y => y == 0d ? [new Interval1D(0d, 1d)] : Array.Empty<Interval1D>());
+
+        using var iterator = InterceptScanEdgeIterator.Scan(contour).GetEnumerator();
+
+        Assert.True(iterator.MoveNext());
+        Assert.Equal(new ContourPosition(0, 0), iterator.Current.Position);
+        Assert.Equal(ContourCell.FromCorners(false, false, false, true), iterator.Current.Cell);
+    }
+
+    [Fact]
+    public void ScanPreservesXPositionsBeyondInt32()
+    {
+        var firstX = (double)int.MaxValue + 10d;
+        var contour = new DelegateContour(
+            new ContourSize((nuint)int.MaxValue + 20, 1),
+            y => y == 0d ? [new Interval1D(firstX, firstX + 1d)] : Array.Empty<Interval1D>());
+
+        using var iterator = InterceptScanEdgeIterator.Scan(contour).GetEnumerator();
+
+        Assert.True(iterator.MoveNext());
+        Assert.Equal((nuint)firstX, iterator.Current.Position.X);
+        Assert.Equal((nuint)0, iterator.Current.Position.Y);
+    }
+
+    private sealed class DelegateContour(
+        ContourSize size,
+        Func<double, IReadOnlyList<Interval1D>> roundedSpans) : ISampledContour
+    {
+        public ContourSize Size => size;
+        public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => roundedSpans(y);
+        public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => roundedSpans(y);
+        public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
+            => InterceptScanEdgeIterator.Scan(this);
+    }
 }
