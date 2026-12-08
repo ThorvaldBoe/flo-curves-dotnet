@@ -815,3 +815,16 @@ To regenerate, copy the generator into a temporary export of the exact 0.3.1 tag
 `graph_collide_two_rectangles_oracle_031.rs` translates the exact `tests/bezier/path/graph_path.rs::collide_two_rectangles` case at tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It records all 10 ordered point slots and all 12 ordered labeled edges, including cubic control points. Windows/MSVC and offline Linux Rust 1.100.1 outputs are byte-identical; the shared fixture SHA-256 is `73B05472E10E40FD16FAD21EB524C90CAF3B7947D30A87B14328734749246C15`. The existing C# test already used the exact rectangle pair but asserted only counts, labels, and following-edge links; it now compares the full graph to this fixture and verifies every edge remains uncategorised, as in the upstream test.
 
 To regenerate, copy the generator to `src/bin/graph_collision_oracle.rs` in a temporary export of the exact 0.3.1 tag, add a matching binary target, and run `cargo run --offline --release --bin graph_collision_oracle` on Windows and Linux. The run used cached `itertools` 0.8.2 and `smallvec` 1.15.0 with exact roots 0.0.6. The upstream checkout was not modified.
+
+## flo_curves 0.8.0 irregular six-cubic GraphPath collision matrix
+
+`graphpath_irregular_cubic_matrix_oracle_080.rs` generates 24 deterministic pairs of closed, six-cubic concave loops from the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8 and cached `rand` 0.9.5. The six angular anchors alternate outer/inner radii; each cubic gets independent handle lengths and small normal offsets. The 24 cases cover four disjoint pairs, four contained pairs, and sixteen partial overlaps; paths are independently perturbed and some input windings are reversed. Every path start, control, and endpoint is serialized in the case header so C# reconstructs the exact Rust input for each host.
+
+C# compares the complete ordered GraphPath output: point slots, edge order, labels, controls, and edge kinds. Rust Windows/MSVC and offline Linux Rust 1.100.1 keep matching counts/topology but have host-specific floating coordinates, so the matching host fixture is selected.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-irregular-cubic-matrix-0.8.0-windows.csv` | `4B799932AA4470F0C3C34B51C29FCB0D7664A940960103BD342CF9DA066E6383` |
+| `graphpath-irregular-cubic-matrix-0.8.0-linux.csv` | `C4E4BFA52FF13E3878F2647D4ED4530A759EC477AD0E3746710FAF91F1D81536` |
+
+To regenerate, copy this generator into a temporary copy of the published 0.8.0 crate as `src/bin/graphpath_irregular_cubic_matrix_oracle.rs`, register the bin in the temporary manifest (the archive disables autobins), and run `cargo run --offline --release --bin graphpath_irregular_cubic_matrix_oracle` on Windows and Linux. No upstream checkout or crate archive was modified.

@@ -1738,6 +1738,74 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs()
+    {
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graphpath-irregular-cubic-matrix-0.8.0-windows.csv"
+            : "graphpath-irregular-cubic-matrix-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in fixture)
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(24, records.Count);
+        foreach (var record in records)
+        {
+            Assert.Equal(80, record.Header.Length);
+            var values = record.Header.Skip(4)
+                .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(76, values.Length);
+            var firstPath = BuildIrregularLoop(values, 0);
+            var secondPath = BuildIrregularLoop(values, 38);
+            if (record.Header[2] == "1") firstPath = firstPath.Reversed();
+            if (record.Header[3] == "1") secondPath = secondPath.Reversed();
+            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+            var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
+            var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
+            foreach (var line in record.Body.Where(line => line.StartsWith("point,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"point,{fields[2]},{fields[3]},{fields[4]}");
+            }
+            foreach (var line in record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"edge,{string.Join(',', fields.Skip(2).Take(7))}");
+            }
+
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines.ToArray());
+            var expectedKinds = record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+                .Select(line => line.Split(','))
+                .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
+                .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
+            foreach (var (startPoint, kinds) in expectedKinds)
+                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+        }
+
+        static BezierPath<Coord2> BuildIrregularLoop(double[] values, int offset)
+        {
+            var builder = BezierPathBuilder<Coord2>.Start(new(values[offset], values[offset + 1]));
+            for (var segment = 0; segment < 6; segment++)
+            {
+                var index = offset + 2 + segment * 6;
+                builder = builder.CurveTo(
+                    (new(values[index], values[index + 1]), new(values[index + 2], values[index + 3])),
+                    new(values[index + 4], values[index + 5]));
+            }
+            return builder.Build();
+        }
+    }
+    [Fact]
     public void SeededRectangleCollisionMatrixMatchesPinnedRustGraphs()
     {
         var fixtureName = OperatingSystem.IsWindows()
