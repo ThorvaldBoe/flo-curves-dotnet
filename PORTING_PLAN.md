@@ -1035,3 +1035,7 @@ Updated `Line<TPoint>.PosForPoint` to scan all coordinate components instead of 
 ## 0.8.0 provider-based sweeps — 2026-12-08
 
 Added overloads for `SweepSelf` and `SweepAgainst` that read bounds from items implementing `IHasBoundingBox<TPoint>`, matching Rust's provider-based usage while keeping callback overloads available. C# callers specify both `<TItem, TPoint>` because the compiler cannot infer the associated point type from a generic constraint. Pair ordering and candidate results continue to use the shared implementation. The focused provider-sweep test passes 1/1; full Windows and offline Linux .NET 8 suites both pass 1,416/1,416 without skips. The rough parity estimate remains near 77%; no quarter milestone crossed.
+
+## 0.8.0 generic bounding-box providers — 2026-12-08
+
+Refactored `IHasBoundingBox<TPoint>` to require the Rust-shaped `GetBoundingBox<TBounds>()` method, so custom providers can construct caller-selected bounds without first implementing the built-in `Bounds<TPoint>`. A default non-generic `GetBoundingBox()` remains as a convenience. The built-in curve, graph-edge, and bounds types implement the generic contract, and provider-based sweeps request `Bounds<TPoint>` explicitly. A custom provider test selects a custom bounds type and exercises both sweep overloads. Full Windows and offline Linux suites both pass 1,416/1,416 without skips. The rough parity estimate remains near 77%; no quarter milestone crossed.

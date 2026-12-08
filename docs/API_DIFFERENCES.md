@@ -324,3 +324,7 @@ The exact 0.3.1 tag defines `Coordinate::len()` and `get(index)` with Rust `usiz
 ## 0.8.0 provider-based sweep overloads
 
 The published crate exposes `sweep_self` and `sweep_against` over items implementing `HasBoundingBox`; callers do not pass a bounds-selector callback. C# now adds overloads that obtain each item's bounds from `IHasBoundingBox<TPoint>`, while retaining selector overloads. Due to C# not inferring a type parameter from constraints, these overloads require explicit `<TItem, TPoint>` arguments. They still return `TItem` values through `IEnumerable<T>`, so value-type items are copied by normal .NET enumeration rather than yielded as Rust references.
+
+## 0.8.0 generic bounding-box providers
+
+`IHasBoundingBox<TPoint>` now requires a caller-selected `GetBoundingBox<TBounds>()` implementation, matching the Rust `HasBoundingBox::get_bounding_box<Bounds>()` contract. Its default non-generic overload returns the built-in `Bounds<TPoint>` convenience. Built-in curve, graph-edge, and bounds providers support the generic method; a custom-provider regression demonstrates returning a custom `IBoundingBox` type.

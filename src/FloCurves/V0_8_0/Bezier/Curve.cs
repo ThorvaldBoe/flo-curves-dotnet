@@ -90,10 +90,12 @@ public struct Curve<TPoint> : IBezierCurveFactory<Curve<TPoint>, TPoint>, IHasBo
         return TBounds.FromMinMax(bounds.Min, bounds.Max);
     }
 
-    public Bounds<TPoint> GetBoundingBox()
+    public Bounds<TPoint> GetBoundingBox() => GetBoundingBox<Bounds<TPoint>>();
+
+    public TBounds GetBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
     {
         var bounds = BoundingBox();
-        return Bounds<TPoint>.FromMinMax(bounds.Min, bounds.Max);
+        return TBounds.FromMinMax(bounds.Min, bounds.Max);
     }
 
     public Curve<TPoint> Reverse() => FromPoints(EndPoint, (ControlPoints.Control2, ControlPoints.Control1), StartPoint);

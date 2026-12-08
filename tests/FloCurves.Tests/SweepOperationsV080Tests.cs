@@ -9,9 +9,16 @@ public class SweepOperationsV080Tests
     private sealed record Box(int Id, Bounds<Coord2> Bounds);
     private sealed record ProvidedBox(int Id, Bounds<Coord2> Bounds) : IHasBoundingBox<Coord2>
     {
-        public FloCurves.Geometry.Bounds<Coord2> GetBoundingBox() => Bounds;
+        public TBounds GetBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, Coord2>
+            => TBounds.FromMinMax(Bounds.Min, Bounds.Max);
     }
 
+    private readonly record struct CustomBounds<TPoint>(TPoint Min, TPoint Max)
+        : IBoundingBox<CustomBounds<TPoint>, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        public static CustomBounds<TPoint> FromMinMax(TPoint min, TPoint max) => new(min, max);
+    }
     [Fact]
     public void ProviderSweepsUseEachItemsOwnBounds()
     {
@@ -22,6 +29,10 @@ public class SweepOperationsV080Tests
         };
         var target = new[] { new ProvidedBox(2, BoxBounds(4, 4, 7, 7)) };
 
+        IHasBoundingBox<Coord2> provider = source[0];
+        var customBounds = provider.GetBoundingBox<CustomBounds<Coord2>>();
+        Assert.Equal(source[0].Bounds.Min, customBounds.Min);
+        Assert.Equal(source[0].Bounds.Max, customBounds.Max);
         var selfPairs = SweepOperations.SweepSelf<ProvidedBox, Coord2>(source)
             .Select(pair => (pair.First.Id, pair.Second.Id));
         var againstPairs = SweepOperations.SweepAgainst<ProvidedBox, Coord2>(source, target)

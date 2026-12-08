@@ -865,7 +865,10 @@ public sealed class GraphEdge<TPoint, TLabel> : FloCurves.V0_8_0.Geometry.IHasBo
     public double EstimateLength() => ToCurve().EstimateLength();
     public double EstimateLength(double maxError) => ToCurve().EstimateLength(maxError);
 
-    public Bounds<TPoint> GetBoundingBox() => FastBoundingBox();
+    public Bounds<TPoint> GetBoundingBox() => GetBoundingBox<Bounds<TPoint>>();
+
+    public TBounds GetBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
+        => FastBoundingBox<TBounds>();
 
     public TPoint PointAtPos(double t)
     {

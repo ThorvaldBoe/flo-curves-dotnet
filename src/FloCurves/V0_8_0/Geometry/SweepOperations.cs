@@ -10,7 +10,7 @@ public static class SweepOperations
     public static IEnumerable<(TItem First, TItem Second)> SweepSelf<TItem, TPoint>(IEnumerable<TItem> orderedItems)
         where TItem : IHasBoundingBox<TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => SweepSelf<TItem, TPoint>(orderedItems, item => item.GetBoundingBox());
+        => SweepSelf<TItem, TPoint>(orderedItems, item => item.GetBoundingBox<Bounds<TPoint>>());
 
     /// <summary>Sweeps two sets of items that provide their own bounds.</summary>
     /// <remarks>Specify both generic arguments because C# cannot infer a point type from a generic constraint.</remarks>
@@ -18,7 +18,7 @@ public static class SweepOperations
         IEnumerable<TItem> orderedSource, IEnumerable<TItem> orderedTarget)
         where TItem : IHasBoundingBox<TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => SweepAgainst<TItem, TPoint>(orderedSource, orderedTarget, item => item.GetBoundingBox());
+        => SweepAgainst<TItem, TPoint>(orderedSource, orderedTarget, item => item.GetBoundingBox<Bounds<TPoint>>());
 
     /// <summary>
     /// Sweeps items ordered by their minimum X coordinate and returns overlapping pairs.
