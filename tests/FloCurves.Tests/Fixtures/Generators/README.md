@@ -623,6 +623,10 @@ Generated from tests/sweep.rs::sweep_self_1000_random using the exact pinned `St
 
 - Fixture: `sweep-self-1000-v0.8.0.csv`
 - SHA-256: `7E299AC2742C8EADB8A945D9C3E0AC202274EB2E7DB463C7977F427D41E8A4BC`
+The cross-set extension `sweep_against_512_oracle_080.rs` uses the same pinned `StdRng` seed and 512 generated bounds per set, with the target set generated after the source set. It records every `(source index, target index)` returned by `sweep_against` (37,113 pairs). The generator ran on Windows and Linux Rust 1.100.1 with byte-identical output. It used the published 0.8.0 crate archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`) and `roots` 0.0.8. Because the exact release lockfile referenced uncached crates, the isolated temporary copy resolved locally cached semver-compatible dependencies (including `rand` 0.8.8) and omitted the benchmark-only Criterion dev-dependency; the published archive and upstream checkout were not modified.
+
+- Fixture: `sweep-against-512-0.8.0.csv`
+- SHA-256: `678131A14ADCB3EADB5C122390D3677161CC5B65C51C768E7944E227D256BCD3`
 
 ## 0.3.1 complex_2 cleanup geometry oracle
 

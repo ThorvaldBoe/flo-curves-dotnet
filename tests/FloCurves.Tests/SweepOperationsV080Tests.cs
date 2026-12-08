@@ -153,6 +153,51 @@ public class SweepOperationsV080Tests
 
         Assert.Equal(expected, actual);
     }
+
+    [Fact]
+    public void SeededCrossSetSweepMatchesPinnedRustCollisionPairs()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "sweep-against-512-0.8.0.csv"));
+        var sourceCount = int.Parse(fixture.Single(line => line.StartsWith("source_count,", StringComparison.Ordinal)).Split(',')[1],
+            System.Globalization.CultureInfo.InvariantCulture);
+        var targetCount = int.Parse(fixture.Single(line => line.StartsWith("target_count,", StringComparison.Ordinal)).Split(',')[1],
+            System.Globalization.CultureInfo.InvariantCulture);
+        var expectedCount = int.Parse(fixture.Single(line => line.StartsWith("expected_count,", StringComparison.Ordinal)).Split(',')[1],
+            System.Globalization.CultureInfo.InvariantCulture);
+        var sources = ReadBoxes("source");
+        var targets = ReadBoxes("target");
+        var expected = fixture.Where(line => line.StartsWith("pair,", StringComparison.Ordinal))
+            .Select(line =>
+            {
+                var fields = line.Split(',');
+                return (int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture),
+                    int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture));
+            }).ToArray();
+        var actual = SweepOperations.SweepAgainst(sources, targets, item => item.Bounds)
+            .Select(pair => (pair.Source.Id, pair.Target.Id)).ToArray();
+
+        Assert.Equal(512, sourceCount);
+        Assert.Equal(512, targetCount);
+        Assert.Equal(sourceCount, sources.Length);
+        Assert.Equal(targetCount, targets.Length);
+        Assert.Equal(37_113, expectedCount);
+        Assert.Equal(expectedCount, expected.Length);
+        Assert.Equal(expected, actual);
+
+        Box[] ReadBoxes(string kind)
+            => fixture.Where(line => line.StartsWith($"box,{kind},", StringComparison.Ordinal))
+                .Select(line =>
+                {
+                    var fields = line.Split(',');
+                    return new Box(int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture),
+                        BoxBounds(
+                            double.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture),
+                            double.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture),
+                            double.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture),
+                            double.Parse(fields[6], System.Globalization.CultureInfo.InvariantCulture)));
+                }).ToArray();
+    }
+
     private static Box[] Ordered(params (double MinX, double MinY, double MaxX, double MaxY)[] bounds)
         => bounds.Select((item, id) => new Box(id,
                 BoxBounds(item.MinX, item.MinY, item.MaxX, item.MaxY)))
