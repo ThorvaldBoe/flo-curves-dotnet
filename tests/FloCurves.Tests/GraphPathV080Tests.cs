@@ -1571,6 +1571,52 @@ public class GraphPathV080Tests
             $"graph-three-triangle-tie-{order}-0.8.0-linux.csv");
     }
 
+    public static IEnumerable<object[]> FourTriangleTieOrders
+        => from first in Enumerable.Range(0, 4)
+           from second in Enumerable.Range(0, 4).Where(index => index != first)
+           from third in Enumerable.Range(0, 4).Where(index => index != first && index != second)
+           let fourth = 6 - first - second - third
+           select new object[] { first, second, third, fourth, $"{first}{second}{third}{fourth}" };
+
+    [Theory]
+    [MemberData(nameof(FourTriangleTieOrders))]
+    public void FourClosedTrianglePathsWithConcurrentTiedCrossingsMatchPinnedRustGraph(
+        int firstIndex, int secondIndex, int thirdIndex, int fourthIndex, string order)
+    {
+        static (Coord2 V, Coord2 N) Direction(int index) => index switch
+        {
+            0 => (new Coord2(1d, 0d), new Coord2(0d, 1d)),
+            1 => (new Coord2(0.7071067811865476d, 0.7071067811865476d),
+                new Coord2(-0.7071067811865476d, 0.7071067811865476d)),
+            2 => (new Coord2(0d, 1d), new Coord2(-1d, 0d)),
+            3 => (new Coord2(-0.7071067811865476d, 0.7071067811865476d),
+                new Coord2(-0.7071067811865476d, -0.7071067811865476d)),
+            _ => throw new ArgumentOutOfRangeException(nameof(index)),
+        };
+
+        static BezierPath<Coord2> Triangle(int index)
+        {
+            var (v, n) = Direction(index);
+            var start = new Coord2(-4d * v.X, -4d * v.Y);
+            return BezierPathBuilder<Coord2>.Start(start)
+                .LineTo(new Coord2(4d * v.X, 4d * v.Y))
+                .LineTo(new Coord2(4d * n.X, 4d * n.Y))
+                .LineTo(start)
+                .Build();
+        }
+
+        var paths = Enumerable.Range(0, 4).Select(Triangle).ToArray();
+        var labels = new[] { 11, 22, 33, 44 };
+        var graph = GraphPath<Coord2, int>.FromPath(paths[firstIndex], labels[firstIndex])
+            .Collide(GraphPath<Coord2, int>.FromPath(paths[secondIndex], labels[secondIndex]), 0.01d)
+            .Collide(GraphPath<Coord2, int>.FromPath(paths[thirdIndex], labels[thirdIndex]), 0.01d)
+            .Collide(GraphPath<Coord2, int>.FromPath(paths[fourthIndex], labels[fourthIndex]), 0.01d);
+
+        AssertGraphMatchesPinnedOracle(graph,
+            $"graph-four-triangle-tie-{order}-0.8.0-windows.csv",
+            $"graph-four-triangle-tie-{order}-0.8.0-windows.csv");
+    }
+
     [Fact]
     public void ThreeDistinctPathsMeetingAtOneInteriorPointMatchPinnedRustGraph()
     {
