@@ -50,6 +50,15 @@ public class LineV080Tests
     }
 
     [Fact]
+    public void DiagonalLineDistanceMatchesPinnedRustFixtures()
+    {
+        // Port of the pinned 0.8.0 tests/line/coefficients.rs::distance_from_diagonal_line.
+        var line = new FloCurves.V0_8_0.Line.Line<Coord2>(new(2d, 3d), new(5d, 9d));
+        Assert.True(Math.Abs(line.DistanceTo(new Coord2(3.5d, 6d))) < 0.001d);
+        Assert.True(Math.Abs(line.DistanceTo(new Coord2(3d, 4d)) - 0.4472d) < 0.001d);
+    }
+
+    [Fact]
     public void LineIntersectionAndRectangleClippingRespectBounds()
     {
         Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryLineIntersection(
