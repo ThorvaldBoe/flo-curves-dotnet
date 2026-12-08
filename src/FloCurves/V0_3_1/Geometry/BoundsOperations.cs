@@ -8,7 +8,7 @@ public static class BoundsOperations
     /// <summary>Transforms all four corners and returns the smallest axis-aligned bounds containing them.</summary>
     public static Bounds<TPoint> TransformBoundingBoxAxisAligned<TPoint>(Bounds<TPoint> source,
         Func<TPoint, TPoint> transformPoint) where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => FloCurves.Geometry.BoundsOperations.TransformBoundingBoxAxisAligned(source, transformPoint);
+        => TransformBoundingBoxAxisAligned<Bounds<TPoint>, TPoint>(source, transformPoint);
 
     /// <summary>Transforms any supported axis-aligned bounding-box type, preserving its concrete type.</summary>
     public static TBounds TransformBoundingBoxAxisAligned<TBounds, TPoint>(TBounds source,
@@ -22,8 +22,9 @@ public static class BoundsOperations
         (TPoint First, TPoint Second) source, Func<TPoint, TPoint> transformPoint)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
-        var bounds = Bounds<TPoint>.FromCorners(source.First, source.Second);
-        var transformed = FloCurves.Geometry.BoundsOperations.TransformBoundingBoxAxisAligned(bounds, transformPoint);
+        var bounds = Bounds<TPoint>.FromMinMax(TPoint.FromSmallestComponents(source.First, source.Second),
+            TPoint.FromBiggestComponents(source.First, source.Second));
+        var transformed = TransformBoundingBoxAxisAligned<Bounds<TPoint>, TPoint>(bounds, transformPoint);
         return (transformed.Min, transformed.Max);
     }
 }

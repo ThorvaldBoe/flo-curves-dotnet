@@ -35,6 +35,6 @@ public sealed class RectRegionV031Tests
         Assert.Equal(2, region.ToBoundingBoxes<Coord2>().Count());
     }
 
-    private static Bounds<Coord2> Box(double minX, double minY, double maxX, double maxY)
+    private static FloCurves.Geometry.Bounds<Coord2> Box(double minX, double minY, double maxX, double maxY)
         => new(new Coord2(minX, minY), new Coord2(maxX, maxY));
 }

@@ -96,10 +96,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
             .SelectMany(pointIndex => Enumerable.Range(0, points[pointIndex].ForwardEdges.Count)
                 .Select(edgeIndex => GetEdge(new GraphEdgeRef(pointIndex, edgeIndex))))
             .ToList();
-    private static Bounds<TPoint> EdgeBounds(GraphEdge<TPoint, TLabel> edge)
+    private static FloCurves.Geometry.Bounds<TPoint> EdgeBounds(GraphEdge<TPoint, TLabel> edge)
     {
         var (min, max) = edge.FastBoundingBox();
-        return Bounds<TPoint>.FromMinMax(min, max);
+        return FloCurves.Geometry.Bounds<TPoint>.FromMinMax(min, max);
     }
 
     private void AddEdgeCollisions(GraphEdge<TPoint, TLabel> source, GraphEdge<TPoint, TLabel> target,

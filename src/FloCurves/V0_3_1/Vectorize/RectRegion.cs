@@ -72,7 +72,7 @@ public sealed class RectRegion : ISampledContour
     private RectRegion(List<RegionSlice> slices, Interval1D xRegion, Interval1D yRegion)
         => (this.slices, this.xRegion, this.yRegion) = (slices, xRegion, yRegion);
 
-    public static RectRegion FromBounds<TCoord>(IEnumerable<Bounds<TCoord>> bounds)
+    public static RectRegion FromBounds<TCoord>(IEnumerable<FloCurves.Geometry.Bounds<TCoord>> bounds)
         where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         ArgumentNullException.ThrowIfNull(bounds);
@@ -86,7 +86,7 @@ public sealed class RectRegion : ISampledContour
         var lastY = first.Min.Y;
         var xRegion = new Interval1D(first.Min.X, first.Max.X);
         var yRegion = new Interval1D(first.Min.Y, first.Max.Y);
-        var activeBounds = new List<Bounds<TCoord>>();
+        var activeBounds = new List<FloCurves.Geometry.Bounds<TCoord>>();
         var previous = first;
         var hasPrevious = false;
 
@@ -111,7 +111,7 @@ public sealed class RectRegion : ISampledContour
         return new RectRegion(slices, xRegion, yRegion);
     }
 
-    private static void ProcessSlices<TCoord>(List<RegionSlice> slices, List<Bounds<TCoord>> activeBounds,
+    private static void ProcessSlices<TCoord>(List<RegionSlice> slices, List<FloCurves.Geometry.Bounds<TCoord>> activeBounds,
         double minY, double maxY) where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         activeBounds.RemoveAll(bounds => !(bounds.Max.Y > minY));
@@ -247,16 +247,16 @@ public sealed class RectRegion : ISampledContour
         }
     }
 
-    public Bounds<TCoord> Bounds<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
+    public FloCurves.Geometry.Bounds<TCoord> Bounds<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
         => new(TCoord.FromComponents([xRegion.Start, yRegion.Start]), TCoord.FromComponents([xRegion.End, yRegion.End]));
 
     public IReadOnlyList<RegionSlice> Slices => slices;
 
-    public IEnumerable<Bounds<TCoord>> ToBoundingBoxes<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
+    public IEnumerable<FloCurves.Geometry.Bounds<TCoord>> ToBoundingBoxes<TCoord>() where TCoord : struct, IVectorCoordinate2D<TCoord>
     {
         foreach (var slice in slices)
         foreach (var range in slice.XRanges)
-            yield return new Bounds<TCoord>(TCoord.FromComponents([range.Start, slice.YRange.Start]),
+            yield return new FloCurves.Geometry.Bounds<TCoord>(TCoord.FromComponents([range.Start, slice.YRange.Start]),
                 TCoord.FromComponents([range.End, slice.YRange.End]));
     }
 
