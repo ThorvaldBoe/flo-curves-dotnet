@@ -5,6 +5,34 @@ namespace FloCurves.Tests;
 public class VersionedApiBoundaryTests
 {
     [Fact]
+    public void DistanceFieldAndScaledWrappersKeepPrivateSourceStorageOffPublicApi()
+    {
+        var types = new[]
+        {
+            typeof(FloCurves.V0_8_0.Rasterize.MarchingParabolaDistanceField),
+            typeof(FloCurves.Supplemental.V0_3_1.Rasterize.MarchingParabolaDistanceField),
+            typeof(FloCurves.V0_8_0.Vectorize.ScaledContour<FloCurves.V0_8_0.Vectorize.ISampledContour>),
+            typeof(FloCurves.V0_8_0.Vectorize.ScaledColumnContour<FloCurves.V0_8_0.Vectorize.IColumnSampledContour>),
+            typeof(FloCurves.V0_8_0.Vectorize.ScaledDistanceField<FloCurves.V0_8_0.Vectorize.CircularDistanceField>),
+            typeof(FloCurves.V0_8_0.Vectorize.ColumnScaledDistanceField<FloCurves.V0_8_0.Vectorize.CircularDistanceField>),
+            typeof(FloCurves.Supplemental.V0_3_1.Vectorize.ScaledContour<FloCurves.Supplemental.V0_3_1.Vectorize.ISampledContour>),
+            typeof(FloCurves.Supplemental.V0_3_1.Vectorize.ScaledColumnContour<FloCurves.Supplemental.V0_3_1.Vectorize.IColumnSampledContour>),
+            typeof(FloCurves.Supplemental.V0_3_1.Vectorize.ScaledDistanceField<FloCurves.Supplemental.V0_3_1.Vectorize.ISampledSignedDistanceField<FloCurves.Supplemental.V0_3_1.Vectorize.ISampledContour>>),
+            typeof(FloCurves.Supplemental.V0_3_1.Vectorize.ColumnScaledDistanceField<FloCurves.Supplemental.V0_3_1.Vectorize.ISampledSignedDistanceField<FloCurves.Supplemental.V0_3_1.Vectorize.IColumnSampledContour>>)
+        };
+
+        foreach (var type in types)
+        {
+            Assert.Null(type.GetProperty("SquaredDistances", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
+            Assert.Null(type.GetProperty("SourceContour", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
+            Assert.Null(type.GetProperty("SourceDistanceField", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
+        }
+    }
+
+    [Fact]
     public void CurveWalkingAndDistortionAreNotExposedAs031BaselineApis()
     {
         var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;

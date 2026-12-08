@@ -18,7 +18,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         => (Size, this.squaredDistances) = (new ContourSize(width, height), squaredDistances);
 
     public ContourSize Size { get; }
-    public IReadOnlyList<double> SquaredDistances => squaredDistances;
+    internal IReadOnlyList<double> SquaredDistances => squaredDistances;
 
     /// <summary>Builds a signed distance field from ordered vertical and horizontal shape spans.</summary>
     public static MarchingParabolaDistanceField FromIntercepts(

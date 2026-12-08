@@ -16,7 +16,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         => this.implementation = implementation;
 
     public ContourSize Size => RasterizeAdapters.FromV080(implementation.Size);
-    public IReadOnlyList<double> SquaredDistances => implementation.SquaredDistances;
+    internal IReadOnlyList<double> SquaredDistances => implementation.SquaredDistances;
 
     public static MarchingParabolaDistanceField FromIntercepts(int width, int height,
         Func<double, IEnumerable<Interval1D>> interceptsForX,

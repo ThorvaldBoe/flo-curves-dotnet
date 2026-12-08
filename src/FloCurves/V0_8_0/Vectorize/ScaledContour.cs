@@ -25,10 +25,10 @@ public class ScaledContour<TContour> : ISampledContour where TContour : ISampled
     }
 
     public ContourSize Size { get; }
-    public TContour SourceContour => contour;
-    protected double ScaleFactor => scaleFactor;
-    protected double OffsetX => offsetX;
-    protected double OffsetY => offsetY;
+    private protected TContour SourceContour => contour;
+    private protected double ScaleFactor => scaleFactor;
+    private protected double OffsetX => offsetX;
+    private protected double OffsetY => offsetY;
 
     /// <summary>Copies this wrapper using the caller-provided clone operation for its generic source contour.</summary>
     public ScaledContour<TContour> Clone(Func<TContour, TContour> cloneContour)

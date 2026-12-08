@@ -19,7 +19,6 @@ public sealed class ScaledContour<TContour> : ISampledContour
     }
 
     public ContourSize Size => VectorizeAdapters.FromV080(implementation.Size);
-    public TContour SourceContour => sourceContour;
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)
@@ -43,7 +42,6 @@ public sealed class ScaledColumnContour<TContour> : IColumnSampledContour
     }
 
     public ContourSize Size => VectorizeAdapters.FromV080(implementation.Size);
-    public TContour SourceContour => sourceContour;
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)

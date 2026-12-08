@@ -31,7 +31,7 @@ public class ScaledDistanceField<TDistanceField> : ISampledContour,
     public ContourSize Size { get; }
     public ContourSize FieldSize => Size;
     public ScaledDistanceField<TDistanceField> AsContour => this;
-    public TDistanceField SourceDistanceField => distanceField;
+    internal TDistanceField SourceDistanceField => distanceField;
 
     public double DistanceAtPoint(ContourPosition position)
     {

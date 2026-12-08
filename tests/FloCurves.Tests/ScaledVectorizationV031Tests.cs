@@ -12,7 +12,6 @@ public sealed class ScaledVectorizationV031Tests
         var source = new GridContour();
         var scaled = new ScaledContour<GridContour>(source, 2d, (0.5d, 0.25d));
 
-        Assert.Same(source, scaled.SourceContour);
         Assert.Equal(new ContourSize(7, 7), scaled.Size);
         Assert.Equal(new[] { new Interval1D(2.5d, 4.5d) }, scaled.InterceptsOnLine(2.25d));
     }
@@ -32,7 +31,6 @@ public sealed class ScaledVectorizationV031Tests
         var source = new F64SampledDistanceField(new(2, 2), [-1d, 1d, -1d, 1d]);
         var scaled = new ScaledDistanceField<F64SampledDistanceField>(source, 2d, (0.5d, 0.25d));
 
-        Assert.Same(source, scaled.SourceDistanceField);
         Assert.Equal(new ContourSize(5, 5), scaled.Size);
         Assert.Equal(-1d, scaled.DistanceAtPoint(new ContourPosition(1, 2)), precision: 12);
         Assert.Equal(new FloCurves.Supplemental.V0_3_1.Geometry.Interval1D(0.5d, 2.5d),

@@ -26,7 +26,7 @@ public sealed class ScaledDistanceField<TDistanceField> : ISampledContour,
     public ContourSize Size => VectorizeAdapters.FromV080(implementation.Size);
     public ContourSize FieldSize => Size;
     public ScaledDistanceField<TDistanceField> AsContour => this;
-    public TDistanceField SourceDistanceField => implementation.SourceDistanceField.Source;
+    internal TDistanceField SourceDistanceField => implementation.SourceDistanceField.Source;
     public double DistanceAtPoint(ContourPosition position)
         => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
@@ -56,7 +56,7 @@ public sealed class ColumnScaledDistanceField<TDistanceField> : IColumnSampledCo
     public ContourSize Size => VectorizeAdapters.FromV080(implementation.Size);
     public ContourSize FieldSize => Size;
     public ColumnScaledDistanceField<TDistanceField> AsContour => this;
-    public TDistanceField SourceDistanceField => implementation.SourceDistanceField.Source;
+    internal TDistanceField SourceDistanceField => implementation.SourceDistanceField.Source;
     public double DistanceAtPoint(ContourPosition position)
         => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)

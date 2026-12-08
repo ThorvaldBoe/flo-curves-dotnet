@@ -253,6 +253,10 @@ The C# `CurveFeatures` value represents the Rust `CurveFeatures` enum; its equal
 
 At the pinned 0.8.0 crate-source baseline, `ContourCell` and `ContourEdge` expose public construction and behavior but keep their raw encoded values crate-private; `ContourEdge::at_coordinates` and `ContourEdgeSide` are also crate-private. The C# 0.8.0 API now keeps the raw constructors and `Value` properties internal, and keeps `AtCoordinates` and `ContourEdgeSide` internal. Public callers retain `ContourCell.FromCorners` and the contour edge coordinate/orientation accessors. Tests use an internal helper to construct raw test patterns and verify the public API boundary by reflection.
 
+The exact 0.8.0 source keeps `MarchingParabolaDistanceField` storage, `ScaledContour`'s source contour, and `ScaledDistanceField`'s source field private. The C# 0.8.0 and supplemental 0.3.1 adapters now keep the corresponding storage accessors off the public surface; their internal adapters retain only the access needed to compose the wrappers. A reflection regression checks these boundaries.
+
+Rust 0.8.0 `ContourSize` and `ContourPosition` use `usize`; the C# adapters currently use `int`, which admits negative values and cannot represent the full 64-bit `usize` range. Raster allocation and indexing are constrained by .NET array limits, but the public type mismatch remains an open API parity limitation; a future API review should decide whether to use `nuint` and checked conversions.
+
 
 ## C# runtime compatibility notes
 
