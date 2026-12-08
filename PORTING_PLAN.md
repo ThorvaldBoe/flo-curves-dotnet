@@ -1163,3 +1163,7 @@ Made `GetSegments()` the required streaming member on both baseline `IBezierPath
 ## 0.8.0 ray and curve-intersection NaN filtering — 2026-12-08
 
 Changed GraphPath side classification and shared Bézier ray root filtering to positive inclusive-range predicates, matching Rust's `RangeInclusive::contains` behavior when values are NaN. A malformed cubic with a NaN control previously yielded three NaN ray hits plus the finite collision from its auto-generated closing edge; the regression now checks that the direct curve solver rejects NaN roots while GraphPath retains only that finite closing-edge hit. The regression failed before the fix. Full Windows and offline Linux suites pass 1,452/1,452 with no skips at `2c9b7df`.
+
+## 0.3.1 uneven-walk native-size overloads — 2026-12-08
+
+Added `nuint` overloads for built-in and generic uneven curve walking in the supplemental 0.3.1 surface, matching Rust's `usize` subdivision count while retaining checked signed convenience overloads. The regression covers zero, normal, negative signed, and counts beyond `Int32.MaxValue`. Full Windows .NET 8 tests pass 1,460/1,460 with no skips after this change.

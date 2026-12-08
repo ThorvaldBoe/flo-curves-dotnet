@@ -114,15 +114,22 @@ public sealed class EvenWalkIterator<TCurve, TPoint> : IEnumerable<CurveSection<
 
 public static partial class CurveWalking
 {
+    public static IEnumerable<CurveSection<TCurve, TPoint>> WalkCurveUnevenly<TCurve, TPoint>(TCurve curve, nuint numSubdivisions)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        if (numSubdivisions == 0) yield break;
+        var step = 1d / (double)numSubdivisions;
+        for (nuint index = 0; index < numSubdivisions; index++)
+            yield return new(curve, step * (double)index, step * (double)(index + 1));
+    }
+
     public static IEnumerable<CurveSection<TCurve, TPoint>> WalkCurveUnevenly<TCurve, TPoint>(TCurve curve, int numSubdivisions)
         where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : struct, ICoordinate<TPoint>
     {
         if (numSubdivisions < 0) throw new ArgumentOutOfRangeException(nameof(numSubdivisions));
-        if (numSubdivisions == 0) yield break;
-        var step = 1d / numSubdivisions;
-        for (var index = 0; index < numSubdivisions; index++)
-            yield return new(curve, step * index, step * (index + 1));
+        return WalkCurveUnevenly<TCurve, TPoint>(curve, (nuint)numSubdivisions);
     }
 
     public static EvenWalkIterator<TCurve, TPoint> WalkCurveEvenly<TCurve, TPoint>(TCurve curve,
