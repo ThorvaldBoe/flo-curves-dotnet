@@ -223,8 +223,8 @@ public class PathComplicatedArithmeticV080Tests
         var path = builder.Build();
         var collisionProbeGraph = GraphPath<Coord2, PathLabel>.FromPath(path, new PathLabel(0u));
         var initialPairHits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(
-            collisionProbeGraph.EdgesForPoint(84).ElementAt(0).ToCurve(),
-            collisionProbeGraph.EdgesForPoint(86).ElementAt(0).ToCurve(), 0.01d);
+            collisionProbeGraph.EdgesForPoint((nuint)84).ElementAt(0).ToCurve(),
+            collisionProbeGraph.EdgesForPoint((nuint)86).ElementAt(0).ToCurve(), 0.01d);
 
 
         var removed = PathBooleanOperations.PathRemoveInteriorPoints<Coord2>([path], 0.01d);
@@ -239,7 +239,7 @@ public class PathComplicatedArithmeticV080Tests
         Assert.Equal(4, repeatCounts.Length);
         var repeatedGraph = GraphPath<Coord2, PathLabel>.FromPath(path, new PathLabel(0u));
         repeatedGraph.SelfCollide(0.01d);
-        Assert.Equal(repeatCounts[0], repeatedGraph.NumPoints);
+        Assert.Equal((nuint)repeatCounts[0], repeatedGraph.NumPoints);
         Assert.Equal(repeatCounts[2], repeatedGraph.AllEdges().Count());
         AssertGraphPointsMatch(lines, repeatedGraph, "repeat_first");
         AssertGraphEdgesMatch(lines, repeatedGraph, "repeat_first");
@@ -250,8 +250,8 @@ public class PathComplicatedArithmeticV080Tests
         Assert.True(exactGeometryHits.Any(hit =>
                 Math.Abs(hit.FirstT - 0.9876928273419727d) < 0.01d && Math.Abs(hit.SecondT - 0.0025d) < 0.01d),
             string.Join("; ", exactGeometryHits.Select(hit => $"({hit.FirstT:R},{hit.SecondT:R})")));
-        var csharpEdge160 = repeatedGraph.EdgesForPoint(160).ElementAt(0).ToCurve();
-        var csharpEdge136 = repeatedGraph.EdgesForPoint(136).ElementAt(0).ToCurve();
+        var csharpEdge160 = repeatedGraph.EdgesForPoint((nuint)160).ElementAt(0).ToCurve();
+        var csharpEdge136 = repeatedGraph.EdgesForPoint((nuint)136).ElementAt(0).ToCurve();
         var roundedGeometryHits = FloCurves.V0_8_0.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(
             csharpEdge160, csharpEdge136, 0.01d);
         Assert.Contains(roundedGeometryHits, hit =>
@@ -262,7 +262,7 @@ public class PathComplicatedArithmeticV080Tests
         // Pin the second-pass counts and complete ordered output against the host-specific Rust oracle.
         Assert.Equal(447, repeatCounts[1]);
         Assert.Equal(OperatingSystem.IsWindows() ? 764 : 762, repeatCounts[3]);
-        Assert.Equal(repeatCounts[1], repeatedPointCount);
+        Assert.Equal((nuint)repeatCounts[1], repeatedPointCount);
         Assert.Equal(repeatCounts[3], repeatedEdgeCount);
 
         AssertGraphPointsMatch(lines, repeatedGraph, "repeat_second", 3e-6d);
@@ -285,13 +285,13 @@ public class PathComplicatedArithmeticV080Tests
         var expected = oracle.Where(line => line.StartsWith($"{name}_point,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).ToArray();
         Assert.NotEmpty(expected);
-        var count = Math.Min(expected.Length, graph.NumPoints);
+        var count = Math.Min(expected.Length, checked((int)graph.NumPoints));
         for (var index = 0; index < count; index++)
         {
             Assert.Equal(index, int.Parse(expected[index][1], System.Globalization.CultureInfo.InvariantCulture));
             var x = double.Parse(expected[index][2], System.Globalization.CultureInfo.InvariantCulture);
             var y = double.Parse(expected[index][3], System.Globalization.CultureInfo.InvariantCulture);
-            var actual = graph.PointPosition(index);
+            var actual = graph.PointPosition((nuint)index);
             var nearestExpected = expected.Select(row => new
                 {
                     Index = int.Parse(row[1], System.Globalization.CultureInfo.InvariantCulture),
@@ -306,7 +306,7 @@ public class PathComplicatedArithmeticV080Tests
                 $"distance {nearestExpected.Distance:R}.");
         }
 
-        Assert.Equal(expected.Length, graph.NumPoints);
+        Assert.Equal((nuint)expected.Length, graph.NumPoints);
     }
 
     private static void AssertGraphEdgesMatch<TLabel>(string[] oracle, GraphPath<Coord2, TLabel> graph, string name)
@@ -321,9 +321,9 @@ public class PathComplicatedArithmeticV080Tests
             var row = expected[index];
             Assert.Equal(index, int.Parse(row[1], System.Globalization.CultureInfo.InvariantCulture));
             Assert.Equal(actual[index].StartPointIndex,
-                int.Parse(row[2], System.Globalization.CultureInfo.InvariantCulture));
+                checked((nuint)int.Parse(row[2], System.Globalization.CultureInfo.InvariantCulture)));
             Assert.Equal(actual[index].EndPointIndex,
-                int.Parse(row[3], System.Globalization.CultureInfo.InvariantCulture));
+                checked((nuint)int.Parse(row[3], System.Globalization.CultureInfo.InvariantCulture)));
             var expectedControls = row.Skip(4).Select(value =>
                 double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             var controls = actual[index].ControlPoints;
@@ -333,9 +333,9 @@ public class PathComplicatedArithmeticV080Tests
 
             var following = graph.GetEdge(graph.FollowingEdgeRef(actual[index].EdgeRef));
             Assert.Equal(following.StartPointIndex,
-                int.Parse(row[8], System.Globalization.CultureInfo.InvariantCulture));
+                checked((nuint)int.Parse(row[8], System.Globalization.CultureInfo.InvariantCulture)));
             Assert.Equal(following.EndPointIndex,
-                int.Parse(row[9], System.Globalization.CultureInfo.InvariantCulture));
+                checked((nuint)int.Parse(row[9], System.Globalization.CultureInfo.InvariantCulture)));
             var expectedFollowingControls = row.Skip(10).Select(value =>
                 double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             var followingControls = following.ControlPoints;

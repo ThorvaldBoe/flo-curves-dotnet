@@ -38,7 +38,7 @@ public static class GraphPathRayCasting
     /// Returns <see langword="null"/> when the target point is at an intersection or the ray misses it.
     /// Coincident-edge ordering follows <see cref="GraphPath{TPoint,TLabel}.RayCollisions"/> and may be ambiguous.
     /// </summary>
-    public static int? EdgeCollisionCount<TPoint>(this GraphPath<TPoint, PathLabel> graph, GraphEdgeRef targetEdge, double t)
+    public static long? EdgeCollisionCount<TPoint>(this GraphPath<TPoint, PathLabel> graph, GraphEdgeRef targetEdge, double t)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(graph);
@@ -48,7 +48,7 @@ public static class GraphPathRayCasting
         var normal = edge.ToCurve().NormalAtPos(t);
         var rayStart = target - normal;
         var rayDirection = target - rayStart;
-        var count = 0;
+        long count = 0;
 
         foreach (var (collision, curveT, _, _) in graph.RayCollisions(rayStart, target))
         {
@@ -75,9 +75,9 @@ public static class GraphPathRayCasting
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(isInside);
 
-        for (var pointIndex = 0; pointIndex < graph.NumPoints; pointIndex++)
+        for (var pointIndex = 0; pointIndex < checked((int)graph.NumPoints); pointIndex++)
         {
-            foreach (var targetEdge in graph.EdgeRefsForPoint(pointIndex))
+            foreach (var targetEdge in graph.EdgeRefsForPoint((nuint)pointIndex))
             {
                 var edge = graph.GetEdge(targetEdge);
                 if (graph.EdgeKind(targetEdge) != GraphPathEdgeKind.Uncategorised) continue;

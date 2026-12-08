@@ -23,10 +23,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
     {
         if (EdgeKind(edgeRef) != GraphPathEdgeKind.Exterior) return false;
         var edge = GetEdge(edgeRef);
-        var startPoint = edge.StartPointIndex;
-        var endPoint = edge.EndPointIndex;
-        return !EdgesForPoint(endPoint).Concat(ReverseEdgesForPoint(endPoint))
-            .Where(next => next.EndPointIndex != startPoint)
+        var startPoint = edge.StartPointIndexInt32;
+        var endPoint = edge.EndPointIndexInt32;
+        return !EdgesForPointCore(endPoint).Concat(ReverseEdgesForPointCore(endPoint))
+            .Where(next => next.EndPointIndexInt32 != startPoint)
             .Any(next => next.Kind == GraphPathEdgeKind.Exterior);
     }
 
@@ -42,9 +42,9 @@ public sealed partial class GraphPath<TPoint, TLabel>
             var nextLayer = new List<(int FromPoint, int Point)>();
             foreach (var (fromPoint, currentPoint) in currentLayer)
             {
-                foreach (var nextEdge in EdgesForPoint(currentPoint))
+                foreach (var nextEdge in EdgesForPointCore(currentPoint))
                 {
-                    var nextPoint = nextEdge.EndPointIndex;
+                    var nextPoint = nextEdge.EndPointIndexInt32;
                     if (nextPoint == fromPoint || preceding[nextPoint] is not null) continue;
                     var edgeRef = nextEdge.EdgeRef;
                     if (nextEdge.Kind == GraphPathEdgeKind.Exterior && !EdgeHasGap(edgeRef.Reversed())) continue;
@@ -55,7 +55,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
                         targetPoint = nextPoint;
                         break;
                     }
-                    nextLayer.Add((nextEdge.StartPointIndex, nextPoint));
+                    nextLayer.Add((nextEdge.StartPointIndexInt32, nextPoint));
                 }
                 if (targetPoint >= 0) break;
             }
@@ -68,7 +68,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
         {
             if (preceding[current] is not { } previousEdge) return false;
             SetEdgeKind(previousEdge, GraphPathEdgeKind.Exterior);
-            current = GetEdge(previousEdge).StartPointIndex;
+            current = GetEdge(previousEdge).StartPointIndexInt32;
         }
         return true;
     }

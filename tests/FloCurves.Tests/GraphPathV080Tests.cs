@@ -6,6 +6,26 @@ namespace FloCurves.Tests;
 
 public class GraphPathV080Tests
 {
+    [Fact]
+    public void PublicGraphPathIndicesAndCollisionCountsMatchNativeRustWidths()
+    {
+        var graphType = typeof(GraphPath<Coord2, int>);
+        var edgeType = typeof(GraphEdge<Coord2, int>);
+
+        Assert.Equal(typeof(nuint), graphType.GetProperty(nameof(GraphPath<Coord2, int>.NumPoints))!.PropertyType);
+        Assert.NotNull(graphType.GetMethod(nameof(GraphPath<Coord2, int>.PointPosition), [typeof(nuint)]));
+        Assert.NotNull(graphType.GetMethod(nameof(GraphPath<Coord2, int>.EdgeRefsForPoint), [typeof(nuint)]));
+        Assert.NotNull(graphType.GetMethod(nameof(GraphPath<Coord2, int>.EdgesForPoint), [typeof(nuint)]));
+        Assert.NotNull(graphType.GetMethod(nameof(GraphPath<Coord2, int>.ReverseEdgesForPoint), [typeof(nuint)]));
+        Assert.Null(graphType.GetMethod(nameof(GraphPath<Coord2, int>.PointPosition), [typeof(int)]));
+        Assert.Null(graphType.GetMethod(nameof(GraphPath<Coord2, int>.EdgeRefsForPoint), [typeof(int)]));
+        Assert.Null(graphType.GetMethod(nameof(GraphPath<Coord2, int>.EdgesForPoint), [typeof(int)]));
+        Assert.Null(graphType.GetMethod(nameof(GraphPath<Coord2, int>.ReverseEdgesForPoint), [typeof(int)]));
+        Assert.Equal(typeof(nuint), edgeType.GetProperty(nameof(GraphEdge<Coord2, int>.StartPointIndex))!.PropertyType);
+        Assert.Equal(typeof(nuint), edgeType.GetProperty(nameof(GraphEdge<Coord2, int>.EndPointIndex))!.PropertyType);
+        Assert.Equal(typeof(long?), typeof(GraphPathRayCasting).GetMethod(nameof(GraphPathRayCasting.EdgeCollisionCount))!.ReturnType);
+    }
+
     private static BezierPath<Coord2> Square() => BezierPathBuilder<Coord2>.Start(new(0d, 0d))
         .LineTo(new(0d, 2d)).LineTo(new(2d, 2d)).LineTo(new(2d, 0d)).LineTo(new(0d, 0d)).Build();
 
@@ -14,9 +34,9 @@ public class GraphPathV080Tests
     {
         var graph = GraphPath<Coord2, int>.FromPath(Square(), 1);
 
-        Assert.Equal(4, graph.NumPoints);
+        Assert.Equal((nuint)4, graph.NumPoints);
         Assert.Equal(4, graph.AllEdgeRefs().Count);
-        Assert.Equal(new Coord2(0d, 0d), graph.PointPosition(0));
+        Assert.Equal(new Coord2(0d, 0d), graph.PointPosition((nuint)0));
         Assert.All(graph.AllEdges(), edge => Assert.Equal(1, edge.Label));
         Assert.Equal(new Coord2(0d, 0d), graph.GetEdge(graph.AllEdgeRefs()[^1]).EndPoint);
     }
@@ -29,7 +49,7 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(path, 7);
 
         Assert.Equal(new Coord2(0d, 0d), graph.GetEdge(graph.AllEdgeRefs()[0]).StartPoint);
-        var firstReverse = graph.ReverseEdgesForPoint(0).Single();
+        var firstReverse = graph.ReverseEdgesForPoint((nuint)0).Single();
         Assert.True(firstReverse.IsReversed);
         Assert.Equal(new Coord2(0d, 0d), firstReverse.StartPoint);
         Assert.Equal(new Coord2(2d, 0d), firstReverse.EndPoint);
@@ -40,7 +60,7 @@ public class GraphPathV080Tests
     public void EmptyPathProducesAnEmptyGraph()
     {
         var graph = GraphPath<Coord2, int>.FromPath(BezierPath<Coord2>.FromPoints(new(1d, 1d), Array.Empty<PathSegment<Coord2>>()), 1);
-        Assert.Equal(0, graph.NumPoints);
+        Assert.Equal((nuint)0, graph.NumPoints);
         Assert.Empty(graph.AllEdges());
     }
 
@@ -54,10 +74,10 @@ public class GraphPathV080Tests
 
         var merged = first.Merge(second);
 
-        Assert.Equal(8, merged.NumPoints);
+        Assert.Equal((nuint)8, merged.NumPoints);
         Assert.Equal(8, merged.AllEdgeRefs().Count);
-        Assert.Equal(4, first.NumPoints);
-        Assert.Equal(4, second.NumPoints);
+        Assert.Equal((nuint)4, first.NumPoints);
+        Assert.Equal((nuint)4, second.NumPoints);
         Assert.Equal(1, merged.GetEdge(new GraphEdgeRef(0, 0)).Label);
         Assert.Equal(2, merged.GetEdge(new GraphEdgeRef(4, 0)).Label);
         Assert.Equal(new Coord2(10d, 10d), merged.GetEdge(new GraphEdgeRef(4, 0)).StartPoint);
@@ -73,7 +93,7 @@ public class GraphPathV080Tests
 
         var merged = GraphPath<Coord2, int>.FromMergedPaths(new[] { (first, 1), (second, 2) });
 
-        Assert.Equal(8, merged.NumPoints);
+        Assert.Equal((nuint)8, merged.NumPoints);
         Assert.Equal(new[] { 1, 1, 1, 1, 2, 2, 2, 2 }, merged.AllEdges().Select(edge => edge.Label));
     }
 
@@ -90,7 +110,7 @@ public class GraphPathV080Tests
         var result = first.CollideOrMerge(second, 0.1d);
 
         Assert.True(result.HadCollisions);
-        Assert.Equal(10, result.Graph.NumPoints);
+        Assert.Equal((nuint)10, result.Graph.NumPoints);
         Assert.Equal(12, result.Graph.AllEdgeRefs().Count);
         Assert.Contains(result.Graph.AllEdges(), edge => edge.Label == 1 && edge.EndPoint.DistanceTo(new Coord2(5d, 4d)) < 0.1d);
         Assert.Contains(result.Graph.AllEdges(), edge => edge.Label == 2 && edge.EndPoint.DistanceTo(new Coord2(5d, 4d)) < 0.1d);
@@ -98,9 +118,9 @@ public class GraphPathV080Tests
         Assert.Contains(result.Graph.AllEdges(), edge => edge.Label == 2 && edge.EndPoint.DistanceTo(new Coord2(4d, 5d)) < 0.1d);
         foreach (var point in new[] { new Coord2(5d, 4d), new Coord2(4d, 5d) })
         {
-            var pointIndex = Enumerable.Range(0, result.Graph.NumPoints)
-                .Single(index => result.Graph.PointPosition(index).DistanceTo(point) < 0.1d);
-            Assert.Equal(new[] { 1, 2 }, result.Graph.EdgesForPoint(pointIndex).Select(edge => edge.Label).Order());
+            var pointIndex = Enumerable.Range(0, checked((int)result.Graph.NumPoints))
+                .Single(index => result.Graph.PointPosition((nuint)index).DistanceTo(point) < 0.1d);
+            Assert.Equal(new[] { 1, 2 }, result.Graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Label).Order());
         }
         foreach (var edgeRef in result.Graph.AllEdgeRefs())
         {
@@ -133,7 +153,7 @@ public class GraphPathV080Tests
 
         var collided = first.Collide(second, 0.01d);
 
-        Assert.Equal(10, collided.NumPoints);
+        Assert.Equal((nuint)10, collided.NumPoints);
         Assert.Equal(12, collided.AllEdges().Count());
         AssertGraphMatchesPinnedOracle(collided,
             "graph-rectangle-add-graph-path-0.8.0-windows.csv",
@@ -151,18 +171,18 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
             .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
 
-        Assert.Equal(10, graph.NumPoints);
+        Assert.Equal((nuint)10, graph.NumPoints);
         Assert.Equal(12, graph.AllEdgeRefs().Count);
-        var degrees = Enumerable.Range(0, graph.NumPoints)
-            .Select(index => graph.EdgesForPoint(index).Count()).ToArray();
+        var degrees = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Select(index => graph.EdgesForPoint((nuint)index).Count()).ToArray();
         Assert.All(degrees, degree => Assert.InRange(degree, 1, 2));
         Assert.Equal(2, degrees.Count(degree => degree == 2));
         Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
         foreach (var intersection in new[] { new Coord2(4d, 5d), new Coord2(5d, 4d) })
         {
-            var pointIndex = Enumerable.Range(0, graph.NumPoints)
-                .Single(index => graph.PointPosition(index).DistanceTo(intersection) < 0.1d);
-            Assert.Equal(new[] { 1, 2 }, graph.EdgesForPoint(pointIndex).Select(edge => edge.Label).Order());
+            var pointIndex = Enumerable.Range(0, checked((int)graph.NumPoints))
+                .Single(index => graph.PointPosition((nuint)index).DistanceTo(intersection) < 0.1d);
+            Assert.Equal(new[] { 1, 2 }, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Label).Order());
         }
         AssertGraphMatchesPinnedOracle(graph,
             "graph-collide-two-rectangles-0.8.0-windows.csv",
@@ -176,16 +196,16 @@ public class GraphPathV080Tests
         var second = GraphPath<Coord2, int>.FromPath(Circle(12.9d, 5d, 4d), 2);
         var graph = first.Collide(second, 0.01d);
 
-        Assert.Equal(10, graph.NumPoints);
+        Assert.Equal((nuint)10, graph.NumPoints);
         for (var pointIndex = 0; pointIndex < 4; pointIndex++)
-            Assert.Single(graph.EdgesForPoint(pointIndex));
+            Assert.Single(graph.EdgesForPoint((nuint)pointIndex));
 
-        var intersectionPoint = graph.EdgesForPoint(0).Single().EndPointIndex;
+        var intersectionPoint = graph.EdgesForPoint((nuint)0).Single().EndPointIndex;
         Assert.True(intersectionPoint > 3);
-        var intersectionEdges = graph.EdgesForPoint(intersectionPoint).ToArray();
+        var intersectionEdges = graph.EdgesForPoint((nuint)intersectionPoint).ToArray();
         Assert.Equal(2, intersectionEdges.Length);
 
-        bool IsIntersection(int pointIndex) => graph.EdgesForPoint(pointIndex).Count() > 1;
+        bool IsIntersection(nuint pointIndex) => graph.EdgesForPoint((nuint)pointIndex).Count() > 1;
         Assert.Contains(intersectionEdges, edge => !IsIntersection(edge.EndPointIndex));
         var followingIntersection = intersectionEdges.Single(edge => IsIntersection(edge.EndPointIndex));
         var secondIntersectionEdges = graph.EdgesForPoint(followingIntersection.EndPointIndex).ToArray();
@@ -217,9 +237,9 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(first, 1)
             .Collide(GraphPath<Coord2, int>.FromPath(second, 2), 0.1d);
 
-        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal((nuint)12, graph.NumPoints);
         Assert.Equal(16, graph.AllEdgeRefs().Count());
-        Assert.Equal(4, Enumerable.Range(0, graph.NumPoints).Count(index => graph.EdgesForPoint(index).Count() == 2));
+        Assert.Equal(4, Enumerable.Range(0, checked((int)graph.NumPoints)).Count(index => graph.EdgesForPoint((nuint)index).Count() == 2));
         AssertGraphMatchesPinnedOracle(graph, windowsFixture, linuxFixture);
     }
     [Fact]
@@ -231,7 +251,7 @@ public class GraphPathV080Tests
             .CollideOrMerge(GraphPath<Coord2, int>.FromPath(distantPath, 2), 0.01d);
 
         Assert.False(result.HadCollisions);
-        Assert.Equal(8, result.Graph.NumPoints);
+        Assert.Equal((nuint)8, result.Graph.NumPoints);
         Assert.Equal(8, result.Graph.AllEdgeRefs().Count);
     }
 
@@ -245,8 +265,8 @@ public class GraphPathV080Tests
 
         graph.SelfCollide(0.01d);
 
-        Assert.Equal(7, graph.NumPoints);
-        Assert.Single(Enumerable.Range(0, graph.NumPoints).Where(index => graph.EdgesForPoint(index).Count() > 1));
+        Assert.Equal((nuint)7, graph.NumPoints);
+        Assert.Single(Enumerable.Range(0, checked((int)graph.NumPoints)).Where(index => graph.EdgesForPoint((nuint)index).Count() > 1));
         foreach (var edgeRef in graph.AllEdgeRefs())
         {
             var edge = graph.GetEdge(edgeRef);
@@ -267,10 +287,10 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(rectangle, 1)
             .Collide(GraphPath<Coord2, int>.FromPath(rectangle, 2), 0.1d);
 
-        Assert.Equal(8, graph.NumPoints);
+        Assert.Equal((nuint)8, graph.NumPoints);
         Assert.Equal(8, graph.AllEdgeRefs().Count);
-        var connectedPoints = Enumerable.Range(0, graph.NumPoints)
-            .Select(index => graph.EdgesForPoint(index).Count()).ToArray();
+        var connectedPoints = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Select(index => graph.EdgesForPoint((nuint)index).Count()).ToArray();
         Assert.Equal(4, connectedPoints.Count(degree => degree > 0));
         Assert.All(connectedPoints, degree => Assert.True(degree is 0 or 2));
         Assert.Equal(4, graph.AllEdges().Count(edge => edge.Label == 1));
@@ -293,10 +313,10 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
             .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
 
-        var slots = Enumerable.Range(0, graph.NumPoints)
-            .Where(index => graph.PointPosition(index).DistanceTo(new Coord2(3d, 5d)) < 0.01d).ToArray();
+        var slots = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Where(index => graph.PointPosition((nuint)index).DistanceTo(new Coord2(3d, 5d)) < 0.01d).ToArray();
         Assert.Equal(2, slots.Length);
-        var outgoing = slots.SelectMany(index => graph.EdgesForPoint(index)).ToArray();
+        var outgoing = slots.SelectMany(index => graph.EdgesForPoint((nuint)index)).ToArray();
         Assert.Equal(2, outgoing.Length);
         Assert.Single(outgoing.Select(edge => edge.StartPointIndex).Distinct());
         Assert.Equal(new[] { 1, 2 }, outgoing.Select(edge => edge.Label).Order());
@@ -331,9 +351,9 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(first, 1)
             .Collide(GraphPath<Coord2, int>.FromPath(second, 2), accuracy);
 
-        Assert.InRange(graph.NumPoints, 12, 13);
-        var degrees = Enumerable.Range(0, graph.NumPoints)
-            .Select(index => graph.EdgesForPoint(index).Count()).ToArray();
+        Assert.InRange(graph.NumPoints, (nuint)12, (nuint)13);
+        var degrees = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Select(index => graph.EdgesForPoint((nuint)index).Count()).ToArray();
         Assert.All(degrees, degree => Assert.InRange(degree, 0, 2));
         if (graph.NumPoints == 13) Assert.InRange(degrees.Count(degree => degree == 0), 0, 1);
 
@@ -341,9 +361,9 @@ public class GraphPathV080Tests
         void AssertIntersection(Coord2 position, Coord2 firstNeighbor, Coord2? firstNeighborAlternative,
             Coord2 secondNeighbor, Coord2? secondNeighborAlternative)
         {
-            var node = Assert.Single(Enumerable.Range(0, graph.NumPoints).Where(index =>
-                Near(graph.PointPosition(index), position) && graph.EdgesForPoint(index).Count() == 2));
-            var edges = graph.EdgesForPoint(node).ToArray();
+            var node = Assert.Single(Enumerable.Range(0, checked((int)graph.NumPoints)).Where(index =>
+                Near(graph.PointPosition((nuint)index), position) && graph.EdgesForPoint((nuint)index).Count() == 2));
+            var edges = graph.EdgesForPoint((nuint)node).ToArray();
             Assert.Contains(edges, edge => Near(edge.EndPoint, firstNeighbor)
                 || (firstNeighborAlternative is { } alternate && Near(edge.EndPoint, alternate)));
             Assert.Contains(edges, edge => Near(edge.EndPoint, secondNeighbor)
@@ -394,9 +414,9 @@ public class GraphPathV080Tests
 
         var graph = first.Collide(second, 0.1d);
 
-        Assert.Equal(8, graph.NumPoints);
+        Assert.Equal((nuint)8, graph.NumPoints);
         Assert.Equal(new[] { 2, 2, 2, 2, 0, 0, 0, 0 },
-            Enumerable.Range(0, graph.NumPoints).Select(index => graph.EdgesForPoint(index).Count()));
+            Enumerable.Range(0, checked((int)graph.NumPoints)).Select(index => graph.EdgesForPoint((nuint)index).Count()));
     }
 
     [Fact]
@@ -408,16 +428,16 @@ public class GraphPathV080Tests
 
         var graph = first.Collide(second, 0.1d).Collide(third, 0.1d);
 
-        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal((nuint)12, graph.NumPoints);
         Assert.Equal(new[] { 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0 },
-            Enumerable.Range(0, graph.NumPoints).Select(index => graph.EdgesForPoint(index).Count()));
+            Enumerable.Range(0, checked((int)graph.NumPoints)).Select(index => graph.EdgesForPoint((nuint)index).Count()));
         var corners = new[]
         {
             new Coord2(0d, 0d), new Coord2(0d, 2d), new Coord2(2d, 2d), new Coord2(2d, 0d)
         };
         for (var pathIndex = 0; pathIndex < 3; pathIndex++)
         for (var cornerIndex = 0; cornerIndex < corners.Length; cornerIndex++)
-            Assert.Equal(corners[cornerIndex], graph.PointPosition(pathIndex * corners.Length + cornerIndex));
+            Assert.Equal(corners[cornerIndex], graph.PointPosition((nuint)(pathIndex * corners.Length + cornerIndex)));
 
         var actual = graph.AllEdgeRefs().Select(edgeRef =>
         {
@@ -426,7 +446,7 @@ public class GraphPathV080Tests
         }).ToArray();
         var expected = Enumerable.Range(0, 4)
             .SelectMany(point => Enumerable.Range(1, 3).Select(label =>
-                (point, (point + 1) % 4, label)))
+                ((nuint)point, (nuint)((point + 1) % 4), label)))
             .ToArray();
         Assert.Equal(expected, actual);
     }
@@ -438,16 +458,16 @@ public class GraphPathV080Tests
         for (var label = 2; label <= 4; label++)
             graph = graph.Collide(GraphPath<Coord2, int>.FromPath(Square(), label), 0.1d);
 
-        Assert.Equal(16, graph.NumPoints);
+        Assert.Equal((nuint)16, graph.NumPoints);
         Assert.Equal(Enumerable.Repeat(4, 4).Concat(Enumerable.Repeat(0, 12)),
-            Enumerable.Range(0, graph.NumPoints).Select(index => graph.EdgesForPoint(index).Count()));
+            Enumerable.Range(0, checked((int)graph.NumPoints)).Select(index => graph.EdgesForPoint((nuint)index).Count()));
         var corners = new[]
         {
             new Coord2(0d, 0d), new Coord2(0d, 2d), new Coord2(2d, 2d), new Coord2(2d, 0d)
         };
         for (var pathIndex = 0; pathIndex < 4; pathIndex++)
         for (var cornerIndex = 0; cornerIndex < corners.Length; cornerIndex++)
-            Assert.Equal(corners[cornerIndex], graph.PointPosition(pathIndex * corners.Length + cornerIndex));
+            Assert.Equal(corners[cornerIndex], graph.PointPosition((nuint)(pathIndex * corners.Length + cornerIndex)));
 
         var actual = graph.AllEdgeRefs().Select(edgeRef =>
         {
@@ -456,7 +476,7 @@ public class GraphPathV080Tests
         }).ToArray();
         var expected = Enumerable.Range(0, 4)
             .SelectMany(point => Enumerable.Range(1, 4).Select(label =>
-                (point, (point + 1) % 4, label)))
+                ((nuint)point, (nuint)((point + 1) % 4), label)))
             .ToArray();
         Assert.Equal(expected, actual);
     }
@@ -472,13 +492,13 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
             .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
 
-        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal((nuint)12, graph.NumPoints);
         Assert.Equal(16, graph.AllEdgeRefs().Count);
         var expectedIntersections = new[]
         {
             new Coord2(2d, 5d), new Coord2(2d, 1d), new Coord2(4d, 5d), new Coord2(4d, 1d)
         };
-        var actualIntersections = Enumerable.Range(8, 4).Select(graph.PointPosition).ToArray();
+        var actualIntersections = Enumerable.Range(8, 4).Select(index => graph.PointPosition((nuint)index)).ToArray();
         for (var index = 0; index < expectedIntersections.Length; index++)
             Assert.True(expectedIntersections[index].DistanceTo(actualIntersections[index]) < 1e-9d,
                 $"Intersection {index} was {actualIntersections[index]}, expected {expectedIntersections[index]}.");
@@ -500,13 +520,13 @@ public class GraphPathV080Tests
         var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
             .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
 
-        Assert.Equal(12, graph.NumPoints);
+        Assert.Equal((nuint)12, graph.NumPoints);
         Assert.Equal(16, graph.AllEdgeRefs().Count);
         var expectedIntersections = new[]
         {
             new Coord2(2d, 5d), new Coord2(2d, 1d), new Coord2(4d, 5d), new Coord2(4d, 1d)
         };
-        var actualIntersections = Enumerable.Range(8, 4).Select(graph.PointPosition).ToArray();
+        var actualIntersections = Enumerable.Range(8, 4).Select(index => graph.PointPosition((nuint)index)).ToArray();
         for (var index = 0; index < expectedIntersections.Length; index++)
             Assert.True(expectedIntersections[index].DistanceTo(actualIntersections[index]) < 1e-9d,
                 $"Intersection {index} was {actualIntersections[index]}, expected {expectedIntersections[index]}.");
@@ -568,8 +588,8 @@ public class GraphPathV080Tests
         Assert.Equal(9, graph.AllEdgeRefs().Count());
         var expectedIntersections = new[] { new Coord2(2.6d, 1d), new Coord2(3.4d, 1d) };
         for (var index = 0; index < expectedIntersections.Length; index++)
-            Assert.True(expectedIntersections[index].DistanceTo(graph.PointPosition(5 + index)) < 1e-9d,
-                $"Intersection {index} was {graph.PointPosition(5 + index)}, expected {expectedIntersections[index]}.");
+            Assert.True(expectedIntersections[index].DistanceTo(graph.PointPosition((nuint)(5 + index))) < 1e-9d,
+                $"Intersection {index} was {graph.PointPosition((nuint)(5 + index))}, expected {expectedIntersections[index]}.");
         AssertGraphMatchesPinnedOracle(graph,
             "graph-self-collide-lines-1-0.8.0-windows.csv",
             "graph-self-collide-lines-1-0.8.0-linux.csv");
@@ -591,8 +611,8 @@ public class GraphPathV080Tests
             new Coord2(2.9925280199252802d, 1d), new Coord2(3.00747198007472d, 1d)
         };
         for (var index = 0; index < expectedIntersections.Length; index++)
-            Assert.True(expectedIntersections[index].DistanceTo(graph.PointPosition(5 + index)) < 1e-7d,
-                $"Intersection {index} was {graph.PointPosition(5 + index)}, expected {expectedIntersections[index]}.");
+            Assert.True(expectedIntersections[index].DistanceTo(graph.PointPosition((nuint)(5 + index))) < 1e-7d,
+                $"Intersection {index} was {graph.PointPosition((nuint)(5 + index))}, expected {expectedIntersections[index]}.");
         AssertGraphMatchesPinnedOracle(graph,
             "graph-self-collide-lines-2-0.8.0-windows.csv",
             "graph-self-collide-lines-2-0.8.0-linux.csv");
@@ -701,10 +721,10 @@ public class GraphPathV080Tests
 
         Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(0, 0)));
         Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(1, 0)));
-        var collisionPoint = Enumerable.Range(0, graph.NumPoints)
-            .Single(index => graph.PointPosition(index).DistanceTo(new Coord2(5d, 4d)) < 0.1d);
-        Assert.Contains(graph.EdgesForPoint(collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Uncategorised);
-        Assert.Contains(graph.EdgesForPoint(collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Exterior);
+        var collisionPoint = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Single(index => graph.PointPosition((nuint)index).DistanceTo(new Coord2(5d, 4d)) < 0.1d);
+        Assert.Contains(graph.EdgesForPoint((nuint)collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Uncategorised);
+        Assert.Contains(graph.EdgesForPoint((nuint)collisionPoint), edge => edge.Kind == GraphPathEdgeKind.Exterior);
     }
 
     private static BezierPath<Coord2> Circle(double centerX, double centerY, double radius)
@@ -1059,8 +1079,8 @@ public class GraphPathV080Tests
 
         Assert.Equal(2, hits.Count);
         var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
-        Assert.Equal(2, shortEdge.StartPointIndex);
-        Assert.Equal(3, shortEdge.EndPointIndex);
+        Assert.Equal((nuint)2, shortEdge.StartPointIndex);
+        Assert.Equal((nuint)3, shortEdge.EndPointIndex);
         Assert.False(hits[1].Collision.IsIntersection);
     }
 
@@ -1080,8 +1100,8 @@ public class GraphPathV080Tests
 
             Assert.Equal(2, hits.Count);
             var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
-            Assert.Equal(3, shortEdge.StartPointIndex);
-            Assert.Equal(4, shortEdge.EndPointIndex);
+            Assert.Equal((nuint)3, shortEdge.StartPointIndex);
+            Assert.Equal((nuint)4, shortEdge.EndPointIndex);
             Assert.False(hits[1].Collision.IsIntersection);
         }
     }
@@ -1098,8 +1118,8 @@ public class GraphPathV080Tests
 
         Assert.Equal(2, hits.Count);
         var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
-        Assert.Equal(4, shortEdge.StartPointIndex);
-        Assert.Equal(5, shortEdge.EndPointIndex);
+        Assert.Equal((nuint)4, shortEdge.StartPointIndex);
+        Assert.Equal((nuint)5, shortEdge.EndPointIndex);
         Assert.False(hits[1].Collision.IsIntersection);
     }
 
@@ -1115,8 +1135,8 @@ public class GraphPathV080Tests
 
         Assert.Equal(4, hits.Count);
         var shortEdge = graph.GetEdge(hits[1].Collision.Edge);
-        Assert.Equal(3, shortEdge.StartPointIndex);
-        Assert.Equal(4, shortEdge.EndPointIndex);
+        Assert.Equal((nuint)3, shortEdge.StartPointIndex);
+        Assert.Equal((nuint)4, shortEdge.EndPointIndex);
         Assert.False(hits[1].Collision.IsIntersection);
     }
 
@@ -1340,12 +1360,12 @@ public class GraphPathV080Tests
         var counts = lines[0].Split(',');
 
         Assert.Equal(3, counts.Length);
-        Assert.Equal(int.Parse(counts[1]), result.NumPoints);
+        Assert.Equal((nuint)int.Parse(counts[1]), result.NumPoints);
         Assert.Equal(int.Parse(counts[2]), result.AllEdgeRefs().Count());
 
         var points = lines.Where(line => line.StartsWith("point,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).ToArray();
-        Assert.Equal(result.NumPoints, points.Length);
+        Assert.Equal(result.NumPoints, (nuint)points.Length);
         var pointMismatches = new List<string>();
         for (var pointIndex = 0; pointIndex < points.Length; pointIndex++)
         {
@@ -1353,7 +1373,7 @@ public class GraphPathV080Tests
             Assert.Equal(pointIndex, int.Parse(fields[1]));
             var expected = fields.Skip(2).Select(value => double.Parse(value,
                 System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-            var actual = result.PointPosition(pointIndex);
+            var actual = result.PointPosition((nuint)pointIndex);
             if (Math.Abs(actual.X - expected[0]) > 1e-6d) pointMismatches.Add($"Point {pointIndex} X: expected {expected[0]:R}, got {actual.X:R}.");
             if (Math.Abs(actual.Y - expected[1]) > 1e-6d) pointMismatches.Add($"Point {pointIndex} Y: expected {expected[1]:R}, got {actual.Y:R}.");
         }
@@ -1363,9 +1383,9 @@ public class GraphPathV080Tests
         var expectedEdges = lines.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).GroupBy(fields => int.Parse(fields[1]))
             .ToDictionary(group => group.Key, group => group.ToArray());
-        for (var pointIndex = 0; pointIndex < result.NumPoints; pointIndex++)
+        for (var pointIndex = 0; pointIndex < checked((int)result.NumPoints); pointIndex++)
         {
-            var actualEdges = result.EdgesForPoint(pointIndex).ToArray();
+            var actualEdges = result.EdgesForPoint((nuint)pointIndex).ToArray();
             var rows = expectedEdges.TryGetValue(pointIndex, out var expectedForPoint) ? expectedForPoint : [];
             Assert.Equal(rows.Length, actualEdges.Length);
             for (var edgeIndex = 0; edgeIndex < rows.Length; edgeIndex++)
@@ -1373,8 +1393,8 @@ public class GraphPathV080Tests
                 var fields = rows[edgeIndex];
                 Assert.Equal(8, fields.Length);
                 var edge = actualEdges[edgeIndex];
-                Assert.Equal(int.Parse(fields[1]), edge.StartPointIndex);
-                Assert.Equal(int.Parse(fields[2]), edge.EndPointIndex);
+                Assert.Equal((nuint)int.Parse(fields[1]), edge.StartPointIndex);
+                Assert.Equal((nuint)int.Parse(fields[2]), edge.EndPointIndex);
                 Assert.Equal(int.Parse(fields[3]), edge.Label);
                 var expected = fields.Skip(4).Select(value => double.Parse(value,
                     System.Globalization.CultureInfo.InvariantCulture)).ToArray();
@@ -1411,7 +1431,7 @@ public class GraphPathV080Tests
 
         var result = first.Collide(second, 0.1d);
 
-        Assert.Equal(14, result.NumPoints);
+        Assert.Equal((nuint)14, result.NumPoints);
         Assert.Equal(16, result.AllEdgeRefs().Count());
         AssertGraphMatchesPinnedOracle(result,
             "graph-edge-end-collision-2-0.8.0-windows.csv",
@@ -1522,13 +1542,13 @@ public class GraphPathV080Tests
         var diagonal = GraphPath<Coord2, int>.FromPath(Line(new(-4d, -4d), new(4d, 4d)), 33);
         var graph = horizontal.Collide(vertical, 0.01d).Collide(diagonal, 0.01d);
 
-        Assert.Equal(11, graph.NumPoints);
+        Assert.Equal((nuint)11, graph.NumPoints);
         Assert.Equal(12, graph.AllEdgeRefs().Count());
-        var junctionIndices = Enumerable.Range(0, graph.NumPoints)
-            .Where(index => graph.PointPosition(index).DistanceTo(new Coord2(0d, 0d)) < 1e-9d)
+        var junctionIndices = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Where(index => graph.PointPosition((nuint)index).DistanceTo(new Coord2(0d, 0d)) < 1e-9d)
             .ToArray();
         Assert.Equal(5, junctionIndices.Length);
-        Assert.Equal(6, junctionIndices.Sum(index => graph.EdgeRefsForPoint(index).Count()));
+        Assert.Equal(6, junctionIndices.Sum(index => graph.EdgeRefsForPoint((nuint)index).Count()));
         AssertGraphMatchesPinnedOracle(graph,
             "graph-three-way-junction-0.8.0.csv",
             "graph-three-way-junction-0.8.0.csv");
@@ -1565,19 +1585,19 @@ public class GraphPathV080Tests
         var graph = rectangle.Collide(
             GraphPath<Coord2, PathLabel>.FromPath(curvedShapePath, new PathLabel(1)), 0.01d);
 
-        Assert.Equal(10, graph.NumPoints);
-        var expectedByEdge = new Dictionary<GraphEdgeRef, int>();
+        Assert.Equal((nuint)10, graph.NumPoints);
+        var expectedByEdge = new Dictionary<GraphEdgeRef, long>();
         foreach (var edge in graph.AllEdgeRefs())
         {
             // The Rust test seeds its expected count from t=0.5 with unwrap().
-            expectedByEdge[edge] = Assert.IsType<int>(graph.EdgeCollisionCount(edge, 0.5d));
+            expectedByEdge[edge] = Assert.IsType<long>(graph.EdgeCollisionCount(edge, 0.5d));
         }
 
         foreach (var t in new[] { 0.1d, 0.9d, 0.01d, 0.99d, 0.001d, 0.999d })
         foreach (var edge in graph.AllEdgeRefs())
         {
             var actual = graph.EdgeCollisionCount(edge, t);
-            if (actual is int count) Assert.Equal(expectedByEdge[edge], count);
+            if (actual is long count) Assert.Equal(expectedByEdge[edge], count);
         }
 
         Assert.Equal(graph.AllEdgeRefs().Count(), expectedByEdge.Count);
@@ -1761,7 +1781,7 @@ public class GraphPathV080Tests
                 .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
-                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+                Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
         }
 
         static BezierPath<Coord2> CubicLoop(double x, double y, double width, double height, double depth)
@@ -1823,7 +1843,7 @@ public class GraphPathV080Tests
                 .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
-                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+                Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
         }
 
         static BezierPath<Coord2> BuildIrregularLoop(double[] values, int offset)
@@ -1896,7 +1916,7 @@ public class GraphPathV080Tests
                 .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
-                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+                Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
         }
     }
     [Fact]
@@ -1959,7 +1979,7 @@ public class GraphPathV080Tests
                 .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
-                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+                Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
         }
 
         static BezierPath<Coord2> BuildLoop(double[] values, int offset, double scale, double offsetX, double offsetY)
@@ -2032,7 +2052,7 @@ public class GraphPathV080Tests
                 .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
-                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+                Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
         }
 
         static BezierPath<Coord2> Rectangle(double x, double y, double width, double height, bool reverse)
@@ -2099,7 +2119,7 @@ public class GraphPathV080Tests
                 .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
-                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+                Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
         }
     }
 
@@ -2145,7 +2165,7 @@ public class GraphPathV080Tests
     {
         var counts = lines[0].Split(',');
         Assert.Equal(3, counts.Length);
-        Assert.Equal(int.Parse(counts[1]), result.NumPoints);
+        Assert.Equal((nuint)int.Parse(counts[1]), result.NumPoints);
         var expectedEdgeCount = int.Parse(counts[2]);
         var actualEdgeCount = result.AllEdgeRefs().Count();
         Assert.True(expectedEdgeCount == actualEdgeCount,
@@ -2155,7 +2175,7 @@ public class GraphPathV080Tests
 
         var points = lines.Where(line => line.StartsWith("point,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).ToArray();
-        Assert.Equal(result.NumPoints, points.Length);
+        Assert.Equal(result.NumPoints, (nuint)points.Length);
         var pointMismatches = new List<string>();
         for (var pointIndex = 0; pointIndex < points.Length; pointIndex++)
         {
@@ -2163,7 +2183,7 @@ public class GraphPathV080Tests
             Assert.Equal(pointIndex, int.Parse(fields[1]));
             var expected = fields.Skip(2).Select(value => double.Parse(value,
                 System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-            var actual = result.PointPosition(pointIndex);
+            var actual = result.PointPosition((nuint)pointIndex);
             if (Math.Abs(actual.X - expected[0]) > coordinateTolerance) pointMismatches.Add($"Point {pointIndex} X: expected {expected[0]:R}, got {actual.X:R}.");
             if (Math.Abs(actual.Y - expected[1]) > coordinateTolerance) pointMismatches.Add($"Point {pointIndex} Y: expected {expected[1]:R}, got {actual.Y:R}.");
         }
@@ -2173,9 +2193,9 @@ public class GraphPathV080Tests
         var expectedEdges = lines.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).GroupBy(fields => int.Parse(fields[1]))
             .ToDictionary(group => group.Key, group => group.ToArray());
-        for (var pointIndex = 0; pointIndex < result.NumPoints; pointIndex++)
+        for (var pointIndex = 0; pointIndex < checked((int)result.NumPoints); pointIndex++)
         {
-            var actualEdges = result.EdgesForPoint(pointIndex).ToArray();
+            var actualEdges = result.EdgesForPoint((nuint)pointIndex).ToArray();
             var rows = expectedEdges.TryGetValue(pointIndex, out var expectedForPoint) ? expectedForPoint : [];
             Assert.Equal(rows.Length, actualEdges.Length);
             for (var edgeIndex = 0; edgeIndex < rows.Length; edgeIndex++)
@@ -2183,8 +2203,8 @@ public class GraphPathV080Tests
                 var fields = rows[edgeIndex];
                 Assert.Equal(8, fields.Length);
                 var edge = actualEdges[edgeIndex];
-                Assert.Equal(int.Parse(fields[1]), edge.StartPointIndex);
-                Assert.Equal(int.Parse(fields[2]), edge.EndPointIndex);
+                Assert.Equal((nuint)int.Parse(fields[1]), edge.StartPointIndex);
+                Assert.Equal((nuint)int.Parse(fields[2]), edge.EndPointIndex);
                 Assert.Equal(int.Parse(fields[3]), edge.Label);
                 var expected = fields.Skip(4).Select(value => double.Parse(value,
                     System.Globalization.CultureInfo.InvariantCulture)).ToArray();

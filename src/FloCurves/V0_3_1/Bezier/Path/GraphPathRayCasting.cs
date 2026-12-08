@@ -34,8 +34,8 @@ public static class GraphPathRayCasting
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(isInside);
 
-        for (var pointIndex = 0; pointIndex < graph.NumPoints; pointIndex++)
-        foreach (var targetRef in graph.EdgeRefsForPoint(pointIndex))
+        for (var pointIndex = 0; pointIndex < graph.NumPointsInt32; pointIndex++)
+        foreach (var targetRef in graph.EdgeRefsForPointCore(pointIndex))
         {
             if (graph.EdgeKind(targetRef) != GraphPathEdgeKind.Uncategorised) continue;
             var targetEdge = graph.GetEdge(targetRef);

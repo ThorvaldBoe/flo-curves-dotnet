@@ -819,7 +819,7 @@ public class PathBooleanV080Tests
         var graph = BuildOffsetCrossbarGraph();
         graph.Round(0.01d);
 
-        var allPoints = Enumerable.Range(0, graph.NumPoints).Select(graph.PointPosition).ToArray();
+        var allPoints = Enumerable.Range(0, checked((int)graph.NumPoints)).Select(index => graph.PointPosition((nuint)index)).ToArray();
         for (var pointIndex = 0; pointIndex < allPoints.Length; pointIndex++)
             for (var compareIndex = 0; compareIndex < allPoints.Length; compareIndex++)
                 if (compareIndex != pointIndex)
@@ -887,12 +887,12 @@ public class PathBooleanV080Tests
     public void OffsetCrossbarGraphRoundMatchesPinnedNoOpBehavior()
     {
         var graph = BuildOffsetCrossbarGraph();
-        var pointsBefore = Enumerable.Range(0, graph.NumPoints).Select(graph.PointPosition).ToArray();
+        var pointsBefore = Enumerable.Range(0, checked((int)graph.NumPoints)).Select(index => graph.PointPosition((nuint)index)).ToArray();
         var controlsBefore = graph.AllEdges().Select(edge => edge.ControlPoints).ToArray();
 
         graph.Round(0.01d);
 
-        Assert.Equal(pointsBefore, Enumerable.Range(0, graph.NumPoints).Select(graph.PointPosition));
+        Assert.Equal(pointsBefore, Enumerable.Range(0, checked((int)graph.NumPoints)).Select(index => graph.PointPosition((nuint)index)));
         Assert.Equal(controlsBefore, graph.AllEdges().Select(edge => edge.ControlPoints));
     }
 

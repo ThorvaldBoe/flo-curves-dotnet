@@ -36,7 +36,8 @@ internal static class GraphPathRayCollisions
                 && Math.Abs(Side(controls.Control2)) < SmallDistance && Math.Abs(Side(edge.EndPoint)) < SmallDistance;
         }
 
-        var allRefs = Enumerable.Range(0, graph.NumPoints).SelectMany(graph.EdgeRefsForPoint).ToArray();
+        var pointCount = checked((int)graph.NumPoints);
+        var allRefs = Enumerable.Range(0, pointCount).SelectMany(pointIndex => graph.EdgeRefsForPoint((nuint)pointIndex)).ToArray();
         var collinear = allRefs.ToDictionary(edge => edge, edge => Collinear(graph.GetEdge(edge)));
         var rawByEdge = allRefs.ToDictionary(edge => edge, _ => new List<Hit<TPoint>>());
         var raw = new List<Hit<TPoint>>();
@@ -56,12 +57,13 @@ internal static class GraphPathRayCollisions
         }
 
         var candidates = new List<Hit<TPoint>>();
-        foreach (var pointIndex in Enumerable.Range(0, graph.NumPoints))
+        foreach (var pointIndex in Enumerable.Range(0, pointCount))
         {
-            var pointHasCollinearEdge = graph.EdgeRefsForPoint(pointIndex).Any(edge => collinear[edge])
-                || graph.ReverseEdgesForPoint(pointIndex).Any(edge => collinear[edge.EdgeRef.Reversed()]);
+            var pointIndexNative = (nuint)pointIndex;
+            var pointHasCollinearEdge = graph.EdgeRefsForPoint(pointIndexNative).Any(edge => collinear[edge])
+                || graph.ReverseEdgesForPoint(pointIndexNative).Any(edge => collinear[edge.EdgeRef.Reversed()]);
             if (!pointHasCollinearEdge) continue;
-            foreach (var incomingReverse in graph.ReverseEdgesForPoint(pointIndex))
+            foreach (var incomingReverse in graph.ReverseEdgesForPoint(pointIndexNative))
             {
                 var incomingRef = incomingReverse.EdgeRef.Reversed();
                 var incoming = graph.GetEdge(incomingRef);
@@ -73,7 +75,7 @@ internal static class GraphPathRayCollisions
                 {
                     leavingRef = graph.FollowingEdgeRef(leavingRef);
                     leaving = graph.GetEdge(leavingRef);
-                    if (leaving.StartPointIndex == pointIndex) break;
+                    if (leaving.StartPointIndexInt == pointIndex) break;
                 }
 
                 if (!Collinear(leaving))
@@ -97,9 +99,9 @@ internal static class GraphPathRayCollisions
             var atStart = hit.CurveT <= 0.1d && hit.Position.DistanceTo(startPoint) <= SmallDistance;
             var atEnd = !atStart && hit.CurveT >= 0.9d && hit.Position.DistanceTo(endPoint) <= SmallDistance;
             if (hit.CurveT > 0.9d && hit.Position.DistanceTo(endPoint) <= CloseDistance
-                && graph.EdgesForPoint(edge.EndPointIndex).Any(next => Collinear(next))) continue;
+                && graph.EdgesForPoint((nuint)edge.EndPointIndexInt).Any(next => Collinear(next))) continue;
             if (hit.CurveT < 0.1d && hit.Position.DistanceTo(startPoint) <= CloseDistance
-                && graph.ReverseEdgesForPoint(edge.StartPointIndex).Any(previous => Collinear(previous))) continue;
+                && graph.ReverseEdgesForPoint((nuint)edge.StartPointIndexInt).Any(previous => Collinear(previous))) continue;
 
             if (!atStart && !atEnd)
             {
@@ -109,7 +111,7 @@ internal static class GraphPathRayCollisions
 
             var followingRef = atStart ? hit.Edge : graph.FollowingEdgeRef(hit.Edge);
             var precedingRef = atStart
-                ? graph.ReverseEdgesForPoint(edge.StartPointIndex)
+                ? graph.ReverseEdgesForPoint((nuint)edge.StartPointIndexInt)
                     .Select(previous => previous.EdgeRef.Reversed())
                     .FirstOrDefault(previous => graph.FollowingEdgeRef(previous) == hit.Edge)
                 : hit.Edge;
@@ -161,7 +163,7 @@ internal static class GraphPathRayCollisions
             tagged[insertion] = item;
         }
         return tagged.Select(hit => (new GraphRayCollision(hit.Edge,
-                hit.CurveT <= 0d && graph.EdgeRefsForPoint(hit.Edge.StartIndex).Count > 1),
+                hit.CurveT <= 0d && graph.EdgeRefsForPoint((nuint)hit.Edge.StartIndex).Count > 1),
             hit.CurveT, hit.LineT, hit.Position)).ToArray();
     }
 

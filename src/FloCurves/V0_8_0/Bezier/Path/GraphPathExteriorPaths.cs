@@ -13,22 +13,23 @@ public static class GraphPathExteriorPaths
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(graph);
-        var connections = Enumerable.Range(0, graph.NumPoints).Select(_ => new List<Connection>()).ToArray();
+        var pointCount = checked((int)graph.NumPoints);
+        var connections = Enumerable.Range(0, pointCount).Select(_ => new List<Connection>()).ToArray();
         foreach (var edgeRef in graph.AllEdgeRefs())
         {
             if (graph.EdgeKind(edgeRef) != GraphPathEdgeKind.Exterior) continue;
             var edge = graph.GetEdge(edgeRef);
-            connections[edgeRef.StartIndex].Add(new(edge.EndPointIndex, edgeRef));
-            connections[edge.EndPointIndex].Add(new(edgeRef.StartIndex, edgeRef));
+            connections[edgeRef.StartIndex].Add(new(edge.EndPointIndexInt, edgeRef));
+            connections[edge.EndPointIndexInt].Add(new(edgeRef.StartIndex, edgeRef));
         }
 
         // In the 0.8.0 baseline, points with X coordinates within 0.01 are
         // compared by Y directly; the comparator is not a transitive grouping.
-        var orderedPoints = Enumerable.Range(0, graph.NumPoints)
+        var orderedPoints = Enumerable.Range(0, pointCount)
             .OrderBy(point => point, Comparer<int>.Create((pointA, pointB) =>
             {
-                var positionA = graph.PointPosition(pointA);
-                var positionB = graph.PointPosition(pointB);
+                var positionA = graph.PointPosition((nuint)pointA);
+                var positionB = graph.PointPosition((nuint)pointB);
                 if (Math.Abs(positionA.X - positionB.X) < 0.01d)
                     return FloCurves.Internal.RustFloatMath.PartialCompareOrEqual(positionA.Y, positionB.Y);
                 return positionA.X < positionB.X ? -1 : 1;
@@ -110,7 +111,7 @@ public static class GraphPathExteriorPaths
             var (_, edgeRef) = loop[index];
             var nextPoint = loop[(index + 1) % loop.Count].Point;
             var edge = graph.GetEdge(edgeRef);
-            if (edge.EndPointIndex == nextPoint)
+            if (edge.EndPointIndexInt == nextPoint)
                 segments.Add(new(edge.ControlPoints.Control1, edge.ControlPoints.Control2, edge.EndPoint));
             else
                 segments.Add(new(edge.ControlPoints.Control2, edge.ControlPoints.Control1, edge.StartPoint));

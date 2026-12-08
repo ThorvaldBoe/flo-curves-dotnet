@@ -28,8 +28,8 @@ public class GraphPathRayBranchesV031Tests
         var graph = FigureEight();
         Assert.Equal(4, graph.RayCollisions(new(8d, 2d), new(7d, 2d)).Count);
         Assert.Equal(4, graph.RayCollisions(new(-2d, 2d), new(-1d, 2d)).Count);
-        Assert.Equal(1, Enumerable.Range(0, graph.NumPoints).Count(index => graph.EdgesForPoint(index).Count() == 2));
-        Assert.Equal(4, Enumerable.Range(0, graph.NumPoints).Count(index => graph.EdgesForPoint(index).Count() == 1));
+        Assert.Equal(1, Enumerable.Range(0, checked((int)graph.NumPoints)).Count(index => graph.EdgesForPoint((nuint)index).Count() == 2));
+        Assert.Equal(4, Enumerable.Range(0, checked((int)graph.NumPoints)).Count(index => graph.EdgesForPoint((nuint)index).Count() == 1));
     }
 
     [Fact]

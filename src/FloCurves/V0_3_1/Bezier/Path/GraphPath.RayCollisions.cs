@@ -131,7 +131,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
     private IEnumerable<GraphEdgeRef> CrossingEdgesForCollinearSection(IEnumerable<int> section, (double A, double B, double C) coefficients)
     {
         foreach (var pointIndex in section)
-        foreach (var reverseEdge in ReverseEdgesForPoint(pointIndex))
+        foreach (var reverseEdge in ReverseEdgesForPointCore(pointIndex))
         {
             var incomingRef = reverseEdge.EdgeRef.Reversed();
             var incoming = GetEdge(incomingRef);
@@ -144,7 +144,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
             {
                 leavingRef = FollowingEdgeRef(leavingRef);
                 leaving = GetEdge(leavingRef);
-                if (leaving.StartPointIndex == pointIndex) break;
+                if (leaving.StartPointIndexInt32 == pointIndex) break;
             }
             if (IsCollinear(leaving, coefficients)) continue;
 
@@ -161,10 +161,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
         foreach (var hit in hits)
         {
             var edge = GetEdge(hit.Edge);
-            if (hit.CurveT > 0.9d && hit.Position.IsNearTo(points[edge.EndPointIndex].Position, RayCloseDistance)
-                && EdgesForPoint(edge.EndPointIndex).Any(next => IsCollinear(next, coefficients))) continue;
-            if (hit.CurveT < 0.1d && hit.Position.IsNearTo(points[edge.StartPointIndex].Position, RayCloseDistance)
-                && ReverseEdgesForPoint(edge.StartPointIndex).Any(previous => IsCollinear(previous, coefficients))) continue;
+            if (hit.CurveT > 0.9d && hit.Position.IsNearTo(points[edge.EndPointIndexInt32].Position, RayCloseDistance)
+                && EdgesForPointCore(edge.EndPointIndexInt32).Any(next => IsCollinear(next, coefficients))) continue;
+            if (hit.CurveT < 0.1d && hit.Position.IsNearTo(points[edge.StartPointIndexInt32].Position, RayCloseDistance)
+                && ReverseEdgesForPointCore(edge.StartPointIndexInt32).Any(previous => IsCollinear(previous, coefficients))) continue;
             filtered.Add(hit);
         }
         return filtered;
@@ -202,8 +202,8 @@ public sealed partial class GraphPath<TPoint, TLabel>
         foreach (var hit in hits)
         {
             var edge = GetEdge(hit.Edge);
-            var atStart = hit.CurveT <= 0.1d && points[edge.StartPointIndex].Position.IsNearTo(hit.Position, RaySmallDistance);
-            var atEnd = !atStart && hit.CurveT >= 0.9d && points[edge.EndPointIndex].Position.IsNearTo(hit.Position, RaySmallDistance);
+            var atStart = hit.CurveT <= 0.1d && points[edge.StartPointIndexInt32].Position.IsNearTo(hit.Position, RaySmallDistance);
+            var atEnd = !atStart && hit.CurveT >= 0.9d && points[edge.EndPointIndexInt32].Position.IsNearTo(hit.Position, RaySmallDistance);
             if (!atStart && !atEnd)
             {
                 result.Add(hit);
@@ -215,7 +215,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
             if (atStart)
             {
                 followingRef = hit.Edge;
-                var previous = ReverseEdgesForPoint(edge.StartPointIndex)
+                var previous = ReverseEdgesForPointCore(edge.StartPointIndexInt32)
                     .Select(reverse => reverse.EdgeRef.Reversed())
                     .FirstOrDefault(candidate => FollowingEdgeRef(candidate) == hit.Edge);
                 previousRef = previous;

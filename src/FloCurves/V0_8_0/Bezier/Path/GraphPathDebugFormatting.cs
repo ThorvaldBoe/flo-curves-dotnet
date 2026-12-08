@@ -14,10 +14,10 @@ public static class GraphPathDebugFormatting
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(formatPoint);
         var output = new StringBuilder();
-        for (var pointIndex = 0; pointIndex < graph.NumPoints; pointIndex++)
+        for (var pointIndex = 0; pointIndex < checked((int)graph.NumPoints); pointIndex++)
         {
             output.Append("\nPoint ").Append(pointIndex.ToString(CultureInfo.InvariantCulture)).Append(':');
-            foreach (var edge in graph.EdgesForPoint(pointIndex))
+            foreach (var edge in graph.EdgesForPoint((nuint)pointIndex))
                 output.Append("\n  ").Append(ToRustDebugString(edge, formatPoint));
         }
         return output.ToString();

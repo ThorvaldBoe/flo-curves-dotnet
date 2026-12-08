@@ -132,8 +132,10 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
         return result;
     }
 
-    public int NumPoints => points.Count;
-    public TPoint PointPosition(int pointIndex) => points[pointIndex].Position;
+    public nuint NumPoints => (nuint)points.Count;
+    internal int NumPointsInt32 => points.Count;
+    public TPoint PointPosition(nuint pointIndex) => PointPositionCore(ToListIndex(pointIndex));
+    internal TPoint PointPositionCore(int pointIndex) => points[pointIndex].Position;
 
     public IReadOnlyList<GraphEdgeRef> AllEdgeRefs()
         => points.SelectMany((point, pointIndex) => point.ForwardEdges
@@ -142,13 +144,22 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
     public IEnumerable<GraphEdge<TPoint, TLabel>> AllEdges()
         => AllEdgeRefs().Select(GetEdge);
 
-    public IReadOnlyList<GraphEdgeRef> EdgeRefsForPoint(int pointIndex)
+    public IReadOnlyList<GraphEdgeRef> EdgeRefsForPoint(nuint pointIndex)
+        => EdgeRefsForPointCore(ToListIndex(pointIndex));
+
+    internal IReadOnlyList<GraphEdgeRef> EdgeRefsForPointCore(int pointIndex)
         => points[pointIndex].ForwardEdges.Select((_, edgeIndex) => new GraphEdgeRef(pointIndex, edgeIndex)).ToArray();
 
-    public IEnumerable<GraphEdge<TPoint, TLabel>> EdgesForPoint(int pointIndex)
-        => EdgeRefsForPoint(pointIndex).Select(GetEdge);
+    public IEnumerable<GraphEdge<TPoint, TLabel>> EdgesForPoint(nuint pointIndex)
+        => EdgesForPointCore(ToListIndex(pointIndex));
 
-    public IEnumerable<GraphEdge<TPoint, TLabel>> ReverseEdgesForPoint(int pointIndex)
+    internal IEnumerable<GraphEdge<TPoint, TLabel>> EdgesForPointCore(int pointIndex)
+        => EdgeRefsForPointCore(pointIndex).Select(GetEdge);
+
+    public IEnumerable<GraphEdge<TPoint, TLabel>> ReverseEdgesForPoint(nuint pointIndex)
+        => ReverseEdgesForPointCore(ToListIndex(pointIndex));
+
+    internal IEnumerable<GraphEdge<TPoint, TLabel>> ReverseEdgesForPointCore(int pointIndex)
     {
         foreach (var sourceIndex in points[pointIndex].ConnectedFrom)
             for (var edgeIndex = 0; edgeIndex < points[sourceIndex].ForwardEdges.Count; edgeIndex++)
@@ -240,22 +251,22 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
                 foreach (var (previousPoint, currentPoint) in queue)
                 {
                     var edges = currentPoint == startPoint
-                        ? ReverseEdgesForPoint(currentPoint).ToArray()
-                        : EdgesForPoint(currentPoint).Concat(ReverseEdgesForPoint(currentPoint)).ToArray();
+                        ? ReverseEdgesForPointCore(currentPoint).ToArray()
+                        : EdgesForPointCore(currentPoint).Concat(ReverseEdgesForPointCore(currentPoint)).ToArray();
 
                     if (currentPoint == startPoint || edges.Any(edge =>
-                            edge.Kind == GraphPathEdgeKind.Exterior && edge.EndPointIndex != previousPoint))
+                            edge.Kind == GraphPathEdgeKind.Exterior && edge.EndPointIndexInt32 != previousPoint))
                     {
                         edges = edges.Where(edge => edge.Kind == GraphPathEdgeKind.Exterior).ToArray();
                     }
                     else
                     {
-                        edges = edges.Where(edge => HasSingleExteriorEdge(edge.EndPointIndex)).ToArray();
+                        edges = edges.Where(edge => HasSingleExteriorEdge(edge.EndPointIndexInt32)).ToArray();
                     }
 
                     foreach (var edge in edges)
                     {
-                        var nextPoint = edge.EndPointIndex;
+                        var nextPoint = edge.EndPointIndexInt32;
                         if (previous[nextPoint] is not null || nextPoint == previousPoint) continue;
                         previous[nextPoint] = (currentPoint, edge.EdgeRef);
                         nextQueue.Add((currentPoint, nextPoint));
@@ -286,7 +297,7 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
         => ExteriorPaths().Select(path => TPath.FromPoints(path.StartPoint, path.Segments)).ToArray();
 
     private bool HasSingleExteriorEdge(int pointIndex)
-        => EdgesForPoint(pointIndex).Concat(ReverseEdgesForPoint(pointIndex))
+        => EdgesForPointCore(pointIndex).Concat(ReverseEdgesForPointCore(pointIndex))
             .Count(edge => edge.Kind == GraphPathEdgeKind.Exterior) == 1;
 
     internal TPoint PointAt(int pointIndex) => points[pointIndex].Position;
@@ -319,6 +330,9 @@ public sealed partial class GraphPath<TPoint, TLabel> where TPoint : struct, IVe
         return result;
     }
 
+    internal static int ToListIndex(nuint index)
+        => index > int.MaxValue ? throw new ArgumentOutOfRangeException(nameof(index)) : (int)index;
+
     private void RecalculateReverseConnections()
     {
         foreach (var point in points) point.ConnectedFrom.Clear();
@@ -345,10 +359,12 @@ public sealed class GraphEdge<TPoint, TLabel> where TPoint : struct, IVectorCoor
     public bool IsReversed => EdgeRef.IsReversed;
     public GraphPathEdgeKind Kind => graph.EdgeKind(EdgeRef);
     public TLabel Label => graph.EdgeLabel(EdgeRef);
-    public int StartPointIndex => IsReversed ? graph.GetEdgeData(EdgeRef).EndIndex : EdgeRef.StartIndex;
-    public int EndPointIndex => IsReversed ? EdgeRef.StartIndex : graph.GetEdgeData(EdgeRef).EndIndex;
-    public TPoint StartPoint => graph.PointAt(StartPointIndex);
-    public TPoint EndPoint => graph.PointAt(EndPointIndex);
+    internal int StartPointIndexInt32 => IsReversed ? graph.GetEdgeData(EdgeRef).EndIndex : EdgeRef.StartIndex;
+    internal int EndPointIndexInt32 => IsReversed ? EdgeRef.StartIndex : graph.GetEdgeData(EdgeRef).EndIndex;
+    public nuint StartPointIndex => (nuint)StartPointIndexInt32;
+    public nuint EndPointIndex => (nuint)EndPointIndexInt32;
+    public TPoint StartPoint => graph.PointAt(StartPointIndexInt32);
+    public TPoint EndPoint => graph.PointAt(EndPointIndexInt32);
     public (TPoint Control1, TPoint Control2) ControlPoints => graph.Controls(EdgeRef);
     internal GraphEdgeRef Reversed() => EdgeRef.Reversed();
     internal Curve<TPoint> ToCurve() => Curve<TPoint>.FromPoints(StartPoint, ControlPoints, EndPoint);

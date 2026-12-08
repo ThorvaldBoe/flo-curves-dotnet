@@ -63,13 +63,13 @@ public sealed partial class GraphPath<TPoint, TLabel>
         // discovery order determines the indices assigned to new intersection points.
         foreach (var source in sourceEdges)
         {
-            var sourcePointIndex = source.StartPointIndex;
+            var sourcePointIndex = source.StartPointIndexInt32;
             var sourceBounds = EdgeBounds(source);
             var targetEdges = GetEdgesInPointOrder(Math.Max(toStart, sourcePointIndex), toEnd);
 
             foreach (var target in targetEdges)
             {
-                if (sourcePointIndex == target.StartPointIndex)
+                if (sourcePointIndex == target.StartPointIndexInt32)
                 {
                     if (source.EdgeRef.EdgeIndex == target.EdgeRef.EdgeIndex)
                     {

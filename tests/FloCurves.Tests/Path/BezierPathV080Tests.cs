@@ -160,14 +160,14 @@ public class BezierPathV080Tests
         var vertical = Path080.BezierPathBuilder<Coord2>.Start(new(2d, 0d)).LineTo(new(2d, 2d)).Build();
         var lineHits = Path080.PathAlgorithms.IntersectsLine(horizontal, new(2d, 0d), new(2d, 2d));
         Assert.Single(lineHits);
-        Assert.Equal(0, lineHits[0].SegmentIndex);
+        Assert.Equal((nuint)0, lineHits[0].SegmentIndex);
         Assert.InRange(lineHits[0].CurveT, 0.49d, 0.51d);
         Assert.InRange(lineHits[0].LineT, 0.49d, 0.51d);
 
         var pathHits = Path080.PathAlgorithms.IntersectsPath(horizontal, vertical, 0.01d);
         Assert.Single(pathHits);
-        Assert.Equal(0, pathHits[0].First.SegmentIndex);
-        Assert.Equal(0, pathHits[0].Second.SegmentIndex);
+        Assert.Equal((nuint)0, pathHits[0].First.SegmentIndex);
+        Assert.Equal((nuint)0, pathHits[0].Second.SegmentIndex);
         var firstPoint = horizontal.ToCurves()[0].PointAtPos(pathHits[0].First.CurveT);
         var secondPoint = vertical.ToCurves()[0].PointAtPos(pathHits[0].Second.CurveT);
         Assert.InRange(firstPoint.DistanceTo(secondPoint), 0d, 0.01d);
@@ -242,17 +242,35 @@ public class BezierPathV080Tests
         var path = Path080.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
             .LineTo(new(2d, 0d)).LineTo(new(4d, 0d)).Build();
         var closest = Path080.PathAlgorithms.ClosestPoint(path, new Coord2(3.5d, 2d));
-        Assert.Equal(1, closest.CurveIndex);
+        Assert.Equal((nuint)1, closest.CurveIndex);
         Assert.InRange(closest.T, 0.74d, 0.76d);
         Assert.InRange(Math.Abs(closest.Distance - 2d), 0d, 1e-8d);
         Assert.InRange(closest.Point.DistanceTo(new Coord2(3.5d, 0d)), 0d, 1e-8d);
 
         var empty = Path080.BezierPath<Coord2>.FromPoints(new(5d, 6d), Array.Empty<Path080.PathSegment<Coord2>>());
         var emptyResult = Path080.PathAlgorithms.ClosestPoint(empty, new Coord2(1d, 2d));
-        Assert.Equal(0, emptyResult.CurveIndex);
+        Assert.Equal((nuint)0, emptyResult.CurveIndex);
         Assert.Equal(0d, emptyResult.T);
         Assert.Equal(Math.Sqrt(double.MaxValue), emptyResult.Distance);
         Assert.Equal(Coord2.Origin, emptyResult.Point);
+    }
+
+    [Fact]
+    public void PlainInterfacePathMapsAndOffsetsIntoASelectedFactory()
+    {
+        Path080.IBezierPath<Coord2> path = new PlainPath(new Coord2(1d, 2d),
+        [new Path080.PathSegment<Coord2>(new(2d, 3d), new(4d, 5d), new(6d, 7d))]);
+
+        var mapped = path.MapPoints<Path080.TupleBezierPath<Coord2>>(
+            point => new Coord2(point.X * 2d, point.Y * 3d));
+        Assert.Equal(new Coord2(2d, 6d), mapped.StartPoint);
+        Assert.Equal(new Path080.PathSegment<Coord2>(new(4d, 9d), new(8d, 15d), new(12d, 21d)),
+            Assert.Single(mapped.Segments));
+
+        var offset = path.WithOffset<Path080.TupleBezierPath<Coord2>>(new(10d, -2d));
+        Assert.Equal(new Coord2(11d, 0d), offset.StartPoint);
+        Assert.Equal(new Path080.PathSegment<Coord2>(new(12d, 1d), new(14d, 3d), new(16d, 5d)),
+            Assert.Single(offset.Segments));
     }
 
     private static TPath CreateFromConnectedCurves<TPath>(IEnumerable<Curve<Coord2>> curves)
@@ -272,5 +290,12 @@ public class BezierPathV080Tests
 
         public static RecordingPath FromPoints(Coord2 startPoint, IEnumerable<Path080.PathSegment<Coord2>> segments)
             => new(Path080.BezierPath<Coord2>.FromPoints(startPoint, segments));
+    }
+
+    private sealed class PlainPath(Coord2 startPoint, IReadOnlyList<Path080.PathSegment<Coord2>> segments)
+        : Path080.IBezierPath<Coord2>
+    {
+        public Coord2 StartPoint { get; } = startPoint;
+        public IEnumerable<Path080.PathSegment<Coord2>> GetSegments() => segments;
     }
 }

@@ -14,10 +14,10 @@ public static class GraphPathDebugFormatting
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(formatPoint);
         var output = new StringBuilder();
-        for (var pointIndex = 0; pointIndex < graph.NumPoints; pointIndex++)
+        for (var pointIndex = 0; pointIndex < graph.NumPointsInt32; pointIndex++)
         {
             output.Append("\nPoint ").Append(pointIndex.ToString(CultureInfo.InvariantCulture)).Append(':');
-            foreach (var edge in graph.EdgesForPoint(pointIndex))
+            foreach (var edge in graph.EdgesForPointCore(pointIndex))
                 output.Append("\n  ").Append(ToRustDebugString(edge, formatPoint));
         }
         return output.ToString();
@@ -33,8 +33,8 @@ public static class GraphPathDebugFormatting
         var controls = edge.ControlPoints;
         return string.Concat(
             edge.Kind.ToString(), ": ",
-            edge.StartPointIndex.ToString(CultureInfo.InvariantCulture), " -> ",
-            edge.EndPointIndex.ToString(CultureInfo.InvariantCulture), " (",
+            edge.StartPointIndexInt32.ToString(CultureInfo.InvariantCulture), " -> ",
+            edge.EndPointIndexInt32.ToString(CultureInfo.InvariantCulture), " (",
             formatPoint(edge.StartPoint), " -> ", formatPoint(edge.EndPoint), " (",
             formatPoint(controls.Control1), ", ", formatPoint(controls.Control2), "))");
     }

@@ -172,11 +172,11 @@ public class PathComplicatedArithmeticV031Tests
         var expectedLines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
         var expectedPoints = expectedLines.Where(line => line.StartsWith("point,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).ToArray();
-        Assert.Equal(graph.NumPoints, expectedPoints.Length);
+        Assert.Equal(graph.NumPoints, (nuint)expectedPoints.Length);
         for (var index = 0; index < expectedPoints.Length; index++)
         {
             Assert.Equal(index, int.Parse(expectedPoints[index][1], System.Globalization.CultureInfo.InvariantCulture));
-            var point = graph.PointPosition(index);
+            var point = graph.PointPosition((nuint)index);
             AssertNear(Parse(expectedPoints[index][2]), point.X, $"point {index} x");
             AssertNear(Parse(expectedPoints[index][3]), point.Y, $"point {index} y");
         }
@@ -190,8 +190,8 @@ public class PathComplicatedArithmeticV031Tests
             var fields = expectedEdges[index];
             var edge = actualEdges[index];
             Assert.Equal(index, int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture));
-            Assert.Equal(int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture), edge.StartPointIndex);
-            Assert.Equal(int.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture), edge.EndPointIndex);
+            Assert.Equal((nuint)int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture), edge.StartPointIndex);
+            Assert.Equal((nuint)int.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture), edge.EndPointIndex);
             AssertNear(Parse(fields[4]), edge.ControlPoints.Control1.X, $"edge {index} control1 x");
             AssertNear(Parse(fields[5]), edge.ControlPoints.Control1.Y, $"edge {index} control1 y");
             AssertNear(Parse(fields[6]), edge.ControlPoints.Control2.X, $"edge {index} control2 x");
@@ -201,8 +201,8 @@ public class PathComplicatedArithmeticV031Tests
             Assert.Equal(fields[10], edge.Kind.ToString());
 
             var following = graph.GetEdge(graph.FollowingEdgeRef(edge.EdgeRef));
-            Assert.Equal(int.Parse(fields[11], System.Globalization.CultureInfo.InvariantCulture), following.StartPointIndex);
-            Assert.Equal(int.Parse(fields[12], System.Globalization.CultureInfo.InvariantCulture), following.EndPointIndex);
+            Assert.Equal((nuint)int.Parse(fields[11], System.Globalization.CultureInfo.InvariantCulture), following.StartPointIndex);
+            Assert.Equal((nuint)int.Parse(fields[12], System.Globalization.CultureInfo.InvariantCulture), following.EndPointIndex);
             AssertNear(Parse(fields[13]), following.ControlPoints.Control1.X, $"edge {index} following control1 x");
             AssertNear(Parse(fields[14]), following.ControlPoints.Control1.Y, $"edge {index} following control1 y");
             AssertNear(Parse(fields[15]), following.ControlPoints.Control2.X, $"edge {index} following control2 x");

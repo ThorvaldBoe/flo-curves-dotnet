@@ -5,42 +5,42 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 
 public static class PathAlgorithms
 {
-    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
+    public static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
         IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsPathLine(path, lineStart, lineEnd);
 
-    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TLine, TPoint>(
+    public static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsLine<TLine, TPoint>(
         IBezierPath<TPoint> path, TLine line)
         where TLine : FloCurves.V0_3_1.Line.ILine<TLine, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsPathLine(path, line.Points.Start, line.Points.End);
 
     /// <summary>Intersects every path segment with the finite line segment between the supplied points.</summary>
-    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
+    public static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsLine<TPoint>(
         IBezierPath<TPoint> path, (TPoint Start, TPoint End) line)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsLine(path, line.Start, line.End);
-    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
+    public static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
         IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsPathRay(path, rayStart, rayEnd);
 
-    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TLine, TPoint>(
+    public static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsRay<TLine, TPoint>(
         IBezierPath<TPoint> path, TLine ray)
         where TLine : FloCurves.V0_3_1.Line.ILine<TLine, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsPathRay(path, ray.Points.Start, ray.Points.End);
 
-    public static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
+    public static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsRay<TPoint>(
         IBezierPath<TPoint> path, (TPoint Start, TPoint End) ray)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => IntersectsRay(path, ray.Start, ray.End);
-    public static IReadOnlyList<((int SegmentIndex, double CurveT) First, (int SegmentIndex, double CurveT) Second)> IntersectsPath<TPoint>(
+    public static IReadOnlyList<((nuint SegmentIndex, double CurveT) First, (nuint SegmentIndex, double CurveT) Second)> IntersectsPath<TPoint>(
         IBezierPath<TPoint> first, IBezierPath<TPoint> second, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var firstCurves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(first).ToArray();
         var secondCurves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(second).ToArray();
         var secondBounds = secondCurves.Select(curve => curve.BoundingBox()).ToArray();
-        var intersections = new List<((int, double), (int, double))>();
+        var intersections = new List<((nuint, double), (nuint, double))>();
         for (var firstIndex = 0; firstIndex < firstCurves.Length; firstIndex++)
         {
             var firstBounds = firstCurves[firstIndex].BoundingBox();
@@ -49,7 +49,7 @@ public static class PathAlgorithms
                 if (!Overlaps(firstBounds, secondBounds[secondIndex])) continue;
                 var curveIntersections = FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsCurveClip(
                     firstCurves[firstIndex], secondCurves[secondIndex], accuracy);
-                intersections.AddRange(curveIntersections.Select(hit => ((firstIndex, hit.FirstT), (secondIndex, hit.SecondT))));
+                intersections.AddRange(curveIntersections.Select(hit => ((checked((nuint)firstIndex), hit.FirstT), (checked((nuint)secondIndex), hit.SecondT))));
             }
         }
         return intersections;
@@ -103,25 +103,25 @@ public static class PathAlgorithms
         return total >= 0d;
     }
 
-    private static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsPathLine<TPoint>(
+    private static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsPathLine<TPoint>(
         IBezierPath<TPoint> path, TPoint lineStart, TPoint lineEnd) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
-        var result = new List<(int, double, double)>();
+        var result = new List<(nuint, double, double)>();
         var curves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(path).ToArray();
         for (var segmentIndex = 0; segmentIndex < curves.Length; segmentIndex++)
             result.AddRange(FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsLine(curves[segmentIndex], (lineStart, lineEnd))
-                .Select(hit => (segmentIndex, hit.CurveT, hit.LineT)));
+                .Select(hit => (checked((nuint)segmentIndex), hit.CurveT, hit.LineT)));
         return result;
     }
 
-    private static IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)> IntersectsPathRay<TPoint>(
+    private static IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)> IntersectsPathRay<TPoint>(
         IBezierPath<TPoint> path, TPoint rayStart, TPoint rayEnd) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
-        var result = new List<(int, double, double)>();
+        var result = new List<(nuint, double, double)>();
         var curves = BezierPathConversions.ToCurves<TPoint, Curve<TPoint>>(path).ToArray();
         for (var segmentIndex = 0; segmentIndex < curves.Length; segmentIndex++)
             result.AddRange(FloCurves.V0_3_1.Bezier.BezierAlgorithms.CurveIntersectsLine(curves[segmentIndex], (rayStart, rayEnd))
-                .Select(hit => (segmentIndex, hit.CurveT, hit.LineT)));
+                .Select(hit => (checked((nuint)segmentIndex), hit.CurveT, hit.LineT)));
         return result;
     }
 

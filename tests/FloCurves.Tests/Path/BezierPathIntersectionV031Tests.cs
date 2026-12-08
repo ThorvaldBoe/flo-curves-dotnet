@@ -17,8 +17,8 @@ public class BezierPathIntersectionV031Tests
         var secondCurves = second.ToCurves();
         foreach (var intersection in intersections)
         {
-            var firstPoint = firstCurves[intersection.First.SegmentIndex].PointAtPos(intersection.First.CurveT);
-            var secondPoint = secondCurves[intersection.Second.SegmentIndex].PointAtPos(intersection.Second.CurveT);
+            var firstPoint = firstCurves[checked((int)intersection.First.SegmentIndex)].PointAtPos(intersection.First.CurveT);
+            var secondPoint = secondCurves[checked((int)intersection.Second.SegmentIndex)].PointAtPos(intersection.Second.CurveT);
             Assert.InRange(firstPoint.DistanceTo(secondPoint), 0d, 0.5d);
         }
     }

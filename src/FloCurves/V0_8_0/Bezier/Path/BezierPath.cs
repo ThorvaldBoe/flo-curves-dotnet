@@ -130,6 +130,16 @@ public interface IBezierPath<TPoint> where TPoint : struct, ICoordinate<TPoint>
     /// <summary>Materialized compatibility view; streaming paths materialize only when this property is requested.</summary>
     IReadOnlyList<PathSegment<TPoint>> Segments => GetSegments().ToArray();
 
+    TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return TPath.FromPoints(map(StartPoint), GetSegments().Select(segment => new PathSegment<TPoint>(
+            map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
+    }
+
+    TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
+        => MapPoints<TPath>(point => point + offset);
+
     TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
         => BezierPathConversions.BoundingBox<TPoint, TBounds>(this);
 
@@ -150,11 +160,6 @@ public interface IBezierPath<TSelf, TPoint> : IBezierPath<TPoint>
     TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
         => IBezierPathOperations.Reverse<TPoint, TPath>(this);
 
-    TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
-        => TPath.FromPoints(map(StartPoint), GetSegments().Select(segment => new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
-
-    TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
-        => MapPoints<TPath>(point => point + offset);
 }
 
 /// <summary>A path type that can be constructed from a starting point and cubic segments.</summary>

@@ -142,14 +142,14 @@ public class BezierPathV031Tests
         var vertical = Path031.BezierPathBuilder<Coord2>.Start(new(2d, 0d)).LineTo(new(2d, 2d)).Build();
         var lineHits = Path031.PathAlgorithms.IntersectsLine(horizontal, new(2d, 0d), new(2d, 2d));
         Assert.Single(lineHits);
-        Assert.Equal(0, lineHits[0].SegmentIndex);
+        Assert.Equal((nuint)0, lineHits[0].SegmentIndex);
         Assert.InRange(lineHits[0].CurveT, 0.49d, 0.51d);
         Assert.InRange(lineHits[0].LineT, 0.49d, 0.51d);
 
         var pathHits = Path031.PathAlgorithms.IntersectsPath(horizontal, vertical, 0.01d);
         Assert.Single(pathHits);
-        Assert.Equal(0, pathHits[0].First.SegmentIndex);
-        Assert.Equal(0, pathHits[0].Second.SegmentIndex);
+        Assert.Equal((nuint)0, pathHits[0].First.SegmentIndex);
+        Assert.Equal((nuint)0, pathHits[0].Second.SegmentIndex);
         var firstPoint = horizontal.ToCurves()[0].PointAtPos(pathHits[0].First.CurveT);
         var secondPoint = vertical.ToCurves()[0].PointAtPos(pathHits[0].Second.CurveT);
         Assert.InRange(firstPoint.DistanceTo(secondPoint), 0d, 0.01d);

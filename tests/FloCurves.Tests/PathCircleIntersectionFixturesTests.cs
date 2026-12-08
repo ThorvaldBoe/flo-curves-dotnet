@@ -91,7 +91,7 @@ public class PathCircleIntersectionFixturesTests
     }
     private static void CheckCircleLines<TPath, TCurve>(
         TPath path,
-        Func<TPath, Coord2, Coord2, IReadOnlyList<(int SegmentIndex, double CurveT, double LineT)>> intersect,
+        Func<TPath, Coord2, Coord2, IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)>> intersect,
         Func<TPath, TCurve[]> toCurves,
         Func<TCurve, double, Coord2> evaluate)
     {
@@ -113,7 +113,7 @@ public class PathCircleIntersectionFixturesTests
             var expected = center + new Coord2(Math.Sin(radians) * 4d, Math.Cos(radians) * 4d);
             var target = center + new Coord2(Math.Sin(radians) * length, Math.Cos(radians) * length);
             var hit = Assert.Single(intersect(path, center, target));
-            Assert.True(expected.DistanceTo(evaluate(curves[hit.SegmentIndex], hit.CurveT)) < 0.01d);
+            Assert.True(expected.DistanceTo(evaluate(curves[checked((int)hit.SegmentIndex)], hit.CurveT)) < 0.01d);
 
             var shortTarget = center + new Coord2(Math.Sin(radians) * 3.9999d, Math.Cos(radians) * 3.9999d);
             Assert.Empty(intersect(path, center, shortTarget));
@@ -124,7 +124,7 @@ public class PathCircleIntersectionFixturesTests
         TPath first,
         TPath second,
         Func<TPath, TPath, double,
-            IReadOnlyList<((int SegmentIndex, double CurveT) First, (int SegmentIndex, double CurveT) Second)>> intersect,
+            IReadOnlyList<((nuint SegmentIndex, double CurveT) First, (nuint SegmentIndex, double CurveT) Second)>> intersect,
         Func<TPath, TCurve[]> toCurves,
         Func<TCurve, double, Coord2> evaluate)
     {
@@ -134,8 +134,8 @@ public class PathCircleIntersectionFixturesTests
         var secondCurves = toCurves(second);
         foreach (var hit in hits)
         {
-            var firstPoint = evaluate(firstCurves[hit.First.SegmentIndex], hit.First.CurveT);
-            var secondPoint = evaluate(secondCurves[hit.Second.SegmentIndex], hit.Second.CurveT);
+            var firstPoint = evaluate(firstCurves[checked((int)hit.First.SegmentIndex)], hit.First.CurveT);
+            var secondPoint = evaluate(secondCurves[checked((int)hit.Second.SegmentIndex)], hit.Second.CurveT);
             Assert.True(firstPoint.DistanceTo(secondPoint) < 0.5d);
         }
     }

@@ -12,13 +12,13 @@ public class GraphPathTrickyRayV080Tests
         var rayStart = new Coord2(344.7127586558301d, 702.311674360346d);
         var rayEnd = new Coord2(344.6914625870749d, 702.2935114955856d);
         var before = GraphPath<Coord2, int>.FromPath(path, 1);
-        Assert.Equal(46, before.NumPoints);
+        Assert.Equal((nuint)46, before.NumPoints);
         Assert.Equal(46, before.AllEdgeRefs().Count);
         Assert.Equal(8, before.RayCollisions(rayStart, rayEnd).Count);
 
         var after = GraphPath<Coord2, int>.FromPath(path, 1);
         after.SelfCollide(0.01d);
-        Assert.Equal(88, after.NumPoints);
+        Assert.Equal((nuint)88, after.NumPoints);
         Assert.Equal(130, after.AllEdgeRefs().Count);
         Assert.Equal(8, after.RayCollisions(rayStart, rayEnd).Count);
     }
