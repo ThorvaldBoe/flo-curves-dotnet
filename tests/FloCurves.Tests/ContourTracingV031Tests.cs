@@ -61,4 +61,49 @@ public sealed class ContourTracingV031Tests
         Assert.NotEmpty(path.Segments);
         Assert.Equal(path.StartPoint, path.Segments[^1].EndPoint);
     }
+    [Fact]
+    public void CirclePathFromSamplesMatchesPinned031RadialError()
+    {
+        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::circle_path_from_contours.
+        const int size = 100;
+        const double radius = 30d;
+        var center = size / 2d;
+        var contour = new BoolSampledContour(new(size, size), Enumerable.Range(0, size * size).Select(position =>
+        {
+            var x = position % size - center;
+            var y = position / size - center;
+            return x * x + y * y <= radius * radius;
+        }));
+
+        var circle = Assert.Single(ContourTracing.TracePathsFromSamples<Coord2>(contour, 1.5d));
+        var maxError = circle.ToCurves().SelectMany(curve => Enumerable.Range(0, 100)
+            .Select(step => Math.Abs(curve.PointAtPos(step / 100d).DistanceTo(new Coord2(center + 1d, center + 1d)) - radius)))
+            .Max();
+
+        Assert.True(maxError <= 1.5d, $"Maximum radial error {maxError} exceeds 1.5.");
+    }
+
+    [Fact]
+    public void CirclePathFromDistanceFieldMatchesPinned031CurveCountAndRadialError()
+    {
+        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::circle_path_from_distance_field.
+        const int size = 100;
+        const double radius = 30d;
+        var center = size / 2d;
+        var field = new F64SampledDistanceField(new(size, size), Enumerable.Range(0, size * size).Select(position =>
+        {
+            var x = position % size - center;
+            var y = position / size - center;
+            return Math.Sqrt(x * x + y * y) - radius;
+        }));
+
+        var circle = Assert.Single(ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d));
+        var curves = circle.ToCurves();
+        Assert.True(curves.Length < 10, $"Path has {curves.Length} curves.");
+        var maxError = curves.SelectMany(curve => Enumerable.Range(0, 100)
+            .Select(step => Math.Abs(curve.PointAtPos(step / 100d).DistanceTo(new Coord2(center + 1d, center + 1d)) - radius)))
+            .Max();
+
+        Assert.True(maxError <= 0.2d, $"Maximum radial error {maxError} exceeds 0.2.");
+    }
 }
