@@ -5,6 +5,21 @@ namespace FloCurves.V0_8_0.Geometry;
 /// <summary>Finds candidate 2D overlaps with x-axis sweep operations.</summary>
 public static class SweepOperations
 {
+    /// <summary>Sweeps items that provide their own bounds, matching Rust's HasBoundingBox-based API.</summary>
+    /// <remarks>Specify both generic arguments because C# cannot infer a point type from a generic constraint.</remarks>
+    public static IEnumerable<(TItem First, TItem Second)> SweepSelf<TItem, TPoint>(IEnumerable<TItem> orderedItems)
+        where TItem : IHasBoundingBox<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => SweepSelf<TItem, TPoint>(orderedItems, item => item.GetBoundingBox());
+
+    /// <summary>Sweeps two sets of items that provide their own bounds.</summary>
+    /// <remarks>Specify both generic arguments because C# cannot infer a point type from a generic constraint.</remarks>
+    public static IEnumerable<(TItem Source, TItem Target)> SweepAgainst<TItem, TPoint>(
+        IEnumerable<TItem> orderedSource, IEnumerable<TItem> orderedTarget)
+        where TItem : IHasBoundingBox<TPoint>
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => SweepAgainst<TItem, TPoint>(orderedSource, orderedTarget, item => item.GetBoundingBox());
+
     /// <summary>
     /// Sweeps items ordered by their minimum X coordinate and returns overlapping pairs.
     /// The returned pairs are candidates based on bounding boxes.

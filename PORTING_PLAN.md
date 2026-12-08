@@ -1031,3 +1031,7 @@ Added `TupleBounds<TPoint>` as a versioned adapter for the exact 0.3.1 `Bounding
 ## 0.3.1 concrete line component parity — 2026-12-08
 
 Updated `Line<TPoint>.PosForPoint` to scan all coordinate components instead of only X and Y, matching `src/line/line.rs` at exact tag `0.3.1` (`fccd933942532562557be2a61a706ebc0a1f1888`). A custom coordinate implementing the 2D interface with a third component now returns the same parameter as the Rust generic line implementation. The focused line tests pass 5/5; full Windows and offline Linux .NET 8 suites both pass 1,415/1,415 without skips. No quarter milestone crossed; the rough estimate remains near 77%.
+
+## 0.8.0 provider-based sweeps — 2026-12-08
+
+Added overloads for `SweepSelf` and `SweepAgainst` that read bounds from items implementing `IHasBoundingBox<TPoint>`, matching Rust's provider-based usage while keeping callback overloads available. C# callers specify both `<TItem, TPoint>` because the compiler cannot infer the associated point type from a generic constraint. Pair ordering and candidate results continue to use the shared implementation. The focused provider-sweep test passes 1/1; full Windows and offline Linux .NET 8 suites both pass 1,416/1,416 without skips. The rough parity estimate remains near 77%; no quarter milestone crossed.

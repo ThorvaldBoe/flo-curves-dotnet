@@ -7,7 +7,29 @@ namespace FloCurves.Tests;
 public class SweepOperationsV080Tests
 {
     private sealed record Box(int Id, Bounds<Coord2> Bounds);
+    private sealed record ProvidedBox(int Id, Bounds<Coord2> Bounds) : IHasBoundingBox<Coord2>
+    {
+        public FloCurves.Geometry.Bounds<Coord2> GetBoundingBox() => Bounds;
+    }
 
+    [Fact]
+    public void ProviderSweepsUseEachItemsOwnBounds()
+    {
+        var source = new[]
+        {
+            new ProvidedBox(0, BoxBounds(0, 0, 3, 3)),
+            new ProvidedBox(1, BoxBounds(2, 2, 5, 5))
+        };
+        var target = new[] { new ProvidedBox(2, BoxBounds(4, 4, 7, 7)) };
+
+        var selfPairs = SweepOperations.SweepSelf<ProvidedBox, Coord2>(source)
+            .Select(pair => (pair.First.Id, pair.Second.Id));
+        var againstPairs = SweepOperations.SweepAgainst<ProvidedBox, Coord2>(source, target)
+            .Select(pair => (pair.Source.Id, pair.Target.Id));
+
+        Assert.Equal(new[] { (0, 1) }, selfPairs);
+        Assert.Equal(new[] { (1, 2) }, againstPairs);
+    }
     [Fact]
     public void SelfSweepFindsSingleDoubleTripleAndQuadrupleOverlapSets()
     {
