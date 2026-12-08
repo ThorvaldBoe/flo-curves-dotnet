@@ -3,21 +3,31 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_8_0.Bezier.Path;
 
 /// <summary>The inside and outside contours produced by cutting one path set with another.</summary>
-public sealed record PathCutResult<TPoint>(IReadOnlyList<BezierPath<TPoint>> InteriorPath,
-    IReadOnlyList<BezierPath<TPoint>> ExteriorPath) where TPoint : struct, ICoordinate<TPoint>
+public sealed class PathCutResult<TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
-    public IReadOnlyList<BezierPath<TPoint>> InteriorPath { get; set; } = InteriorPath;
-    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath { get; set; } = ExteriorPath;
+    public IReadOnlyList<BezierPath<TPoint>> InteriorPath { get; set; }
+    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath { get; set; }
+
+    public PathCutResult(IReadOnlyList<BezierPath<TPoint>> interiorPath,
+        IReadOnlyList<BezierPath<TPoint>> exteriorPath)
+        => (InteriorPath, ExteriorPath) = (interiorPath, exteriorPath);
 }
 
 /// <summary>The overlap and non-overlapping contours from two path sets.</summary>
-public sealed record PathFullIntersectionResult<TPoint>(IReadOnlyList<BezierPath<TPoint>> IntersectingPath,
-    IReadOnlyList<BezierPath<TPoint>> ExteriorPath1, IReadOnlyList<BezierPath<TPoint>> ExteriorPath2)
-    where TPoint : struct, ICoordinate<TPoint>
+public sealed class PathFullIntersectionResult<TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
-    public IReadOnlyList<BezierPath<TPoint>> IntersectingPath { get; set; } = IntersectingPath;
-    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath1 { get; set; } = ExteriorPath1;
-    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath2 { get; set; } = ExteriorPath2;
+    public IReadOnlyList<BezierPath<TPoint>> IntersectingPath { get; set; }
+    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath1 { get; set; }
+    public IReadOnlyList<BezierPath<TPoint>> ExteriorPath2 { get; set; }
+
+    public PathFullIntersectionResult(IReadOnlyList<BezierPath<TPoint>> intersectingPath,
+        IReadOnlyList<BezierPath<TPoint>> exteriorPath1, IReadOnlyList<BezierPath<TPoint>> exteriorPath2)
+        => (IntersectingPath, ExteriorPath1, ExteriorPath2) = (intersectingPath, exteriorPath1, exteriorPath2);
+
+    public PathFullIntersectionResult<TPoint> Clone()
+        => new(IntersectingPath.Select(path => path.Clone()).ToArray(),
+            ExteriorPath1.Select(path => path.Clone()).ToArray(),
+            ExteriorPath2.Select(path => path.Clone()).ToArray());
 }
 
 /// <summary>Boolean operations over closed 0.8.0 Bézier path sets.</summary>

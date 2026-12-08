@@ -283,3 +283,7 @@ Both pinned Rust `PathCombine` enums derive `Clone` and `Debug`, but not equalit
 ## Private 0.8.0 option and field state
 
 Rust `SubdivisionOffsetOptions` keeps its four values private and exposes only builder methods. The C# version is a readonly non-record struct with private storage and internal algorithm accessors; public callers use the matching `With*` methods. Rust `CircularDistanceField` likewise has private radius and center values with no getters. The C# implementation keeps those read accessors internal and exposes sampled-field behavior publicly. The 0.8.0 Rust `FillSettings` fields are crate-private and `StrokeOptions` fields are private; their C# properties are internal, while the public builder methods and source-derived equality/partial ordering remain available.
+
+## Path cut result derives
+
+The pinned 0.8.0 Rust `PathCut` result has public mutable path vectors but no derives. `PathIntersection` has public mutable path vectors and derives `Clone`/`Debug`, without equality or hashing. The C# built-in and caller-selected path-factory result wrappers are ordinary classes with public settable path-list properties, no record-generated equality/deconstruction, and `Clone()` on full-intersection results that deep-copies each returned path.

@@ -419,6 +419,56 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
+    public void PathCutAndFullIntersectionResultsMatchRustCloneAndEqualitySurfaces()
+    {
+        var pathType080 = typeof(FloCurves.V0_8_0.Bezier.Path.BezierPath<Coord2>);
+        var resultTypes = new[]
+        {
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCutResult<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathFullIntersectionResult<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCutResult<,>).MakeGenericType(pathType080, typeof(Coord2)),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathFullIntersectionResult<,>).MakeGenericType(pathType080, typeof(Coord2))
+        };
+
+        foreach (var type in resultTypes)
+        {
+            Assert.True(type.IsClass);
+            Assert.Null(type.GetMethod("Deconstruct", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.Null(type.GetMethod("op_Equality", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.DoesNotContain(type.GetMethods(System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly), method =>
+                method.Name is nameof(object.Equals) or nameof(object.GetHashCode));
+            Assert.DoesNotContain(type.GetInterfaces(), implemented => implemented.IsGenericType
+                && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
+        }
+
+        foreach (var type in resultTypes)
+        foreach (var propertyName in new[] { "InteriorPath", "ExteriorPath", "IntersectingPath", "ExteriorPath1", "ExteriorPath2" })
+        {
+            var property = type.GetProperty(propertyName, System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance);
+            if (property is not null) Assert.True(property.SetMethod?.IsPublic);
+        }
+
+        Assert.Null(resultTypes[0].GetMethod("Clone", Type.EmptyTypes));
+        Assert.Equal(resultTypes[1], resultTypes[1].GetMethod("Clone", Type.EmptyTypes)?.ReturnType);
+        Assert.Null(resultTypes[2].GetMethod("Clone", Type.EmptyTypes));
+        Assert.Equal(resultTypes[3], resultTypes[3].GetMethod("Clone", Type.EmptyTypes)?.ReturnType);
+
+        var path080 = FloCurves.V0_8_0.Bezier.Path.BezierPath<Coord2>.FromPoints(
+            new Coord2(1d, 2d), [new FloCurves.V0_8_0.Bezier.Path.PathSegment<Coord2>(new(3d, 4d), new(5d, 6d), new(7d, 8d))]);
+        var result = new FloCurves.V0_8_0.Bezier.Path.PathFullIntersectionResult<Coord2>([path080], [path080], [path080]);
+        var clone = result.Clone();
+        Assert.NotSame(result, clone);
+        Assert.NotSame(result.IntersectingPath, clone.IntersectingPath);
+        Assert.NotSame(path080, Assert.Single(clone.IntersectingPath));
+        Assert.NotSame(path080, Assert.Single(clone.ExteriorPath1));
+        Assert.NotSame(path080, Assert.Single(clone.ExteriorPath2));
+    }
+
+    [Fact]
     public void V080ContourCellAndEdgeKeepRawPayloadsCratePrivate()
     {
         var assembly = typeof(FloCurves.V0_8_0.Vectorize.ContourCell).Assembly;

@@ -71,17 +71,29 @@ public static partial class PathBooleanOperations
         => PathFactoryConversion<TPath, TPoint>(paths);
 }
 
-public sealed record PathCutResult<TPath, TPoint>(IReadOnlyList<TPath> InteriorPath,
-    IReadOnlyList<TPath> ExteriorPath) where TPoint : struct, ICoordinate<TPoint>
+public sealed class PathCutResult<TPath, TPoint> where TPath : IBezierPathFactory<TPath, TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
-    public IReadOnlyList<TPath> InteriorPath { get; set; } = InteriorPath;
-    public IReadOnlyList<TPath> ExteriorPath { get; set; } = ExteriorPath;
+    public IReadOnlyList<TPath> InteriorPath { get; set; }
+    public IReadOnlyList<TPath> ExteriorPath { get; set; }
+
+    public PathCutResult(IReadOnlyList<TPath> interiorPath, IReadOnlyList<TPath> exteriorPath)
+        => (InteriorPath, ExteriorPath) = (interiorPath, exteriorPath);
 }
 
-public sealed record PathFullIntersectionResult<TPath, TPoint>(IReadOnlyList<TPath> IntersectingPath,
-    IReadOnlyList<TPath> ExteriorPath1, IReadOnlyList<TPath> ExteriorPath2) where TPoint : struct, ICoordinate<TPoint>
+public sealed class PathFullIntersectionResult<TPath, TPoint> where TPath : IBezierPathFactory<TPath, TPoint>
+    where TPoint : struct, ICoordinate<TPoint>
 {
-    public IReadOnlyList<TPath> IntersectingPath { get; set; } = IntersectingPath;
-    public IReadOnlyList<TPath> ExteriorPath1 { get; set; } = ExteriorPath1;
-    public IReadOnlyList<TPath> ExteriorPath2 { get; set; } = ExteriorPath2;
+    public IReadOnlyList<TPath> IntersectingPath { get; set; }
+    public IReadOnlyList<TPath> ExteriorPath1 { get; set; }
+    public IReadOnlyList<TPath> ExteriorPath2 { get; set; }
+
+    public PathFullIntersectionResult(IReadOnlyList<TPath> intersectingPath,
+        IReadOnlyList<TPath> exteriorPath1, IReadOnlyList<TPath> exteriorPath2)
+        => (IntersectingPath, ExteriorPath1, ExteriorPath2) = (intersectingPath, exteriorPath1, exteriorPath2);
+
+    public PathFullIntersectionResult<TPath, TPoint> Clone()
+        => new(IntersectingPath.Select(path => path.Clone()).ToArray(),
+            ExteriorPath1.Select(path => path.Clone()).ToArray(),
+            ExteriorPath2.Select(path => path.Clone()).ToArray());
 }
