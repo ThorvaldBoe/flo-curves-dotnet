@@ -203,12 +203,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
                 (int Point, int Edge)? previous = null;
                 var found = false;
 
-                var previousSplitT = double.NaN;
-                splits.Sort((a, b) => a.T.CompareTo(b.T));
-                foreach (var (t, endPoint) in splits.Where(split => split.T > 0d))
+                // OrderBy is stable, matching the pinned Rust slice::sort_by ordering for tied t values.
+                // Rust retains nearby positive splits; only nonpositive parameters are skipped below.
+                foreach (var (t, endPoint) in splits.OrderBy(split => split.T).Where(split => split.T > 0d))
                 {
-                    if (!double.IsNaN(previousSplitT) && Math.Abs(t - previousSplitT) < SmallParameterDistance) continue;
-                    previousSplitT = t;
                     var localT = (t - (1d - remainingT)) / remainingT;
                     var (left, right) = remaining.Subdivide(localT);
                     var controls = left.ControlPoints;
