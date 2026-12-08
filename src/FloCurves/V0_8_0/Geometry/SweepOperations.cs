@@ -123,16 +123,19 @@ public static class SweepOperations
             var currentMaxX = active[middle].Bounds.Max.X;
             // Rust keeps active bounds in descending max-X order so the smallest
             // max-X item is last and can be removed as the sweep advances.
-            if (currentMaxX > value.Bounds.Max.X)
+            if (currentMaxX > value.Bounds.Max.X || currentMaxX == value.Bounds.Max.X)
                 min = middle + 1;
-            else if (currentMaxX == value.Bounds.Max.X)
-            {
-                min = middle;
-                break;
-            }
             else
                 max = middle;
         }
-        active.Insert(min, value);
+
+        // The pinned Rust toolchain returns the last matching index from
+        // binary_search_by for duplicate keys, then inserts at that index (before
+        // the last equal item). The search above finds the position after equal
+        // keys, so step back once when an equal key exists.
+        var insertionIndex = min > 0 && active[min - 1].Bounds.Max.X == value.Bounds.Max.X
+            ? min - 1
+            : min;
+        active.Insert(insertionIndex, value);
     }
 }

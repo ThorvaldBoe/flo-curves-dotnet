@@ -90,6 +90,18 @@ public class SweepOperationsV080Tests
     }
 
     [Fact]
+    public void FourEqualMaximumXBoundsMatchPinnedRustMatchIndexInsertionOrder()
+    {
+        var items = Ordered((0, 0, 10, 10), (0, 0, 10, 10), (0, 0, 10, 10), (0, 0, 10, 10));
+        var target = new Box(4, BoxBounds(0, 0, 10, 10));
+
+        var againstPairs = SweepOperations.SweepAgainst(items, [target], item => item.Bounds)
+            .Select(pair => (pair.Source.Id, pair.Target.Id));
+
+        Assert.Equal(new[] { (0, 4), (3, 4), (2, 4), (1, 4) }, againstPairs);
+    }
+
+    [Fact]
     public void AgainstSweepReturnsOnlyCrossSetOverlaps()
     {
         var source = Ordered((100, 200, 200, 300), (220, 330, 350, 450));
