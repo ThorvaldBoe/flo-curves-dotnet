@@ -125,6 +125,16 @@ public class LineExtendedV0_8_0Tests
     }
 
     [Fact]
+    public void LineRayIntersectionKeepsThePinnedFiniteLineOnlyParameterCheck()
+    {
+        // The ray points upward from (0,1), so (0,0) lies behind its origin.
+        // Rust 0.8.0 checks only the finite line parameter and still returns that hit.
+        Assert.True(Ops.TryLineRayIntersection<Coord2>(
+            new(-1d, 0d), new(1d, 0d), new(0d, 1d), new(0d, 2d), out var hit));
+        Assert.Equal(new Coord2(0d, 0d), hit);
+    }
+
+    [Fact]
     public void RayIntersectionUsesThePinnedNearParallelDivisorThreshold()
     {
         Assert.False(Ops.TryRayIntersection<Coord2>(
