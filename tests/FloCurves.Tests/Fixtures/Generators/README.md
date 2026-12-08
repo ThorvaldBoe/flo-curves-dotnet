@@ -867,3 +867,23 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 | Fixture | SHA-256 |
 | --- | --- |
 | `path-stroke-hairpin-cleanup-0.8.0.csv` | `4B425D89E1364F38F810558BE983D5E033DBA09827F19D0AF6025101E587F94E` |
+
+## flo_curves 0.8.0 direct concave-outline trace
+
+`concave_trace_oracle_080.rs` records every ordered `TraceOutlineConcave` point and `What` tag for the asymmetric C polygon with center `(12,50)`, using `FillSettings::default()`. The complete ray caster produces 194 source hits. A second deterministic ray caster drops all hits for normalized ray angles in `[0,0.3)`; concave gap filling then produces 206 hits, including synthetic `None` values at indexes 116 and 117. Generated from the published 0.8.0 archive (commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Linux and Windows Rust output has identical row content; fixture hashes differ due to line endings.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `concave-trace-0.8.0-windows.csv` | `C1F93639CE668AA429C211134502FAB5B0ADD8DA6A0FDAD5DF87D83ED5F87A9B` |
+| `concave-trace-0.8.0-linux.csv` | `988B2ADDEC114ECE7CB65A9C456C7CA78267E03938CCAA3490D4BEF819B49990` |
+
+## Interior stationary tangent offset cases
+
+`cusp_offset_oracle_031.rs` and `cusp_offset_oracle_080.rs` use the cubic `P0=(0,0), P1=P2=(1,0), P3=(0,0)`, with linearly varying offsets 3→17. Its derivative is zero at the interior parameter `t=0.5`. The exact 0.3.1 tag (commit `fccd933942532562557be2a61a706ebc0a1f1888`, roots 0.0.6) `offset` returns one finite segment. The published 0.8.0 archive (commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, roots 0.0.8) returns 8 segments for `offset`, 1 for `offset_scaling`, and 7 for LMS sampling with 16 samples/error 0.01. Full ordered segment coordinates are stored; Windows and Linux output bytes match for each baseline.
+
+The separate `cusp_offset_subdiv_timeout_080.rs` probes adaptive LMS subdivisions for the same input. The published call did not return within 10 seconds in an isolated Linux run; this generator is diagnostic only and must be run with an external process timeout. It is not part of normal tests.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `cusp-offset-0.3.1.csv` | `C04DC53B7417FDBF049262F83FA4DA3ADE78340A48A0E0AD39C7C6955D54FBA7` |
+| `cusp-offset-0.8.0.csv` | `15D9173AD73EE18483D9622042A8300B979C7D0E495F8AF35176C345792729BA` |
