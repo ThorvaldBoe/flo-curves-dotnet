@@ -234,6 +234,17 @@ public class VersionedApiBoundaryTests
         var modified = original.WithMaxError(2d);
         Assert.Equal(1d, original.MaxError);
         Assert.Equal(2d, modified.MaxError);
+
+        var zeroValue = default(FloCurves.V0_8_0.Bezier.SubdivisionOffsetOptions);
+        Assert.Equal((nuint)3, optionsType.GetProperty("InitialSubdivisions", System.Reflection.BindingFlags.Instance
+            | System.Reflection.BindingFlags.NonPublic)?.GetValue(zeroValue));
+        Assert.Equal(0.1d, optionsType.GetProperty("MinDistance", System.Reflection.BindingFlags.Instance
+            | System.Reflection.BindingFlags.NonPublic)?.GetValue(zeroValue));
+        Assert.Equal(30d, optionsType.GetProperty("MaxDistance", System.Reflection.BindingFlags.Instance
+            | System.Reflection.BindingFlags.NonPublic)?.GetValue(zeroValue));
+        Assert.Equal(1d, optionsType.GetProperty("MaxError", System.Reflection.BindingFlags.Instance
+            | System.Reflection.BindingFlags.NonPublic)?.GetValue(zeroValue));
+        Assert.Equal(30d, zeroValue.WithMinDistance(0.25d).MaxDistance);
     }
 
     [Fact]
@@ -266,6 +277,13 @@ public class VersionedApiBoundaryTests
         var adjustedStroke = stroke.WithAccuracy(0.25d);
         Assert.Equal(0.1d, stroke.Accuracy);
         Assert.Equal(0.25d, adjustedStroke.Accuracy);
+
+        var zeroStroke = default(FloCurves.V0_8_0.Bezier.Path.StrokeOptions);
+        Assert.Equal(stroke, zeroStroke);
+        Assert.Equal(0.1d, strokeType.GetProperty("Accuracy", System.Reflection.BindingFlags.Instance
+            | System.Reflection.BindingFlags.NonPublic)?.GetValue(zeroStroke));
+        Assert.Equal(FloCurves.V0_8_0.Bezier.Path.LineJoin.Bevel, strokeType.GetProperty("Join",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(zeroStroke));
     }
 
     [Fact]
@@ -302,7 +320,7 @@ public class VersionedApiBoundaryTests
         var nanFill = new FloCurves.V0_8_0.Bezier.Path.FillSettings().WithMinGap(double.NaN);
         Assert.False(nanFill.Equals(nanFill));
 
-        var nanStroke = new FloCurves.V0_8_0.Bezier.Path.StrokeOptions { Accuracy = double.NaN };
+        var nanStroke = new FloCurves.V0_8_0.Bezier.Path.StrokeOptions().WithAccuracy(double.NaN);
         Assert.False(nanStroke.Equals(nanStroke));
     }
 

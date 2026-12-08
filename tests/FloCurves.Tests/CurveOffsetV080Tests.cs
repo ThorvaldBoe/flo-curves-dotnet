@@ -70,6 +70,20 @@ public class CurveOffsetV080Tests
     }
 
     [Fact]
+    public void DefaultValueSubdivisionOptionsMatchTheSourceDefaults()
+    {
+        var source = new Circle<Coord2>(new(0d, 0d), 100d).Arc(0d, Math.PI / 2d).ToBezierCurve();
+        var explicitDefaults = CurveOffset.OffsetLmsSubdivisions(source, _ => 10d, _ => 0d,
+            new SubdivisionOffsetOptions());
+        var implicitDefaults = CurveOffset.OffsetLmsSubdivisions(source, _ => 10d, _ => 0d,
+            default(SubdivisionOffsetOptions));
+
+        Assert.NotNull(explicitDefaults);
+        Assert.NotNull(implicitDefaults);
+        Assert.Equal(explicitDefaults, implicitDefaults);
+    }
+
+    [Fact]
     public void AdaptiveSubdivisionHonorsConfiguredMinimumAndMaximumSampleDistances()
     {
         var source = new Circle<Coord2>(new(0d, 0d), 50d).Arc(0d, Math.PI / 2d).ToBezierCurve();

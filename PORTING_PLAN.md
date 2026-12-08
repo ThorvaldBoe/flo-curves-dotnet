@@ -648,9 +648,9 @@ At 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128`, Rust `Subdivi
 
 ## Fill and stroke option Copy semantics — 2026-12-07
 
-At 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128`, both `FillSettings` and `StrokeOptions` derive Clone and Copy. Their C# counterparts are now readonly record structs with explicit parameterless constructors preserving source defaults. A regression checks value kinds, readonly metadata, and that builder methods return changed copies while leaving the original unchanged. `StrokeOptions?` remains a nullable value parameter; the path-stroking implementation resolves its default before reading the options. C# `default(T)` remains zero initialized, so use the parameterless constructor for source defaults. Full .NET 8 suite passes 1,263/1,263 with no skips on Windows and offline Linux.
+At 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128`, both `FillSettings` and `StrokeOptions` derive Clone and Copy. Their C# counterparts are now readonly record structs with explicit parameterless constructors preserving source defaults. A regression checks value kinds, readonly metadata, and that builder methods return changed copies while leaving the original unchanged. `StrokeOptions?` remains a nullable value parameter; the path-stroking implementation resolves its default before reading the options. C# `default(T)` remains zero initialized at this historical checkpoint, so use the parameterless constructor for source defaults. Full .NET 8 suite passes 1,263/1,263 with no skips on Windows and offline Linux.
 
-Later default-value correction: `FillSettings` now uses sentinel-backed fields so `default(FillSettings)` also resolves to the pinned 2.0 step, 0.5 fit error, and 5.0 minimum gap. `StrokeOptions` still requires its parameterless constructor for those values.
+Later default-value correction: `FillSettings` now uses sentinel-backed fields so `default(FillSettings)` also resolves to the pinned 2.0 step, 0.5 fit error, and 5.0 minimum gap. Subsequent updates also made the zero-value forms of `SubdivisionOffsetOptions` and `StrokeOptions` resolve to their pinned defaults.
 
 
 ## ContourFromDistanceField Copy semantics — 2026-12-07
@@ -792,6 +792,10 @@ Added `FloCurves.V0_3_1.Geometry.Bounds<TPoint>` with private storage and read-o
 ## Versioned fill defaults and factory regressions — 2026-12-08
 
 Made `default(FillOptions)` and `default(FillSettings)` resolve to their Rust `Default` values through sentinel-backed readonly storage, while builders preserve explicitly assigned zero or null values. Added the pinned 0.8.0 convex doughnut trace/fill cases, caller-selected convex and concave path-factory coverage, and empty optional-result checks. Focused fill tests pass 12/12; full Windows and offline Linux suites pass 1,344/1,344 with no skips. Offline Linux restore emitted NU1900 because vulnerability metadata was unavailable; cached packages restored and tests completed.
+
+## Zero-value stroke and subdivision defaults — 2026-12-08
+
+Made `default(StrokeOptions)` and `default(SubdivisionOffsetOptions)` resolve to the pinned Rust defaults, matching the existing `FillOptions`/`FillSettings` handling. Their `With*` builders retain all other effective defaults when called on a zero-value instance. Added direct default and builder-preservation regressions. Focused option tests pass 4/4; full Windows and offline Linux suites pass 1,345/1,345 with no skips. Offline Linux restore emitted NU1900 because vulnerability metadata was unavailable; cached packages restored and tests completed. Current estimated port progress remains about 76–77% (rough, non-binding); this batch did not cross a requested quarter milestone.
 
 ## 0.8.0 direct fitting and ray-cast tracing cases — 2026-12-08
 

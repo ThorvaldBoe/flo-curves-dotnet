@@ -12,16 +12,24 @@ public enum LineCap { Butt, Round, Square }
 /// <summary>Controls the 0.8.0 path thickening algorithm.</summary>
 public readonly record struct StrokeOptions
 {
-    internal double Accuracy { get; init; }
-    internal double MinSampleDistance { get; init; }
-    internal LineJoin Join { get; init; }
-    internal LineCap StartCap { get; init; }
-    internal LineCap EndCap { get; init; }
-    internal bool RemoveInteriorPoints { get; init; }
+    private readonly double accuracy;
+    private readonly double minSampleDistance;
+    private readonly LineJoin join;
+    private readonly LineCap startCap;
+    private readonly LineCap endCap;
+    private readonly bool removeInteriorPoints;
+    private readonly bool initialized;
+
+    internal double Accuracy => initialized ? accuracy : 0.1d;
+    internal double MinSampleDistance => initialized ? minSampleDistance : 0.1d;
+    internal LineJoin Join => initialized ? join : LineJoin.Bevel;
+    internal LineCap StartCap => initialized ? startCap : LineCap.Butt;
+    internal LineCap EndCap => initialized ? endCap : LineCap.Butt;
+    internal bool RemoveInteriorPoints => initialized && removeInteriorPoints;
 
     public StrokeOptions()
-        => (Accuracy, MinSampleDistance, Join, StartCap, EndCap, RemoveInteriorPoints)
-            = (0.1d, 0.1d, LineJoin.Bevel, LineCap.Butt, LineCap.Butt, false);
+        => (accuracy, minSampleDistance, join, startCap, endCap, removeInteriorPoints, initialized)
+            = (0.1d, 0.1d, LineJoin.Bevel, LineCap.Butt, LineCap.Butt, false, true);
 
     public bool Equals(StrokeOptions other)
         => Accuracy == other.Accuracy && MinSampleDistance == other.MinSampleDistance
@@ -54,12 +62,24 @@ public readonly record struct StrokeOptions
         return left < right ? -1 : 1;
     }
 
-    public StrokeOptions WithAccuracy(double value) => this with { Accuracy = value };
-    public StrokeOptions WithMinSampleDistance(double value) => this with { MinSampleDistance = value };
-    public StrokeOptions WithJoin(LineJoin value) => this with { Join = value };
-    public StrokeOptions WithStartCap(LineCap value) => this with { StartCap = value };
-    public StrokeOptions WithEndCap(LineCap value) => this with { EndCap = value };
-    public StrokeOptions WithRemoveInteriorPoints() => this with { RemoveInteriorPoints = true };
+    public StrokeOptions WithAccuracy(double value)
+        => new(value, MinSampleDistance, Join, StartCap, EndCap, RemoveInteriorPoints);
+    public StrokeOptions WithMinSampleDistance(double value)
+        => new(Accuracy, value, Join, StartCap, EndCap, RemoveInteriorPoints);
+    public StrokeOptions WithJoin(LineJoin value)
+        => new(Accuracy, MinSampleDistance, value, StartCap, EndCap, RemoveInteriorPoints);
+    public StrokeOptions WithStartCap(LineCap value)
+        => new(Accuracy, MinSampleDistance, Join, value, EndCap, RemoveInteriorPoints);
+    public StrokeOptions WithEndCap(LineCap value)
+        => new(Accuracy, MinSampleDistance, Join, StartCap, value, RemoveInteriorPoints);
+    public StrokeOptions WithRemoveInteriorPoints()
+        => new(Accuracy, MinSampleDistance, Join, StartCap, EndCap, true);
+
+    private StrokeOptions(double accuracy, double minSampleDistance, LineJoin join, LineCap startCap,
+        LineCap endCap, bool removeInteriorPoints)
+        => (this.accuracy, this.minSampleDistance, this.join, this.startCap, this.endCap,
+            this.removeInteriorPoints, initialized)
+            = (accuracy, minSampleDistance, join, startCap, endCap, removeInteriorPoints, true);
 }
 
 /// <summary>Creates a thickened path using the pinned 0.8.0 subdivision offset behavior.</summary>

@@ -13,6 +13,7 @@ public class PathStrokingV080Tests
         Assert.Equal(-1, defaults.PartialCompareTo(higherAccuracy));
         Assert.Equal(1, higherAccuracy.PartialCompareTo(defaults));
         Assert.Equal(0, defaults.PartialCompareTo(new StrokeOptions()));
+        Assert.Equal(0, defaults.PartialCompareTo(default));
 
         var laterEnumField = defaults.WithJoin(LineJoin.Miter);
         Assert.Equal(1, defaults.PartialCompareTo(laterEnumField));
@@ -68,6 +69,9 @@ public class PathStrokingV080Tests
         Assert.InRange(max.Y, 0.999999d, 1.000001d);
         Assert.InRange(min.X, -0.000001d, 0.000001d);
         Assert.InRange(max.X, 9.999999d, 10.000001d);
+
+        var zeroValueOptions = Assert.Single(PathStroking.StrokePath(source, 2d, default(StrokeOptions)));
+        Assert.Equal(stroke.Segments, zeroValueOptions.Segments);
     }
 
     [Theory]
