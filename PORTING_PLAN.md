@@ -1055,3 +1055,7 @@ Fixed the direct and generic `OffsetLmsSampling` and `OffsetLmsSubdivisions` API
 ## 0.8.0 graph-ray overlap threshold parity — 2026-12-08
 
 Replaced the C# `CloseDistance` fallback in edge-overlap classification with the pinned Rust signed `SMALL_DISTANCE` comparisons, including the source's duplicated second-curve control-2 term. Added focused positive-offset and negative-offset cases to pin the source asymmetry. The focused regression passes 1/1; complete Windows and offline Linux suites both pass 1,420/1,420 with no skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.
+
+## Native-width lazy contour scanline iteration — 2026-12-08
+
+Updated the 0.3.1 and 0.8.0 `ContourInterceptsIterator` implementations to use a `double` height/scan position like the Rust iterator, removing the eager checked cast to `int`. Added custom-contour regressions that request only the first row from a height of `int.MaxValue + 1`, proving enumeration remains lazy and native-width. Focused iterator tests pass 4/4; complete Windows and offline Linux suites both pass 1,422/1,422 with no skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.

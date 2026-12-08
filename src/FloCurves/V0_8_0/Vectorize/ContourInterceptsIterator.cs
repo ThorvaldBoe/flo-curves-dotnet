@@ -16,8 +16,8 @@ public sealed class ContourInterceptsIterator : IEnumerable<IReadOnlyList<Interv
 
     public IEnumerator<IReadOnlyList<Interval1D>> GetEnumerator()
     {
-        var height = ContourIndexConversions.ToInt32(contour.Size.Height, nameof(contour));
-        for (var y = 0; y < height; y++)
+        var height = (double)contour.Size.Height;
+        for (var y = 0d; y < height; y += 1d)
             yield return contour.RoundedInterceptsOnLine(y);
     }
 

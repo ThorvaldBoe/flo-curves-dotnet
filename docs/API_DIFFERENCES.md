@@ -332,3 +332,7 @@ The published crate exposes `sweep_self` and `sweep_against` over items implemen
 ## 0.8.0 graph-ray edge overlap
 
 The C# ray-ordering predicate follows the published Rust `control_points_overlap` source exactly: its fallback uses signed `SMALL_DISTANCE` comparisons, including the source's repeated second-curve second-control distance term. This preserves the baseline's asymmetric behavior for collinear controls rather than substituting an absolute-distance tolerance.
+
+## Lazy contour scanline iteration
+
+Both versioned `ContourInterceptsIterator` implementations convert contour height to `double` and increment a floating scan position, matching Rust's lazy iterator. They do not narrow height to `int` before yielding the first scanline; this matters for custom contours whose `usize` height exceeds the .NET array-index range.
