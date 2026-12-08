@@ -1171,3 +1171,7 @@ Added `nuint` overloads for built-in and generic uneven curve walking in the sup
 ## 0.8.0 rounded sampled spans retain native-width indices — 2026-12-08
 
 Replaced rounded row/column intercept endpoints represented as `double` with `IndexRange1D(nuint Start, nuint End)`, matching the pinned Rust `Range<usize>` results and preserving values beyond 2^53 exactly. Continuous, unrounded intercepts remain `Interval1D(double, double)`. Updated raster/vector implementations, default rounding and edge scanning, version adapters, and test helpers. Added an exact endpoint regression for 9007199254740993..9007199254740995. Full Windows .NET 8 suite passes 1,461/1,461 with no skips.
+
+## 0.8.0 connected-curve `AllPoints` dispatch — 2026-12-08
+
+Updated connected-curve path factories to read controls and endpoints through each curve's `AllPoints()` override, matching Rust `Path::from_connected_curves`; the path start still comes from the first curve's `StartPoint`. Added a custom curve whose override differs from its properties and checked both built-in and custom path factories. Focused regression passes 1/1. Full Windows and offline Linux .NET 8 suites pass 1,462/1,462 with no skips.

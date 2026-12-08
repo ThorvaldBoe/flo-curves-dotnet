@@ -99,6 +99,29 @@ public class BezierPathV080Tests
     }
 
     [Fact]
+    public void ConnectedCurveFactoriesUseEachCurvesAllPointsOverride()
+    {
+        var first = new AllPointsOverrideCurve(
+            new(1d, 2d), (new(3d, 4d), new(5d, 6d)), new(7d, 8d),
+            (new(101d, 102d), (new(103d, 104d), new(105d, 106d)), new(107d, 108d)));
+        var second = new AllPointsOverrideCurve(
+            new(7d, 8d), (new(9d, 10d), new(11d, 12d)), new(13d, 14d),
+            (new(201d, 202d), (new(203d, 204d), new(205d, 206d)), new(207d, 208d)));
+        var curves = new[] { first, second };
+
+        var builtInPath = Path080.BezierPath<Coord2>.FromConnectedCurves<AllPointsOverrideCurve>(curves);
+        var customPath = Path080.PathFactoryOperations
+            .FromConnectedCurves<RecordingPath, AllPointsOverrideCurve, Coord2>(curves);
+
+        foreach (var path in new FloCurves.V0_8_0.Bezier.Path.IBezierPath<Coord2>[] { builtInPath, customPath })
+        {
+            Assert.Equal(first.StartPoint, path.StartPoint);
+            Assert.Equal(new Path080.PathSegment<Coord2>(new(103d, 104d), new(105d, 106d), new(107d, 108d)), path.Segments[0]);
+            Assert.Equal(new Path080.PathSegment<Coord2>(new(203d, 204d), new(205d, 206d), new(207d, 208d)), path.Segments[1]);
+        }
+    }
+
+    [Fact]
     public void CalculatesExactAndFastBoundsAcrossAllPathSegments()
     {
         var path = Path080.BezierPath<Coord2>.FromPoints(new(0d, 0d), new[]
@@ -276,6 +299,26 @@ public class BezierPathV080Tests
     private static TPath CreateFromConnectedCurves<TPath>(IEnumerable<Curve<Coord2>> curves)
         where TPath : Path080.IBezierPathFactory<TPath, Coord2>
         => TPath.FromConnectedCurves(curves);
+
+    private readonly struct AllPointsOverrideCurve : IBezierCurve<AllPointsOverrideCurve, Coord2>
+    {
+        private readonly (Coord2 Start, (Coord2 Control1, Coord2 Control2) Controls, Coord2 End) allPoints;
+
+        public AllPointsOverrideCurve(Coord2 startPoint, (Coord2 Control1, Coord2 Control2) controlPoints,
+            Coord2 endPoint, (Coord2 Start, (Coord2 Control1, Coord2 Control2) Controls, Coord2 End) allPoints)
+        {
+            StartPoint = startPoint;
+            ControlPoints = controlPoints;
+            EndPoint = endPoint;
+            this.allPoints = allPoints;
+        }
+
+        public Coord2 StartPoint { get; }
+        public (Coord2 Control1, Coord2 Control2) ControlPoints { get; }
+        public Coord2 EndPoint { get; }
+        public AllPointsOverrideCurve Clone() => this;
+        public (Coord2 Start, (Coord2 Control1, Coord2 Control2) Controls, Coord2 End) AllPoints() => allPoints;
+    }
 
     private sealed class RecordingPath : Path080.IBezierPathFactory<RecordingPath, Coord2>
     {

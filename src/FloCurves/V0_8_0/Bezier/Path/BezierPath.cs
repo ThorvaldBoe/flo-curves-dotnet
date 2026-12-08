@@ -31,14 +31,16 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
         using var enumerator = curves.GetEnumerator();
         if (!enumerator.MoveNext()) return new(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
         var first = enumerator.Current;
+        var (_, firstControls, firstEndPoint) = first.AllPoints();
         var segments = new List<PathSegment<TPoint>>
         {
-            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+            new(firstControls.Control1, firstControls.Control2, firstEndPoint)
         };
         while (enumerator.MoveNext())
         {
             var curve = enumerator.Current;
-            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+            var (_, controls, endPoint) = curve.AllPoints();
+            segments.Add(new(controls.Control1, controls.Control2, endPoint));
         }
         return new(first.StartPoint, segments);
     }
@@ -49,14 +51,16 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
         using var enumerator = curves.GetEnumerator();
         if (!enumerator.MoveNext()) return new(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
         var first = enumerator.Current;
+        var (_, firstControls, firstEndPoint) = first.AllPoints();
         var segments = new List<PathSegment<TPoint>>
         {
-            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+            new(firstControls.Control1, firstControls.Control2, firstEndPoint)
         };
         while (enumerator.MoveNext())
         {
             var curve = enumerator.Current;
-            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+            var (_, controls, endPoint) = curve.AllPoints();
+            segments.Add(new(controls.Control1, controls.Control2, endPoint));
         }
         return new(first.StartPoint, segments);
     }
@@ -181,14 +185,16 @@ public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
             return TSelf.FromPoints(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
 
         var first = enumerator.Current;
+        var (_, firstControls, firstEndPoint) = first.AllPoints();
         var segments = new List<PathSegment<TPoint>>
         {
-            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+            new(firstControls.Control1, firstControls.Control2, firstEndPoint)
         };
         while (enumerator.MoveNext())
         {
             var curve = enumerator.Current;
-            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+            var (_, controls, endPoint) = curve.AllPoints();
+            segments.Add(new(controls.Control1, controls.Control2, endPoint));
         }
         return TSelf.FromPoints(first.StartPoint, segments);
     }
@@ -208,14 +214,16 @@ public static class PathFactoryOperations
             return TPath.FromPoints(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
 
         var first = enumerator.Current;
+        var (_, firstControls, firstEndPoint) = first.AllPoints();
         var segments = new List<PathSegment<TPoint>>
         {
-            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+            new(firstControls.Control1, firstControls.Control2, firstEndPoint)
         };
         while (enumerator.MoveNext())
         {
             var curve = enumerator.Current;
-            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+            var (_, controls, endPoint) = curve.AllPoints();
+            segments.Add(new(controls.Control1, controls.Control2, endPoint));
         }
 
         return TPath.FromPoints(first.StartPoint, segments);
