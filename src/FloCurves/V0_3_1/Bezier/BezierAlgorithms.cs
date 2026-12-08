@@ -143,7 +143,11 @@ public static class BezierAlgorithms
         TCurve curve1, TCurve curve2, double accuracy)
         where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => BezierCurveCurveIntersection.Intersections(curve1.StartPoint, curve1.ControlPoints.Control1,
-            curve1.ControlPoints.Control2, curve1.EndPoint, curve2.StartPoint, curve2.ControlPoints.Control1,
-            curve2.ControlPoints.Control2, curve2.EndPoint, accuracy, use080Behavior: false);
+    {
+        var first = curve1.Section(0d, 1d);
+        var second = curve2.Section(0d, 1d);
+        return BezierCurveCurveIntersection.Intersections(first.StartPoint, first.ControlPoints.Control1,
+            first.ControlPoints.Control2, first.EndPoint, second.StartPoint, second.ControlPoints.Control1,
+            second.ControlPoints.Control2, second.EndPoint, accuracy, use080Behavior: false);
+    }
 }

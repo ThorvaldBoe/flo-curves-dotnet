@@ -5,6 +5,52 @@ namespace FloCurves.Tests;
 
 public class CurveCurveClipTests
 {
+    private readonly struct SectionOverrideCurve : V080.IBezierCurve<SectionOverrideCurve, Coord2>
+    {
+        private readonly V080.Curve<Coord2> curve;
+
+        public SectionOverrideCurve(V080.Curve<Coord2> curve) => this.curve = curve;
+        public Coord2 StartPoint => curve.StartPoint;
+        public Coord2 EndPoint => curve.EndPoint;
+        public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
+        public SectionOverrideCurve Clone() => this;
+
+        // A custom curve implementation can define the entire initial section used by clipping.
+        public V080.CurveSection<SectionOverrideCurve, Coord2> Section(double tMin, double tMax)
+            => new(this, 0d, 0d);
+    }
+
+    private readonly struct SectionOverrideCurve031 : V031.IBezierCurve<SectionOverrideCurve031, Coord2>
+    {
+        private readonly V031.Curve<Coord2> curve;
+
+        public SectionOverrideCurve031(V031.Curve<Coord2> curve) => this.curve = curve;
+        public Coord2 StartPoint => curve.StartPoint;
+        public Coord2 EndPoint => curve.EndPoint;
+        public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
+        public SectionOverrideCurve031 Clone() => this;
+        public V031.CurveSection<SectionOverrideCurve031, Coord2> Section(double tMin, double tMax)
+            => new(this, 0d, 0d);
+    }
+
+    [Fact]
+    public void GenericClippingUsesTheCurvesInitialSections()
+    {
+        var first = new SectionOverrideCurve(LineCurve(new(0d, 0d), new(10d, 10d)));
+        var second = new SectionOverrideCurve(LineCurve(new(0d, 10d), new(10d, 0d)));
+
+        Assert.Empty(V080.BezierAlgorithms.CurveIntersectsCurveClip<SectionOverrideCurve, Coord2>(first, second, 0.01d));
+    }
+
+    [Fact]
+    public void GenericClippingUsesTheCurvesInitialSectionsIn031()
+    {
+        var first = new SectionOverrideCurve031(LineCurveV031(new(0d, 0d), new(10d, 10d)));
+        var second = new SectionOverrideCurve031(LineCurveV031(new(0d, 10d), new(10d, 0d)));
+
+        Assert.Empty(V031.BezierAlgorithms.CurveIntersectsCurveClip<SectionOverrideCurve031, Coord2>(first, second, 0.01d));
+    }
+
     [Fact]
     public void FindsCrossingStraightLinesInBothBaselines()
     {
