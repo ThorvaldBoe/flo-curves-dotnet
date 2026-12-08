@@ -269,12 +269,13 @@ public sealed partial class GraphPath<TPoint, TLabel>
                 points[edge.EndIndex].Position = points[pointIndex].Position;
         }
 
+        var multiplier = 1d / accuracy;
         var buckets = new Dictionary<(long X, long Y), List<int>>();
         for (var index = 0; index < points.Count; index++)
         {
             var position = points[index].Position;
-            var key = ((long)Math.Round(position.X / accuracy, MidpointRounding.AwayFromZero),
-                (long)Math.Round(position.Y / accuracy, MidpointRounding.AwayFromZero));
+            var key = ((long)Math.Round(position.X * multiplier, MidpointRounding.AwayFromZero),
+                (long)Math.Round(position.Y * multiplier, MidpointRounding.AwayFromZero));
             if (!buckets.TryGetValue(key, out var group)) buckets.Add(key, group = new List<int>());
             group.Add(index);
         }
@@ -284,7 +285,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
         {
             if (group.Count < 2) continue;
             var root = group[0];
-            points[root].Position = TPoint.FromComponents([key.X * accuracy, key.Y * accuracy]);
+            points[root].Position = TPoint.FromComponents([key.X / multiplier, key.Y / multiplier]);
             foreach (var source in group.Skip(1))
             {
                 var edgeOffset = points[root].ForwardEdges.Count;

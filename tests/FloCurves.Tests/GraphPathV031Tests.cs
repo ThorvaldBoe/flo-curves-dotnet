@@ -246,6 +246,22 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void CombineOverlappingPointsUsesRustReciprocalBeforeRoundingAtHalfCell()
+    {
+        const double accuracy = 0.000013123456789d;
+        const double firstX = 0.00017716666665149999d;
+        const double secondX = 0.0001771666666515001d;
+        var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(firstX, 0d))
+            .LineTo(new Coord2(100d, 100d)).LineTo(new Coord2(firstX, 0d)).Build();
+        var secondPath = BezierPathBuilder<Coord2>.Start(new Coord2(secondX, 0d))
+            .LineTo(new Coord2(200d, 200d)).LineTo(new Coord2(secondX, 0d)).Build();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths([(firstPath, 1), (secondPath, 2)]);
+
+        Assert.False(graph.CombineOverlappingPoints(accuracy));
+        Assert.Equal(4, graph.NumPoints);
+    }
+
+    [Fact]
     public void CollideSplitsSeveralHitsAlongTheSameSourceEdges()
     {
         var firstPath = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))

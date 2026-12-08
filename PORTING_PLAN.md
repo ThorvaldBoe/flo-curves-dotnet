@@ -1107,3 +1107,15 @@ Changed `PointIsInside` to flatten `x + y * width` and check the backing storage
 ## 0.8.0 `SweepAgainst` target-first lazy enumeration — 2026-12-08
 
 Moved source enumerator acquisition and its first `MoveNext` until after `SweepAgainst` retrieves a target item. This matches Rust's target-first iterator advancement and makes an empty target sequence leave the source untouched. A side-effecting source regression failed before the change and now passes; the complete sweep test class passes 10/10. Full Windows and offline Linux .NET 8 suites both pass 1,436/1,436 with no skips. Existing pair ordering and collision outputs remain covered by their Rust fixtures. The rough estimate remains near 77%; no requested milestone threshold crossed.
+
+## 0.3.1 GraphPath reciprocal accuracy-grid rounding — 2026-12-08
+
+Changed `CombineOverlappingPoints` to calculate `multiplier = 1 / accuracy`, round `position * multiplier`, and snap with `gridCoordinate / multiplier`, matching the pinned Rust arithmetic order. A half-cell regression using exact values for which division and reciprocal multiplication round to opposite sides failed before the change and passes now; the existing ordinary-neighbor case also passes. Full Windows and offline Linux .NET 8 suites both pass 1,438/1,438 with no skips. The rough overall estimate remains near 77%; no milestone threshold crossed.
+
+## 0.8.0 concave-fill NaN minimum-gap comparison — 2026-12-08
+
+Changed the gap-removal guard to the source predicate `gapSquared <= minimumGapSquared`. For `minimumGap = NaN`, Rust's comparison is false and removes no gaps; the prior C# inverse `>` test incorrectly proceeded to remove candidate gaps. Added a sparse-doughnut outline comparison against the `MinGap = null` result. The new test failed before the change and passes afterward; all 14 `PathConcaveFillV080Tests` pass. Full Windows and offline Linux .NET 8 suites both pass 1,438/1,438 without skips. The rough estimate remains near 77%; no requested milestone crossed.
+
+## Open generic-curve dispatch checks — 2026-12-08
+
+A source audit identified two custom-curve dispatch candidates that still need focused reproduction: generic 0.8.0 `OverlappingRegion` appears to solve from raw control points instead of calling each curve's `TForPoint`, and generic `CurveIntersectsCurveClip` appears to build from raw controls instead of dispatching through `Section(0, 1)`. Built-in-curve tests do not exercise these overrides. These remain audit candidates until custom `IBezierCurve` regressions confirm observable differences.

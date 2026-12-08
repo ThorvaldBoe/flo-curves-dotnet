@@ -366,3 +366,11 @@ The retained `FloCurves.Supplemental.V0_3_1.Vectorize` facade rounds interval bo
 ## 0.3.1 GraphPath ray collision ordering
 
 The exact tag sorts ray collisions by partial `LineT` comparison (unordered values compare equal), then `GraphEdgeRef.StartIndex`, then `EdgeIndex`. It does not apply the 0.8.0 overlap-aware or direction-dependent tie ordering. The C# 0.3.1 `GraphPath.RayCollisions` comparator follows these source keys.
+
+## 0.3.1 GraphPath accuracy-grid rounding
+
+`CombineOverlappingPoints` now computes the source's reciprocal multiplier once, multiplies point coordinates by it before rounding, then divides snapped grid coordinates by the multiplier. This preserves the pinned Rust operation order at floating-point half-cell boundaries, where coordinate division by `accuracy` can produce a different bucket.
+
+## 0.8.0 concave-fill NaN gap threshold
+
+Concave-fill gap removal now uses the Rust predicate `distanceSquared <= minimumGapSquared`. With a NaN minimum gap this comparison is false, so no gaps are removed, matching the published release; the previous inverted C# `>` guard proceeded with removal for NaN.

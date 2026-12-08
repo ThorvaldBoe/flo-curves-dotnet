@@ -179,7 +179,7 @@ public static class PathConcaveFillAlgorithms
             var second = longEdges[secondIndex];
             if (!IsMovingOutwards(center, first.Start, first.End) || IsMovingOutwards(center, second.Start, second.End)) continue;
             var gap = second.End - first.Start;
-            if (gap.Dot(gap) > minimumGapSquared) continue;
+            if (!(gap.Dot(gap) <= minimumGapSquared)) continue;
 
             var edgeIndex = first.EndIndex;
             while (edgeIndex != second.EndIndex)

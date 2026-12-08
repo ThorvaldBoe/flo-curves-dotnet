@@ -125,6 +125,31 @@ public class PathConcaveFillV080Tests
     }
 
     [Fact]
+    public void NanMinimumGapDoesNotRemoveSparseConcaveOutlineGaps()
+    {
+        var center = new Coord2(10d, 10d);
+        var inner = CircleRayCast(center, 50d);
+        var outer = CircleRayCast(center, 100d);
+        IEnumerable<RayCollision<Coord2, int>> SparseDoughnut(Coord2 from, Coord2 to)
+        {
+            var innerHits = inner(from, to);
+            var outerHits = outer(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.1d || ray.Y / ray.X < 0.1d
+                ? innerHits
+                : innerHits.Concat(outerHits);
+        }
+
+        var start = center + new Coord2(60d, 0d);
+        var withoutGapRemoval = PathConcaveFillAlgorithms.TraceOutlineConcave(start,
+            new FillSettings().WithStep(1d).WithMinGap(null), SparseDoughnut);
+        var withNanGap = PathConcaveFillAlgorithms.TraceOutlineConcave(start,
+            new FillSettings().WithStep(1d).WithMinGap(double.NaN), SparseDoughnut);
+
+        Assert.Equal(withoutGapRemoval.Select(hit => hit.Position), withNanGap.Select(hit => hit.Position));
+    }
+
+    [Fact]
     public void ConcaveFillWithUnreachableOuterRaysKeepsOnlyTheReachableCircle()
     {
         var center = new Coord2(10d, 10d);
