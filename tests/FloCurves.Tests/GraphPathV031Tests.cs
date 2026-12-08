@@ -264,6 +264,34 @@ public class GraphPathV031Tests
     }
 
     [Fact]
+    public void CombineOverlappingPointGroupsMatchPinnedRustGraphAndRetainLoops()
+    {
+        static BezierPath<Coord2> Segment(Coord2 start, Coord2 end) =>
+            BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(
+        [
+            (Segment(new Coord2(0.01d, 0.01d), new Coord2(2d, 1d)), 11),
+            (Segment(new Coord2(10.01d, 0.01d), new Coord2(12d, 1d)), 22),
+            (Segment(new Coord2(0.02d, 0.02d), new Coord2(-2d, 1d)), 33),
+            (Segment(new Coord2(10.02d, 0.02d), new Coord2(8d, 1d)), 44)
+        ]);
+
+        Assert.True(graph.CombineOverlappingPoints(0.1d));
+        AssertGraphMatchesPinnedOracle(graph,
+            "graphpath-multi-group-merge-0.3.1.csv",
+            "graphpath-multi-group-merge-0.3.1.csv");
+        AssertFollowingEdgesAreConsistent(graph);
+
+        foreach (var edgeRef in graph.AllEdgeRefs())
+        {
+            var edge = graph.GetEdge(edgeRef);
+            var following = graph.GetEdge(graph.FollowingEdgeRef(edgeRef));
+            Assert.Equal(edge.Label, following.Label);
+            Assert.Equal(edge.StartPointIndex, following.EndPointIndex);
+        }
+    }
+    [Fact]
     public void CombineOverlappingPointsUsesRustReciprocalBeforeRoundingAtHalfCell()
     {
         const double accuracy = 0.000013123456789d;

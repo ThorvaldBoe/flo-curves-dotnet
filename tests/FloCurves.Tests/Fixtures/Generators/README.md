@@ -826,6 +826,15 @@ To regenerate, copy the generator to `src/bin/graph_collision_oracle.rs` in a te
 `graphpath_curved_collision_oracle_031.rs` exports complete ordered graphs for a cubic/line crossing in both operand orders, two tangent circles, and two coincident circles. It was run on Windows/MSVC from a disposable export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, with exact roots 0.0.6 and offline cached dependencies. The upstream checkout was not modified. The CSV rows store every point slot and each outgoing edge's start/end indices, label, and control points; C# also checks edge kinds and following-edge consistency.
 
 The exact Rust outputs initially exposed two cubic/line graph mismatches although point and edge counts matched (8 points, 10 edges): forward order differed in edge label/order at the first shared collision node, and reversed order differed in an endpoint index. The cause was an unstable C# sort and suppression of nearby positive split parameters; pinned Rust uses stable sorting and retains those parameters. After aligning split ordering and filtering with the 0.3.1 source, all four focused cases pass. The complete .NET 8 suites pass 1,481/1,481 with no skips on Windows and offline Linux.
+## flo_curves 0.3.1 multiple accuracy-grid merge groups
+
+`graphpath_multi_group_merge_oracle_031.rs` builds four one-segment paths in interleaved input order. Paths 1/3 start in the accuracy-grid cell near `(0,0)` and paths 2/4 start in the distinct cell near `(10,0)`. It calls the public `combine_overlapping_points(0.1)` on the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and records all eight point slots and eight ordered edges. Windows/MSVC and offline Linux Rust 1.100.1 produce identical normalized rows; the C# differential compares the full graph and verifies each closed path retains its own label through following-edge traversal. The exact tag source was archived to a temporary directory; the upstream checkout was not modified.
+
+To regenerate, place the oracle at `src/bin/graphpath_multi_group_merge_oracle_031.rs` in a disposable export of the exact tag, register a matching binary, and run `cargo run --offline --release --bin graphpath_multi_group_merge_oracle_031` on Windows and Linux.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-multi-group-merge-0.3.1.csv` | `AF45620777BC253D10B4979A8F8BC3EC3C7D01F729520D623BD21836B3AA4395` |
 
 | Fixture | SHA-256 |
 | --- | --- |
