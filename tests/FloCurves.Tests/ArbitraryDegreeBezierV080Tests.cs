@@ -91,7 +91,21 @@ public class ArbitraryDegreeBezierV080Tests
     }
 
     [Fact]
-    public void PolynomialRootSetsMatchPinnedFloCurves080OracleAcrossDegreesOneThroughEight()
+    public void RootFinderPreservesAsymmetricEndpointCrossingRules()
+    {
+        var omittedAtStart = BezierAlgorithms.FindBezierRoots(BezierAlgorithms.PolynomialToBezier<Coord2>([0d, 1d]));
+        var reportedAtStart = BezierAlgorithms.FindBezierRoots(BezierAlgorithms.PolynomialToBezier<Coord2>([0d, -1d]));
+        var reportedAtEnd = BezierAlgorithms.FindBezierRoots(BezierAlgorithms.PolynomialToBezier<Coord2>([-1d, 1d]));
+        var omittedAtEnd = BezierAlgorithms.FindBezierRoots(BezierAlgorithms.PolynomialToBezier<Coord2>([1d, -1d]));
+
+        Assert.Empty(omittedAtStart);
+        Assert.Equal([0d], reportedAtStart);
+        Assert.Equal([1d], reportedAtEnd);
+        Assert.Empty(omittedAtEnd);
+    }
+
+    [Fact]
+    public void PolynomialRootSetsMatchPinnedFloCurves080OracleAcrossDegreesAndNumericalCases()
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "bezier-roots-0.8.0-rust.csv");
         var rows = File.ReadAllLines(fixturePath).Skip(1);

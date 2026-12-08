@@ -673,11 +673,11 @@ The pinned `remove_interior_points_1` test inputs in the 0.3.1 release archive a
 
 ## flo_curves 0.8.0 arbitrary-degree root finder
 
-`bezier-roots-0.8.0-rust.csv` was generated on Windows/MSVC by `bezier_roots_0_8_0.rs`, linked against the extracted crates.io `flo_curves` 0.8.0 archive (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) and its pinned `roots` 0.0.8 dependency. Ten polynomials cover degrees 1–8, a mixed in-range/out-of-range root set, and roots entirely outside `[0,1]`. Each row stores the power-basis coefficients and the ordered parameters returned by `polynomial_to_bezier` followed by `find_bezier_roots`. C# compares the direct Rust outputs within `1e-6` on Windows and offline Linux.
+`bezier-roots-0.8.0-rust.csv` was generated on Windows/MSVC by `bezier_roots_0_8_0.rs`, linked against the extracted crates.io `flo_curves` 0.8.0 archive (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) and its pinned `roots` 0.0.8 dependency. Eighteen polynomials cover degrees 1–8, mixed and outside-range roots, roots near the interval boundaries, a clustered pair, odd/even multiplicity, and coefficient scales from `1e-12` to `1e12`. Each row stores the power-basis coefficients and the ordered parameters returned by `polynomial_to_bezier` followed by `find_bezier_roots`. The scale and multiplicity cases intentionally record the algorithm's observed output, including its omissions and absolute-tolerance effects; they do not assert mathematically complete roots. C# compares the direct Rust outputs within `1e-6` on Windows and offline Linux.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| `bezier-roots-0.8.0-rust.csv` | `2D8AB466DFF1C88DAADAA4A1C7C73704115871DE01439874461706B631CF7057` |
+| `bezier-roots-0.8.0-rust.csv` | `F1EFDAF805CC8197227E7686532ACC3A2F581D22DD8898923A1599D3698C3953` |
 
 ## flo_curves 0.8.0 curved path-stroking joins
 
