@@ -25,6 +25,36 @@ public class RayCastContourV080Tests
     }
 
     [Fact]
+    public void CloneCanCopyCapturedInterceptStateWithACallerCallback()
+    {
+        var originalState = new InterceptState();
+        Func<double, IReadOnlyList<Interval1D>> intercept = _ =>
+        {
+            originalState.Calls++;
+            return [new Interval1D(originalState.Calls, originalState.Calls + 1d)];
+        };
+        var contour = new RayCastContour(intercept, new ContourSize(10, 5)).WithScale(2d);
+        contour.InterceptsOnLine(1d);
+        var clonedState = new InterceptState();
+
+        var clone = contour.Clone(_ =>
+        {
+            clonedState = new InterceptState(originalState.Calls);
+            return _ =>
+            {
+                clonedState.Calls++;
+                return [new Interval1D(clonedState.Calls, clonedState.Calls + 1d)];
+            };
+        });
+
+        Assert.Equal(new[] { new Interval1D(2d, 3d) }, contour.InterceptsOnLine(1d));
+        Assert.Equal(new[] { new Interval1D(3d, 4d) }, contour.InterceptsOnLine(1d));
+        Assert.Equal(new[] { new Interval1D(2d, 3d) }, clone.InterceptsOnLine(1d));
+        Assert.Equal(new[] { new Interval1D(4d, 5d) }, contour.InterceptsOnLine(1d));
+        Assert.Equal(new[] { new Interval1D(3d, 4d) }, clone.InterceptsOnLine(1d));
+    }
+
+    [Fact]
     public void ClipsSpansToContourWidthAndDropsEmptySpans()
     {
         var contour = new RayCastContour(_ => new[]
@@ -98,6 +128,11 @@ public class RayCastContourV080Tests
             var halfWidth = Math.Sqrt(radius * radius - offset * offset);
             return new[] { new Interval1D(center - halfWidth, center + halfWidth) };
         }, new ContourSize(diameter, diameter));
+    }
+
+    private sealed class InterceptState(int calls = 0)
+    {
+        public int Calls { get; set; } = calls;
     }
 
     private static void AssertContourMatchesRoundedSpanBitmap(RayCastContour contour)

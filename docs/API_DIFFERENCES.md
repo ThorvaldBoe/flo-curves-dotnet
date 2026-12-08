@@ -14,7 +14,7 @@ Both Rust `CollidedGraphPath` results derive `Clone` only. Their C# `GraphPathCo
 
 ## Raster/vector clone behavior
 
-The 0.8.0 `PathContour` clone copies its stored curve-entry array. `PathDistanceField` clones its wrapper while sharing the contour and distance-field data, matching the Rust `Arc` ownership. `RayCastContour.Clone()` creates a new wrapper that shares the C# delegate; captured delegate state therefore remains shared, whereas Rust can clone closure captures when `TFn: Clone`. `ScaledContour`/`ScaledColumnContour` and `DaubBrushDistanceField` accept an explicit element-clone delegate because C# cannot express Rust's conditional `Clone` bound on an existing class type parameter. Daub clones rebuild their derived row/column indexes from the cloned values. These signatures preserve copy behavior while making the generic clone operation explicit at the call site.
+The 0.8.0 `PathContour` clone copies its stored curve-entry array. `PathDistanceField` clones its wrapper while sharing the contour and distance-field data, matching the Rust `Arc` ownership. `RayCastContour.Clone()` preserves its parameterless shallow-copy behavior; a callback overload lets callers clone a delegate and its captured state when that state supports an explicit copy operation, matching Rust's conditional `TFn: Clone` capability. `ScaledContour`/`ScaledColumnContour` and `DaubBrushDistanceField` accept an explicit element-clone delegate because C# cannot express Rust's conditional `Clone` bound on an existing class type parameter. Daub clones rebuild their derived row/column indexes from the cloned values. These signatures preserve copy behavior while making the generic clone operation explicit at the call site.
 
 ## Tuple-backed lines
 

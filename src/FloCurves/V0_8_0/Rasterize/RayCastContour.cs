@@ -27,6 +27,16 @@ public sealed class RayCastContour : ISampledContour
     /// <summary>Creates a contour wrapper that shares the intercept delegate.</summary>
     public RayCastContour Clone() => new(interceptFunction, Size, scaleFactor);
 
+    /// <summary>Creates a contour copy using a caller-supplied clone of the intercept delegate.</summary>
+    public RayCastContour Clone(
+        Func<Func<double, IReadOnlyList<Interval1D>>, Func<double, IReadOnlyList<Interval1D>>> cloneInterceptFunction)
+    {
+        ArgumentNullException.ThrowIfNull(cloneInterceptFunction);
+        var clonedFunction = cloneInterceptFunction(interceptFunction);
+        ArgumentNullException.ThrowIfNull(clonedFunction);
+        return new(clonedFunction, Size, scaleFactor);
+    }
+
     /// <summary>Returns a copy that evaluates the intercept function at y multiplied by <paramref name="scale"/>.</summary>
     public RayCastContour WithScale(double scale)
         => new(interceptFunction, Size, scale);
