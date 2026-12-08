@@ -80,6 +80,19 @@ public class SweepOperationsV080Tests
     }
 
     [Fact]
+    public void AgainstSweepFindsFourPairsAroundFullSpanAndBoundaryOverlap()
+    {
+        var source = Ordered((100, 200, 200, 300), (150, 250, 250, 350));
+        var targets = Ordered((0, 0, 1000, 1000), (190, 290, 290, 390));
+
+        var pairs = SweepOperations.SweepAgainst(source, targets, item => item.Bounds)
+            .Select(pair => (pair.Source.Id, pair.Target.Id))
+            .ToHashSet();
+
+        Assert.Equal(new[] { (0, 0), (0, 1), (1, 0), (1, 1) }.ToHashSet(), pairs);
+    }
+
+    [Fact]
     public void SweepResultsMatchBruteForceForDeterministicRandomBounds()
     {
         var random = new Random(91731);
