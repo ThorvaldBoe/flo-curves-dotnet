@@ -39,7 +39,6 @@ public struct ContourFromDistanceField<TDistanceField> : ISampledContour, IEquat
     {
         var row = ContourIndexConversions.FloorToUnsigned(y);
         var width = ContourIndexConversions.ToInt32(Size.Width, nameof(Size));
-        if (row >= Size.Height) return Array.Empty<Interval1D>();
         var spans = new List<Interval1D>();
         int? start = null;
 

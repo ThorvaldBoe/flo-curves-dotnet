@@ -48,6 +48,14 @@ public class ContourFromDistanceFieldV080Tests
         Assert.Equal(contour.InterceptsOnLine(0d), contour.InterceptsOnLine(double.NaN));
     }
 
+    [Fact]
+    public void AdapterQueriesCustomFieldsAtRowsPastDeclaredHeight()
+    {
+        var contour = new ContourFromDistanceField<AlwaysInsideDistanceField>(new(new ContourSize(2, 1)));
+
+        Assert.Equal(new[] { new Interval1D(0d, 2d) }, contour.InterceptsOnLine(1d));
+    }
+
     private sealed class TestDistanceField(ContourSize size, double[] samples) : ISampledSignedDistanceField
     {
         public ContourSize FieldSize { get; } = size;
@@ -55,5 +63,11 @@ public class ContourFromDistanceFieldV080Tests
             => position.X >= 0 && position.Y >= 0 && position.X < FieldSize.Width && position.Y < FieldSize.Height
                 ? samples[position.X + position.Y * FieldSize.Width]
                 : double.MaxValue;
+    }
+
+    private sealed class AlwaysInsideDistanceField(ContourSize size) : ISampledSignedDistanceField
+    {
+        public ContourSize FieldSize { get; } = size;
+        public double DistanceAtPoint(ContourPosition position) => -1d;
     }
 }

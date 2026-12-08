@@ -62,9 +62,10 @@ public sealed class ContourTracingV031Tests
         Assert.Equal(path.StartPoint, path.Segments[^1].EndPoint);
     }
     [Fact]
-    public void CirclePathFromSamplesMatchesPinned031RadialError()
+    public void CirclePathFromSamplesMatchesPinned080RadialError()
     {
-        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::circle_path_from_contours.
+        // Mirrors the flo_curves 0.8.0 test at source commit 59e235e20cf1d2de919d257a9eead53f49671128,
+        // through the supplemental 0.3.1-style facade.
         const int size = 100;
         const double radius = 30d;
         var center = size / 2d;
@@ -84,9 +85,10 @@ public sealed class ContourTracingV031Tests
     }
 
     [Fact]
-    public void CirclePathFromDistanceFieldMatchesPinned031CurveCountAndRadialError()
+    public void CirclePathFromDistanceFieldMatchesPinned080CurveCountAndRadialError()
     {
-        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::circle_path_from_distance_field.
+        // Mirrors the flo_curves 0.8.0 test at source commit 59e235e20cf1d2de919d257a9eead53f49671128,
+        // through the supplemental 0.3.1-style facade.
         const int size = 100;
         const double radius = 30d;
         var center = size / 2d;
@@ -108,9 +110,10 @@ public sealed class ContourTracingV031Tests
     }
 
     [Fact]
-    public void TripleDiagonalSamplesTraceThreeClosedLoopsAsPinnedBy031()
+    public void TripleDiagonalSamplesTraceThreeClosedLoopsFrom080Fixture()
     {
-        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::triple_loops.
+        // Mirrors the flo_curves 0.8.0 test at source commit 59e235e20cf1d2de919d257a9eead53f49671128,
+        // through the supplemental 0.3.1-style facade.
         var contour = new U8SampledContour(new(3, 3),
         [
             1, 0, 0,
@@ -129,9 +132,10 @@ public sealed class ContourTracingV031Tests
     }
 
     [Fact]
-    public void PerimeterWithoutGridEdgeSamplesTracesTwoClosedLoopsAsPinnedBy031()
+    public void PerimeterWithoutGridEdgeSamplesTracesTwoClosedLoopsFrom080Fixture()
     {
-        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::perimeter_without_edges.
+        // Mirrors the flo_curves 0.8.0 test at source commit 59e235e20cf1d2de919d257a9eead53f49671128,
+        // through the supplemental 0.3.1-style facade.
         var contour = new U8SampledContour(new(5, 5),
         [
             0, 0, 0, 0, 0,

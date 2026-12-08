@@ -6,7 +6,7 @@ using V080DistanceField = FloCurves.V0_8_0.Vectorize.ISampledSignedDistanceField
 
 namespace FloCurves.Supplemental.V0_3_1.Vectorize;
 
-/// <summary>Marching-squares tracing for the flo_curves 0.3.1 sampled-contour API.</summary>
+/// <summary>Marching-squares facade for the supplemental 0.3.1-style sampled-contour adapter.</summary>
 public static class ContourTracing
 {
     public static IReadOnlyList<IReadOnlyList<ContourEdge>> TraceContoursFromSamples(ISampledContour contour)
