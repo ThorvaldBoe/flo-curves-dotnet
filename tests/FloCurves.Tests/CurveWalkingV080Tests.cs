@@ -70,35 +70,44 @@ public class CurveWalkingV080Tests
 
     [Theory]
     [MemberData(nameof(LengthCases))]
-    public void AdaptiveLengthTracksPinnedThousandChordSubdivisions(Curve<Coord2> curve, bool isPoint)
+    public void AdaptiveLengthMatchesPinnedRustOutputs(int caseId, Curve<Coord2> curve, bool isPoint)
     {
+        var fixture = File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "curve-length-rust-0.8.0.csv"))
+            .Single(line => line.StartsWith($"case,{caseId},", StringComparison.Ordinal))
+            .Split(',');
+        Assert.Equal(4, fixture.Length);
+        var expectedAdaptive = double.Parse(fixture[2], System.Globalization.CultureInfo.InvariantCulture);
+        var expectedSubdivision = double.Parse(fixture[3], System.Globalization.CultureInfo.InvariantCulture);
         var polylineLength = CurveWalking.WalkCurveUnevenly(curve, 1000).Sum(section => section.ChordLength());
-        Assert.True(Math.Abs(curve.CurveLength(0.5d) - polylineLength) < 1d);
-        if (isPoint) Assert.True(Math.Abs(curve.CurveLength(0.5d)) < 0.1d);
+        var adaptiveLength = curve.CurveLength(0.5d);
+
+        Assert.InRange(Math.Abs(adaptiveLength - expectedAdaptive), 0d, 1e-8);
+        Assert.InRange(Math.Abs(polylineLength - expectedSubdivision), 0d, 1e-8);
+        Assert.True(Math.Abs(expectedAdaptive - expectedSubdivision) < 1d);
+        if (isPoint) Assert.True(Math.Abs(adaptiveLength) < 0.1d);
     }
 
     public static IEnumerable<object[]> LengthCases()
     {
         var point = new Coord2(412d, 500d);
-        yield return new object[] { Curve<Coord2>.FromPoints(point, (point, point), point), true };
-        yield return new object[] { FixtureOne(), false };
+        yield return new object[] { 0, Curve<Coord2>.FromPoints(point, (point, point), point), true };
+        yield return new object[] { 1, FixtureOne(), false };
         yield return new object[]
         {
-            Curve<Coord2>.FromPoints(new(987.7637d, 993.9645d),
+            2, Curve<Coord2>.FromPoints(new(987.7637d, 993.9645d),
                 (new(991.1699d, 994.0231d), new(1043.5605d, 853.44885d)), new(1064.9473d, 994.277d)), false
         };
         yield return new object[]
         {
-            Curve<Coord2>.FromPoints(new(170.83203d, 534.28906d),
+            3, Curve<Coord2>.FromPoints(new(170.83203d, 534.28906d),
                 (new(140.99219d, 492.1289d), new(0.52734375d, 478.67188d)), new(262.95313d, 533.2656d)), false
         };
         yield return new object[]
         {
-            Curve<Coord2>.FromPoints(new(170.83203d, 534.28906d),
+            4, Curve<Coord2>.FromPoints(new(170.83203d, 534.28906d),
                 (new(35.15625d, 502.65625d), new(0.52734375d, 478.67188d)), new(262.95313d, 533.2656d)), false
         };
     }
-
     public static IEnumerable<object[]> EvenWalkCases()
     {
         yield return new object[] { FixtureOne(), 1d, 0.1d, 4d };

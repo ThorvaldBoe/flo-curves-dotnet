@@ -796,3 +796,8 @@ Windows/MSVC and offline Linux Rust 1.100.1 output is byte-identical.
 | --- | --- |
 | graphpath-cubic-matrix-0.8.0-windows.csv | 9C2B59A7311D744D84167C13774956C28319A70B56935CE6726EF4DE789F5DD4 |
 | graphpath-cubic-matrix-0.8.0-linux.csv | 9C2B59A7311D744D84167C13774956C28319A70B56935CE6726EF4DE789F5DD4 |
+## 0.8.0 adaptive curve length oracle
+
+`curve_length_oracle_080.rs` evaluates the five cubic-length inputs from the upstream `tests/bezier/length.rs` test family against the published `flo_curves` 0.8.0 crate source archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. It records both `curve_length(curve, 0.5)` and the source's 1,000-subdivision chord sum. The archive excludes the upstream test tree; the input vectors match `tests/bezier/length.rs` in the full upstream checkout. The Windows/MSVC and offline Linux Rust 1.100.1 outputs are byte-identical and are stored in `curve-length-rust-0.8.0.csv`.
+
+To regenerate, copy this file to `src/bin/length_oracle.rs` in a temporary copy of the published 0.8.0 archive, register the `length_oracle` binary in its manifest (the crate archive disables automatic binary discovery), and run `cargo run --offline --release --bin length_oracle` on each host. Do not modify the upstream checkout or baseline archive.
