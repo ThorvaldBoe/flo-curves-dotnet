@@ -27,7 +27,7 @@ public static class Line2DExtensions
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => line.Coefficients().DistanceTo(point);
 
-    public static int WhichSide<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
+    public static sbyte WhichSide<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
         where TLine : ILine<TLine, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
@@ -35,7 +35,7 @@ public static class Line2DExtensions
         var value = (point.X - start.X) * (end.Y - start.Y)
             - (point.Y - start.Y) * (end.X - start.X);
         var sign = RustFloatMath.Signum(value);
-        return sign < 0d ? -1 : sign > 0d ? 1 : 0;
+        return (sbyte)(sign < 0d ? -1 : sign > 0d ? 1 : 0);
     }
 
     public static TPoint NearestPoint<TLine, TPoint>(this ILine<TLine, TPoint> line, TPoint point)
@@ -80,7 +80,7 @@ public static class Line2DExtensions
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => TupleLine<TPoint>.FromTuple(line).DistanceTo(point);
 
-    public static int WhichSide<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
+    public static sbyte WhichSide<TPoint>(this (TPoint Start, TPoint End) line, TPoint point)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => TupleLine<TPoint>.FromTuple(line).WhichSide(point);
 

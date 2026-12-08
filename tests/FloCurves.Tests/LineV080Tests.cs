@@ -21,6 +21,15 @@ public class LineV080Tests
     {
         var line = new FloCurves.V0_8_0.Line.Line<Coord2>(new(0d, 0d), new(10d, 0d));
         var coeff = line.Coefficients();
+        (double A, double B, double C) tuple = coeff;
+        Assert.Equal((coeff.A, coeff.B, coeff.C), tuple);
+        Assert.Equal(tuple, coeff.ToTuple());
+        Assert.Equal(coeff.A, coeff.Item1);
+        Assert.Equal(coeff.B, coeff.Item2);
+        Assert.Equal(coeff.C, coeff.Item3);
+        var tupleFields = coeff;
+        tupleFields.Item2 = 17d;
+        Assert.Equal(17d, tupleFields.B);
         Assert.Equal(0d, coeff.DistanceTo(new Coord2(4d, 0d)), 10);
         Assert.Equal(3d, coeff.DistanceTo(new Coord2(4d, 3d)), 10);
         Assert.Equal(new Coord2(4d, 0d), coeff.NearestPoint(new Coord2(4d, 3d)));

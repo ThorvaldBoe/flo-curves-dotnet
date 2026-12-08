@@ -31,12 +31,12 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : st
     public double DistanceTo(TPoint point) => Coefficients().DistanceTo(point);
     public TPoint NearestPoint(TPoint point) => Coefficients().NearestPoint(point);
     public double NearestPos(TPoint point) => PosForPoint(NearestPoint(point));
-    public int WhichSide(TPoint point)
+    public sbyte WhichSide(TPoint point)
     {
         var value = (point.X - StartPoint.X) * (EndPoint.Y - StartPoint.Y)
             - (point.Y - StartPoint.Y) * (EndPoint.X - StartPoint.X);
         var sign = RustFloatMath.Signum(value);
-        return sign < 0d ? -1 : sign > 0d ? 1 : 0;
+        return (sbyte)(sign < 0d ? -1 : sign > 0d ? 1 : 0);
     }
     public double Angle()
     {
@@ -58,6 +58,15 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : st
 /// <summary>Coefficients for ax + by + c = 0.</summary>
 public record struct LineCoefficients(double A, double B, double C)
 {
+    public double Item1 { get => A; set => A = value; }
+    public double Item2 { get => B; set => B = value; }
+    public double Item3 { get => C; set => C = value; }
+
+    public (double A, double B, double C) ToTuple() => (A, B, C);
+
+    public static implicit operator (double A, double B, double C)(LineCoefficients value)
+        => (value.A, value.B, value.C);
+
     public bool Equals(LineCoefficients other) => A == other.A && B == other.B && C == other.C;
 
     public override int GetHashCode() => HashCode.Combine(A, B, C);

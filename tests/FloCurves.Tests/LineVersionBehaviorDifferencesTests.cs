@@ -27,7 +27,22 @@ public class LineVersionBehaviorDifferencesTests
         var line080 = new FloCurves.V0_8_0.Line.Line<Coord2>(new(0d, 0d), new(1d, 0d));
         var collinearPoint = new Coord2(5d, 0d);
 
-        Assert.Equal(1, line031.WhichSide(collinearPoint));
-        Assert.Equal(1, line080.WhichSide(collinearPoint));
+        Assert.Equal((sbyte)1, line031.WhichSide(collinearPoint));
+        Assert.Equal((sbyte)1, line080.WhichSide(collinearPoint));
+        Assert.Equal(typeof(sbyte), line031.GetType().GetMethod("WhichSide")!.ReturnType);
+        Assert.Equal(typeof(sbyte), line080.GetType().GetMethod("WhichSide")!.ReturnType);
+
+        sbyte generic031 = FloCurves.V0_3_1.Line.Line2DExtensions.WhichSide(
+            line031, collinearPoint);
+        sbyte tuple031 = FloCurves.V0_3_1.Line.Line2DExtensions.WhichSide(
+            (line031.StartPoint, line031.EndPoint), collinearPoint);
+        sbyte generic080 = FloCurves.V0_8_0.Line.Line2DExtensions.WhichSide(
+            line080, collinearPoint);
+        sbyte tuple080 = FloCurves.V0_8_0.Line.Line2DExtensions.WhichSide(
+            (line080.StartPoint, line080.EndPoint), collinearPoint);
+        Assert.Equal((sbyte)1, generic031);
+        Assert.Equal((sbyte)1, tuple031);
+        Assert.Equal((sbyte)1, generic080);
+        Assert.Equal((sbyte)1, tuple080);
     }
 }

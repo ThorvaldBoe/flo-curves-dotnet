@@ -33,12 +33,12 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : st
         var (a, b, c) = Coefficients();
         return a * point.X + b * point.Y + c;
     }
-    public int WhichSide(TPoint point)
+    public sbyte WhichSide(TPoint point)
     {
         var value = (point.X - StartPoint.X) * (EndPoint.Y - StartPoint.Y)
             - (point.Y - StartPoint.Y) * (EndPoint.X - StartPoint.X);
         var sign = RustFloatMath.Signum(value);
-        return sign < 0d ? -1 : sign > 0d ? 1 : 0;
+        return (sbyte)(sign < 0d ? -1 : sign > 0d ? 1 : 0);
     }
     public Curve<TPoint> ToBezierCurve() => LineOperations.ToBezierCurve<TPoint>(StartPoint, EndPoint);
     public TCurve ToBezierCurve<TCurve>() where TCurve : IBezierCurveFactory<TCurve, TPoint>
