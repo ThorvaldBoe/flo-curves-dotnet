@@ -890,3 +890,15 @@ The separate `cusp_offset_subdiv_timeout_080.rs` probes adaptive LMS subdivision
 | --- | --- |
 | `cusp-offset-0.3.1.csv` | `C04DC53B7417FDBF049262F83FA4DA3ADE78340A48A0E0AD39C7C6955D54FBA7` |
 | `cusp-offset-0.8.0.csv` | `15D9173AD73EE18483D9622042A8300B979C7D0E495F8AF35176C345792729BA` |
+## flo_curves 0.8.0 affine irregular cubic GraphPath collisions
+
+`graphpath_affine_irregular_cubic_oracle_080.rs` collides one fixed irregular six-cubic partial-overlap pair generated with `StdRng` seed `[208..239]`. The first loop uses center `(0,0)` and radii `(30,25)`; the second uses center `(18,3)` and radii `(25,21)`. The 84-field case header contains the transform, collision accuracy, winding flags, and all 76 original path coordinates so C# can reconstruct the untransformed pair and apply the same transform. Four cases cover the baseline, uniform scale 10, uniform scale 0.001, and translation to `(1e8,-1e8)`.
+
+The generator uses the published `flo_curves` 0.8.0 crate source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with `roots` 0.0.8. The temporary archive copy registered the generator binary and enabled cached `rand` 0.8.8 for deterministic fixture input generation; neither the upstream checkout nor the official archive was modified. Windows/MSVC and offline Linux Rust 1.100.1 outputs have identical graph topology and labels; only two floating-point rows differ, with maximum absolute difference `1.4901161193847656e-8`. Each full fixture records ordered point slots and directed edges, labels, controls, and edge kinds. The tiny-scale case changes topology to 16 points and 22 edges; the other cases each produce 14 points and 16 edges. The fixtures therefore pin each transformed source output independently and do not assume scale-invariant topology.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-affine-irregular-cubic-0.8.0-windows.csv` | `BFAE053490604F8BA7D95C1A46BD5660C58E9CDC49177C381CEA44791A1AE249` |
+| `graphpath-affine-irregular-cubic-0.8.0-linux.csv` | `A054B9297F475F758AAA8B176671BC92F001D52C91C381EFF55398C5E61EE4BA` |
+
+To regenerate, copy the oracle to `src/bin/` in a disposable copy of the published archive, add a `[[bin]]` entry, and expose `rand = "0.8"` as a temporary dependency for the binary. Run `cargo run --offline --release --bin graphpath_affine_irregular_cubic_oracle_080` on Windows/MSVC and Linux with the prepared offline Cargo cache. The archive manifest disables automatic binary discovery.

@@ -1900,6 +1900,88 @@ public class GraphPathV080Tests
         }
     }
     [Fact]
+    public void AffineIrregularCubicCollisionCasesMatchPinnedRustGraphs()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            OperatingSystem.IsWindows()
+                ? "graphpath-affine-irregular-cubic-0.8.0-windows.csv"
+                : "graphpath-affine-irregular-cubic-0.8.0-linux.csv"));
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in fixture)
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(4, records.Count);
+        foreach (var record in records)
+        {
+            Assert.Equal(84, record.Header.Length);
+            var values = record.Header.Skip(8)
+                .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(76, values.Length);
+            var scale = double.Parse(record.Header[2], System.Globalization.CultureInfo.InvariantCulture);
+            var offsetX = double.Parse(record.Header[3], System.Globalization.CultureInfo.InvariantCulture);
+            var offsetY = double.Parse(record.Header[4], System.Globalization.CultureInfo.InvariantCulture);
+            var accuracy = double.Parse(record.Header[5], System.Globalization.CultureInfo.InvariantCulture);
+            var firstPath = BuildLoop(values, 0, scale, offsetX, offsetY);
+            var secondPath = BuildLoop(values, 38, scale, offsetX, offsetY);
+            if (record.Header[6] == "1") firstPath = firstPath.Reversed();
+            if (record.Header[7] == "1") secondPath = secondPath.Reversed();
+            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), accuracy);
+
+            var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
+            var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
+            foreach (var line in record.Body.Where(line => line.StartsWith("point,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"point,{fields[2]},{fields[3]},{fields[4]}");
+            }
+            foreach (var line in record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"edge,{string.Join(',', fields.Skip(2).Take(7))}");
+            }
+
+            var translationUlp = Math.Max(
+                Math.Abs(Math.BitIncrement(offsetX) - offsetX),
+                Math.Abs(Math.BitIncrement(offsetY) - offsetY));
+            var tolerance = Math.Max(2e-8d * scale, 16d * translationUlp);
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines.ToArray(), tolerance);
+            var expectedKinds = record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+                .Select(line => line.Split(','))
+                .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
+                .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
+            foreach (var (startPoint, kinds) in expectedKinds)
+                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+        }
+
+        static BezierPath<Coord2> BuildLoop(double[] values, int offset, double scale, double offsetX, double offsetY)
+        {
+            static Coord2 Transform(double x, double y, double scale, double offsetX, double offsetY)
+                => new(x * scale + offsetX, y * scale + offsetY);
+
+            var builder = BezierPathBuilder<Coord2>.Start(
+                Transform(values[offset], values[offset + 1], scale, offsetX, offsetY));
+            for (var segment = 0; segment < 6; segment++)
+            {
+                var index = offset + 2 + segment * 6;
+                builder = builder.CurveTo(
+                    (Transform(values[index], values[index + 1], scale, offsetX, offsetY),
+                        Transform(values[index + 2], values[index + 3], scale, offsetX, offsetY)),
+                    Transform(values[index + 4], values[index + 5], scale, offsetX, offsetY));
+            }
+            return builder.Build();
+        }
+    }
+
+    [Fact]
     public void SeededRectangleCollisionMatrixMatchesPinnedRustGraphs()
     {
         var fixtureName = OperatingSystem.IsWindows()
