@@ -902,3 +902,18 @@ The generator uses the published `flo_curves` 0.8.0 crate source commit `59e235e
 | `graphpath-affine-irregular-cubic-0.8.0-linux.csv` | `A054B9297F475F758AAA8B176671BC92F001D52C91C381EFF55398C5E61EE4BA` |
 
 To regenerate, copy the oracle to `src/bin/` in a disposable copy of the published archive, add a `[[bin]]` entry, and expose `rand = "0.8"` as a temporary dependency for the binary. Run `cargo run --offline --release --bin graphpath_affine_irregular_cubic_oracle_080` on Windows/MSVC and Linux with the prepared offline Cargo cache. The archive manifest disables automatic binary discovery.
+
+## flo_curves 0.8.0 three closed triangle GraphPath tie matrix
+
+`graph_three_triangle_tie_oracle_080.rs` builds three closed triangles whose base edges cross at the origin. The test applies all six path insertion orders with labels 11, 22, and 33, then compares every ordered point slot and graph edge (endpoints, label, and control coordinates) against the pinned Rust 0.8.0 `GraphPath` output. Each case has 19 points and 32 edges. Windows/MSVC and offline Linux Rust 1.100.1 produce byte-identical fixture content for all six orders.
+
+The generator uses the checksum-pinned published `flo_curves` 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with `roots` 0.0.8. It does not modify either upstream checkout. To regenerate, copy this source to `src/main.rs` in a disposable crate whose path dependency points to the published archive, then run it six times with permutation arguments `0 1 2`, `0 2 1`, `1 0 2`, `1 2 0`, `2 0 1`, and `2 1 0`, using `cargo run --offline --release` on Windows/MSVC and Linux.
+
+| Permutation | Windows fixture SHA-256 | Linux fixture SHA-256 |
+| --- | --- | --- |
+| 012 | 093C138EEC5670DE93E73F4635C38EEFBF4172853B4C71AED12AA9B5E6229483 | 093C138EEC5670DE93E73F4635C38EEFBF4172853B4C71AED12AA9B5E6229483 |
+| 021 | 55322D29516944861E5F34A4AC29E4AF9C861B0FD8C573EF7040FE2458872219 | 55322D29516944861E5F34A4AC29E4AF9C861B0FD8C573EF7040FE2458872219 |
+| 102 | A9315668D253DFF9AC78B807E844BD8627A91DC2C9F41D891380A381D535582A | A9315668D253DFF9AC78B807E844BD8627A91DC2C9F41D891380A381D535582A |
+| 120 | 9ED621501DF29F171C2BD341348F0090BF88A72F0B933442213A8224915A97BC | 9ED621501DF29F171C2BD341348F0090BF88A72F0B933442213A8224915A97BC |
+| 201 | DA088BAA4F4FF6BE0C1CCA1D9B7294E4A56DED2EE0D993A6025907A16B30C343 | DA088BAA4F4FF6BE0C1CCA1D9B7294E4A56DED2EE0D993A6025907A16B30C343 |
+| 210 | 1ECC02360DE8A0A4EBDAB00CA7AF468C5EF5684ED5A2548448CF9672D66BEF6B | 1ECC02360DE8A0A4EBDAB00CA7AF468C5EF5684ED5A2548448CF9672D66BEF6B |

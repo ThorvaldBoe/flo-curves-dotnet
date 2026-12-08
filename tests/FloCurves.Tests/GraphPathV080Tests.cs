@@ -1531,6 +1531,46 @@ public class GraphPathV080Tests
             "graph-three-rect-tie-cluster-0.8.0.csv",
             "graph-three-rect-tie-cluster-0.8.0.csv");
     }
+    [Theory]
+    [InlineData(0, 1, 2, "012")]
+    [InlineData(0, 2, 1, "021")]
+    [InlineData(1, 0, 2, "102")]
+    [InlineData(1, 2, 0, "120")]
+    [InlineData(2, 0, 1, "201")]
+    [InlineData(2, 1, 0, "210")]
+    public void ThreeClosedTrianglePathsWithTiedCrossingsMatchPinnedRustGraph(
+        int firstIndex, int secondIndex, int thirdIndex, string order)
+    {
+        static (Coord2 V, Coord2 N) Direction(int index) => index switch
+        {
+            0 => (new Coord2(1d, 0d), new Coord2(0d, 1d)),
+            1 => (new Coord2(0.5d, 0.8660254037844386d), new Coord2(-0.8660254037844386d, 0.5d)),
+            2 => (new Coord2(-0.5d, 0.8660254037844386d), new Coord2(-0.8660254037844386d, -0.5d)),
+            _ => throw new ArgumentOutOfRangeException(nameof(index)),
+        };
+
+        static BezierPath<Coord2> Triangle(int index)
+        {
+            var (v, n) = Direction(index);
+            var start = new Coord2(-4d * v.X, -4d * v.Y);
+            return BezierPathBuilder<Coord2>.Start(start)
+                .LineTo(new Coord2(4d * v.X, 4d * v.Y))
+                .LineTo(new Coord2(4d * n.X, 4d * n.Y))
+                .LineTo(start)
+                .Build();
+        }
+
+        var paths = new[] { Triangle(0), Triangle(1), Triangle(2) };
+        var labels = new[] { 11, 22, 33 };
+        var graph = GraphPath<Coord2, int>.FromPath(paths[firstIndex], labels[firstIndex])
+            .Collide(GraphPath<Coord2, int>.FromPath(paths[secondIndex], labels[secondIndex]), 0.01d)
+            .Collide(GraphPath<Coord2, int>.FromPath(paths[thirdIndex], labels[thirdIndex]), 0.01d);
+
+        AssertGraphMatchesPinnedOracle(graph,
+            $"graph-three-triangle-tie-{order}-0.8.0-windows.csv",
+            $"graph-three-triangle-tie-{order}-0.8.0-linux.csv");
+    }
+
     [Fact]
     public void ThreeDistinctPathsMeetingAtOneInteriorPointMatchPinnedRustGraph()
     {

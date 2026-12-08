@@ -1202,4 +1202,8 @@ Added a regression for a distinct root at `t = 5e-7` beside an exact root at `t 
 
 ## 0.8.0 degenerate finite-line intersection coverage — 2026-12-08
 
-Translated the upstream `intersection.rs::dot_intersects_nothing` zero-length finite-line assertion in addition to the already-covered degenerate ray case. The focused finite-line/ray test passes 2/2 on Windows and offline Linux; no implementation change was needed, and the full-suite total remains 1,471.
+Translated the upstream `intersection.rs::dot_intersects_nothing` zero-length finite-line assertion in addition to the already-covered degenerate ray case. The focused finite-line/ray test passes 2/2 on Windows and offline Linux; no implementation change was needed. The full-suite total at that earlier checkpoint was 1,471; the newer total is recorded below.
+
+## 0.8.0 three-path GraphPath insertion-order checkpoint — 2026-12-08
+
+Added a six-permutation differential matrix for three closed triangle paths with a shared interior crossing cluster. Each pinned graph has 19 points and 32 edges; ordered point slots and edge endpoints, labels, and controls match the published 0.8.0 Rust archive. Windows/MSVC and offline Linux Rust oracle outputs are byte-identical. The complete C# suites pass 1,477/1,477 with no skips on Windows and offline Linux (.NET 8); the prior 1,471 count was the earlier checkpoint at code commit `f21222e`. The 0.8.0 fixture source is archive commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`.
