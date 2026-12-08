@@ -801,3 +801,11 @@ Windows/MSVC and offline Linux Rust 1.100.1 output is byte-identical.
 `curve_length_oracle_080.rs` evaluates the five cubic-length inputs from the upstream `tests/bezier/length.rs` test family against the published `flo_curves` 0.8.0 crate source archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. It records both `curve_length(curve, 0.5)` and the source's 1,000-subdivision chord sum. The archive excludes the upstream test tree; the input vectors match `tests/bezier/length.rs` in the full upstream checkout. The Windows/MSVC and offline Linux Rust 1.100.1 outputs are byte-identical and are stored in `curve-length-rust-0.8.0.csv`.
 
 To regenerate, copy this file to `src/bin/length_oracle.rs` in a temporary copy of the published 0.8.0 archive, register the `length_oracle` binary in its manifest (the crate archive disables automatic binary discovery), and run `cargo run --offline --release --bin length_oracle` on each host. Do not modify the upstream checkout or baseline archive.
+
+## 0.3.1 `search_bounds4` output-order oracle
+
+`search_bounds_oracle_031.rs` evaluates `search_bounds4(0.01, 1, -2, 3, 4, ...)` for eleven scalar target coordinates against the exact flo_curves 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and roots 0.0.6. It records the complete ordered vector for each target. The `0.5` target straddles the search's left/right subdivision branches and returns two results in source stack-processing order (`0.4052734375`, then `0.06689453125`); the test pins that ordering. The output values are byte-identical on Windows/MSVC and offline Linux Rust 1.100.1.
+
+To regenerate, copy the generator into a temporary export of the exact 0.3.1 tag as `src/bin/search_oracle.rs`, add a `search_oracle` binary target to that temporary Cargo manifest, and run `cargo run --offline --release --bin search_oracle`. This run used the exact source tag with cached semver-compatible `itertools` 0.8.2 and `smallvec` 1.15.0 and the exact roots 0.0.6 dependency; the upstream clone was not modified.
+
+`search-bounds-rust-0.3.1.csv` SHA-256: `492B5344698998A754E0B1D3BB198134C4902725312DDB7A918EA70D70751431`.
