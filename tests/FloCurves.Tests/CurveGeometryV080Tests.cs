@@ -39,6 +39,18 @@ public class CurveGeometryV080Tests
     }
 
     [Fact]
+    public void StraightCubicBoundsMatchItsEndpoints()
+    {
+        // Port of bounds.rs::get_straight_line_bounds.
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 1d),
+            (new Coord2(0.5d, 1.5d), new Coord2(1.5d, 2.5d)), new Coord2(2d, 3d));
+
+        var bounds = curve.BoundingBox();
+
+        Assert.Equal((new Coord2(0d, 1d), new Coord2(2d, 3d)), bounds);
+    }
+
+    [Fact]
     public void EndpointNormalUsesThe080TangentEpsilonAdjustment()
     {
         var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(0d, 0d), new Coord2(1e-9d, 0d)), new Coord2(1e-9d, 0d));

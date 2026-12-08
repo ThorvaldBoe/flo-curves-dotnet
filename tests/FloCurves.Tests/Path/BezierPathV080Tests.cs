@@ -1,9 +1,28 @@
+using FloCurves.V0_8_0.Bezier;
 using Path080 = FloCurves.V0_8_0.Bezier.Path;
 
 namespace FloCurves.Tests.Path;
 
 public class BezierPathV080Tests
 {
+    [Fact]
+    public void FactoryDefaultBuildsConnectedCurvesIntoCustomPathTypes()
+    {
+        var first = Curve<Coord2>.FromPoints(new(1d, 2d), (new(3d, 4d), new(5d, 6d)), new(7d, 8d));
+        var second = Curve<Coord2>.FromPoints(new(7d, 8d), (new(9d, 10d), new(11d, 12d)), new(13d, 14d));
+
+        var path = CreateFromConnectedCurves<RecordingPath, Curve<Coord2>>(new[] { first, second });
+
+        Assert.Equal(first.StartPoint, path.StartPoint);
+        Assert.Equal(2, path.Segments.Count);
+        Assert.Equal(first.ControlPoints.Control1, path.Segments[0].Control1);
+        Assert.Equal(second.EndPoint, path.Segments[1].EndPoint);
+
+        var empty = CreateFromConnectedCurves<RecordingPath, Curve<Coord2>>(Array.Empty<Curve<Coord2>>());
+        Assert.Equal(Coord2.Origin, empty.StartPoint);
+        Assert.Empty(empty.Segments);
+    }
+
     [Fact]
     public void ConvertsPathSegmentsToConnectedCurvesAndEmptyPathToNoCurves()
     {
@@ -218,5 +237,24 @@ public class BezierPathV080Tests
         Assert.Equal(0d, emptyResult.T);
         Assert.Equal(Math.Sqrt(double.MaxValue), emptyResult.Distance);
         Assert.Equal(Coord2.Origin, emptyResult.Point);
+    }
+
+    private static TPath CreateFromConnectedCurves<TPath, TCurve>(IEnumerable<TCurve> curves)
+        where TPath : Path080.IBezierPathFactory<TPath, Coord2>
+        where TCurve : IBezierCurve<TCurve, Coord2>
+        => Path080.PathFactoryOperations.FromConnectedCurves<TPath, TCurve, Coord2>(curves);
+
+    private sealed class RecordingPath : Path080.IBezierPathFactory<RecordingPath, Coord2>
+    {
+        private readonly Path080.BezierPath<Coord2> path;
+
+        private RecordingPath(Path080.BezierPath<Coord2> path) => this.path = path;
+
+        public Coord2 StartPoint => path.StartPoint;
+        public IReadOnlyList<Path080.PathSegment<Coord2>> Segments => path.Segments;
+        public RecordingPath Clone() => new(path.Clone());
+
+        public static RecordingPath FromPoints(Coord2 startPoint, IEnumerable<Path080.PathSegment<Coord2>> segments)
+            => new(Path080.BezierPath<Coord2>.FromPoints(startPoint, segments));
     }
 }

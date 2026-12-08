@@ -197,6 +197,34 @@ public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
         => TSelf.FromPoints(path.StartPoint, path.Segments);
 }
 
+/// <summary>Generic path-factory operations that construct caller-selected path types.</summary>
+public static class PathFactoryOperations
+{
+    public static TPath FromConnectedCurves<TPath, TCurve, TPoint>(IEnumerable<TCurve> curves)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+        where TCurve : IBezierCurve<TCurve, TPoint>
+    {
+        ArgumentNullException.ThrowIfNull(curves);
+        using var enumerator = curves.GetEnumerator();
+        if (!enumerator.MoveNext())
+            return TPath.FromPoints(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
+
+        var first = enumerator.Current;
+        var segments = new List<PathSegment<TPoint>>
+        {
+            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+        };
+        while (enumerator.MoveNext())
+        {
+            var curve = enumerator.Current;
+            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+        }
+
+        return TPath.FromPoints(first.StartPoint, segments);
+    }
+}
+
 public static class IBezierPathOperations
 {
     public static TPath Reverse<TPoint, TPath>(IBezierPath<TPoint> path)

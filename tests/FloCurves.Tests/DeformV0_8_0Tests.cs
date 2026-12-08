@@ -8,6 +8,20 @@ namespace FloCurves.Tests;
 public class DeformV0_8_0Tests
 {
     [Fact]
+    public void MovingStraightLineMidpointPreservesEndpoints()
+    {
+        // Port of deform.rs::deform_line_upwards.
+        var curve = Curve.FromPoints(new(0d, 0d), (new Coord2(2.5d, 0d), new Coord2(7.5d, 0d)), new(10d, 0d));
+        var changed = Deformation.MovePoint(curve, 0.5d, new Coord2(0d, 4d));
+        var displacement = changed.PointAtPos(0.5d) - curve.PointAtPos(0.5d);
+
+        Assert.True(Math.Abs(displacement.X) < 0.01d);
+        Assert.True(Math.Abs(displacement.Y - 4d) < 0.01d);
+        Assert.True(curve.PointAtPos(0d).DistanceTo(changed.PointAtPos(0d)) < 0.01d);
+        Assert.True(curve.PointAtPos(1d).DistanceTo(changed.PointAtPos(1d)) < 0.01d);
+    }
+
+    [Fact]
     public void MovingMidpointPreservesEndpointsAndAppliesRequestedOffset()
     {
         var curve = Curve.FromPoints(new(10d, 20d), (new Coord2(0d, 15d), new Coord2(16d, 30d)), new(20d, 15d));
