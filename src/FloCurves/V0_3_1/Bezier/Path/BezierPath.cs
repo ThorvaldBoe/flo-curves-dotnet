@@ -94,18 +94,6 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
     public TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
         => IBezierPathOperations.Reverse<TPoint, TPath>(this);
 
-    public BezierPath<TPoint> MapPoints(Func<TPoint, TPoint> map)
-        => MapPoints<BezierPath<TPoint>>(map);
-
-    public TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
-        => IBezierPathOperations.MapPoints<TPoint, TPath>(this, map);
-
-    public BezierPath<TPoint> WithOffset(TPoint offset)
-        => WithOffset<BezierPath<TPoint>>(offset);
-
-    public TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
-        => MapPoints<TPath>(point => point + offset);
-
 }
 
 public readonly record struct PathSegment<TPoint>(TPoint Control1, TPoint Control2, TPoint EndPoint);
@@ -140,12 +128,6 @@ public interface IBezierPath<TSelf, TPoint> : IBezierPath<TPoint>
 
     TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
         => IBezierPathOperations.Reverse<TPoint, TPath>(this);
-
-    TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
-        => IBezierPathOperations.MapPoints<TPoint, TPath>(this, map);
-
-    TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
-        => IBezierPathOperations.MapPoints<TPoint, TPath>(this, point => point + offset);
 }
 
 /// <summary>A path type that can be constructed from a starting point and cubic segments.</summary>
@@ -159,23 +141,8 @@ public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
         => TSelf.FromPoints(path.StartPoint, path.Segments);
 }
 
-public static class IBezierPathOperations
+internal static class IBezierPathOperations
 {
-    public static TPath MapPoints<TPoint, TPath>(IBezierPath<TPoint> path, Func<TPoint, TPoint> map)
-        where TPoint : struct, ICoordinate<TPoint>
-        where TPath : IBezierPathFactory<TPath, TPoint>
-    {
-        ArgumentNullException.ThrowIfNull(path);
-        ArgumentNullException.ThrowIfNull(map);
-        return TPath.FromPoints(map(path.StartPoint), path.Segments.Select(segment =>
-            new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
-    }
-
-    public static TPath WithOffset<TPoint, TPath>(IBezierPath<TPoint> path, TPoint offset)
-        where TPoint : struct, ICoordinate<TPoint>
-        where TPath : IBezierPathFactory<TPath, TPoint>
-        => MapPoints<TPoint, TPath>(path, point => point + offset);
-
     public static TPath Reverse<TPoint, TPath>(IBezierPath<TPoint> path)
         where TPoint : struct, ICoordinate<TPoint>
         where TPath : IBezierPathFactory<TPath, TPoint>
