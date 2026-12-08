@@ -58,7 +58,7 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
         var allCurves = paths.SelectMany(path => path.ToCurves<Curve<TPoint>>()).ToArray();
         if (allCurves.Length == 0)
         {
-            var empty = FromPath(paths.Cast<IBezierPath<TPoint>>(), new ContourSize(2 * border + 2, 2 * border + 2));
+            var empty = FromPath(paths.Cast<IBezierPath<TPoint>>(), new ContourSize(checked((nuint)(2 * border + 2)), checked((nuint)(2 * border + 2))));
             return (empty, TPoint.FromComponents(stackalloc double[2] { -1d - border, -1d - border }));
         }
 
@@ -77,7 +77,7 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
         var width = checked((int)Math.Ceiling(maxX - minX + 2d * border) + 2);
         var height = checked((int)Math.Ceiling(maxY - minY + 2d * border) + 2);
         var centeredPaths = paths.Select(path => path.MapPoints<TPath>(point => point - offset)).ToArray();
-        return (FromPath(centeredPaths.Cast<IBezierPath<TPoint>>(), new ContourSize(width, height)), offset);
+        return (FromPath(centeredPaths.Cast<IBezierPath<TPoint>>(), new ContourSize(checked((nuint)width), checked((nuint)height))), offset);
     }
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
@@ -198,9 +198,9 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
         => RustFloatMath.Signum(previousTangent) == RustFloatMath.Signum(nextTangent)
             || previousTangent == 0d || nextTangent == 0d;
 
-    private static IReadOnlyList<Interval1D> Clip(IEnumerable<Interval1D> spans, int limit)
-        => spans.Where(span => span.End >= 0d && span.Start < limit)
-            .Select(span => new Interval1D(Math.Max(0d, span.Start), Math.Min(limit, span.End)))
+    private static IReadOnlyList<Interval1D> Clip(IEnumerable<Interval1D> spans, nuint limit)
+        => spans.Where(span => span.End >= 0d && span.Start < (double)limit)
+            .Select(span => new Interval1D(Math.Max(0d, span.Start), Math.Min((double)limit, span.End)))
             .Where(span => span.Start < span.End)
             .ToArray();
 

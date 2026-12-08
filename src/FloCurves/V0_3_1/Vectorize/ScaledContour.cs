@@ -25,7 +25,7 @@ public sealed class ScaledContour<TContour> : ISampledContour
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }
 
 /// <summary>A scaled sampled contour whose source supports both row and column queries.</summary>
@@ -52,5 +52,5 @@ public sealed class ScaledColumnContour<TContour> : IColumnSampledContour
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnColumn(x));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }

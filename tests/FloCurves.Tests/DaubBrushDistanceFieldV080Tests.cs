@@ -161,14 +161,16 @@ public class DaubBrushDistanceFieldV080Tests
         var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(
         [
             (brush, new ContourPosition(2, 3)),
-            (brush, new ContourPosition(secondX, secondY))
+            (brush, new ContourPosition(checked((nuint)secondX), checked((nuint)secondY)))
         ]);
 
-        var bitmap = new bool[field.Size.Width * field.Size.Height];
-        for (var y = 0; y < field.Size.Height; y++)
+        var width = checked((int)field.Size.Width);
+        var height = checked((int)field.Size.Height);
+        var bitmap = new bool[checked(width * height)];
+        for (var y = 0; y < height; y++)
         foreach (var span in field.RoundedInterceptsOnLine(y))
         for (var x = (int)span.Start; x < (int)span.End; x++)
-            bitmap[x + y * field.Size.Width] = true;
+            bitmap[checked(x + y * width)] = true;
 
         var rasterized = new BoolSampledContour(field.Size, bitmap);
         Assert.Equal(rasterized.EdgeCellIterator(), field.EdgeCellIterator());
@@ -183,7 +185,7 @@ public class DaubBrushDistanceFieldV080Tests
             var angle = index / 300d * 2d * Math.PI;
             var x = Math.Sin(angle) * 30d + 30d;
             var y = Math.Cos(angle) * 30d + 30d;
-            return (brush, new ContourPosition((int)Math.Floor(x + 0.5d), (int)Math.Floor(y + 0.5d)));
+            return (brush, new ContourPosition(checked((nuint)Math.Floor(x + 0.5d)), checked((nuint)Math.Floor(y + 0.5d))));
         });
         var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(daubs);
         ScaledDistanceFieldV080Tests.CheckContourAgainstBitmap(field);

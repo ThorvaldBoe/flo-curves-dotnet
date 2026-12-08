@@ -20,14 +20,16 @@ public sealed class BoolSampledContour : ISampledContour
     }
     public List<bool> Samples { get => implementation.Samples; set => implementation.Samples = value; }
     public bool PointIsInside(ContourPosition position)
-        => implementation.PointIsInside(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => position.X < 0 || position.Y < 0
+            ? false
+            : implementation.PointIsInside(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }
 
 /// <summary>A sampled contour backed by byte values, where nonzero samples are inside.</summary>
@@ -45,12 +47,14 @@ public sealed class U8SampledContour : ISampledContour
     }
     public List<byte> Samples { get => implementation.Samples; set => implementation.Samples = value; }
     public bool PointIsInside(ContourPosition position)
-        => implementation.PointIsInside(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => position.X < 0 || position.Y < 0
+            ? false
+            : implementation.PointIsInside(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }

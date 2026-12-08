@@ -37,14 +37,16 @@ public struct ContourFromDistanceField<TDistanceField> : ISampledContour, IEquat
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
     {
-        var row = ToUnsignedIndex(y);
-        var width = Size.Width;
+        var row = ContourIndexConversions.FloorToUnsigned(y);
+        var width = ContourIndexConversions.ToInt32(Size.Width, nameof(Size));
+        if (row >= Size.Height) return Array.Empty<Interval1D>();
         var spans = new List<Interval1D>();
         int? start = null;
 
         for (var x = 0; x < width; x++)
         {
-            var inside = DistanceField.DistanceAtPoint(new ContourPosition(x, row)) < 0d;
+            var inside = DistanceField.DistanceAtPoint(
+                new ContourPosition((nuint)x, row)) < 0d;
             if (start is null && inside) start = x;
             else if (start is not null && !inside)
             {
@@ -61,10 +63,4 @@ public struct ContourFromDistanceField<TDistanceField> : ISampledContour, IEquat
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => InterceptScanEdgeIterator.Scan(this);
 
-    private static int ToUnsignedIndex(double value)
-    {
-        if (double.IsNaN(value) || value <= 0d) return 0;
-        if (value >= int.MaxValue) return int.MaxValue;
-        return (int)Math.Floor(value);
-    }
 }

@@ -58,8 +58,10 @@ internal static class VectorizeAdapters
     internal static IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> FromV080(IEnumerable<V080Interval> intervals)
         => intervals.Select(interval => new FloCurves.Supplemental.V0_3_1.Geometry.Interval1D(interval.Start, interval.End)).ToArray();
 
-    internal static V080Size ToV080(ContourSize size) => new(size.Width, size.Height);
-    internal static ContourSize FromV080(V080Size size) => new(size.Width, size.Height);
+    internal static V080Size ToV080(ContourSize size) => new(checked((nuint)size.Width), checked((nuint)size.Height));
+    internal static ContourSize FromV080(V080Size size) => new(checked((int)size.Width), checked((int)size.Height));
+    internal static V080Position ToV080(ContourPosition position) => new(checked((nuint)position.X), checked((nuint)position.Y));
+    internal static ContourPosition FromV080(V080Position position) => new(checked((int)position.X), checked((int)position.Y));
 
     internal static IEnumerable<(ContourPosition Position, ContourCell Cell)> ScanEdges(ISampledContour contour)
         => InterceptScanEdgeIterator.Scan(contour);
@@ -98,7 +100,7 @@ internal static class VectorizeAdapters
         public IReadOnlyList<V080Interval> RoundedInterceptsOnLine(double y)
             => contour.RoundedInterceptsOnLine(y).Select(interval => new V080Interval(interval.Start, interval.End)).ToArray();
         public IEnumerable<(V080Position Position, V080Cell Cell)> EdgeCellIterator()
-            => contour.EdgeCellIterator().Select(item => (new V080Position(item.Position.X, item.Position.Y), new V080Cell(item.Cell.Value)));
+            => contour.EdgeCellIterator().Select(item => (ToV080(item.Position), new V080Cell(item.Cell.Value)));
     }
 
     private sealed class V080ColumnContourAdapter(IColumnSampledContour contour) : V080ColumnContour

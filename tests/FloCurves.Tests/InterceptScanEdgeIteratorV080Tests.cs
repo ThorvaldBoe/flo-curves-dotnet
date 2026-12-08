@@ -16,7 +16,7 @@ public class InterceptScanEdgeIteratorV080Tests
         });
         IEnumerable<IEnumerable<Interval1D>> Rows()
         {
-            for (var y = 0; y < contour.Size.Height; y++) yield return contour.RoundedInterceptsOnLine(y);
+            for (nuint y = 0; y < contour.Size.Height; y++) yield return contour.RoundedInterceptsOnLine((double)y);
         }
 
         var fromIterator = InterceptScanEdgeIterator.FromIterator(Rows()).ToArray();
@@ -43,7 +43,7 @@ public class InterceptScanEdgeIteratorV080Tests
 
         Assert.Equal(1, enumerationCount);
         Assert.Equal(4, edges.Length);
-        Assert.All(edges, edge => Assert.InRange(edge.Position.Y, 0, 2));
+        Assert.All(edges, edge => Assert.InRange(edge.Position.Y, (nuint)0, (nuint)2));
         Assert.Empty(secondPass);
     }
 }

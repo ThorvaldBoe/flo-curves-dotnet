@@ -18,7 +18,7 @@ public sealed class ScaledBrush<TDistanceField> : IDaubBrush<ScaledDistanceField
     {
         var result = implementation.CreateDaub(centerX, centerY, radius);
         return result is { } value
-            ? (new ScaledDistanceField<TDistanceField>(value.Daub), new ContourPosition(value.Position.X, value.Position.Y))
+            ? (new ScaledDistanceField<TDistanceField>(value.Daub), VectorizeAdapters.FromV080(value.Position))
             : null;
     }
 }
@@ -41,7 +41,7 @@ public sealed class ColumnScaledBrush<TDistanceField> : IDaubBrush<ColumnScaledD
     {
         var result = implementation.CreateDaub(centerX, centerY, radius);
         return result is { } value
-            ? (new ColumnScaledDistanceField<TDistanceField>(value.Daub), new ContourPosition(value.Position.X, value.Position.Y))
+            ? (new ColumnScaledDistanceField<TDistanceField>(value.Daub), VectorizeAdapters.FromV080(value.Position))
             : null;
     }
 }

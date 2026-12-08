@@ -14,7 +14,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 {
     private readonly double[] squaredDistances;
 
-    private MarchingParabolaDistanceField(int width, int height, double[] squaredDistances)
+    private MarchingParabolaDistanceField(nuint width, nuint height, double[] squaredDistances)
         => (Size, this.squaredDistances) = (new ContourSize(width, height), squaredDistances);
 
     public ContourSize Size { get; }
@@ -22,24 +22,24 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 
     /// <summary>Builds a signed distance field from ordered vertical and horizontal shape spans.</summary>
     public static MarchingParabolaDistanceField FromIntercepts(
-        int width,
-        int height,
+        nuint width,
+        nuint height,
         Func<double, IEnumerable<Interval1D>> interceptsForX,
         Func<double, IEnumerable<Interval1D>> interceptsForY)
     {
         ArgumentNullException.ThrowIfNull(interceptsForX);
         ArgumentNullException.ThrowIfNull(interceptsForY);
-        if (width < 0) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height < 0) throw new ArgumentOutOfRangeException(nameof(height));
-
-        var area = checked(width * height);
+        // The public dimensions mirror Rust usize; the in-memory .NET raster remains int-indexed.
+        var widthIndex = ContourIndexConversions.ToInt32(width, nameof(width));
+        var heightIndex = ContourIndexConversions.ToInt32(height, nameof(height));
+        var area = checked(widthIndex * heightIndex);
         var xDistances = Enumerable.Repeat(double.PositiveInfinity, area).ToArray();
-        for (var x = 0; x < width; x++)
+        for (var x = 0; x < widthIndex; x++)
         {
             var intervals = interceptsForX(x).ToArray();
             if (intervals.Length == 0) continue;
             var currentIndex = 0;
-            for (var y = 0; y < height; y++)
+            for (var y = 0; y < heightIndex; y++)
             {
                 var position = (double)y;
                 while (true)
@@ -60,29 +60,29 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
                                     continue;
                                 }
                             }
-                            xDistances[y * width + x] = distanceToEnd;
+                            xDistances[checked(y * widthIndex + x)] = distanceToEnd;
                             break;
                         }
 
                         var toStart = Square(position - current.Start);
                         var toEnd = Square(position - current.End);
-                        xDistances[y * width + x] = -RustFloatMath.Min(toStart, toEnd);
+                        xDistances[checked(y * widthIndex + x)] = -RustFloatMath.Min(toStart, toEnd);
                         break;
                     }
 
-                    xDistances[y * width + x] = Square(position - current.Start);
+                    xDistances[checked(y * widthIndex + x)] = Square(position - current.Start);
                     break;
                 }
             }
         }
 
         var signedSquaredDistances = new double[area];
-        for (var y = 0; y < height; y++)
+        for (var y = 0; y < heightIndex; y++)
         {
-            var rowOffset = y * width;
-            var originalRow = xDistances.AsSpan(rowOffset, width).ToArray();
+            var rowOffset = checked(y * widthIndex);
+            var originalRow = xDistances.AsSpan(rowOffset, widthIndex).ToArray();
             var xSources = new List<Parabola>();
-            for (var x = 0; x < width; x++)
+            for (var x = 0; x < widthIndex; x++)
                 if (!double.IsInfinity(originalRow[x])) xSources.Add(new Parabola(x, Math.Abs(originalRow[x])));
 
             var edgeSources = interceptsForY(y).SelectMany(span => new[]
@@ -90,11 +90,11 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
                 new Parabola(span.Start, 0d), new Parabola(span.End, 0d)
             }).ToArray();
             var orderedSources = MergeSources(xSources, edgeSources);
-            var distances = new MarchingParabolasIterator(orderedSources, Enumerable.Range(0, width).Select(x => (double)x));
+            var distances = new MarchingParabolasIterator(orderedSources, Enumerable.Range(0, widthIndex).Select(x => (double)x));
             var outputIndex = 0;
             foreach (var distance in distances)
             {
-                signedSquaredDistances[rowOffset + outputIndex] = originalRow[outputIndex] < 0d ? -distance.Value : distance.Value;
+                signedSquaredDistances[checked(rowOffset + outputIndex)] = originalRow[outputIndex] < 0d ? -distance.Value : distance.Value;
                 outputIndex++;
             }
         }
@@ -102,14 +102,35 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         return new MarchingParabolaDistanceField(width, height, signedSquaredDistances);
     }
 
+    /// <summary>Builds a signed distance field from spans using .NET array dimensions.</summary>
+    public static MarchingParabolaDistanceField FromIntercepts(
+        int width,
+        int height,
+        Func<double, IEnumerable<Interval1D>> interceptsForX,
+        Func<double, IEnumerable<Interval1D>> interceptsForY)
+    {
+        if (width < 0) throw new ArgumentOutOfRangeException(nameof(width));
+        if (height < 0) throw new ArgumentOutOfRangeException(nameof(height));
+        return FromIntercepts((nuint)width, (nuint)height, interceptsForX, interceptsForY);
+    }
+
     /// <summary>Builds a distance field for a path set sampled inside a caller-selected world-coordinate region.</summary>
-    public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin, int width, int height, IEnumerable<IBezierPath<TPoint>> paths)
+    public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin, nuint width, nuint height, IEnumerable<IBezierPath<TPoint>> paths)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var contour = PathContour<TPoint>.FromPath(paths, new ContourSize(width, height));
         return FromIntercepts(width, height,
             x => contour.InterceptsOnColumn(x + yOrigin).Select(span => new Interval1D(span.Start - yOrigin, span.End - yOrigin)),
             y => contour.InterceptsOnLine(y + xOrigin).Select(span => new Interval1D(span.Start - xOrigin, span.End - xOrigin)));
+    }
+
+    /// <summary>Builds a distance field inside a caller-selected region using .NET array dimensions.</summary>
+    public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin, int width, int height, IEnumerable<IBezierPath<TPoint>> paths)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        if (width < 0) throw new ArgumentOutOfRangeException(nameof(width));
+        if (height < 0) throw new ArgumentOutOfRangeException(nameof(height));
+        return FromPathRegion(xOrigin, yOrigin, (nuint)width, (nuint)height, paths);
     }
 
     /// <summary>Calculates a path bounding region with a four-pixel border and returns its world-coordinate origin.</summary>
@@ -140,7 +161,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         var originX = minimum.X - 4d; var originY = minimum.Y - 4d;
         var width = checked((int)Math.Ceiling(maximum.X - originX) + 4);
         var height = checked((int)Math.Ceiling(maximum.Y - originY) + 4);
-        var field = FromPathRegion(originX, originY, width, height, pathArray);
+        var field = FromPathRegion(originX, originY, checked((nuint)width), checked((nuint)height), pathArray);
         return (field, new Coord2(originX, originY));
     }
 
@@ -148,17 +169,19 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
     public double DistanceAtPoint(ContourPosition position)
     {
         if (Size.Width == 0 || Size.Height == 0) return double.PositiveInfinity;
-        var x = Math.Min(position.X, Size.Width - 1);
-        var y = Math.Min(position.Y, Size.Height - 1);
-        if (x < 0 || y < 0) return double.PositiveInfinity;
-        var distanceSquared = squaredDistances[y * Size.Width + x];
+        var x = checked((int)(position.X < Size.Width ? position.X : Size.Width - 1));
+        var y = checked((int)(position.Y < Size.Height ? position.Y : Size.Height - 1));
+        var distanceSquared = squaredDistances[checked(y * checked((int)Size.Width) + x)];
         return distanceSquared >= 0d ? Math.Sqrt(distanceSquared) : -Math.Sqrt(-distanceSquared);
     }
 
     public bool PointIsInside(ContourPosition position)
     {
-        if (position.X < 0 || position.Y < 0 || position.X >= Size.Width || position.Y >= Size.Height) return false;
-        return squaredDistances[position.Y * Size.Width + position.X] <= 0d;
+        if (position.X >= Size.Width || position.Y >= Size.Height) return false;
+        var width = ContourIndexConversions.ToInt32(Size.Width, nameof(Size));
+        var x = ContourIndexConversions.ToInt32(position.X, nameof(position));
+        var y = ContourIndexConversions.ToInt32(position.Y, nameof(position));
+        return squaredDistances[checked(y * width + x)] <= 0d;
     }
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => SpansOnRow(RasterIndexConversions.FloorToUnsignedInt(y));
@@ -166,36 +189,39 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
     public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 
-    private IReadOnlyList<Interval1D> SpansOnRow(int y)
+    private IReadOnlyList<Interval1D> SpansOnRow(nuint y)
     {
+        var width = ContourIndexConversions.ToInt32(Size.Width, nameof(Size));
         var spans = new List<Interval1D>();
         int? start = null;
-        for (var x = 0; x < Size.Width; x++)
+        for (var x = 0; x < width; x++)
         {
-            var inside = IsInsideUnchecked(x, y);
+            var inside = IsInsideUnchecked((nuint)x, y);
             if (start is null && inside) start = x;
             else if (start is not null && !inside) { spans.Add(new Interval1D(start.Value, x)); start = null; }
         }
-        if (start is not null) spans.Add(new Interval1D(start.Value, Size.Width));
+        if (start is not null) spans.Add(new Interval1D(start.Value, width));
         return spans;
     }
 
-    private IReadOnlyList<Interval1D> SpansOnColumn(int x)
+    private IReadOnlyList<Interval1D> SpansOnColumn(nuint x)
     {
+        var height = ContourIndexConversions.ToInt32(Size.Height, nameof(Size));
         var spans = new List<Interval1D>();
         int? start = null;
-        for (var y = 0; y < Size.Height; y++)
+        for (var y = 0; y < height; y++)
         {
-            var inside = IsInsideUnchecked(x, y);
+            var inside = IsInsideUnchecked(x, (nuint)y);
             if (start is null && inside) start = y;
             else if (start is not null && !inside) { spans.Add(new Interval1D(start.Value, y)); start = null; }
         }
-        if (start is not null) spans.Add(new Interval1D(start.Value, Size.Height));
+        if (start is not null) spans.Add(new Interval1D(start.Value, height));
         return spans;
     }
 
-    private bool IsInsideUnchecked(int x, int y)
-        => x >= 0 && y >= 0 && x < Size.Width && y < Size.Height && squaredDistances[y * Size.Width + x] <= 0d;
+    private bool IsInsideUnchecked(nuint x, nuint y)
+        => x < Size.Width && y < Size.Height
+            && squaredDistances[ContourIndexConversions.FlatArrayIndex(new ContourPosition(x, y), Size)] <= 0d;
 
     private static double Square(double value) => value * value;
 

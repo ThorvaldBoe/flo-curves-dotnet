@@ -28,14 +28,14 @@ public sealed class ScaledDistanceField<TDistanceField> : ISampledContour,
     public ScaledDistanceField<TDistanceField> AsContour => this;
     internal TDistanceField SourceDistanceField => implementation.SourceDistanceField.Source;
     public double DistanceAtPoint(ContourPosition position)
-        => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => implementation.DistanceAtPoint(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }
 
 /// <summary>A scaled 0.3.1 distance field whose contour supports column queries.</summary>
@@ -58,7 +58,7 @@ public sealed class ColumnScaledDistanceField<TDistanceField> : IColumnSampledCo
     public ColumnScaledDistanceField<TDistanceField> AsContour => this;
     internal TDistanceField SourceDistanceField => implementation.SourceDistanceField.Source;
     public double DistanceAtPoint(ContourPosition position)
-        => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => implementation.DistanceAtPoint(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
@@ -69,7 +69,7 @@ public sealed class ColumnScaledDistanceField<TDistanceField> : IColumnSampledCo
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnColumn(x));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }
 
 internal sealed class V080DistanceFieldAdapter<TDistanceField>(TDistanceField source) : V080ISignedField
@@ -78,7 +78,7 @@ internal sealed class V080DistanceFieldAdapter<TDistanceField>(TDistanceField so
     public TDistanceField Source { get; } = source ?? throw new ArgumentNullException(nameof(source));
     public FloCurves.V0_8_0.Vectorize.ContourSize FieldSize => VectorizeAdapters.ToV080(Source.FieldSize);
     public double DistanceAtPoint(FloCurves.V0_8_0.Vectorize.ContourPosition position)
-        => Source.DistanceAtPoint(new ContourPosition(position.X, position.Y));
+        => Source.DistanceAtPoint(VectorizeAdapters.FromV080(position));
     public V080ISampledContour AsContour => VectorizeAdapters.ToV080(Source.AsContour);
 }
 
@@ -88,6 +88,6 @@ internal sealed class V080ColumnDistanceFieldAdapter<TDistanceField>(TDistanceFi
     public TDistanceField Source { get; } = source ?? throw new ArgumentNullException(nameof(source));
     public FloCurves.V0_8_0.Vectorize.ContourSize FieldSize => VectorizeAdapters.ToV080(Source.FieldSize);
     public double DistanceAtPoint(FloCurves.V0_8_0.Vectorize.ContourPosition position)
-        => Source.DistanceAtPoint(new ContourPosition(position.X, position.Y));
+        => Source.DistanceAtPoint(VectorizeAdapters.FromV080(position));
     public V080IColumnSampledContour AsContour => (V080IColumnSampledContour)VectorizeAdapters.ToV080(Source.AsContour);
 }

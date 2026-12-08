@@ -16,9 +16,10 @@ public sealed class ScaledBrush<TDistanceField> : IDaubBrush<ScaledDistanceField
     private ScaledBrush(TDistanceField distanceField)
     {
         this.distanceField = distanceField;
-        centerX = distanceField.FieldSize.Width / 2d;
-        centerY = distanceField.FieldSize.Height / 2d;
-        radiusScale = 1d / Math.Max(distanceField.FieldSize.Width, distanceField.FieldSize.Height);
+        centerX = ContourIndexConversions.ToDouble(distanceField.FieldSize.Width) / 2d;
+        centerY = ContourIndexConversions.ToDouble(distanceField.FieldSize.Height) / 2d;
+        radiusScale = 1d / ContourIndexConversions.ToDouble(
+            distanceField.FieldSize.Width >= distanceField.FieldSize.Height ? distanceField.FieldSize.Width : distanceField.FieldSize.Height);
     }
 
     public static ScaledBrush<TDistanceField> FromDistanceField(TDistanceField distanceField)
@@ -35,7 +36,7 @@ public sealed class ScaledBrush<TDistanceField> : IDaubBrush<ScaledDistanceField
         var offsetX = x - Math.Floor(x);
         var offsetY = y - Math.Floor(y);
         var field = new ScaledDistanceField<TDistanceField>(distanceField, scale, (offsetX, offsetY));
-        return (field, new ContourPosition(RasterIndexConversions.FloorToUnsignedInt(x), RasterIndexConversions.FloorToUnsignedInt(y)));
+        return (field, new ContourPosition(ContourIndexConversions.FloorToUnsigned(x), ContourIndexConversions.FloorToUnsigned(y)));
     }
 }
 
@@ -51,9 +52,10 @@ public sealed class ColumnScaledBrush<TDistanceField> : IDaubBrush<ColumnScaledD
     private ColumnScaledBrush(TDistanceField distanceField)
     {
         this.distanceField = distanceField;
-        centerX = distanceField.FieldSize.Width / 2d;
-        centerY = distanceField.FieldSize.Height / 2d;
-        radiusScale = 1d / Math.Max(distanceField.FieldSize.Width, distanceField.FieldSize.Height);
+        centerX = ContourIndexConversions.ToDouble(distanceField.FieldSize.Width) / 2d;
+        centerY = ContourIndexConversions.ToDouble(distanceField.FieldSize.Height) / 2d;
+        radiusScale = 1d / ContourIndexConversions.ToDouble(
+            distanceField.FieldSize.Width >= distanceField.FieldSize.Height ? distanceField.FieldSize.Width : distanceField.FieldSize.Height);
     }
 
     public static ColumnScaledBrush<TDistanceField> FromDistanceField(TDistanceField distanceField)
@@ -70,6 +72,6 @@ public sealed class ColumnScaledBrush<TDistanceField> : IDaubBrush<ColumnScaledD
         var offsetX = x - Math.Floor(x);
         var offsetY = y - Math.Floor(y);
         var field = new ColumnScaledDistanceField<TDistanceField>(distanceField, scale, (offsetX, offsetY));
-        return (field, new ContourPosition(RasterIndexConversions.FloorToUnsignedInt(x), RasterIndexConversions.FloorToUnsignedInt(y)));
+        return (field, new ContourPosition(ContourIndexConversions.FloorToUnsigned(x), ContourIndexConversions.FloorToUnsigned(y)));
     }
 }

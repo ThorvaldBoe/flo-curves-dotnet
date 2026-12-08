@@ -5,14 +5,14 @@ using FloCurves.V0_8_0.Rasterize;
 namespace FloCurves.V0_8_0.Vectorize;
 
 /// <summary>Consumes an edge-cell enumerator and yields its cells grouped by consecutive scanline.</summary>
-public sealed class EdgesByScanlineIterator<TIterator> : IEnumerator<(int Y, IReadOnlyList<(int X, ContourCell Cell)> Cells)>
+public sealed class EdgesByScanlineIterator<TIterator> : IEnumerator<(nuint Y, IReadOnlyList<(nuint X, ContourCell Cell)> Cells)>
     where TIterator : IEnumerator<(ContourPosition Position, ContourCell Cell)>
 {
     private readonly TIterator iterator;
     private bool hasPending;
     private (ContourPosition Position, ContourCell Cell) pending;
-    private int? currentScanline;
-    private (int Y, IReadOnlyList<(int X, ContourCell Cell)> Cells) current;
+    private nuint? currentScanline;
+    private (nuint Y, IReadOnlyList<(nuint X, ContourCell Cell)> Cells) current;
 
     public EdgesByScanlineIterator(TIterator iterator)
     {
@@ -28,15 +28,15 @@ public sealed class EdgesByScanlineIterator<TIterator> : IEnumerator<(int Y, IRe
 
     public static EdgesByScanlineIterator<TIterator> From(TIterator iterator) => new(iterator);
 
-    public (int Y, IReadOnlyList<(int X, ContourCell Cell)> Cells) Current => current;
+    public (nuint Y, IReadOnlyList<(nuint X, ContourCell Cell)> Cells) Current => current;
     object System.Collections.IEnumerator.Current => Current;
 
     public bool MoveNext()
     {
-        if (currentScanline is not int scanline || !hasPending)
+        if (currentScanline is not nuint scanline || !hasPending)
             return false;
 
-        var cells = new List<(int X, ContourCell Cell)> { (pending.Position.X, pending.Cell) };
+        var cells = new List<(nuint X, ContourCell Cell)> { (pending.Position.X, pending.Cell) };
         hasPending = false;
 
         while (iterator.MoveNext())

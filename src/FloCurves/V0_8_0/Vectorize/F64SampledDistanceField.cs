@@ -7,7 +7,8 @@ public sealed class F64SampledDistanceField : ISampledContour, ISampledSignedDis
 {
     public F64SampledDistanceField(ContourSize size, IEnumerable<double> samples)
     {
-        if (size.Width < 0 || size.Height < 0) throw new ArgumentOutOfRangeException(nameof(size));
+        _ = ContourIndexConversions.ToInt32(size.Width, nameof(size));
+        _ = ContourIndexConversions.ToInt32(size.Height, nameof(size));
         ArgumentNullException.ThrowIfNull(samples);
         Samples = samples.ToList();
         Size = size;
@@ -44,26 +45,27 @@ public sealed class F64SampledDistanceField : ISampledContour, ISampledSignedDis
 
     public double DistanceAtPoint(ContourPosition position)
     {
-        if (position.X < 0 || position.Y < 0 || position.X >= Size.Width || position.Y >= Size.Height)
+        if (position.X >= Size.Width || position.Y >= Size.Height)
             return double.MaxValue;
-        return Samples[position.X + position.Y * Size.Width];
+        return Samples[ContourIndexConversions.FlatArrayIndex(position, Size)];
     }
 
     public bool PointIsInside(ContourPosition position) => DistanceAtPoint(position) < 0d;
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
     {
-        var row = double.IsNaN(y) || y <= 0d ? 0 : y >= int.MaxValue ? int.MaxValue : (int)Math.Floor(y);
-        if (row >= Size.Height) return Array.Empty<Interval1D>();
+        var row = ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y));
+        if ((nuint)row >= Size.Height) return Array.Empty<Interval1D>();
+        var width = ContourIndexConversions.ToInt32(Size.Width, nameof(Size));
         var spans = new List<Interval1D>();
         int? start = null;
-        for (var x = 0; x < Size.Width; x++)
+        for (var x = 0; x < width; x++)
         {
-            var inside = Samples[x + row * Size.Width] < 0d;
+            var inside = Samples[checked(x + checked(row * width))] < 0d;
             if (start is null && inside) start = x;
             else if (start is not null && !inside) { spans.Add(new Interval1D(start.Value, x)); start = null; }
         }
-        if (start is not null) spans.Add(new Interval1D(start.Value, Size.Width));
+        if (start is not null) spans.Add(new Interval1D(start.Value, width));
         return spans;
     }
 

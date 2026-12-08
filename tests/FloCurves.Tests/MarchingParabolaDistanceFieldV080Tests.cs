@@ -35,7 +35,7 @@ public class MarchingParabolaDistanceFieldV080Tests
         for (var x = 0; x < side; x++)
         {
             var radialDistance = Math.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
-            var actual = field.DistanceAtPoint(new ContourPosition(x, y));
+            var actual = field.DistanceAtPoint(new ContourPosition((nuint)x, (nuint)y));
             Assert.True(Math.Abs(Math.Abs(actual) - Math.Abs(radialDistance - radius)) < 0.5d,
                 $"Distance error at ({x}, {y}) was {Math.Abs(Math.Abs(actual) - Math.Abs(radialDistance - radius))}");
             if (radialDistance < radius) Assert.True(actual < 0d);
@@ -102,7 +102,6 @@ public class MarchingParabolaDistanceFieldV080Tests
         Assert.Equal(new[] { new Interval1D(2d, 7d) }, field.InterceptsOnLine(3d));
         Assert.Equal(new[] { new Interval1D(2d, 7d) }, field.InterceptsOnColumn(3d));
         Assert.Equal(field.DistanceAtPoint(new ContourPosition(7, 7)), field.DistanceAtPoint(new ContourPosition(100, 100)));
-        Assert.Equal(double.PositiveInfinity, field.DistanceAtPoint(new ContourPosition(-1, 0)));
     }
 
     [Fact]
@@ -134,8 +133,8 @@ public class MarchingParabolaDistanceFieldV080Tests
 
         Assert.InRange(Math.Abs(origin.X - 44d), 0d, 1e-10d);
         Assert.InRange(Math.Abs(origin.Y - 44d), 0d, 1e-10d);
-        Assert.InRange(automatic.Size.Width, 168, 169);
-        Assert.InRange(automatic.Size.Height, 168, 169);
+        Assert.InRange(automatic.Size.Width, (nuint)168, (nuint)169);
+        Assert.InRange(automatic.Size.Height, (nuint)168, (nuint)169);
         Assert.True(automatic.DistanceAtPoint(new ContourPosition(84, 84)) < 0d);
         Assert.True(sourceRegion.DistanceAtPoint(new ContourPosition(128, 128)) < -79d);
         Assert.True(automatic.DistanceAtPoint(new ContourPosition(0, 0)) > 0d);

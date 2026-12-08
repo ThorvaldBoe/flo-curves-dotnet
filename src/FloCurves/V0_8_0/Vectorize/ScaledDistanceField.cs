@@ -35,8 +35,8 @@ public class ScaledDistanceField<TDistanceField> : ISampledContour,
 
     public double DistanceAtPoint(ContourPosition position)
     {
-        var x = (position.X - offsetX) / scaleFactor;
-        var y = (position.Y - offsetY) / scaleFactor;
+        var x = (ContourIndexConversions.ToDouble(position.X) - offsetX) / scaleFactor;
+        var y = (ContourIndexConversions.ToDouble(position.Y) - offsetY) / scaleFactor;
         var lowX = Math.Floor(x);
         var lowY = Math.Floor(y);
         var highX = lowX + 1d;
@@ -61,11 +61,9 @@ public class ScaledDistanceField<TDistanceField> : ISampledContour,
     public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => contour.RoundedInterceptsOnLine(y);
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => contour.EdgeCellIterator();
 
-    private static int ToIndex(double value)
-        => double.IsNaN(value) || value <= 0d ? 0 : value >= int.MaxValue ? int.MaxValue : (int)value;
+    private static nuint ToIndex(double value) => ContourIndexConversions.FloorToUnsigned(value);
 
-    private static int ToSize(double value)
-        => double.IsNaN(value) || value <= 0d ? 0 : value >= int.MaxValue ? int.MaxValue : (int)Math.Ceiling(value);
+    private static nuint ToSize(double value) => ContourIndexConversions.CeilingToUnsigned(value);
 }
 
 /// <summary>A scaled distance field whose source contour supports column queries.</summary>

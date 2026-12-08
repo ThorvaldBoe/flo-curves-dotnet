@@ -44,9 +44,9 @@ public sealed class F32SampledDistanceField : ISampledContour, ISampledSignedDis
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
     private static FloCurves.V0_8_0.Vectorize.ContourPosition ToV080(ContourPosition position)
-        => new(position.X, position.Y);
+        => VectorizeAdapters.ToV080(position);
 }
 
 /// <summary>A row-major signed distance field stored as 64-bit floats.</summary>
@@ -66,14 +66,14 @@ public sealed class F64SampledDistanceField : ISampledContour, ISampledSignedDis
     public F64SampledDistanceField AsContour => this;
     public List<double> Samples { get => implementation.Samples; set => implementation.Samples = value; }
     public double DistanceAtPoint(ContourPosition position)
-        => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => implementation.DistanceAtPoint(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }
 
 /// <summary>A row-major signed distance field stored as bytes, with distance equal to sample minus 127.</summary>
@@ -93,14 +93,14 @@ public sealed class U8SampledDistanceField : ISampledContour, ISampledSignedDist
     public U8SampledDistanceField AsContour => this;
     public List<byte> Samples { get => implementation.Samples; set => implementation.Samples = value; }
     public double DistanceAtPoint(ContourPosition position)
-        => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => implementation.DistanceAtPoint(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }
 
 /// <summary>Views a signed distance field as a contour, using negative distances as inside.</summary>

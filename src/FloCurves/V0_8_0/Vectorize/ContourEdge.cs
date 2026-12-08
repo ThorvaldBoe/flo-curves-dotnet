@@ -17,8 +17,11 @@ public readonly record struct ContourEdge
 
     internal static ContourEdge AtCoordinates(ContourEdgeSide side, ContourSize size, ContourPosition position)
     {
-        var edgeWidth = checked(size.Width + 1);
-        var offset = checked(edgeWidth * position.Y + position.X);
+        var width = ContourIndexConversions.ToInt32(size.Width, nameof(size));
+        var edgeWidth = checked(width + 1);
+        var x = ContourIndexConversions.ToInt32(position.X, nameof(position));
+        var y = ContourIndexConversions.ToInt32(position.Y, nameof(position));
+        var offset = checked(edgeWidth * y + x);
         offset = side switch
         {
             ContourEdgeSide.Left or ContourEdgeSide.Top => offset,
@@ -34,7 +37,7 @@ public readonly record struct ContourEdge
 
     public (ContourPosition Start, ContourPosition End) ToContourCoords(ContourSize size)
     {
-        var edgeWidth = checked(size.Width + 1);
+        var edgeWidth = checked(ContourIndexConversions.ToInt32(size.Width, nameof(size)) + 1);
         var coordinateIndex = Value >> 1;
         var x = coordinateIndex % edgeWidth;
         var y = coordinateIndex / edgeWidth;
@@ -50,7 +53,7 @@ public readonly record struct ContourEdge
     public TCoord ToCoords<TCoord>(ContourSize size)
         where TCoord : struct, ICoordinate<TCoord>, ICoordinate2D<TCoord>
     {
-        var edgeWidth = checked(size.Width + 1);
+        var edgeWidth = checked(ContourIndexConversions.ToInt32(size.Width, nameof(size)) + 1);
         var coordinateIndex = Value >> 1;
         var x = coordinateIndex % edgeWidth;
         var y = coordinateIndex / edgeWidth;

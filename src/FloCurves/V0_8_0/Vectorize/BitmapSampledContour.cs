@@ -38,9 +38,7 @@ public sealed class BoolSampledContour : ISampledContour, IEquatable<BoolSampled
         => !(left == right);
 
     public bool PointIsInside(ContourPosition position)
-        => position.X < 0 || position.Y < 0
-            ? false
-            : Samples[checked(position.X + position.Y * Size.Width)];
+        => Samples[ContourIndexConversions.FlatArrayIndex(position, Size)];
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => BitmapContourOperations.GetIntercepts(Size, y, PointIsInside);
@@ -50,7 +48,8 @@ public sealed class BoolSampledContour : ISampledContour, IEquatable<BoolSampled
 
     internal static void ValidateSize(ContourSize size)
     {
-        if (size.Width < 0 || size.Height < 0) throw new ArgumentOutOfRangeException(nameof(size));
+        _ = ContourIndexConversions.ToInt32(size.Width, nameof(size));
+        _ = ContourIndexConversions.ToInt32(size.Height, nameof(size));
     }
 }
 
@@ -86,9 +85,7 @@ public sealed class U8SampledContour : ISampledContour, IEquatable<U8SampledCont
         => !(left == right);
 
     public bool PointIsInside(ContourPosition position)
-        => position.X < 0 || position.Y < 0
-            ? false
-            : Samples[checked(position.X + position.Y * Size.Width)] != 0;
+        => Samples[ContourIndexConversions.FlatArrayIndex(position, Size)] != 0;
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => BitmapContourOperations.GetIntercepts(Size, y, PointIsInside);
@@ -101,10 +98,11 @@ internal static class BitmapContourOperations
 {
     public static IReadOnlyList<Interval1D> GetIntercepts(ContourSize size, double y, Func<ContourPosition, bool> isInside)
     {
-        var row = double.IsNaN(y) || y <= 0d ? 0 : y >= int.MaxValue ? int.MaxValue : (int)Math.Floor(y);
+        var row = ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y));
+        var width = ContourIndexConversions.ToInt32(size.Width, nameof(size));
         var ranges = new List<Interval1D>();
         int? start = null;
-        for (var x = 0; x < size.Width; x++)
+        for (var x = 0; x < width; x++)
         {
             var inside = isInside(new ContourPosition(x, row));
             if (start is null && inside) start = x;
@@ -114,7 +112,7 @@ internal static class BitmapContourOperations
                 start = null;
             }
         }
-        if (start is not null) ranges.Add(new Interval1D(start.Value, size.Width));
+        if (start is not null) ranges.Add(new Interval1D(start.Value, width));
         return ranges;
     }
 }

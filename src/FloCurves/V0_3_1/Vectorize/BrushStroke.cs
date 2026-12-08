@@ -17,7 +17,7 @@ public static class BrushStroke
         ArgumentNullException.ThrowIfNull(curve);
         var (daubs, offset) = V080BrushStroke.DaubsFromCurve(
             new BrushAdapter<TDaub>(brush), ToV080(curve), step, maxError);
-        return (daubs.Select(item => (item.Daub.Source, new ContourPosition(item.Position.X, item.Position.Y))), offset);
+        return (daubs.Select(item => (item.Daub.Source, VectorizeAdapters.FromV080(item.Position))), offset);
     }
 
     public static (IEnumerable<(TDaub Daub, ContourPosition Position)> Daubs, Coord2 Offset)
@@ -33,7 +33,7 @@ public static class BrushStroke
                 segment.Control1, segment.Control2, segment.EndPoint)));
         var (daubs, offset) = V080BrushStroke.DaubsFromPath(
             new BrushAdapter<TDaub>(brush), convertedPath, step, maxError);
-        return (daubs.Select(item => (item.Daub.Source, new ContourPosition(item.Position.X, item.Position.Y))), offset);
+        return (daubs.Select(item => (item.Daub.Source, VectorizeAdapters.FromV080(item.Position))), offset);
     }
 
     public static IReadOnlyList<BezierPath<TPathPoint>> FromCurve<TPoint, TPathPoint, TDaub>(
@@ -93,7 +93,7 @@ public static class BrushStroke
             var result = brush.CreateDaub(centerX, centerY, radius);
             return result is { } value
                 ? (new V080ColumnDistanceFieldAdapter<TDaub>(value.Daub),
-                    new FloCurves.V0_8_0.Vectorize.ContourPosition(value.Position.X, value.Position.Y))
+                    VectorizeAdapters.ToV080(value.Position))
                 : null;
         }
     }

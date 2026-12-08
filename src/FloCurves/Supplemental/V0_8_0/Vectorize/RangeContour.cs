@@ -27,7 +27,7 @@ public sealed class RangeContour : ISampledContour
         long minY = 0;
         var maxX = 0d;
         var rows = new List<Interval1D[]>();
-        for (var y = 0; y < contour.Size.Height; y++)
+        for (var y = 0; y < checked((int)contour.Size.Height); y++)
         {
             var line = contour.InterceptsOnLine(y).ToArray();
             if (line.Length == 0)
@@ -56,7 +56,7 @@ public sealed class RangeContour : ISampledContour
         var sourceMaxY = CeilingToRustInt64(offset.Y + contour.Size.Height);
         ExtendYRange(sourceMinY, sourceMaxY);
 
-        for (var sourceY = 0; sourceY < contour.Size.Height; sourceY++)
+        for (var sourceY = 0; sourceY < checked((int)contour.Size.Height); sourceY++)
         {
             var incoming = contour.InterceptsOnLine(sourceY);
             if (incoming.Count == 0) continue;

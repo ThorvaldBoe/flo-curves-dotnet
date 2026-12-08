@@ -29,12 +29,12 @@ public sealed class CircularDistanceField : IColumnSampledContour, ISampledSigne
     {
         var result = V080CircularField.CenteredAtPosition(x, y, radius);
         return result is { } value
-            ? (new CircularDistanceField(value.Field), new ContourPosition(value.Position.X, value.Position.Y))
+            ? (new CircularDistanceField(value.Field), VectorizeAdapters.FromV080(value.Position))
             : null;
     }
 
     public double DistanceAtPoint(ContourPosition position)
-        => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => implementation.DistanceAtPoint(VectorizeAdapters.ToV080(position));
 
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
@@ -46,7 +46,7 @@ public sealed class CircularDistanceField : IColumnSampledContour, ISampledSigne
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnColumn(x));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 }
 
 /// <summary>A brush whose daubs are circular signed-distance fields.</summary>
@@ -58,7 +58,7 @@ public sealed class CircularBrush : IDaubBrush<CircularDistanceField>
     {
         var result = implementation.CreateDaub(centerX, centerY, radius);
         return result is { } value
-            ? (new CircularDistanceField(value.Daub), new ContourPosition(value.Position.X, value.Position.Y))
+            ? (new CircularDistanceField(value.Daub), VectorizeAdapters.FromV080(value.Position))
             : null;
     }
 }

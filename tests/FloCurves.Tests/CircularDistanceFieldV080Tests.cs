@@ -219,19 +219,21 @@ public class CircularDistanceFieldV080Tests
 
     private static void AssertRasterMatchesRoundedSpans(CircularDistanceField circle)
     {
-        var bitmap = new bool[circle.Size.Width * circle.Size.Height];
+        var width = checked((int)circle.Size.Width);
+        var height = checked((int)circle.Size.Height);
+        var bitmap = new bool[checked(width * height)];
         var emptyRows = 0;
-        for (var y = 0; y < circle.Size.Height; y++)
+        for (var y = 0; y < height; y++)
         {
             var spans = circle.RoundedInterceptsOnLine(y);
             if (spans.Count == 0) emptyRows++;
             for (var index = 0; index < spans.Count; index++)
             {
-                Assert.InRange(spans[index].Start, 0d, circle.Size.Width);
-                Assert.InRange(spans[index].End, spans[index].Start, circle.Size.Width);
+                Assert.InRange(spans[index].Start, 0d, (double)circle.Size.Width);
+                Assert.InRange(spans[index].End, spans[index].Start, (double)circle.Size.Width);
                 if (index > 0) Assert.True(spans[index - 1].End < spans[index].Start);
                 for (var x = (int)spans[index].Start; x < (int)spans[index].End; x++)
-                    bitmap[x + y * circle.Size.Width] = true;
+                    bitmap[checked(x + y * width)] = true;
             }
         }
 

@@ -20,7 +20,7 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
         ArgumentNullException.ThrowIfNull(daubs);
         var adapted = daubs.Select(item => (
             new FieldAdapter(item.Daub),
-            new FloCurves.V0_8_0.Vectorize.ContourPosition(item.Position.X, item.Position.Y)));
+            VectorizeAdapters.ToV080(item.Position)));
         return new DaubBrushDistanceField<TDaub>(
             FloCurves.V0_8_0.Vectorize.DaubBrushDistanceField<FieldAdapter>.FromDaubs(adapted));
     }
@@ -29,7 +29,7 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
     public ContourSize FieldSize => Size;
     public DaubBrushDistanceField<TDaub> AsContour => this;
     public double DistanceAtPoint(ContourPosition position)
-        => implementation.DistanceAtPoint(new FloCurves.V0_8_0.Vectorize.ContourPosition(position.X, position.Y));
+        => implementation.DistanceAtPoint(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
@@ -40,13 +40,13 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
         => VectorizeAdapters.FromV080(implementation.RoundedInterceptsOnColumn(x));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => implementation.EdgeCellIterator().Select(item =>
-            (new ContourPosition(item.Position.X, item.Position.Y), new ContourCell(item.Cell.Value)));
+            (VectorizeAdapters.FromV080(item.Position), new ContourCell(item.Cell.Value)));
 
     private sealed class FieldAdapter(TDaub source) : V080DistanceField
     {
         public FloCurves.V0_8_0.Vectorize.ContourSize FieldSize => VectorizeAdapters.ToV080(source.FieldSize);
         public double DistanceAtPoint(FloCurves.V0_8_0.Vectorize.ContourPosition position)
-            => source.DistanceAtPoint(new ContourPosition(position.X, position.Y));
+            => source.DistanceAtPoint(VectorizeAdapters.FromV080(position));
         public V080ColumnContour AsContour => (V080ColumnContour)VectorizeAdapters.ToV080(source.AsContour);
     }
 }

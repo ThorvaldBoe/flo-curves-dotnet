@@ -133,7 +133,11 @@ public sealed class RangeContourV080Tests
         Assert.Equal(new[] { new Interval1D(1d, 3d) }, shifted.InterceptsOnColumn(2d));
     }
 
-    private static RectSpanContour Rect(double width) => new(new ContourSize((int)width, (int)width), new(0d, width));
+    private static RectSpanContour Rect(double width)
+    {
+        var size = checked((nuint)(int)width);
+        return new RectSpanContour(new ContourSize(size, size), new(0d, width));
+    }
 
     private sealed class RectSpanContour(ContourSize size, Interval1D span) : ISampledContour
     {
@@ -151,12 +155,17 @@ public sealed class RangeContourV080Tests
         public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         {
             var row = (int)Math.Floor(y);
-            return row < 0 || row >= Size.Height ? [] : Spans(Size.Width, x => pixels[x + row * Size.Width]);
+            if (row < 0 || (nuint)row >= Size.Height) return [];
+            var width = checked((int)Size.Width);
+            return Spans(width, x => pixels[checked(x + row * width)]);
         }
         public IReadOnlyList<Interval1D> InterceptsOnColumn(double x)
         {
             var column = (int)Math.Floor(x);
-            return column < 0 || column >= Size.Width ? [] : Spans(Size.Height, y => pixels[column + y * Size.Width]);
+            if (column < 0 || (nuint)column >= Size.Width) return [];
+            var height = checked((int)Size.Height);
+            var width = checked((int)Size.Width);
+            return Spans(height, y => pixels[checked(column + y * width)]);
         }
         public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
         public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => InterceptsOnColumn(x);

@@ -2,12 +2,12 @@ using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.V0_8_0.Rasterize;
 
-/// <summary>Conversions from Rust raster indices to the target's signed integer coordinates.</summary>
+/// <summary>Conversions from floating-point raster coordinates to Rust-compatible unsigned indices.</summary>
 internal static class RasterIndexConversions
 {
-    /// <summary>Matches Rust's floor-to-usize conversion, saturating to the C# index range.</summary>
-    public static int FloorToUnsignedInt(double value)
+    /// <summary>Floors a coordinate and applies Rust's saturating float-to-usize conversion.</summary>
+    public static nuint FloorToUnsignedInt(double value)
         => double.IsNaN(value) || value <= 0d ? 0
-            : value >= int.MaxValue ? int.MaxValue
-            : (int)Math.Floor(value);
+            : value >= (double)nuint.MaxValue ? nuint.MaxValue
+            : checked((nuint)Math.Floor(value));
 }

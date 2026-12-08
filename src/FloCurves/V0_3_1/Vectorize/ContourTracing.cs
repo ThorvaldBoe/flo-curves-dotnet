@@ -20,7 +20,7 @@ public static class ContourTracing
     {
         ArgumentNullException.ThrowIfNull(edgeCells);
         var converted = edgeCells.Select(item => (
-            new FloCurves.V0_8_0.Vectorize.ContourPosition(item.Position.X, item.Position.Y),
+            VectorizeAdapters.ToV080(item.Position),
             new FloCurves.V0_8_0.Vectorize.ContourCell(item.Cell.Value)));
         return ConvertEdges(V080ContourTracing.TraceContoursFromEdges(converted, VectorizeAdapters.ToV080(size)));
     }
@@ -91,7 +91,7 @@ public static class ContourTracing
     {
         public FloCurves.V0_8_0.Vectorize.ContourSize FieldSize => VectorizeAdapters.ToV080(source.FieldSize);
         public double DistanceAtPoint(FloCurves.V0_8_0.Vectorize.ContourPosition position)
-            => source.DistanceAtPoint(new ContourPosition(position.X, position.Y));
+            => source.DistanceAtPoint(VectorizeAdapters.FromV080(position));
         public FloCurves.V0_8_0.Vectorize.ISampledContour AsContour => VectorizeAdapters.ToV080(source.AsContour);
     }
 }

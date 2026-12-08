@@ -10,13 +10,14 @@ public static class DistanceFieldFactory
     public static F64SampledDistanceField CreateDistanceField(Func<double, double, double> signedDistanceAtPoint, ContourSize size)
     {
         ArgumentNullException.ThrowIfNull(signedDistanceAtPoint);
-        if (size.Width < 0 || size.Height < 0) throw new ArgumentOutOfRangeException(nameof(size));
-        var sampleCount = checked(size.Width * size.Height);
+        var width = ContourIndexConversions.ToInt32(size.Width, nameof(size));
+        var height = ContourIndexConversions.ToInt32(size.Height, nameof(size));
+        var sampleCount = checked(width * height);
         var samples = new double[sampleCount];
         for (var index = 0; index < samples.Length; index++)
         {
-            var x = index % size.Width;
-            var y = index / size.Width;
+            var x = index % width;
+            var y = index / width;
             samples[index] = signedDistanceAtPoint(x, y);
         }
         return new F64SampledDistanceField(size, samples);

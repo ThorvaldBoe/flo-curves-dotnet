@@ -19,10 +19,11 @@ public sealed class SampledDaubBrushDistanceField<TDaub> : ISampledContour,
     {
         Size = size;
         this.daubs = daubs;
-        daubsForLine = new int[size.Height][];
-        for (var y = 0; y < size.Height; y++)
+        var height = ContourIndexConversions.ToInt32(size.Height, nameof(size));
+        daubsForLine = new int[height][];
+        for (var y = 0; y < height; y++)
         {
-            var row = y;
+            var row = (nuint)y;
             daubsForLine[y] = Enumerable.Range(0, daubs.Length)
                 .Where(index => daubs[index].Position.Y <= row
                     && row < daubs[index].Position.Y + daubs[index].Daub.FieldSize.Height)
@@ -41,47 +42,50 @@ public sealed class SampledDaubBrushDistanceField<TDaub> : ISampledContour,
     {
         ArgumentNullException.ThrowIfNull(source);
         var daubs = source.ToArray();
-        var width = 0;
-        var height = 0;
+        nuint width = 0;
+        nuint height = 0;
         foreach (var (daub, position) in daubs)
         {
             ArgumentNullException.ThrowIfNull(daub);
-            if (position.X < 0 || position.Y < 0)
-                throw new ArgumentOutOfRangeException(nameof(source), "Daub positions must be nonnegative raster coordinates.");
-            width = Math.Max(width, checked(position.X + daub.FieldSize.Width));
-            height = Math.Max(height, checked(position.Y + daub.FieldSize.Height));
+            var daubWidth = checked(position.X + daub.FieldSize.Width);
+            var daubHeight = checked(position.Y + daub.FieldSize.Height);
+            width = width >= daubWidth ? width : daubWidth;
+            height = height >= daubHeight ? height : daubHeight;
         }
 
         daubs = daubs.OrderBy(item => item.Position.Y).ToArray();
+        _ = ContourIndexConversions.ToInt32(width, nameof(source));
+        _ = ContourIndexConversions.ToInt32(height, nameof(source));
         return new SampledDaubBrushDistanceField<TDaub>(new ContourSize(width, height), daubs);
     }
 
     public double DistanceAtPoint(ContourPosition position)
     {
-        if (position.X < 0 || position.Y < 0 || position.Y >= Size.Height) return double.MaxValue;
+        if (position.Y >= Size.Height) return double.MaxValue;
+        var row = ContourIndexConversions.ToInt32(position.Y, nameof(position));
         var distance = double.MaxValue;
-        foreach (var index in daubsForLine[position.Y])
+        foreach (var index in daubsForLine[row])
         {
             var (daub, origin) = daubs[index];
-            if (origin.X > position.X) break;
-            if (origin.X + daub.FieldSize.Width <= position.X) continue;
+            if ((nuint)origin.X > position.X) break;
+            if ((nuint)origin.X + daub.FieldSize.Width <= position.X) continue;
             distance = RustFloatMath.Min(distance,
-                daub.DistanceAtPoint(new ContourPosition(position.X - origin.X, position.Y - origin.Y)));
+                daub.DistanceAtPoint(new ContourPosition(position.X - (nuint)origin.X, position.Y - (nuint)origin.Y)));
         }
         return distance;
     }
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
     {
-        if (!(y >= 0d && y < Size.Height)) return Array.Empty<Interval1D>();
+        if (!(y >= 0d && y < ContourIndexConversions.ToDouble(Size.Height))) return Array.Empty<Interval1D>();
         var spans = new List<Interval1D>();
-        foreach (var index in daubsForLine[(int)Math.Floor(y)])
+        foreach (var index in daubsForLine[ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y))])
         {
             var (daub, position) = daubs[index];
-            foreach (var span in daub.AsContour.InterceptsOnLine(y - position.Y))
+            foreach (var span in daub.AsContour.InterceptsOnLine(y - ContourIndexConversions.ToDouble(position.Y)))
             {
                 if (span.Start >= span.End) continue;
-                AddMergedSpan(spans, new Interval1D(position.X + span.Start, position.X + span.End));
+                AddMergedSpan(spans, new Interval1D(ContourIndexConversions.ToDouble(position.X) + span.Start, ContourIndexConversions.ToDouble(position.X) + span.End));
             }
         }
         return spans;

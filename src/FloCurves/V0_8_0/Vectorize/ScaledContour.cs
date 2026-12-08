@@ -62,8 +62,7 @@ public class ScaledContour<TContour> : ISampledContour where TContour : ISampled
         return result;
     }
 
-    private static int ToSize(double value)
-        => double.IsNaN(value) || value <= 0d ? 0 : value >= int.MaxValue ? int.MaxValue : (int)Math.Ceiling(value);
+    private static nuint ToSize(double value) => ContourIndexConversions.CeilingToUnsigned(value);
 }
 
 /// <summary>A scaled contour with column queries when its source contour supports them.</summary>

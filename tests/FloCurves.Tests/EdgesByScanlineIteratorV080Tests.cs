@@ -27,12 +27,12 @@ public class EdgesByScanlineIteratorV080Tests
         var groups = ReadAll(Create(edges));
 
         Assert.Equal(3, groups.Length);
-        Assert.Equal(2, groups[0].Y);
-        Assert.Equal(new[] { (4, ContourCellTestData.FromValue((byte)3)), (1, ContourCellTestData.FromValue((byte)6)) }, groups[0].Cells);
-        Assert.Equal(5, groups[1].Y);
-        Assert.Equal(new[] { (7, ContourCellTestData.FromValue((byte)9)), (2, ContourCellTestData.FromValue((byte)12)) }, groups[1].Cells);
-        Assert.Equal(1, groups[2].Y);
-        Assert.Equal(new[] { (8, ContourCellTestData.FromValue((byte)5)) }, groups[2].Cells);
+        Assert.Equal((nuint)2, groups[0].Y);
+        Assert.Equal(new[] { ((nuint)4, ContourCellTestData.FromValue((byte)3)), ((nuint)1, ContourCellTestData.FromValue((byte)6)) }, groups[0].Cells);
+        Assert.Equal((nuint)5, groups[1].Y);
+        Assert.Equal(new[] { ((nuint)7, ContourCellTestData.FromValue((byte)9)), ((nuint)2, ContourCellTestData.FromValue((byte)12)) }, groups[1].Cells);
+        Assert.Equal((nuint)1, groups[2].Y);
+        Assert.Equal(new[] { ((nuint)8, ContourCellTestData.FromValue((byte)5)) }, groups[2].Cells);
     }
 
     [Fact]
@@ -57,10 +57,10 @@ public class EdgesByScanlineIteratorV080Tests
         using var groups = Create(Edges());
 
         Assert.True(groups.MoveNext());
-        Assert.Equal(0, groups.Current.Y);
+        Assert.Equal((nuint)0, groups.Current.Y);
         Assert.Equal(3, consumed);
         Assert.True(groups.MoveNext());
-        Assert.Equal(1, groups.Current.Y);
+        Assert.Equal((nuint)1, groups.Current.Y);
         Assert.Equal(4, consumed);
     }
 
@@ -68,12 +68,12 @@ public class EdgesByScanlineIteratorV080Tests
         IEnumerable<(ContourPosition Position, ContourCell Cell)> edges)
         => EdgesByScanlineIterator<IEnumerator<(ContourPosition Position, ContourCell Cell)>>.From(edges.GetEnumerator());
 
-    private static (int Y, IReadOnlyList<(int X, ContourCell Cell)> Cells)[] ReadAll(
+    private static (nuint Y, IReadOnlyList<(nuint X, ContourCell Cell)> Cells)[] ReadAll(
         EdgesByScanlineIterator<IEnumerator<(ContourPosition Position, ContourCell Cell)>> groups)
     {
         using (groups)
         {
-            var result = new List<(int Y, IReadOnlyList<(int X, ContourCell Cell)> Cells)>();
+            var result = new List<(nuint Y, IReadOnlyList<(nuint X, ContourCell Cell)> Cells)>();
             while (groups.MoveNext()) result.Add(groups.Current);
             return result.ToArray();
         }

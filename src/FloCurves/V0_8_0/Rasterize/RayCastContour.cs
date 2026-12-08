@@ -16,7 +16,6 @@ public sealed class RayCastContour : ISampledContour
     private RayCastContour(Func<double, IReadOnlyList<Interval1D>> interceptFunction, ContourSize size, double scaleFactor)
     {
         ArgumentNullException.ThrowIfNull(interceptFunction);
-        if (size.Width < 0 || size.Height < 0) throw new ArgumentOutOfRangeException(nameof(size));
         this.interceptFunction = interceptFunction;
         Size = size;
         this.scaleFactor = scaleFactor;
@@ -49,9 +48,9 @@ public sealed class RayCastContour : ISampledContour
         var result = new List<Interval1D>(source.Count);
         foreach (var interval in source)
         {
-            if (interval.End < 0d || interval.Start >= Size.Width) continue;
+            if (interval.End < 0d || interval.Start >= (double)Size.Width) continue;
             var start = interval.Start < 0d ? 0d : interval.Start;
-            var end = interval.End >= Size.Width ? Size.Width : interval.End;
+            var end = interval.End >= (double)Size.Width ? (double)Size.Width : interval.End;
             if (start < end) result.Add(new Interval1D(start, end));
         }
         return result;

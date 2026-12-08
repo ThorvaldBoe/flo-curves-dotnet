@@ -25,7 +25,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         ArgumentNullException.ThrowIfNull(interceptsForX);
         ArgumentNullException.ThrowIfNull(interceptsForY);
         var field = FloCurves.V0_8_0.Rasterize.MarchingParabolaDistanceField.FromIntercepts(
-            width, height,
+            checked((nuint)width), checked((nuint)height),
             x => RasterizeAdapters.ToV080(interceptsForX(x)),
             y => RasterizeAdapters.ToV080(interceptsForY(y)));
         return new MarchingParabolaDistanceField(field);
@@ -39,7 +39,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         var v080Paths = paths.Select(RasterizeAdapters.ToV080Path).Cast<FloCurves.V0_8_0.Bezier.Path.IBezierPath<TPoint>>();
         return new MarchingParabolaDistanceField(
             FloCurves.V0_8_0.Rasterize.MarchingParabolaDistanceField.FromPathRegion(
-                xOrigin, yOrigin, width, height, v080Paths));
+                xOrigin, yOrigin, checked((nuint)width), checked((nuint)height), v080Paths));
     }
 
     public static (MarchingParabolaDistanceField Field, Coord2 Origin) FromPath<TPoint>(

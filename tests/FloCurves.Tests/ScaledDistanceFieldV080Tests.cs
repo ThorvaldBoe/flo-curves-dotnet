@@ -67,10 +67,10 @@ public class ScaledDistanceFieldV080Tests
 
         var nanXDaub = rowOnlyBrush.CreateDaub(double.NaN, 5d, 1d);
         Assert.NotNull(nanXDaub);
-        Assert.Equal(0, nanXDaub.Value.Position.X);
+        Assert.Equal((nuint)0, nanXDaub.Value.Position.X);
         var nanYDaub = rowOnlyBrush.CreateDaub(5d, double.NaN, 1d);
         Assert.NotNull(nanYDaub);
-        Assert.Equal(0, nanYDaub.Value.Position.Y);
+        Assert.Equal((nuint)0, nanYDaub.Value.Position.Y);
     }
 
     [Fact]
@@ -134,8 +134,8 @@ public class ScaledDistanceFieldV080Tests
             var expectedCenter = center * scale;
             var expectedRadius = radius * scale;
             var trim = (int)Math.Ceiling(scale / 2d);
-            var width = field.Size.Width - trim;
-            var height = field.Size.Height - trim;
+            var width = checked((int)field.Size.Width) - trim;
+            var height = checked((int)field.Size.Height) - trim;
             var maxError = 0d;
             var totalError = 0d;
             var count = 0;
@@ -143,7 +143,7 @@ public class ScaledDistanceFieldV080Tests
             for (var y = 0; y < height; y++)
             for (var x = 0; x < width; x++)
             {
-                var actual = field.DistanceAtPoint(new ContourPosition(x, y));
+                var actual = field.DistanceAtPoint(new ContourPosition((nuint)x, (nuint)y));
                 var expected = new Coord2(x, y).DistanceTo(expectedCenter) - expectedRadius;
                 var error = Math.Abs(actual - expected);
                 Assert.True(double.IsFinite(error), $"Non-finite error at ({x}, {y}) for scale {scale}.");
@@ -286,18 +286,20 @@ public class ScaledDistanceFieldV080Tests
     internal static void CheckContourAgainstBitmap(ISampledContour contour)
     {
         var emptyRows = 0;
-        var bitmap = new bool[contour.Size.Width * contour.Size.Height];
-        for (var y = 0; y < contour.Size.Height; y++)
+        var width = checked((int)contour.Size.Width);
+        var height = checked((int)contour.Size.Height);
+        var bitmap = new bool[checked(width * height)];
+        for (var y = 0; y < height; y++)
         {
             var spans = contour.RoundedInterceptsOnLine(y);
             if (spans.Count == 0) emptyRows++;
             for (var index = 0; index < spans.Count; index++)
             {
-                Assert.InRange(spans[index].Start, 0d, contour.Size.Width);
-                Assert.InRange(spans[index].End, spans[index].Start, contour.Size.Width);
+                Assert.InRange(spans[index].Start, 0d, width);
+                Assert.InRange(spans[index].End, spans[index].Start, width);
                 if (index > 0) Assert.True(spans[index - 1].End < spans[index].Start);
                 for (var x = (int)spans[index].Start; x < (int)spans[index].End; x++)
-                    bitmap[x + y * contour.Size.Width] = true;
+                    bitmap[x + y * width] = true;
             }
         }
         Assert.True(emptyRows < 320);

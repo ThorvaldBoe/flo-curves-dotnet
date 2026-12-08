@@ -20,8 +20,12 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
         Size = size;
         this.daubs = daubs;
         daubsForLine = CreateDaubsForPositions(daubs.Select(daub =>
-            new DaubPosition(daub.Position.Y, daub.Position.Y + daub.Daub.FieldSize.Height,
-                daub.Position.X, daub.Position.X + daub.Daub.FieldSize.Width)).ToArray(), size.Height);
+            new DaubPosition(
+                ContourIndexConversions.ToInt32(daub.Position.Y),
+                checked(ContourIndexConversions.ToInt32(daub.Position.Y) + ContourIndexConversions.ToInt32(daub.Daub.FieldSize.Height)),
+                ContourIndexConversions.ToInt32(daub.Position.X),
+                checked(ContourIndexConversions.ToInt32(daub.Position.X) + ContourIndexConversions.ToInt32(daub.Daub.FieldSize.Width)))).ToArray(),
+            ContourIndexConversions.ToInt32(size.Height));
         daubsForColumn = new Lazy<int[][]>(CalculateDaubsForColumn, LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
@@ -44,33 +48,36 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
     {
         ArgumentNullException.ThrowIfNull(daubs);
         var placedDaubs = daubs.ToArray();
-        var width = 0;
-        var height = 0;
+        nuint width = 0;
+        nuint height = 0;
         foreach (var (daub, position) in placedDaubs)
         {
             ArgumentNullException.ThrowIfNull(daub);
-            if (position.X < 0 || position.Y < 0) throw new ArgumentOutOfRangeException(nameof(daubs), "Daub positions must be nonnegative raster coordinates.");
-            width = Math.Max(width, checked(position.X + daub.FieldSize.Width));
-            height = Math.Max(height, checked(position.Y + daub.FieldSize.Height));
+            var daubWidth = checked(position.X + daub.FieldSize.Width);
+            var daubHeight = checked(position.Y + daub.FieldSize.Height);
+            width = width >= daubWidth ? width : daubWidth;
+            height = height >= daubHeight ? height : daubHeight;
         }
 
         // Rust's stable y sort preserves caller order for daubs on the same row.
         placedDaubs = placedDaubs.OrderBy(item => item.Position.Y).ToArray();
+        _ = ContourIndexConversions.ToInt32(width, nameof(daubs));
+        _ = ContourIndexConversions.ToInt32(height, nameof(daubs));
         return new DaubBrushDistanceField<TDaub>(new ContourSize(width, height), placedDaubs);
     }
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
     {
-        if (!(y >= 0d && y < Size.Height)) return Array.Empty<Interval1D>();
-        var row = daubsForLine[(int)Math.Floor(y)];
+        if (!(y >= 0d && y < ContourIndexConversions.ToDouble(Size.Height))) return Array.Empty<Interval1D>();
+        var row = daubsForLine[ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y))];
         var spans = new List<Interval1D>();
         foreach (var daubIndex in row)
         {
             var (daub, position) = daubs[daubIndex];
-            foreach (var span in daub.AsContour.InterceptsOnLine(y - position.Y))
+            foreach (var span in daub.AsContour.InterceptsOnLine(y - ContourIndexConversions.ToDouble(position.Y)))
             {
                 if (span.Start >= span.End) continue;
-                AddMergedSpan(spans, new Interval1D(position.X + span.Start, position.X + span.End));
+                AddMergedSpan(spans, new Interval1D(ContourIndexConversions.ToDouble(position.X) + span.Start, ContourIndexConversions.ToDouble(position.X) + span.End));
             }
         }
         return spans;
@@ -78,16 +85,16 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
 
     public IReadOnlyList<Interval1D> InterceptsOnColumn(double x)
     {
-        if (!(x >= 0d && x < Size.Width)) return Array.Empty<Interval1D>();
-        var column = daubsForColumn.Value[(int)Math.Floor(x)];
+        if (!(x >= 0d && x < ContourIndexConversions.ToDouble(Size.Width))) return Array.Empty<Interval1D>();
+        var column = daubsForColumn.Value[ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(x))];
         var spans = new List<Interval1D>();
         foreach (var daubIndex in column)
         {
             var (daub, position) = daubs[daubIndex];
-            foreach (var span in daub.AsContour.InterceptsOnColumn(x - position.X))
+            foreach (var span in daub.AsContour.InterceptsOnColumn(x - ContourIndexConversions.ToDouble(position.X)))
             {
                 if (span.Start >= span.End) continue;
-                AddMergedSpan(spans, new Interval1D(position.Y + span.Start, position.Y + span.End));
+                AddMergedSpan(spans, new Interval1D(ContourIndexConversions.ToDouble(position.Y) + span.Start, ContourIndexConversions.ToDouble(position.Y) + span.End));
             }
         }
         return spans;
@@ -98,14 +105,15 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
 
     public double DistanceAtPoint(ContourPosition position)
     {
-        if (position.X < 0 || position.Y < 0 || position.Y >= Size.Height) return double.MaxValue;
+        if (position.Y >= Size.Height) return double.MaxValue;
+        var row = ContourIndexConversions.ToInt32(position.Y, nameof(position));
         var distance = double.MaxValue;
-        foreach (var daubIndex in daubsForLine[position.Y])
+        foreach (var daubIndex in daubsForLine[row])
         {
             var (daub, origin) = daubs[daubIndex];
-            if (origin.X > position.X) break;
-            if (origin.X + daub.FieldSize.Width <= position.X) continue;
-            distance = RustFloatMath.Min(distance, daub.DistanceAtPoint(new ContourPosition(position.X - origin.X, position.Y - origin.Y)));
+            if ((nuint)origin.X > position.X) break;
+            if ((nuint)origin.X + daub.FieldSize.Width <= position.X) continue;
+            distance = RustFloatMath.Min(distance, daub.DistanceAtPoint(new ContourPosition(position.X - (nuint)origin.X, position.Y - (nuint)origin.Y)));
         }
         return distance;
     }
@@ -118,10 +126,13 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
         var positions = ordered.Select(index =>
         {
             var (daub, position) = daubs[index];
-            return new DaubPosition(position.X, position.X + daub.FieldSize.Width,
-                position.Y, position.Y + daub.FieldSize.Height);
+            return new DaubPosition(
+                ContourIndexConversions.ToInt32(position.X),
+                checked(ContourIndexConversions.ToInt32(position.X) + ContourIndexConversions.ToInt32(daub.FieldSize.Width)),
+                ContourIndexConversions.ToInt32(position.Y),
+                checked(ContourIndexConversions.ToInt32(position.Y) + ContourIndexConversions.ToInt32(daub.FieldSize.Height)));
         }).ToArray();
-        var columns = CreateDaubsForPositions(positions, Size.Width);
+        var columns = CreateDaubsForPositions(positions, ContourIndexConversions.ToInt32(Size.Width, nameof(Size)));
         for (var x = 0; x < columns.Length; x++)
             for (var index = 0; index < columns[x].Length; index++)
                 columns[x][index] = ordered[columns[x][index]];

@@ -78,7 +78,8 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
         var offsetX = x - Math.Floor(x);
         var offsetY = y - Math.Floor(y);
         circle = circle.WithCenterOffset(offsetX, offsetY);
-        return (circle, new ContourPosition(RasterIndexConversions.FloorToUnsignedInt(x), RasterIndexConversions.FloorToUnsignedInt(y)));
+        return (circle, new ContourPosition(
+            ContourIndexConversions.FloorToUnsigned(x), ContourIndexConversions.FloorToUnsigned(y)));
     }
 
     public static (CircularDistanceField Field, ContourPosition Position)? CenteredAtPosition<TCoordinate>(TCoordinate position, double radius)
@@ -106,8 +107,8 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
 
     public double DistanceAtPoint(ContourPosition position)
     {
-        var offsetX = position.X - centerX;
-        var offsetY = position.Y - centerY;
+        var offsetX = ContourIndexConversions.ToDouble(position.X) - centerX;
+        var offsetY = ContourIndexConversions.ToDouble(position.Y) - centerY;
         return Math.Sqrt(offsetX * offsetX + offsetY * offsetY) - radius;
     }
 

@@ -255,7 +255,7 @@ At the pinned 0.8.0 crate-source baseline, `ContourCell` and `ContourEdge` expos
 
 The exact 0.8.0 source keeps `MarchingParabolaDistanceField` storage, `ScaledContour`'s source contour, and `ScaledDistanceField`'s source field private. The C# 0.8.0 and supplemental 0.3.1 adapters now keep the corresponding storage accessors off the public surface; their internal adapters retain only the access needed to compose the wrappers. A reflection regression checks these boundaries.
 
-Rust 0.8.0 `ContourSize` and `ContourPosition` use `usize`; the C# adapters currently use `int`, which admits negative values and cannot represent the full 64-bit `usize` range. Raster allocation and indexing are constrained by .NET array limits, but the public type mismatch remains an open API parity limitation; a future API review should decide whether to use `nuint` and checked conversions.
+Rust 0.8.0 `ContourSize`, `ContourPosition`, `FromIntercepts`, and `FromPathRegion` use `usize`; their C# counterparts now expose `nuint`, with signed `int` convenience overloads for raster constructors that reject negative dimensions. Raster allocation, array indexing, and row iterators still have .NET `int` limits, so conversion at those boundaries is checked and oversized dimensions fail before allocation. The supplemental 0.3.1 facade continues to expose signed `int` size/position records and converts to 0.8.0 through checked adapters; matching its public range remains open.
 
 
 ## C# runtime compatibility notes

@@ -70,8 +70,10 @@ public static partial class ContourTracing
     {
         ArgumentNullException.ThrowIfNull(contour);
         var size = contour.Size;
-        var rows = Enumerable.Range(0, size.Height).Select(y => contour.InterceptsOnLine(y)).ToArray();
-        var columns = Enumerable.Range(0, size.Width).Select(x => contour.InterceptsOnColumn(x)).ToArray();
+        var height = ContourIndexConversions.ToInt32(size.Height, nameof(size));
+        var width = ContourIndexConversions.ToInt32(size.Width, nameof(size));
+        var rows = Enumerable.Range(0, height).Select(y => contour.InterceptsOnLine(y)).ToArray();
+        var columns = Enumerable.Range(0, width).Select(x => contour.InterceptsOnColumn(x)).ToArray();
         var roundedRows = rows.Select(RoundSpans).ToArray();
         var cached = new CachedRowContour(size, roundedRows);
         var edgeLoops = TraceContoursFromSamples(cached);
@@ -87,16 +89,16 @@ public static partial class ContourTracing
                 if (edge.IsVertical)
                 {
                     var columnIndex = to.X - 1;
-                    var yPosition = FindIntercept(columns[columnIndex], to.Y - 1);
-                    x = to.X;
+                    var yPosition = FindIntercept(columns[ContourIndexConversions.ToInt32(columnIndex)], ContourIndexConversions.ToInt32(to.Y - 1));
+                    x = ContourIndexConversions.ToDouble(to.X);
                     y = yPosition + 1d;
                 }
                 else
                 {
                     var rowIndex = to.Y - 1;
-                    var xPosition = FindIntercept(rows[rowIndex], to.X - 1);
+                    var xPosition = FindIntercept(rows[ContourIndexConversions.ToInt32(rowIndex)], ContourIndexConversions.ToInt32(to.X - 1));
                     x = xPosition + 1d;
-                    y = to.Y;
+                    y = ContourIndexConversions.ToDouble(to.Y);
                 }
                 components[0] = x;
                 components[1] = y;

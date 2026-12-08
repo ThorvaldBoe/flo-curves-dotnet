@@ -45,8 +45,8 @@ public sealed class F32SampledDistanceField : ISampledContour, ISampledSignedDis
     public static bool operator !=(F32SampledDistanceField? left, F32SampledDistanceField? right)
         => !(left == right);
     public double DistanceAtPoint(ContourPosition position)
-        => position.X >= 0 && position.Y >= 0 && position.X < Size.Width && position.Y < Size.Height
-            ? Samples[position.X + position.Y * Size.Width]
+        => position.X < Size.Width && position.Y < Size.Height
+            ? Samples[ContourIndexConversions.FlatArrayIndex(position, Size)]
             : double.MaxValue;
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => DistanceFieldStorage.InterceptsOnLine(Size, y, x => DistanceAtPoint(new ContourPosition(x, ToRow(y))));
@@ -88,9 +88,12 @@ public sealed class U8SampledDistanceField : ISampledContour, ISampledSignedDist
 
     public static bool operator !=(U8SampledDistanceField? left, U8SampledDistanceField? right)
         => !(left == right);
-    public double DistanceAtPoint(ContourPosition position) => Samples[position.X + position.Y * Size.Width] - 127d;
+    public double DistanceAtPoint(ContourPosition position)
+        => Samples[ContourIndexConversions.FlatArrayIndex(position, Size)] - 127d;
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
-        => new ContourFromDistanceField<U8SampledDistanceField>(this).InterceptsOnLine(y);
+        => DistanceFieldStorage.InterceptsOnLine(Size, y,
+            x => DistanceAtPoint(new ContourPosition((nuint)x, ContourIndexConversions.FloorToUnsigned(y))),
+            allowRowsPastDeclaredHeight: true);
     public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 }
@@ -99,24 +102,26 @@ internal static class DistanceFieldStorage
 {
     public static void CopySamples<T>(ContourSize size, IEnumerable<T> input, out T[] values)
     {
-        if (size.Width < 0 || size.Height < 0) throw new ArgumentOutOfRangeException(nameof(size));
+        _ = ContourIndexConversions.ToInt32(size.Width, nameof(size));
+        _ = ContourIndexConversions.ToInt32(size.Height, nameof(size));
         ArgumentNullException.ThrowIfNull(input);
         values = input.ToArray();
     }
 
-    public static IReadOnlyList<Interval1D> InterceptsOnLine(ContourSize size, double y, Func<int, double> distanceAtX)
+    public static IReadOnlyList<Interval1D> InterceptsOnLine(ContourSize size, double y, Func<int, double> distanceAtX, bool allowRowsPastDeclaredHeight = false)
     {
-        var row = double.IsNaN(y) || y <= 0d ? 0 : y >= int.MaxValue ? int.MaxValue : (int)Math.Floor(y);
-        if (row >= size.Height) return Array.Empty<Interval1D>();
+        var row = ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y));
+        if (!allowRowsPastDeclaredHeight && (nuint)row >= size.Height) return Array.Empty<Interval1D>();
+        var width = ContourIndexConversions.ToInt32(size.Width, nameof(size));
         var spans = new List<Interval1D>();
         int? start = null;
-        for (var x = 0; x < size.Width; x++)
+        for (var x = 0; x < width; x++)
         {
             var inside = distanceAtX(x) < 0d;
             if (start is null && inside) start = x;
             else if (start is not null && !inside) { spans.Add(new Interval1D(start.Value, x)); start = null; }
         }
-        if (start is not null) spans.Add(new Interval1D(start.Value, size.Width));
+        if (start is not null) spans.Add(new Interval1D(start.Value, width));
         return spans;
     }
 }
