@@ -251,6 +251,21 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void IdenticalCircleUnionMatchesPinnedV031Output()
+    {
+        IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
+        IBezierPath<Coord2>[] second = [Circle(5d, 5d, 4d)];
+
+        var result = PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d);
+
+        var path = Assert.Single(result);
+        Assert.Equal(4, path.Segments.Count);
+        Assert.All(path.Segments, segment =>
+            Assert.InRange(Math.Abs(segment.EndPoint.DistanceTo(new Coord2(5d, 5d)) - 4d), 0d, 0.01d));
+        AssertPathsMatchPinnedOracle(result, "path-add-identical-circles-0.3.1.csv");
+    }
+
+    [Fact]
     public void OverlappingCircleUnionKeepsOnlyTheSourceCircleArcs()
     {
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];

@@ -277,12 +277,13 @@ graph_collide_circles_oracle_080.rs translates graph_path_tests.rs::collide_circ
 | `path-intersect-doughnuts-0.3.1-linux.csv` | `453D6D4CE17C0F829F1CA1CC9B73C36C2DDBCC389F62912AD3E9746110F334C9` |
 ## 0.3.1 union of overlapping circles
 
-`path_add_circles_oracle_031.rs` translates `tests/bezier/path/arithmetic_add.rs::add_two_overlapping_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It unions radius-4 circles centered at `(5,5)` and `(7,5)` at tolerance `0.01`. The fixtures capture the complete ordered path and segment coordinates.
+`path_add_circles_oracle_031.rs` translates `tests/bezier/path/arithmetic_add.rs::add_two_overlapping_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It unions radius-4 circles centered at `(5,5)` and `(7,5)` at tolerance `0.01`. The fixtures capture the complete ordered path and segment coordinates. The test for `arithmetic_add.rs::add_two_identical_circles` unions two radius-4 circles centered at `(5,5)` and records the complete ordered output in a Windows-generated fixture. Linux Rust output has not been independently regenerated for this case.
 
 | Host fixture | SHA-256 |
 | --- | --- |
 | `path-add-circles-0.3.1-windows.csv` | `30AA89B9E10429B4FFE2973483CFB141208437E19576C98688D9C46683B1C148` |
 | `path-add-circles-0.3.1-linux.csv` | `23633BAF23F59A7CBAAD528182D855669E31BB4462215DA8FD3EAFCAE5996750` |
+| `path-add-identical-circles-0.3.1.csv` | `51FF8FE9B679A147F2257ADDE806BD4D6AE1C1CA3064A803C080072FAF0AF534` |
 ## 0.3.1 subtraction of overlapping circles
 
 `path_subtract_circles_oracle_031.rs` translates `tests/bezier/path/arithmetic_sub.rs::subtract_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It subtracts a radius-4 circle centered at `(7,5)` from the radius-4 circle centered at `(5,5)` at tolerance `0.01`. The fixtures record the full ordered output path and segment coordinates.

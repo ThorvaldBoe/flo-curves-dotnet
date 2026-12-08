@@ -3,8 +3,11 @@ use flo_curves::arc::*;
 use flo_curves::bezier::path::*;
 
 fn main() {
-    let case = std::env::args().nth(1).expect("case: nested, wide, or disjoint");
+    let case = std::env::args().nth(1).expect("case: identical, nested, wide, or disjoint");
     let (first, second, tolerance) = match case.as_str() {
+        "identical" => (
+            Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>(),
+            Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>(), 0.01),
         "nested" => (
             Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>(),
             Circle::new(Coord2(5.0, 5.0), 3.9).to_path::<SimpleBezierPath>(), 0.01),
