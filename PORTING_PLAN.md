@@ -1069,3 +1069,7 @@ Replaced the C# 0.3.1 overlap-aware, direction-dependent tie handling and total 
 ## 0.3.1 path API surface correction — 2026-12-08
 
 Removed `MapPoints`, `WithOffset`, and connected-curve construction from the built-in and tuple-backed 0.3.1 paths and the self-typed interface; removed the 0.3.1-only `PathFactoryOperations` helper. The exact 0.3.1 Rust `BezierPath`/`BezierPathFactory` traits contain none of these members; they remain in the 0.8.0 namespace. A reflection regression verifies their absence from both concrete path types, the interface, and the assembly. Focused path tests pass 16/16; full Windows and offline Linux suites both pass 1,423/1,423 without skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.
+
+## 0.8.0 GraphPath candidate sort parity — 2026-12-08
+
+Aligned GraphPath edge-candidate ordering with Rust 0.8.0's stable `partial_cmp` comparator, which treats `-0.0` and `+0.0` as equal and falls back to source order. Two published-crate oracle probes with signed-zero bounds produced identical Rust and C# graph output before the change; this correction closes a source-level ordering discrepancy without claiming a newly observed public behavior difference. A fresh Windows .NET 8 build and full test run pass 1,423/1,423 with no skips. The 0.8.0 nearest-point/search and 0.3.1 curve-intersection/search audits found no actionable mismatches. The rough non-binding estimate remains near 77%; no quarter milestone crossed.

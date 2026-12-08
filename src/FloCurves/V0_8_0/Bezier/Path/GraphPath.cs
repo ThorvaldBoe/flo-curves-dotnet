@@ -429,7 +429,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
             max = TPoint.FromBiggestComponents(max, controls.Control2);
             return new EdgeCandidate(edgeRef, edge.ToCurve(), min, max);
         }).OrderBy(candidate => candidate.Min.X,
-            Comparer<double>.Create(FloCurves.Internal.RustFloatMath.TotalCompare)).ToArray();
+            Comparer<double>.Create(FloCurves.Internal.RustFloatMath.PartialCompareOrEqual)).ToArray();
     }
 
     private static IEnumerable<(EdgeCandidate First, EdgeCandidate Second)> SweepAgainst(
