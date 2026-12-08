@@ -96,8 +96,3 @@ public class PathConcaveTraceV080Tests
             return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
         };
 }
-
-
-
-
-\n

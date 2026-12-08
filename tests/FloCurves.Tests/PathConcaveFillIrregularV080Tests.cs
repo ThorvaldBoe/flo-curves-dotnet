@@ -112,7 +112,7 @@ public class PathConcaveFillIrregularV080Tests
             }
         }
 
-        Assert.Equal(7, expectedPaths.Count);
+        Assert.Equal(10, expectedPaths.Count);
         var inputs = new (Coord2 Center, Coord2[] Vertices)[]
         {
             (new(12d, 50d),
@@ -138,7 +138,23 @@ public class PathConcaveFillIrregularV080Tests
             (new(262d, 225d),
             [new(250d, 175d), new(390d, 175d), new(390d, 193d), new(278d, 193d),
              new(278d, 213d), new(365d, 213d), new(365d, 233d), new(295d, 233d),
-             new(295d, 253d), new(380d, 253d), new(380d, 275d), new(250d, 275d)])
+             new(295d, 253d), new(380d, 253d), new(380d, 275d), new(250d, 275d)]),
+            (new(10d, 40d),
+            [new(0d, 0d), new(140d, 0d), new(140d, 100d), new(125d, 100d),
+             new(125d, 25d), new(105d, 25d), new(105d, 85d), new(90d, 85d),
+             new(90d, 15d), new(70d, 15d), new(70d, 70d), new(52d, 70d),
+             new(52d, 35d), new(34d, 35d), new(34d, 100d), new(0d, 100d)]),
+            (new(80d, 80d),
+            [new(80d, 15d), new(98d, 50d), new(136d, 35d), new(118d, 70d),
+             new(145d, 80d), new(118d, 92d), new(136d, 125d), new(98d, 110d),
+             new(80d, 145d), new(62d, 110d), new(24d, 125d), new(42d, 92d),
+             new(15d, 80d), new(42d, 68d), new(24d, 35d), new(62d, 50d)]),
+            (new(10d, 30d),
+            [new(0d, 0d), new(160d, 0d), new(160d, 120d), new(145d, 120d),
+             new(145d, 30d), new(125d, 30d), new(125d, 100d), new(105d, 100d),
+             new(105d, 15d), new(85d, 15d), new(85d, 85d), new(65d, 85d),
+             new(65d, 45d), new(45d, 45d), new(45d, 110d), new(25d, 110d),
+             new(25d, 60d), new(0d, 60d)])
         };
 
         for (var caseIndex = 0; caseIndex < inputs.Length; caseIndex++)
@@ -182,6 +198,23 @@ public class PathConcaveFillIrregularV080Tests
                     var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
                     Assert.True(expectedInside == actualInside,
                         $"Interior mismatch at ({x}, {y}); expected {expectedInside}, got {actualInside}.");
+                }
+            }
+            else if (caseIndex == 8)
+            {
+                var width = (int)vertices.Max(point => point.X) + 1;
+                var height = (int)vertices.Max(point => point.Y) + 1;
+                var contour = PathContour<Coord2>.FromPath(paths!, new ContourSize(width, height));
+                for (var y = 2; y < height; y += 3)
+                for (var x = 2; x < width; x += 3)
+                {
+                    var point = new Coord2(x, y);
+                    if (DistanceToPolygonBoundary(point, vertices) < 3d) continue;
+
+                    var expectedInside = PointIsInsidePolygon(point, vertices);
+                    var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
+                    Assert.True(expectedInside == actualInside,
+                        $"Case {caseIndex} interior mismatch at ({x}, {y}); expected {expectedInside}, got {actualInside}.");
                 }
             }
             expectedPathIndex++;
