@@ -1187,3 +1187,7 @@ Added source-compatible `SimpleBezierPath` and `SimpleBezierPath3` types backed 
 ## Known GraphPath high-valence behavior difference — 2026-12-08
 
 The pinned 0.8.0 Rust `GraphPath::find_loop` uses fixed-width visited-edge bit masks and explicitly warns that exterior loop search malfunctions when a point has more than 32 edges. C# uses `HashSet<GraphEdgeRef>` and therefore avoids that source limitation. This is a deliberate robustness deviation in a narrow high-valence case; preserve it unless a concrete compatibility requirement justifies reproducing the Rust bug. A >32-edge Rust differential fixture has not been run.
+
+## 0.8.0 line components and tuple bounds parity — 2026-12-08
+
+Corrected concrete `Line<TPoint>.PosForPoint` to check every coordinate component, as the Rust `Line` default and existing tuple-line adapter do. Added the 0.8.0 `TupleBounds<TPoint>` wrapper so callers can select pair-backed bounds through generic curve/path bounds APIs despite .NET tuples being unable to implement the self-typed static interface; implicit tuple conversions retain pair ergonomics. Focused regressions pass. Full Windows and offline Linux .NET 8 suites both pass 1,469/1,469 with no skips at `5c352f5353e442e655b30174026e5688fe69a130`. The rough estimate remains near 81%; no quarter milestone crossed.
