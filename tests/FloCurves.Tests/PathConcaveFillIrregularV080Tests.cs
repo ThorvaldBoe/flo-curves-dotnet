@@ -112,7 +112,7 @@ public class PathConcaveFillIrregularV080Tests
             }
         }
 
-        Assert.Equal(6, expectedPaths.Count);
+        Assert.Equal(7, expectedPaths.Count);
         var inputs = new (Coord2 Center, Coord2[] Vertices)[]
         {
             (new(12d, 50d),
@@ -134,7 +134,11 @@ public class PathConcaveFillIrregularV080Tests
              new(60d, 20d), new(30d, 20d), new(30d, 100d), new(0d, 100d)]),
             (new(20d, 80d),
             [new(0d, 0d), new(0d, 120d), new(50d, 120d), new(50d, 40d),
-             new(90d, 40d), new(90d, 120d), new(140d, 120d), new(140d, 0d)])
+             new(90d, 40d), new(90d, 120d), new(140d, 120d), new(140d, 0d)]),
+            (new(262d, 225d),
+            [new(250d, 175d), new(390d, 175d), new(390d, 193d), new(278d, 193d),
+             new(278d, 213d), new(365d, 213d), new(365d, 233d), new(295d, 233d),
+             new(295d, 253d), new(380d, 253d), new(380d, 275d), new(250d, 275d)])
         };
 
         for (var caseIndex = 0; caseIndex < inputs.Length; caseIndex++)
@@ -165,7 +169,22 @@ public class PathConcaveFillIrregularV080Tests
                         Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
                 }
 
-                expectedPathIndex++;
+                if (caseIndex == 6)
+            {
+                var contour = PathContour<Coord2>.FromPath(paths!, new ContourSize(500, 350));
+                for (var y = 178; y < 275; y += 4)
+                for (var x = 252; x < 390; x += 4)
+                {
+                    var point = new Coord2(x, y);
+                    if (DistanceToPolygonBoundary(point, vertices) < 3d) continue;
+
+                    var expectedInside = PointIsInsidePolygon(point, vertices);
+                    var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
+                    Assert.True(expectedInside == actualInside,
+                        $"Interior mismatch at ({x}, {y}); expected {expectedInside}, got {actualInside}.");
+                }
+            }
+            expectedPathIndex++;
             }
         }
     }
