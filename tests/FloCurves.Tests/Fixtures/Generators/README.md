@@ -763,3 +763,14 @@ path_stroke_multi_cubic_oracle_080.rs strokes a three-cubic S-shaped open center
 | --- | --- |
 | `graph-rectangle-add-graph-path-0.8.0-windows.csv` | `0AA9C3A2505828D07349F18C4EE1783209276B7D0896DB79BB98B5C7E4E89B01` |
 | `graph-rectangle-add-graph-path-0.8.0-linux.csv` | `0AA9C3A2505828D07349F18C4EE1783209276B7D0896DB79BB98B5C7E4E89B01` |
+
+## 0.8.0 seeded GraphPath rectangle collision matrix
+
+`graphpath_rectangle_matrix_oracle_080.rs` runs 48 deterministic rectangle-pair cases against the published `flo_curves` 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. Seed `[32..63]` generates quarter-unit coordinates, rectangle dimensions, and six repeated topology classes: disjoint, containment, partial overlap, corner overlap, shared edge, and identical paths. Selected cases reverse either input path. The fixture records each input, every ordered point slot, outgoing edge, label, control point, and edge kind from `GraphPath::collide` at accuracy 0.1. The temporary release copy resolved cached semver-compatible dependencies (including `rand` 0.8.8) and omitted benchmark-only Criterion; the archive and upstream checkout were not modified.
+
+Windows and Linux Rust 1.100.1 output topology is identical. Two control rows in case 10 differ by approximately `2.5e-14`; separate host fixtures preserve those source results. C# compares graph coordinates within `1e-6` and checks edge kinds exactly.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-rectangle-matrix-0.8.0-windows.csv` | `833785E1BFF06FC8E2CA4028BAB8098C01F820D71621536AFB255CA57DD03E5A` |
+| `graphpath-rectangle-matrix-0.8.0-linux.csv` | `3FAE2EC477063C3BA6F4F1C6204AE3A45037A959250870E4B77B9EED712BAFC4` |

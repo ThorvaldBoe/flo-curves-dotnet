@@ -1673,6 +1673,74 @@ public class GraphPathV080Tests
             AssertGraphMatchesPinnedOracleLines(graph, graphLines);
         }
     }
+
+    [Fact]
+    public void SeededRectangleCollisionMatrixMatchesPinnedRustGraphs()
+    {
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graphpath-rectangle-matrix-0.8.0-windows.csv"
+            : "graphpath-rectangle-matrix-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in fixture)
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(48, records.Count);
+        foreach (var record in records)
+        {
+            Assert.Equal(12, record.Header.Length);
+            var values = record.Header.Skip(2).Take(8)
+                .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var reverseFirst = record.Header[10] == "1";
+            var reverseSecond = record.Header[11] == "1";
+            var firstPath = Rectangle(values[0], values[1], values[2], values[3], reverseFirst);
+            var secondPath = Rectangle(values[4], values[5], values[6], values[7], reverseSecond);
+            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.1d);
+
+            var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
+            var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
+            foreach (var line in record.Body.Where(line => line.StartsWith("point,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"point,{fields[2]},{fields[3]},{fields[4]}");
+            }
+            foreach (var line in record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"edge,{string.Join(',', fields.Skip(2).Take(7))}");
+            }
+
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines.ToArray());
+            var expectedKinds = record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+                .Select(line => line.Split(','))
+                .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
+                .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
+            foreach (var (startPoint, kinds) in expectedKinds)
+                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+        }
+
+        static BezierPath<Coord2> Rectangle(double x, double y, double width, double height, bool reverse)
+        {
+            var points = reverse
+                ? new[] { new Coord2(x, y), new Coord2(x, y + height), new Coord2(x + width, y + height),
+                    new Coord2(x + width, y), new Coord2(x, y) }
+                : new[] { new Coord2(x, y), new Coord2(x + width, y), new Coord2(x + width, y + height),
+                    new Coord2(x, y + height), new Coord2(x, y) };
+            var builder = BezierPathBuilder<Coord2>.Start(points[0]);
+            foreach (var point in points.Skip(1)) builder = builder.LineTo(point);
+            return builder.Build();
+        }
+    }
+
     private static void AssertPathStarts(BezierPath<Coord2> path, params Coord2[] expected)
     {
         var actual = path.ToCurves().Select(curve => curve.StartPoint).ToArray();
