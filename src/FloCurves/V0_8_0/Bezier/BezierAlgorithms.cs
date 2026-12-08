@@ -5,8 +5,16 @@ namespace FloCurves.V0_8_0.Bezier;
 
 public static class BezierAlgorithms
 {
+    public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(nuint dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
+        where TPoint : struct, ICoordinate<TPoint>
+        => CubicBezierGeometry.BezierCoefficients(checked((int)dimension), w1, w2, w3, w4);
+
     public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
-        where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.BezierCoefficients(dimension, w1, w2, w3, w4);
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        if (dimension < 0) throw new ArgumentOutOfRangeException(nameof(dimension));
+        return BezierCoefficients((nuint)dimension, w1, w2, w3, w4);
+    }
     public static TPoint Basis<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.Basis(t, w1, w2, w3, w4);
     public static TPoint DeCasteljau2<TPoint>(double t, TPoint w1, TPoint w2) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.DeCasteljau2(t, w1, w2);
     public static TPoint DeCasteljau3<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.DeCasteljau3(t, w1, w2, w3);
@@ -245,7 +253,7 @@ public static class BezierAlgorithms
     }
 
     /// <summary>Refines a closest-point parameter estimate with Newton-Raphson iterations.</summary>
-    public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TPoint>(Curve<TPoint> curve, TPoint point, double estimatedT, int numIterations) where TPoint : struct, IVectorCoordinate2D<TPoint>
+    public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TPoint>(Curve<TPoint> curve, TPoint point, double estimatedT, nuint numIterations) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         const double epsilon = 1e-8d;
         var q1 = curve.StartPoint;
@@ -257,7 +265,7 @@ public static class BezierAlgorithms
         var qn3 = (q4 - q3) * 3d;
         var qnn1 = (qn2 - qn1) * 2d;
         var qnn2 = (qn3 - qn2) * 2d;
-        for (var iteration = 0; iteration < numIterations; iteration++)
+        for (nuint iteration = 0; iteration < numIterations; iteration++)
         {
             var qt = CubicBezierCore.DeCasteljau4(estimatedT, q1, q2, q3, q4);
             var qnt = CubicBezierCore.DeCasteljau3(estimatedT, qn1, qn2, qn3);
@@ -271,9 +279,16 @@ public static class BezierAlgorithms
         return RustFloatMath.Min(RustFloatMath.Max(estimatedT, 0d), 1d);
     }
 
+    public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TPoint>(Curve<TPoint> curve, TPoint point, double estimatedT, int numIterations)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        if (numIterations < 0) throw new ArgumentOutOfRangeException(nameof(numIterations));
+        return NearestPointOnCurveNewtonRaphsonWithEstimate(curve, point, estimatedT, (nuint)numIterations);
+    }
+
     /// <summary>Refines a closest-point parameter estimate on any compatible curve with Newton-Raphson iterations.</summary>
     public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TCurve, TPoint>(
-        TCurve curve, TPoint point, double estimatedT, int numIterations)
+        TCurve curve, TPoint point, double estimatedT, nuint numIterations)
         where TCurve : IBezierCurve<TCurve, TPoint>
         where TPoint : struct, ICoordinate<TPoint>
     {
@@ -287,7 +302,7 @@ public static class BezierAlgorithms
         var qn3 = (q4 - q3) * 3d;
         var qnn1 = (qn2 - qn1) * 2d;
         var qnn2 = (qn3 - qn2) * 2d;
-        for (var iteration = 0; iteration < numIterations; iteration++)
+        for (nuint iteration = 0; iteration < numIterations; iteration++)
         {
             var qt = CubicBezierCore.DeCasteljau4(estimatedT, q1, q2, q3, q4);
             var qnt = CubicBezierCore.DeCasteljau3(estimatedT, qn1, qn2, qn3);
@@ -300,6 +315,16 @@ public static class BezierAlgorithms
             estimatedT -= numerator / denominator;
         }
         return RustFloatMath.Min(RustFloatMath.Max(estimatedT, 0d), 1d);
+    }
+
+    public static double NearestPointOnCurveNewtonRaphsonWithEstimate<TCurve, TPoint>(
+        TCurve curve, TPoint point, double estimatedT, int numIterations)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        if (numIterations < 0) throw new ArgumentOutOfRangeException(nameof(numIterations));
+        return NearestPointOnCurveNewtonRaphsonWithEstimate<TCurve, TPoint>(
+            curve, point, estimatedT, (nuint)numIterations);
     }
 
     /// <summary>Finds the closest point parameter using the pinned Graphics Gems Bézier root finder.</summary>

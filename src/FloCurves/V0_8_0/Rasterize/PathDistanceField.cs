@@ -24,15 +24,30 @@ public sealed class PathDistanceField<TPoint> : ISampledSignedDistanceField<Path
         => FromContour(PathContour<TPoint>.FromPath(paths, size));
 
     /// <summary>Centers paths into a distance field; add the returned offset to field coordinates to recover source coordinates.</summary>
-    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, int border)
+    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, nuint border)
         => CenterPath<BezierPath<TPoint>>(paths, border);
 
+    /// <summary>Centers the paths using .NET signed border units, rejecting negative values.</summary>
+    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, int border)
+    {
+        if (border < 0) throw new ArgumentOutOfRangeException(nameof(border));
+        return CenterPath(paths, (nuint)border);
+    }
+
     /// <summary>Centers any self-typed path factory into a distance field and returns the source-coordinate offset.</summary>
-    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, int border)
+    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, nuint border)
         where TPath : IBezierPathFactory<TPath, TPoint>
     {
         var (contour, offset) = PathContour<TPoint>.CenterPath<TPath>(paths, border);
         return (FromContour(contour), offset);
+    }
+
+    /// <summary>Centers any self-typed path factory using .NET signed border units, rejecting negative values.</summary>
+    public static (PathDistanceField<TPoint> Field, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, int border)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+    {
+        if (border < 0) throw new ArgumentOutOfRangeException(nameof(border));
+        return CenterPath<TPath>(paths, (nuint)border);
     }
 
     public double DistanceAtPoint(ContourPosition position) => distanceField.DistanceAtPoint(position);

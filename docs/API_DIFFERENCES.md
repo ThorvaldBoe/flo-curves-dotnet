@@ -2,6 +2,10 @@
 
 This is a partial, source-based inventory for Bézier derivatives, tangents/normals, bounds, sections, search, parameter solving, curve-line intersections, nearest-point behavior, curve-overlap detection, and circular arc conversion at the pinned commits. It does not claim full crate API coverage. The upstream Circle and CircularArc APIs are implemented in both C# version namespaces; source fixtures cover circular arcs, four-curve circles, and circle paths.
 
+### 0.8.0 release-source distinction
+
+The Git tag `v0.8.0` includes `fit_curve_cubic_with_predicted_t`, while the checksum-pinned published 0.8.0 crate archive does not. This port treats the published archive as the released 0.8.0 baseline, so the C# API does not include that tag-only function. The archive/tag API discrepancy remains documented as a source distinction.
+
 ## Graph and iterator API notes
 
 At 0.3.1, Rust `GraphEdge` derives `Clone`; the C# edge view exposes `Clone()` and retains its reference to the same graph. At 0.8.0, scanline grouping is represented by the generic `EdgesByScanlineIterator<TIterator>` and its `From` constructor. The C#-only static `GroupByScanline` helper was removed so the versioned public API follows that iterator surface.
@@ -157,6 +161,8 @@ The pinned daub cache uses stable sorting for daubs with equal row and covered-p
 ## 0.8.0 generic path centering
 
 `PathContour::center_path` and `PathDistanceField::center_path` accept any Rust path type implementing `BezierPath + BezierPathFactory`, and construct translated paths through that path factory. C# now provides `CenterPath<TPath>` overloads constrained by `IBezierPathFactory<TPath,TPoint>` in both `PathContour<TPoint>` and `PathDistanceField<TPoint>`. Existing built-in `BezierPath<TPoint>` overloads delegate to the generic implementation.
+
+The 0.8.0 `center_path` border is `usize`; both C# overload families now accept `nuint`, and signed `int` convenience overloads reject negative values. The other direct `usize` parameters audited here are the Bézier component selector, uneven-walk subdivision count, and Newton-Raphson iteration count; their primary C# signatures now use `nuint`. The component selector is checked when passed to the existing `ICoordinate.Get(int)` contract, while walking and Newton loops retain the unsigned count without narrowing.
 
 The Rust `PathContour::from_path` converts every cubic into separate scalar X and Y curves before scan conversion. C# `PathContour<TPoint>` now stores the same pair as `Curve<Coord1>` values; line/column solving, neighbor-section lengths, and horizontal tangent-side checks use those scalar curves. Join cleanup computes the 2D control-polygon length from the scalar sections as Rust does, so a custom point type's distance override cannot change which short joins are removed. The multi-curve horizontal scan applies the source's `t >= 0` filter, which also drops unordered NaN roots; the one-curve closed-shape path retains its source exception to that filter.
 

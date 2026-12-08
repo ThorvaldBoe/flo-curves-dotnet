@@ -47,18 +47,25 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
     }
 
     /// <summary>Centers the paths into a new contour and returns the offset to add to contour coordinates to restore source coordinates.</summary>
-    public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, int border)
+    public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, nuint border)
         => CenterPath<BezierPath<TPoint>>(paths, border);
 
-    /// <summary>Centers any self-typed path factory into a new contour and returns the offset to restore source coordinates.</summary>
-    public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, int border)
-        where TPath : IBezierPathFactory<TPath, TPoint>
+    /// <summary>Centers the paths using .NET signed border units, rejecting negative values.</summary>
+    public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath(IReadOnlyList<BezierPath<TPoint>> paths, int border)
     {
         if (border < 0) throw new ArgumentOutOfRangeException(nameof(border));
+        return CenterPath(paths, (nuint)border);
+    }
+
+    /// <summary>Centers any self-typed path factory into a new contour and returns the offset to restore source coordinates.</summary>
+    public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, nuint border)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+    {
         var allCurves = paths.SelectMany(path => path.ToCurves<Curve<TPoint>>()).ToArray();
         if (allCurves.Length == 0)
         {
-            var empty = FromPath(paths.Cast<IBezierPath<TPoint>>(), new ContourSize(checked((nuint)(2 * border + 2)), checked((nuint)(2 * border + 2))));
+            var emptySize = ContourIndexConversions.CeilingToUnsigned(2d * border + 2d);
+            var empty = FromPath(paths.Cast<IBezierPath<TPoint>>(), new ContourSize(emptySize, emptySize));
             return (empty, TPoint.FromComponents(stackalloc double[2] { -1d - border, -1d - border }));
         }
 
@@ -74,10 +81,18 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
         var minX = minimum.X; var minY = minimum.Y;
         var maxX = maximum.X; var maxY = maximum.Y;
         var offset = TPoint.FromComponents(stackalloc double[2] { minX - border - 1d, minY - border - 1d });
-        var width = checked((int)Math.Ceiling(maxX - minX + 2d * border) + 2);
-        var height = checked((int)Math.Ceiling(maxY - minY + 2d * border) + 2);
+        var width = ContourIndexConversions.CeilingToUnsigned(Math.Ceiling(maxX - minX + 2d * border) + 2d);
+        var height = ContourIndexConversions.CeilingToUnsigned(Math.Ceiling(maxY - minY + 2d * border) + 2d);
         var centeredPaths = paths.Select(path => path.MapPoints<TPath>(point => point - offset)).ToArray();
-        return (FromPath(centeredPaths.Cast<IBezierPath<TPoint>>(), new ContourSize(checked((nuint)width), checked((nuint)height))), offset);
+        return (FromPath(centeredPaths.Cast<IBezierPath<TPoint>>(), new ContourSize(width, height)), offset);
+    }
+
+    /// <summary>Centers any self-typed path factory using .NET signed border units, rejecting negative values.</summary>
+    public static (PathContour<TPoint> Contour, TPoint Offset) CenterPath<TPath>(IReadOnlyList<TPath> paths, int border)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+    {
+        if (border < 0) throw new ArgumentOutOfRangeException(nameof(border));
+        return CenterPath<TPath>(paths, (nuint)border);
     }
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
