@@ -1191,3 +1191,7 @@ The pinned 0.8.0 Rust `GraphPath::find_loop` uses fixed-width visited-edge bit m
 ## 0.8.0 line components and tuple bounds parity — 2026-12-08
 
 Corrected concrete `Line<TPoint>.PosForPoint` to check every coordinate component, as the Rust `Line` default and existing tuple-line adapter do. Added the 0.8.0 `TupleBounds<TPoint>` wrapper so callers can select pair-backed bounds through generic curve/path bounds APIs despite .NET tuples being unable to implement the self-typed static interface; implicit tuple conversions retain pair ergonomics. Focused regressions pass. Full Windows and offline Linux .NET 8 suites both pass 1,469/1,469 with no skips at `5c352f5353e442e655b30174026e5688fe69a130`. The rough estimate remains near 81%; no quarter milestone crossed.
+
+## 0.8.0 degenerate-chord overlap parity — 2026-12-08
+
+Removed the zero-length chord special case in overlap collinearity normalization. A degenerate line now produces NaN coefficients through the same zero normalization as the pinned Rust line API, so the collinearity shortcut fails and section controls are compared. The new nontrivial-loop/unrelated-curve regression failed before the fix and passes afterward. Full Windows and offline Linux .NET 8 suites both pass 1,470/1,470 with no skips at `b4497f0fe44483856d544a4d56f59a286b58fa7f`. The rough estimate remains near 81%; no milestone threshold crossed.
