@@ -116,4 +116,34 @@ public class PathDistanceFieldV080Tests
             }
         }
     }
+
+    [Fact]
+    public void TracingPinnedPathDistanceFieldMatchesItsSourceCircle()
+    {
+        // Port of path_distance_field_tests.rs::trace_circle.
+        var center = new Coord2(500d, 500d);
+        const double radius = 300d;
+        var circlePath = new Circle<Coord2>(center, radius).ToPath();
+        var sourceCurves = circlePath.ToCurves().ToArray();
+        var field = PathDistanceField<Coord2>.FromPath([circlePath], new ContourSize(1000, 1000));
+        var paths = ContourTracing.TracePathsFromDistanceField<Coord2>(field, 0.1d);
+
+        var tracedPath = Assert.Single(paths);
+        var tracedCurves = tracedPath.ToCurves().ToArray();
+        Assert.True(tracedCurves.Length < 32, $"Circle trace used {tracedCurves.Length} curves.");
+
+        foreach (var curve in tracedCurves)
+        for (var step = 0; step < 100; step++)
+        {
+            var point = curve.PointAtPos(step / 100d);
+            var radialDistance = point.DistanceTo(new Coord2(501d, 501d));
+            Assert.True(radialDistance - radius < 0.2d,
+                $"Traced point radius {radialDistance} exceeds the pinned one-sided tolerance.");
+
+            var sourcePoint = point - new Coord2(1d, 1d);
+            var nearestSourceDistance = sourceCurves.Min(sourceCurve => sourceCurve.DistanceTo(sourcePoint));
+            Assert.True(nearestSourceDistance < 0.1d,
+                $"Traced point is {nearestSourceDistance} from the original circle path.");
+        }
+    }
 }
