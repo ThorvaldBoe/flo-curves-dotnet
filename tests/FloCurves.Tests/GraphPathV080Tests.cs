@@ -1806,6 +1806,64 @@ public class GraphPathV080Tests
         }
     }
     [Fact]
+    public void AffineCircleCollisionCasesMatchPinnedRustGraphs()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "graphpath-affine-circle-0.8.0.csv"));
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in fixture)
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(4, records.Count);
+        foreach (var record in records)
+        {
+            Assert.Equal(6, record.Header.Length);
+            var values = record.Header.Skip(2)
+                .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var scale = values[0];
+            var offsetX = values[1];
+            var offsetY = values[2];
+            var accuracy = values[3];
+            var firstPath = Circle(offsetX, offsetY, 10d * scale);
+            var secondPath = Circle(offsetX + 12d * scale, offsetY, 10d * scale);
+            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), accuracy);
+
+            var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
+            var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
+            foreach (var line in record.Body.Where(line => line.StartsWith("point,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"point,{fields[2]},{fields[3]},{fields[4]}");
+            }
+            foreach (var line in record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"edge,{string.Join(',', fields.Skip(2).Take(7))}");
+            }
+
+            var translationUlp = Math.Max(
+                Math.Abs(Math.BitIncrement(offsetX) - offsetX),
+                Math.Abs(Math.BitIncrement(offsetY) - offsetY));
+            var tolerance = Math.Max(2e-8d * scale, 16d * translationUlp);
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines.ToArray(), tolerance);
+            var expectedKinds = record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+                .Select(line => line.Split(','))
+                .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
+                .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
+            foreach (var (startPoint, kinds) in expectedKinds)
+                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+        }
+    }
+    [Fact]
     public void SeededRectangleCollisionMatrixMatchesPinnedRustGraphs()
     {
         var fixtureName = OperatingSystem.IsWindows()
@@ -1965,7 +2023,7 @@ public class GraphPathV080Tests
         AssertGraphMatchesPinnedOracleLines(result, lines);
     }
 
-    private static void AssertGraphMatchesPinnedOracleLines(GraphPath<Coord2, int> result, string[] lines)
+    private static void AssertGraphMatchesPinnedOracleLines(GraphPath<Coord2, int> result, string[] lines, double coordinateTolerance = 1e-6d)
     {
         var counts = lines[0].Split(',');
         Assert.Equal(3, counts.Length);
@@ -1988,8 +2046,8 @@ public class GraphPathV080Tests
             var expected = fields.Skip(2).Select(value => double.Parse(value,
                 System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             var actual = result.PointPosition(pointIndex);
-            if (Math.Abs(actual.X - expected[0]) > 1e-6d) pointMismatches.Add($"Point {pointIndex} X: expected {expected[0]:R}, got {actual.X:R}.");
-            if (Math.Abs(actual.Y - expected[1]) > 1e-6d) pointMismatches.Add($"Point {pointIndex} Y: expected {expected[1]:R}, got {actual.Y:R}.");
+            if (Math.Abs(actual.X - expected[0]) > coordinateTolerance) pointMismatches.Add($"Point {pointIndex} X: expected {expected[0]:R}, got {actual.X:R}.");
+            if (Math.Abs(actual.Y - expected[1]) > coordinateTolerance) pointMismatches.Add($"Point {pointIndex} Y: expected {expected[1]:R}, got {actual.Y:R}.");
         }
 
         var outputMismatches = pointMismatches;
@@ -2015,7 +2073,7 @@ public class GraphPathV080Tests
                 var controls = edge.ControlPoints;
                 var actual = new[] { controls.Control1.X, controls.Control1.Y, controls.Control2.X, controls.Control2.Y };
                 for (var coordinate = 0; coordinate < actual.Length; coordinate++)
-                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, coordinateTolerance);
             }
         }
         Assert.True(outputMismatches.Count == 0, string.Join(Environment.NewLine, outputMismatches));

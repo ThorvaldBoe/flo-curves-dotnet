@@ -828,3 +828,15 @@ C# compares the complete ordered GraphPath output: point slots, edge order, labe
 | `graphpath-irregular-cubic-matrix-0.8.0-linux.csv` | `C4E4BFA52FF13E3878F2647D4ED4530A759EC477AD0E3746710FAF91F1D81536` |
 
 To regenerate, copy this generator into a temporary copy of the published 0.8.0 crate as `src/bin/graphpath_irregular_cubic_matrix_oracle.rs`, register the bin in the temporary manifest (the archive disables autobins), and run `cargo run --offline --release --bin graphpath_irregular_cubic_matrix_oracle` on Windows and Linux. No upstream checkout or crate archive was modified.
+
+## flo_curves 0.8.0 affine GraphPath collision oracle
+
+`graphpath_affine_circle_oracle_080.rs` runs four overlapping-circle collision inputs through the published 0.8.0 crate archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Cases cover the baseline geometry, a 10x uniform scale, a 0.001x scale, and a translation to coordinates around (1e8, -1e8). Rust serializes each transform, accuracy, and the complete ordered graph. The C# test reconstructs each input and checks point/edge counts, ordered endpoints, labels, controls, and edge kinds. Geometry tolerance scales with the input and includes a translation ULP allowance.
+
+The 0.001x case intentionally records the upstream's fixed-distance behavior: it yields 11 points and 14 edges, while the other cases yield 10 points and 12 edges. Thus the test compares each transformed input with its own Rust output; it does not assume scale-invariant topology. This fixture was generated with Rust 1.100.1 on Windows/MSVC. The cross-platform C# test currently reuses that fixture with the scale/ULP tolerance; a Linux Rust oracle has not yet been generated.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-affine-circle-0.8.0.csv` | `F33DC5B690AB9F73280D6E4886F2E3EBE16C8ACF524233630AA8CD781078227F` |
+
+To regenerate, copy the generator into a temporary copy of the published 0.8.0 crate as `src/bin/graphpath_affine_circle_oracle.rs`, register the bin in the temporary manifest (the archive disables autobins), and run `cargo run --offline --release --bin graphpath_affine_circle_oracle`. The generator was run from a disposable archive copy; no upstream checkout or baseline archive was modified.
