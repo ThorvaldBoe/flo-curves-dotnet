@@ -17,6 +17,15 @@ public class LineV080Tests
     }
 
     [Fact]
+    public void ConcreteLinePointParameterChecksEveryCoordinateComponent()
+    {
+        var line = new FloCurves.V0_8_0.Line.Line<Extended2DCoord>(
+            new Extended2DCoord(0d, 0d, 0d), new Extended2DCoord(0d, 0d, 1d));
+
+        Assert.Equal(0.5d, line.PosForPoint(new Extended2DCoord(0d, 0d, 0.5d)));
+    }
+
+    [Fact]
     public void CoefficientsProjectPointsAndReportDistance()
     {
         var line = new FloCurves.V0_8_0.Line.Line<Coord2>(new(0d, 0d), new(10d, 0d));
@@ -98,6 +107,31 @@ public class LineV080Tests
         Assert.Equal(new Coord2(40d, 30d), curve.EndPoint);
         Assert.InRange(curve.ControlPoints.Control1.DistanceTo(new Coord2(19.999d, 23.333d)), 0d, 0.00001d);
         Assert.InRange(curve.ControlPoints.Control2.DistanceTo(new Coord2(29.998d, 26.666d)), 0d, 0.00001d);
+    }
+
+    private readonly record struct Extended2DCoord(double X, double Y, double Z) : IVectorCoordinate2D<Extended2DCoord>
+    {
+        public static nuint ComponentCount => 3;
+        public static Extended2DCoord Origin => new(0d, 0d, 0d);
+        public static Extended2DCoord FromComponents(ReadOnlySpan<double> components)
+            => new(components[0], components[1], components.Length > 2 ? components[2] : 0d);
+        public static Extended2DCoord FromBiggestComponents(Extended2DCoord first, Extended2DCoord second)
+            => new(Math.Max(first.X, second.X), Math.Max(first.Y, second.Y), Math.Max(first.Z, second.Z));
+        public static Extended2DCoord FromSmallestComponents(Extended2DCoord first, Extended2DCoord second)
+            => new(Math.Min(first.X, second.X), Math.Min(first.Y, second.Y), Math.Min(first.Z, second.Z));
+        public double GetComponent(nuint index) => index switch
+        {
+            0 => X,
+            1 => Y,
+            2 => Z,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+        public static Extended2DCoord operator +(Extended2DCoord first, Extended2DCoord second)
+            => new(first.X + second.X, first.Y + second.Y, first.Z + second.Z);
+        public static Extended2DCoord operator -(Extended2DCoord first, Extended2DCoord second)
+            => new(first.X - second.X, first.Y - second.Y, first.Z - second.Z);
+        public static Extended2DCoord operator *(Extended2DCoord point, double scale)
+            => new(point.X * scale, point.Y * scale, point.Z * scale);
     }
 }
 

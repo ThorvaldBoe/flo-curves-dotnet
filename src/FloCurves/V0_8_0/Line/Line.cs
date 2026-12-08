@@ -16,13 +16,18 @@ public sealed class Line<TPoint> : ILine<Line<TPoint>, TPoint> where TPoint : st
     public static Line<TPoint> FromPoints(TPoint startPoint, TPoint endPoint) => new(startPoint, endPoint);
     public TPoint PointAtPos(double t) => StartPoint + (EndPoint - StartPoint) * t;
 
-    /// <summary>Returns the parameter obtained from the first coordinate that varies for both deltas.</summary>
+    /// <summary>Returns the parameter obtained from the first coordinate component that varies for both deltas.</summary>
     public double PosForPoint(TPoint point)
     {
         var direction = EndPoint - StartPoint;
         var offset = point - StartPoint;
-        if (Math.Abs(direction.X) > 0.000001d && Math.Abs(offset.X) > 0.000001d) return offset.X / direction.X;
-        if (Math.Abs(direction.Y) > 0.000001d && Math.Abs(offset.Y) > 0.000001d) return offset.Y / direction.Y;
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
+        {
+            var lineComponent = direction.GetComponent(index);
+            var pointComponent = offset.GetComponent(index);
+            if (Math.Abs(lineComponent) > 0.000001d && Math.Abs(pointComponent) > 0.000001d)
+                return pointComponent / lineComponent;
+        }
         return 0d;
     }
 
