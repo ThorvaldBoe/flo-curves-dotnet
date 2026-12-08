@@ -1,5 +1,6 @@
 using FloCurves;
 using FloCurves.Geometry;
+using FloCurves.V0_8_0.Bezier;
 using PointV031 = FloCurves.V0_3_1.Bezier.Curve<FloCurves.Tests.NormalCustomizationTests.CustomNormalPoint>;
 using PointV080 = FloCurves.V0_8_0.Bezier.Curve<FloCurves.Tests.NormalCustomizationTests.CustomNormalPoint>;
 
@@ -23,6 +24,35 @@ public class NormalCustomizationTests
         Assert.Equal(new CustomNormalPoint(1.5d, -3d), normal080);
     }
 
+    [Fact]
+    public void BothLmsOffsetEntryPointsUseTheCustomPointAwareNormalStrategy()
+    {
+        var source = FloCurves.V0_8_0.Bezier.Curve<CustomNormalPoint>.FromPoints(
+            new(0d, 0d), (new(1d, 0d), new(2d, 0d)), new(3d, 0d));
+        var options = new SubdivisionOffsetOptions().WithMaxError(0.01d);
+
+        var directSampling = CurveOffset.OffsetLmsSampling(source, _ => 1d, _ => 0d, 4, 0.01d);
+        var genericSampling = CurveOffset.OffsetLmsSampling<
+            FloCurves.V0_8_0.Bezier.Curve<CustomNormalPoint>, CustomNormalPoint>(
+                source, _ => 1d, _ => 0d, 4, 0.01d);
+        var directSubdivision = CurveOffset.OffsetLmsSubdivisions(source, _ => 1d, _ => 0d, options);
+        var genericSubdivision = CurveOffset.OffsetLmsSubdivisions<
+            FloCurves.V0_8_0.Bezier.Curve<CustomNormalPoint>, CustomNormalPoint>(
+                source, _ => 1d, _ => 0d, options);
+
+        Assert.NotNull(directSampling);
+        Assert.NotNull(genericSampling);
+        Assert.NotNull(directSubdivision);
+        Assert.NotNull(genericSubdivision);
+        Assert.NotEmpty(directSampling!);
+        Assert.NotEmpty(genericSampling!);
+        Assert.NotEmpty(directSubdivision!);
+        Assert.NotEmpty(genericSubdivision!);
+        Assert.Equal(new CustomNormalPoint(0d, -1d), directSampling![0].StartPoint);
+        Assert.Equal(new CustomNormalPoint(0d, -1d), genericSampling![0].StartPoint);
+        Assert.Equal(new CustomNormalPoint(0d, -1d), directSubdivision![0].StartPoint);
+        Assert.Equal(new CustomNormalPoint(0d, -1d), genericSubdivision![0].StartPoint);
+    }
     public readonly record struct CustomNormalPoint(double X, double Y) : IVectorCoordinate2D<CustomNormalPoint>
     {
         public static nuint ComponentCount => (nuint)2;

@@ -1047,3 +1047,7 @@ Migrated the shared `ICoordinate<T>` contract and both versioned coordinate surf
 ## Custom normal strategy — 2026-12-08
 
 Added a static virtual `IVectorCoordinate2D<T>.ToNormal(point, tangent)` customization point and routed `ToNormal` in both version namespaces through it. The default maps the tangent to `(-tangent.Y, tangent.X)`, while custom coordinate structs can provide the Rust `Normalize`-style behavior specific to their representation. A custom-coordinate regression proves dispatch for both 0.3.1 and 0.8.0. The focused test passes 1/1; full Windows and offline Linux .NET 8 suites both pass 1,418/1,418 without skips. No quarter milestone crossed; the rough non-binding parity estimate remains near 77%.
+
+## 0.8.0 LMS offset custom-normal parity — 2026-12-08
+
+Fixed the direct and generic `OffsetLmsSampling` and `OffsetLmsSubdivisions` APIs to call `TPoint.ToNormal(point, unitTangent)` for each source sample. The published 0.8.0 Rust archive passes both the sampled point and tangent into `Normalize::to_normal`; the C# paths had bypassed the customization and hardcoded a 90-degree rotation. A custom-coordinate test exercises all four APIs and confirms their fitted output starts at the custom normal offset. Focused normal tests pass 2/2; the full Windows and offline Linux .NET 8 suites both pass 1,419/1,419 without skips. The rough non-binding estimate remains near 77%; no milestone crossed.

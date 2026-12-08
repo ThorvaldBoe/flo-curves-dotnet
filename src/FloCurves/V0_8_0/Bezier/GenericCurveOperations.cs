@@ -56,7 +56,7 @@ public static partial class CurveOffset
         {
             var point = curve.PointAtPos(t);
             var tangent = TangentAt<TCurve, TPoint>(curve, t).ToUnitVector();
-            var normal = NormalFromUnitTangent<TPoint>(tangent);
+            var normal = TPoint.ToNormal(point, tangent);
             samples.Add(point + normal * normalOffsetForT(t) + tangent * tangentOffsetForT(t));
         }
 
@@ -277,7 +277,7 @@ public static partial class CurveOffset
         var normalOffset = normalOffsetForT(t);
         var tangentOffset = tangentOffsetForT(t);
         var tangent = TangentAt<TCurve, TPoint>(curve, t).ToUnitVector();
-        var normal = NormalFromUnitTangent<TPoint>(tangent);
+        var normal = TPoint.ToNormal(point, tangent);
         return (point + normal * normalOffset + tangent * tangentOffset, tangent);
     }
 
@@ -291,9 +291,6 @@ public static partial class CurveOffset
         return Tangent<TPoint>.From<TCurve>(curve).At(t);
     }
 
-    private static TPoint NormalFromUnitTangent<TPoint>(TPoint tangent)
-        where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => TPoint.FromComponents(stackalloc double[2] { -tangent.Y, tangent.X });
 }
 
 public static partial class CurveDeformation

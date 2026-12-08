@@ -52,7 +52,7 @@ public static partial class CurveOffset
         {
             var point = curve.PointAtPos(t);
             var tangent = curve.TangentAtPos(t).ToUnitVector();
-            var normal = NormalFromUnitTangent<TPoint>(tangent);
+            var normal = TPoint.ToNormal(point, tangent);
             samples.Add(point + normal * normalOffsetForT(t) + tangent * tangentOffsetForT(t));
         }
 
@@ -141,7 +141,7 @@ public static partial class CurveOffset
         var normalOffset = normalOffsetForT(t);
         var tangentOffset = tangentOffsetForT(t);
         var tangent = curve.TangentAtPos(t).ToUnitVector();
-        var normal = NormalFromUnitTangent<TPoint>(tangent);
+        var normal = TPoint.ToNormal(point, tangent);
         return (point + normal * normalOffset + tangent * tangentOffset, tangent);
     }
 
