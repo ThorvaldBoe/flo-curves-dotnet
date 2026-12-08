@@ -888,3 +888,9 @@ An exact-tag follow-up audit corrected the earlier 0.3.1 factory report: with_of
 Exact-tag audits confirmed that both Rust baselines declare Line2D::which_side as i8. Changed the concrete C# line methods and their generic/tuple extensions from int to sbyte. The 0.8.0 LineCoefficients now retains its A/B/C names and helper operations while exposing mutable Item1/Item2/Item3 aliases, ToTuple, and implicit conversion to the corresponding three-value tuple.
 
 The focused line suite passes 211/211 on Windows and Linux, including compile-time sbyte assignments through concrete and extension APIs and tuple-field mutation/conversion. The complete suites passed 1,361/1,361 on both hosts after the return-width and tuple conversion changes; only the alias mutability refinement followed those full runs. The 0.3.1 and 0.8.0 audits found no other high-confidence missing named APIs in their reviewed surfaces. The known iterator-contract narrowing remains, and the API inventory is still partial. Overall rough progress remains about 77%; no requested quarter milestone was crossed.
+
+## GraphPath and GraphEdge diagnostic formatting — 2026-12-08
+
+Added ToRustDebugString formatter extensions for GraphPath and GraphEdge in both versioned namespaces. The point formatter callback represents Rust's generic fmt::Debug bound, while the helper preserves the pinned point/edge ordering and text layout. A probe against the exact 0.8.0 crate archive confirmed the output, including GraphPath::from_path's generated closing edge. A focused regression checks the exact structure for both C# baselines.
+
+The overall estimate remains about 77%; this closes a diagnostic API behavior gap but does not cross a requested quarter milestone. The broader API and behavioral inventory remains in progress.

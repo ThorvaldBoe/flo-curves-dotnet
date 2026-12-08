@@ -8,6 +8,8 @@ At 0.3.1, Rust `GraphEdge` derives `Clone`; the C# edge view exposes `Clone()` a
 
 Both Rust `GraphPath<Point, Label>` types themselves have no label bound, while their operational implementations require `Label: Copy`. The C# graph types accept value and reference labels because C# cannot express that conditional implementation boundary. Default graph copies assign labels as-is; `Clone(Func<TLabel,TLabel>)` and the matching collision-result overload let callers explicitly clone mutable reference labels. Immutable reference labels such as `string` behave as copyable values for these operations.
 
+Both pinned Rust versions implement fmt::Debug for GraphPath and GraphEdge. The C# namespaces provide GraphPathDebugFormatting.ToRustDebugString, which preserves the graph/edge layout and takes a point-formatting callback because C# has no equivalent generic Debug bound.
+
 Both Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug`, without `PartialEq`, `Eq`, or `Hash`. Their C# counterparts are mutable value structs with settable named properties; they do not add record-generated equality, hash, or deconstruction APIs.
 
 The 0.3.1 `GraphPathSvgString` debug formatter flips each ray-crossing side for `PathDirection::Anticlockwise` labels before updating the cumulative crossing count. The 0.8.0 `PathLabel` has no direction field, so its formatter uses the geometric side directly.
