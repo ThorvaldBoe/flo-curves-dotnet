@@ -44,6 +44,10 @@ The pinned 0.3.1 source preserves the original start point when reversing an ope
 
 The generic `GraphPath.RayCollisions<TLine>` overload now forwards the supplied line's `PosForPoint` operation for collision points discovered at the ends of collinear edge runs, matching Rust's `ray_collisions` implementation. Ordinary curve-ray intersections continue to derive `LineT` from the endpoint pair, as the Rust `curve_intersects_ray` helper does. A custom `ILine` regression verifies the collinear-exit path uses its override.
 
+## 0.8.0 circular distance-field dimensions
+
+`CircularDistanceField` now retains its analytic diameter as `nuint`, matching Rust's `usize`-sized `ContourSize`, including radii and center offsets whose calculated diameter exceeds `int.MaxValue`. This preserves dimension reporting; allocating an array or span from dimensions beyond .NET's supported indexing range remains subject to the checked conversion at that allocation boundary.
+
 ## 0.8.0 path-stroking output factories
 
 Rust `stroke_path<TPathFactory, TCoord>` returns paths from a caller-selected `BezierPathFactory`. C# exposes `PathStroking.StrokePath<TPath,TPoint>` with the same factory constraint and retains the default `BezierPath<TPoint>` overload. Tests exercise custom output through the tuple-path factory both with and without interior-point removal.

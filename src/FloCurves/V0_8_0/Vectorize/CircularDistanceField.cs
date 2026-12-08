@@ -19,7 +19,7 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
     private readonly double centerX;
     private readonly double centerY;
 
-    private CircularDistanceField(double radius, double centerX, double centerY, int diameter)
+    private CircularDistanceField(double radius, double centerX, double centerY, nuint diameter)
         => (this.radius, this.centerX, this.centerY, Size) = (radius, centerX, centerY, new ContourSize(diameter, diameter));
 
     public ContourSize Size { get; }
@@ -52,7 +52,7 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
     {
         radius = radius < 0d ? 0d : radius;
         var center = Math.Ceiling(radius) + 1d;
-        var diameter = unchecked((int)center) * 2 + 1;
+        var diameter = unchecked(ContourIndexConversions.CeilingToUnsigned(center) * 2 + 1);
         return new CircularDistanceField(radius, center, center, diameter);
     }
 
@@ -61,7 +61,7 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
     {
         var offsetCenterX = centerX + x;
         var offsetCenterY = centerY + y;
-        var diameter = unchecked((int)Math.Floor(RustFloatMath.Max(offsetCenterX, offsetCenterY))) * 2 + 1;
+        var diameter = unchecked(ContourIndexConversions.FloorToUnsigned(RustFloatMath.Max(offsetCenterX, offsetCenterY)) * 2 + 1);
         return new CircularDistanceField(radius, offsetCenterX, offsetCenterY, diameter);
     }
 

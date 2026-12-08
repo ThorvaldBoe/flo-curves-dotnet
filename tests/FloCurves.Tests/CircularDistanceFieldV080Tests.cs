@@ -37,6 +37,26 @@ public class CircularDistanceFieldV080Tests
     }
 
     [Fact]
+    public void RadiusDiameterPreservesNativeUnsignedWidthBeyondInt32()
+    {
+        var circle = CircularDistanceField.WithRadius(1_073_741_823d);
+        var expectedDiameter = (nuint)2_147_483_649;
+
+        Assert.Equal(expectedDiameter, circle.Size.Width);
+        Assert.Equal(expectedDiameter, circle.Size.Height);
+    }
+
+    [Fact]
+    public void CenterOffsetDiameterPreservesNativeUnsignedWidthBeyondInt32()
+    {
+        var circle = CircularDistanceField.WithRadius(1d).WithCenterOffset(1_073_741_822d, 0d);
+        var expectedDiameter = (nuint)2_147_483_649;
+
+        Assert.Equal(expectedDiameter, circle.Size.Width);
+        Assert.Equal(expectedDiameter, circle.Size.Height);
+    }
+
+    [Fact]
     public void NegativeRadiusIsClampedAndZeroCircleHasEmptySpans()
     {
         var circle = CircularDistanceField.WithRadius(-2d);
