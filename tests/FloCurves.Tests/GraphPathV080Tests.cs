@@ -916,6 +916,17 @@ public class GraphPathV080Tests
 
         Assert.Equal(2, seamHits.Count);
         Assert.Equal(2, nearbyHits.Count);
+        Assert.InRange(seamHits[0].Position.DistanceTo(new Coord2(5d, 1d)), 0d, 1e-12d);
+        Assert.InRange(seamHits[1].Position.DistanceTo(new Coord2(5d, 7d)), 0d, 1e-12d);
+        Assert.Equal(0.2d, seamHits[0].LineT, 12);
+        Assert.Equal(1.4d, seamHits[1].LineT, 12);
+        Assert.All(seamHits, hit => Assert.False(hit.Collision.IsIntersection));
+
+        Assert.InRange(nearbyHits[0].Position.DistanceTo(new Coord2(4.9d, 1d)), 0d, 1e-12d);
+        Assert.InRange(nearbyHits[1].Position.DistanceTo(new Coord2(4.9d, 7d)), 0d, 1e-12d);
+        Assert.Equal(0.2d, nearbyHits[0].LineT, 12);
+        Assert.Equal(1.4d, nearbyHits[1].LineT, 12);
+        Assert.All(nearbyHits, hit => Assert.False(hit.Collision.IsIntersection));
     }
 
     [Fact]

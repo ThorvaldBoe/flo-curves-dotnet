@@ -960,3 +960,7 @@ The exact 0.8.0 Rust `bounding_box4` free function accepts any caller-selected `
 ## 0.8.0 sweep signature adaptations — 2026-12-08
 
 The pinned Rust `sweep_self` and `sweep_against` infer bounds through `HasBoundingBox` and yield references to items. The C# helpers require a bounds selector and return `TItem` values; reference-type objects preserve identity, but struct items are copied during `IEnumerable<T>` enumeration. This is recorded as a language/API adaptation. No direct reference-yielding equivalent can be safely generalized through the existing C# enumerable contract.
+
+## 0.8.0 concave GraphPath seam ray assertions — 2026-12-08
+
+Strengthened `RayAlongAConcaveBoundarySeamStillEntersTheShape`. The pinned Rust `concave_collision_breakdown` test checks that one collinear and one normal hit survive each processing stage; the C# test previously checked only two final hits for the seam and nearby rays. The C# regression now pins ordered positions, line parameters, and non-intersection flags for both rays, within tight floating-point tolerance. Focused testing passes; complete Windows and offline Linux suites pass 1,375/1,375 with no skips.
