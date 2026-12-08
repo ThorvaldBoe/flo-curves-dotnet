@@ -809,3 +809,9 @@ To regenerate, copy this file to `src/bin/length_oracle.rs` in a temporary copy 
 To regenerate, copy the generator into a temporary export of the exact 0.3.1 tag as `src/bin/search_oracle.rs`, add a `search_oracle` binary target to that temporary Cargo manifest, and run `cargo run --offline --release --bin search_oracle`. This run used the exact source tag with cached semver-compatible `itertools` 0.8.2 and `smallvec` 1.15.0 and the exact roots 0.0.6 dependency; the upstream clone was not modified.
 
 `search-bounds-rust-0.3.1.csv` SHA-256: `492B5344698998A754E0B1D3BB198134C4902725312DDB7A918EA70D70751431`.
+
+## flo_curves 0.3.1 two-rectangle GraphPath collision oracle
+
+`graph_collide_two_rectangles_oracle_031.rs` translates the exact `tests/bezier/path/graph_path.rs::collide_two_rectangles` case at tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It records all 10 ordered point slots and all 12 ordered labeled edges, including cubic control points. Windows/MSVC and offline Linux Rust 1.100.1 outputs are byte-identical; the shared fixture SHA-256 is `73B05472E10E40FD16FAD21EB524C90CAF3B7947D30A87B14328734749246C15`. The existing C# test already used the exact rectangle pair but asserted only counts, labels, and following-edge links; it now compares the full graph to this fixture and verifies every edge remains uncategorised, as in the upstream test.
+
+To regenerate, copy the generator to `src/bin/graph_collision_oracle.rs` in a temporary export of the exact 0.3.1 tag, add a matching binary target, and run `cargo run --offline --release --bin graph_collision_oracle` on Windows and Linux. The run used cached `itertools` 0.8.2 and `smallvec` 1.15.0 with exact roots 0.0.6. The upstream checkout was not modified.

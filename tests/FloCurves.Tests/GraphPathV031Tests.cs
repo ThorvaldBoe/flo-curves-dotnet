@@ -181,6 +181,10 @@ public class GraphPathV031Tests
         Assert.True(result.HadCollisions);
         Assert.Equal(10, result.Graph.NumPoints);
         Assert.Equal(12, result.Graph.AllEdgeRefs().Count);
+        AssertGraphMatchesPinnedOracle(result.Graph,
+            "graph-collide-two-rectangles-0.3.1.csv", "graph-collide-two-rectangles-0.3.1.csv");
+        Assert.All(result.Graph.AllEdges(), edge =>
+            Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
         foreach (var point in new[] { new Coord2(5d, 4d), new Coord2(4d, 5d) })
         {
             var pointIndex = Enumerable.Range(0, result.Graph.NumPoints)
