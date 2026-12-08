@@ -24,6 +24,16 @@ public class CurveNormalV080Tests
     }
 
     [Fact]
+    public void OrdinaryScaleStraightLineHasRawUpwardNormal()
+    {
+        var curve = Curve(new(0d, 0d), new(3d, 0d), new(7d, 0d), new(10d, 0d));
+        var normal = curve.NormalAtPos(0.5d);
+
+        Assert.True(Math.Abs(normal.X) < 0.01d, $"Expected a vertical raw normal, got {normal}.");
+        Assert.True(normal.Y > 0.01d, $"Expected an upward raw normal, got {normal}.");
+    }
+
+    [Fact]
     public void ShortLineAtOriginHasUpwardNormal()
     {
         var curve = Curve(new(0d, 0d), new(0.0000000003d, 0d), new(0.0000000007d, 0d), new(0.000000001d, 0d));
