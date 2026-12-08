@@ -46,7 +46,7 @@ public class TupleBezierPathV031Tests
         Assert.Equal(fromPoints.FastBoundingBox().Max, genericFastBounds.Max);
 
         var reversed = fromPoints.Reversed();
-        Assert.Equal(sourcePoints[^1].EndPoint, reversed.StartPoint);
+        Assert.Equal(start, reversed.StartPoint);
         Assert.Equal(sourcePoints[^1].Control2, reversed.Points[0].Control1);
         var reversedBuiltIn = fromPoints.Reversed<BezierPath<Coord2>>();
         Assert.Equal(reversed.StartPoint, reversedBuiltIn.StartPoint);

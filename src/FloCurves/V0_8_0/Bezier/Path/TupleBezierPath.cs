@@ -94,10 +94,7 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
     }
 
     public TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var bounds = BoundingBox();
-        return TBounds.FromMinMax(bounds.Min, bounds.Max);
-    }
+        => BezierPathConversions.BoundingBox<TPoint, TBounds>(this);
 
     /// <summary>Returns the control-hull bounds, which contain the path but may be loose.</summary>
     public (TPoint Min, TPoint Max) FastBoundingBox()
@@ -119,10 +116,7 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
     }
 
     public TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var bounds = FastBoundingBox();
-        return TBounds.FromMinMax(bounds.Min, bounds.Max);
-    }
+        => BezierPathConversions.FastBoundingBox<TPoint, TBounds>(this);
 
     public TupleBezierPath<TPoint> Reversed()
         => Reversed<TupleBezierPath<TPoint>>();

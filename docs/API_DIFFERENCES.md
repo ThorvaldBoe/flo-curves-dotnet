@@ -36,6 +36,10 @@ Both pinned Rust baselines implement `Coordinate` for `f64`, so Rust callers can
 
 Both pinned Rust versions implement the path traits for `(Point, Vec<(Point, Point, Point)>)`; each exports `SimpleBezierPath` for 2D points, and 0.8.0 also exports a 3D alias. C# cannot make a `ValueTuple` implement the self-typed path/factory interfaces, so each version exposes `TupleBezierPath<TPoint>` as an adapter. It retains a mutable segment list, projects it to the generic path interface, supports tuple conversion, clone, curves, bounds, reversal, and the version-specific factory operations. The 0.8.0 `Coord3` specialization has direct tuple-roundtrip, path-conversion, offset, and bounds coverage. The C# type is a wrapper rather than a literal public tuple alias; the generic adapter covers both 2D and 3D coordinates supported by the corresponding baseline.
 
+## Path reversal and generic bounds
+
+The pinned 0.3.1 source preserves the original start point when reversing an open path, then reverses curve order and each curve's control-point order. This differs from 0.8.0, which begins the reversed path at the original final endpoint. The C# concrete, generic-interface, tuple-backed, and streaming paths now retain this baseline-specific behavior. For both versions, exact and fast generic path bounds compute each curve's caller-selected bounds and fold them through `UnionBounds`; an empty path returns `FromMinMax(origin, origin)` without calling `UnionBounds`.
+
 ## 0.8.0 path-stroking output factories
 
 Rust `stroke_path<TPathFactory, TCoord>` returns paths from a caller-selected `BezierPathFactory`. C# exposes `PathStroking.StrokePath<TPath,TPoint>` with the same factory constraint and retains the default `BezierPath<TPoint>` overload. Tests exercise custom output through the tuple-path factory both with and without interior-point removal.

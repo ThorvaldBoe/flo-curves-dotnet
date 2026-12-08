@@ -22,7 +22,7 @@ public class StreamingBezierPathTests
         Assert.Equal(expected, Path031.TupleBezierPath<Coord2>.FromPath(path).Segments);
         Assert.Equal(3, Path031.GraphPath<Coord2, int>.FromPath(path, 7).NumPoints);
         var reversed = path.Reversed<Path031.BezierPath<Coord2>>();
-        Assert.Equal(new Coord2(2d, 1d), reversed.StartPoint);
+        Assert.Equal(new Coord2(0d, 0d), reversed.StartPoint);
         Assert.Equal(new[] { new Coord2(1d, 1d), new Coord2(0d, 0d) },
             reversed.Segments.Select(segment => segment.EndPoint));
     }

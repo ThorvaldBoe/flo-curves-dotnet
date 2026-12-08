@@ -16,4 +16,31 @@ public static class BezierPathConversions
             start = segment.EndPoint;
         }
     }
+
+    internal static TBounds BoundingBox<TPoint, TBounds>(IBezierPath<TPoint> path)
+        where TPoint : struct, ICoordinate<TPoint>
+        where TBounds : IBoundingBox<TBounds, TPoint>
+        => AggregateBounds<TPoint, TBounds>(path, fast: false);
+
+    internal static TBounds FastBoundingBox<TPoint, TBounds>(IBezierPath<TPoint> path)
+        where TPoint : struct, ICoordinate<TPoint>
+        where TBounds : IBoundingBox<TBounds, TPoint>
+        => AggregateBounds<TPoint, TBounds>(path, fast: true);
+
+    private static TBounds AggregateBounds<TPoint, TBounds>(IBezierPath<TPoint> path, bool fast)
+        where TPoint : struct, ICoordinate<TPoint>
+        where TBounds : IBoundingBox<TBounds, TPoint>
+    {
+        using var curves = ToCurves<TPoint, Curve<TPoint>>(path).GetEnumerator();
+        if (!curves.MoveNext())
+            return TBounds.FromMinMax(TPoint.Origin, TPoint.Origin);
+
+        var bounds = fast ? curves.Current.FastBoundingBox<TBounds>() : curves.Current.BoundingBox<TBounds>();
+        while (curves.MoveNext())
+        {
+            var next = fast ? curves.Current.FastBoundingBox<TBounds>() : curves.Current.BoundingBox<TBounds>();
+            bounds = bounds.UnionBounds(next);
+        }
+        return bounds;
+    }
 }

@@ -32,50 +32,21 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
 
     public (TPoint Min, TPoint Max) BoundingBox()
     {
-        if (segments.Count == 0) return (TPoint.Origin, TPoint.Origin);
-        var curves = ToCurves();
-        var first = curves[0].BoundingBox();
-        var min = first.Min;
-        var max = first.Max;
-        foreach (var curve in curves.Skip(1))
-        {
-            var bounds = curve.BoundingBox();
-            min = TPoint.FromSmallestComponents(min, bounds.Min);
-            max = TPoint.FromBiggestComponents(max, bounds.Max);
-        }
-        return (min, max);
+        var bounds = BoundingBox<Bounds<TPoint>>();
+        return (bounds.Min, bounds.Max);
     }
 
     public TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var bounds = BoundingBox();
-        return TBounds.FromMinMax(bounds.Min, bounds.Max);
-    }
-
+        => BezierPathConversions.BoundingBox<TPoint, TBounds>(this);
     /// <summary>Returns the control-hull bounds, which contain the path but may be loose.</summary>
     public (TPoint Min, TPoint Max) FastBoundingBox()
     {
-        if (segments.Count == 0) return (TPoint.Origin, TPoint.Origin);
-        var min = StartPoint;
-        var max = StartPoint;
-        foreach (var segment in segments)
-        {
-            min = TPoint.FromSmallestComponents(min, segment.Control1);
-            min = TPoint.FromSmallestComponents(min, segment.Control2);
-            min = TPoint.FromSmallestComponents(min, segment.EndPoint);
-            max = TPoint.FromBiggestComponents(max, segment.Control1);
-            max = TPoint.FromBiggestComponents(max, segment.Control2);
-            max = TPoint.FromBiggestComponents(max, segment.EndPoint);
-        }
-        return (min, max);
+        var bounds = FastBoundingBox<Bounds<TPoint>>();
+        return (bounds.Min, bounds.Max);
     }
 
     public TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var bounds = FastBoundingBox();
-        return TBounds.FromMinMax(bounds.Min, bounds.Max);
-    }
-
+        => BezierPathConversions.FastBoundingBox<TPoint, TBounds>(this);
     public BezierPath<TPoint> Reversed()
     {
         if (segments.Count == 0) return new(StartPoint, Array.Empty<PathSegment<TPoint>>());
@@ -87,8 +58,8 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
             var segment = segments[sourceIndex];
             reversed[index] = new(segment.Control2, segment.Control1, oldEnd);
         }
-        // Rust 0.3.1 starts the reversed path at the final endpoint of the original path.
-        return new(segments[^1].EndPoint, reversed);
+        // Preserve the 0.3.1 source behavior: reversal keeps the original start point, even for open paths.
+        return new(StartPoint, reversed);
     }
 
     public TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
@@ -109,16 +80,10 @@ public interface IBezierPath<TPoint> where TPoint : struct, ICoordinate<TPoint>
     IReadOnlyList<PathSegment<TPoint>> Segments => GetSegments().ToArray();
 
     TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var bounds = BezierPath<TPoint>.FromPath(this).BoundingBox();
-        return TBounds.FromMinMax(bounds.Min, bounds.Max);
-    }
+        => BezierPathConversions.BoundingBox<TPoint, TBounds>(this);
 
     TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var bounds = BezierPath<TPoint>.FromPath(this).FastBoundingBox();
-        return TBounds.FromMinMax(bounds.Min, bounds.Max);
-    }
+        => BezierPathConversions.FastBoundingBox<TPoint, TBounds>(this);
 }
 
 /// <summary>Self-typed path operations shared by Rust's BezierPath trait.</summary>
@@ -165,7 +130,7 @@ internal static class IBezierPathOperations
             var segment = segments[sourceIndex];
             reversed[index] = new(segment.Control2, segment.Control1, oldEnd);
         }
-        return TPath.FromPoints(segments[^1].EndPoint, reversed);
+        return TPath.FromPoints(path.StartPoint, reversed);
     }
 }
 

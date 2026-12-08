@@ -67,19 +67,13 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
         => BezierPath<TPoint>.FromPath(this).BoundingBox();
 
     public TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var (min, max) = BoundingBox();
-        return TBounds.FromMinMax(min, max);
-    }
+        => BezierPathConversions.BoundingBox<TPoint, TBounds>(this);
 
     public (TPoint Min, TPoint Max) FastBoundingBox()
         => BezierPath<TPoint>.FromPath(this).FastBoundingBox();
 
     public TBounds FastBoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
-    {
-        var (min, max) = FastBoundingBox();
-        return TBounds.FromMinMax(min, max);
-    }
+        => BezierPathConversions.FastBoundingBox<TPoint, TBounds>(this);
 
     public TupleBezierPath<TPoint> Reversed()
         => IBezierPathOperations.Reverse<TPoint, TupleBezierPath<TPoint>>(this);
