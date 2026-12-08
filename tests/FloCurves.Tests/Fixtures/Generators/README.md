@@ -939,3 +939,9 @@ The generator uses the checksum-pinned published `flo_curves` 0.8.0 archive (sou
 | 120 | 9ED621501DF29F171C2BD341348F0090BF88A72F0B933442213A8224915A97BC | 9ED621501DF29F171C2BD341348F0090BF88A72F0B933442213A8224915A97BC |
 | 201 | DA088BAA4F4FF6BE0C1CCA1D9B7294E4A56DED2EE0D993A6025907A16B30C343 | DA088BAA4F4FF6BE0C1CCA1D9B7294E4A56DED2EE0D993A6025907A16B30C343 |
 | 210 | 1ECC02360DE8A0A4EBDAB00CA7AF468C5EF5684ED5A2548448CF9672D66BEF6B | 1ECC02360DE8A0A4EBDAB00CA7AF468C5EF5684ED5A2548448CF9672D66BEF6B |
+
+## flo_curves 0.8.0 four-path concurrent crossing tie matrix
+
+`graph_four_triangle_tie_oracle_080.rs` adds a fourth closed triangle, with base directions at 0°, 45°, 90°, and 135°. All four bases cross at the origin, producing a higher-valence tie cluster than the existing three-triangle matrix. The C# test runs all 24 path insertion permutations and compares the complete ordered point slots and edges (endpoints, labels, and controls) to the per-order Rust fixture. Rust outputs range from 25 to 27 point slots and 43 to 44 edges.
+
+The fixtures were generated on Windows/MSVC with roots 0.0.8 from the pinned published `flo_curves` 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`). The generator runs against a disposable Cargo wrapper and does not modify the archive. The Windows focused C# differential matched 18 of 24 permutations. It found ordered graph differences in `0123`, `0213`, `2013`, `2031`, `2103`, and `2310`: four first differ in edge label order and two in an edge endpoint index. Keep those fixture comparisons as confirmed parity gaps. Linux oracle generation and C# execution were unavailable in this environment: the Docker Linux engine denied access and WSL returned `E_ACCESSDENIED`; the current test selects the Windows fixture on other hosts.
