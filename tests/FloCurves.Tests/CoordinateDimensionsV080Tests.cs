@@ -14,7 +14,7 @@ public class CoordinateDimensionsV080Tests
         var first = new Coord1(3d);
         var second = new Coord1(4d);
         Assert.Equal(new Coord1(0d), Coord1.Origin);
-        Assert.Equal(1, Coord1.ComponentCount);
+        Assert.Equal((nuint)1, Coord1.ComponentCount);
         Assert.Equal(3d, first.GetComponent(0));
         Assert.Equal(new Coord1(7d), first + second);
         Assert.Equal(new Coord1(-1d), first - second);
@@ -36,7 +36,7 @@ public class CoordinateDimensionsV080Tests
         var first = new Coord3(1d, 2d, 3d);
         var second = new Coord3(new Coord2(4d, 5d), 6d);
         Assert.Equal(new Coord3(0d, 0d, 0d), Coord3.Origin);
-        Assert.Equal(3, Coord3.ComponentCount);
+        Assert.Equal((nuint)3, Coord3.ComponentCount);
         Assert.Equal(3d, first.GetComponent(2));
         Assert.Equal(new Coord3(5d, 7d, 9d), first + second);
         Assert.Equal(new Coord3(-3d, -3d, -3d), first - second);

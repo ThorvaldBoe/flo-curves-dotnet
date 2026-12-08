@@ -15,7 +15,7 @@ public class Coord3V031Tests
         var end = new Coord3(7d, 8d, 9d);
         var curve = FloCurves.V0_3_1.Bezier.Curve<Coord3>.FromPoints(start, (control1, control2), end);
 
-        Assert.Equal(3, Coord3.ComponentCount);
+        Assert.Equal((nuint)3, Coord3.ComponentCount);
         Assert.Equal(6d, Coord3.FromComponents(stackalloc double[3] { 5d, 6d, 6d }).GetComponent(2));
         Assert.Equal(end, curve.PointAtPos(1d));
         Assert.Equal(14d, start.Dot(start));

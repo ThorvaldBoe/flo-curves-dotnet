@@ -97,7 +97,7 @@ public class TupleLineV031Tests
 
     private readonly record struct TestCoord3(double X, double Y, double Z) : IVectorCoordinate3D<TestCoord3>
     {
-        public static int ComponentCount => 3;
+        public static nuint ComponentCount => 3;
         public static TestCoord3 Origin => new(0d, 0d, 0d);
         public static TestCoord3 FromComponents(ReadOnlySpan<double> components)
             => new(components[0], components[1], components[2]);
@@ -105,7 +105,7 @@ public class TupleLineV031Tests
             => new(Math.Max(first.X, second.X), Math.Max(first.Y, second.Y), Math.Max(first.Z, second.Z));
         public static TestCoord3 FromSmallestComponents(TestCoord3 first, TestCoord3 second)
             => new(Math.Min(first.X, second.X), Math.Min(first.Y, second.Y), Math.Min(first.Z, second.Z));
-        public double GetComponent(int index) => index switch
+        public double GetComponent(nuint index) => index switch
         {
             0 => X,
             1 => Y,
@@ -121,7 +121,7 @@ public class TupleLineV031Tests
     }
     private readonly record struct Extended2DCoord(double X, double Y, double Z) : IVectorCoordinate2D<Extended2DCoord>
     {
-        public static int ComponentCount => 3;
+        public static nuint ComponentCount => 3;
         public static Extended2DCoord Origin => new(0d, 0d, 0d);
         public static Extended2DCoord FromComponents(ReadOnlySpan<double> components)
             => new(components[0], components[1], components.Length > 2 ? components[2] : 0d);
@@ -129,7 +129,7 @@ public class TupleLineV031Tests
             => new(Math.Max(first.X, second.X), Math.Max(first.Y, second.Y), Math.Max(first.Z, second.Z));
         public static Extended2DCoord FromSmallestComponents(Extended2DCoord first, Extended2DCoord second)
             => new(Math.Min(first.X, second.X), Math.Min(first.Y, second.Y), Math.Min(first.Z, second.Z));
-        public double GetComponent(int index) => index switch
+        public double GetComponent(nuint index) => index switch
         {
             0 => X,
             1 => Y,
