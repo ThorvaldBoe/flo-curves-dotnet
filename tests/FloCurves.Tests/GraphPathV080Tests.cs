@@ -1809,7 +1809,9 @@ public class GraphPathV080Tests
     public void AffineCircleCollisionCasesMatchPinnedRustGraphs()
     {
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "graphpath-affine-circle-0.8.0.csv"));
+            OperatingSystem.IsWindows()
+                ? "graphpath-affine-circle-0.8.0-windows.csv"
+                : "graphpath-affine-circle-0.8.0-linux.csv"));
         var records = new List<(string[] Header, List<string> Body)>();
         foreach (var line in fixture)
         {
