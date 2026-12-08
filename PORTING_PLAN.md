@@ -930,3 +930,9 @@ Extended the irregular concave-fill corpus with a three-notch perimeter at origi
 ## 0.8.0 sampled-contour live reference regression — 2026-12-08
 
 Added a focused test proving that ContourFromDistanceField observes sample-array mutations made through its reference-type distance-field object after the adapter is constructed, matching repeated reads through Rust's borrowed wrapper for the common reference-type representation. The focused test passes, and complete Windows and Linux suites pass 1,368/1,368 with no skips. Passing an arbitrary custom struct field by value remains the documented C# limitation.
+
+## 0.3.1 path mapping, offsets, and connected-curve factories — 2026-12-08
+
+The exact 0.3.1 path trait exposes generic map_points and with_offset operations, and the path factory provides from_connected_curves; these were absent from the current C# 0.3.1 surface even though 0.8.0 implemented them. Added concrete and interface operations to BezierPath<TPoint>, the matching methods to TupleBezierPath<TPoint>, and a generic PathFactoryOperations.FromConnectedCurves helper for caller-selected path factories. The factory uses only the first curve's start point, copies each curve's control points and endpoint, and returns an origin-start empty path for no curves.
+
+Tests cover all mapped and offset points, generic interface and custom-factory output, multiple connected curves, tuple-backed paths, and empty input. Focused tests and full suites pass 1,369/1,369 on Windows and Linux with no skips. The API difference ledger now records these methods in both version surfaces.

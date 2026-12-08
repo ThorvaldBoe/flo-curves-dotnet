@@ -58,6 +58,12 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
         return FromPoints(path.StartPoint, path.GetSegments());
     }
 
+    public static TupleBezierPath<TPoint> FromConnectedCurves(IEnumerable<Curve<TPoint>> curves)
+        => FromConnectedCurves<Curve<TPoint>>(curves);
+
+    public static TupleBezierPath<TPoint> FromConnectedCurves<TCurve>(IEnumerable<TCurve> curves)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        => PathFactoryOperations.FromConnectedCurves<TupleBezierPath<TPoint>, TCurve, TPoint>(curves);
     public Curve<TPoint>[] ToCurves() => ToCurves<Curve<TPoint>>();
 
     public TCurve[] ToCurves<TCurve>() where TCurve : IBezierCurveFactory<TCurve, TPoint>
@@ -88,6 +94,20 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
         => IBezierPathOperations.Reverse<TPoint, TPath>(this);
 
     /// <summary>Copies the start point and clones the Rust-style segment vector.</summary>
+    public TupleBezierPath<TPoint> MapPoints(Func<TPoint, TPoint> map)
+        => MapPoints<TupleBezierPath<TPoint>>(map);
+
+    public TPath MapPoints<TPath>(Func<TPoint, TPoint> map)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        => TPath.FromPoints(map(StartPoint), Segments.Select(segment =>
+            new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
+
+    public TupleBezierPath<TPoint> WithOffset(TPoint offset)
+        => WithOffset<TupleBezierPath<TPoint>>(offset);
+
+    public TPath WithOffset<TPath>(TPoint offset)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        => MapPoints<TPath>(point => point + offset);
     public TupleBezierPath<TPoint> Clone() => new(StartPoint, new List<(TPoint, TPoint, TPoint)>(Points));
 
     private sealed class SegmentListView(TupleBezierPath<TPoint> owner) : IReadOnlyList<PathSegment<TPoint>>

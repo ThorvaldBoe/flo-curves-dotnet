@@ -22,6 +22,13 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
     public static BezierPath<TPoint> FromPath<TPath>(TPath path) where TPath : IBezierPath<TPoint>
         => new(path.StartPoint, path.GetSegments());
 
+    /// <summary>Builds a path from connected curves, using the first curve's start point.</summary>
+    public static BezierPath<TPoint> FromConnectedCurves(IEnumerable<Curve<TPoint>> curves)
+        => FromConnectedCurves<Curve<TPoint>>(curves);
+
+    public static BezierPath<TPoint> FromConnectedCurves<TCurve>(IEnumerable<TCurve> curves)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        => PathFactoryOperations.FromConnectedCurves<BezierPath<TPoint>, TCurve, TPoint>(curves);
     public BezierPath<TPoint> Clone() => new(StartPoint, segments);
 
     public Curve<TPoint>[] ToCurves()
@@ -94,6 +101,20 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
     public TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
         => IBezierPathOperations.Reverse<TPoint, TPath>(this);
 
+    public BezierPath<TPoint> MapPoints(Func<TPoint, TPoint> map)
+        => MapPoints<BezierPath<TPoint>>(map);
+
+    public TPath MapPoints<TPath>(Func<TPoint, TPoint> map)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        => TPath.FromPoints(map(StartPoint), segments.Select(segment =>
+            new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
+
+    public BezierPath<TPoint> WithOffset(TPoint offset)
+        => WithOffset<BezierPath<TPoint>>(offset);
+
+    public TPath WithOffset<TPath>(TPoint offset)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        => MapPoints<TPath>(point => point + offset);
 }
 
 public readonly record struct PathSegment<TPoint>(TPoint Control1, TPoint Control2, TPoint EndPoint);
@@ -133,6 +154,13 @@ public interface IBezierPath<TSelf, TPoint> : IBezierPath<TPoint>
 
     TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
         => IBezierPathOperations.Reverse<TPoint, TPath>(this);
+
+    TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
+        => TPath.FromPoints(map(StartPoint), GetSegments().Select(segment =>
+            new PathSegment<TPoint>(map(segment.Control1), map(segment.Control2), map(segment.EndPoint))));
+
+    TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
+        => MapPoints<TPath>(point => point + offset);
 }
 
 /// <summary>A path type that can be constructed from a starting point and cubic segments.</summary>
@@ -146,6 +174,33 @@ public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
         => TSelf.FromPoints(path.StartPoint, path.GetSegments());
 }
 
+/// <summary>Generic connected-curve factory operation for flo_curves 0.3.1 paths.</summary>
+public static class PathFactoryOperations
+{
+    public static TPath FromConnectedCurves<TPath, TCurve, TPoint>(IEnumerable<TCurve> curves)
+        where TPath : IBezierPathFactory<TPath, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+        where TCurve : IBezierCurve<TCurve, TPoint>
+    {
+        ArgumentNullException.ThrowIfNull(curves);
+        using var enumerator = curves.GetEnumerator();
+        if (!enumerator.MoveNext())
+            return TPath.FromPoints(TPoint.Origin, Array.Empty<PathSegment<TPoint>>());
+
+        var first = enumerator.Current;
+        var segments = new List<PathSegment<TPoint>>
+        {
+            new(first.ControlPoints.Control1, first.ControlPoints.Control2, first.EndPoint)
+        };
+        while (enumerator.MoveNext())
+        {
+            var curve = enumerator.Current;
+            segments.Add(new(curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+        }
+
+        return TPath.FromPoints(first.StartPoint, segments);
+    }
+}
 internal static class IBezierPathOperations
 {
     public static TPath Reverse<TPoint, TPath>(IBezierPath<TPoint> path)
