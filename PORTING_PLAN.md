@@ -778,3 +778,7 @@ Changed both versioned `OptionalValue<T>` adapters from positional record struct
 ## 0.8.0 RayCastContour conditional clone callback — 2026-12-08
 
 Rust `RayCastContour<TFn>` derives `Clone` when its intercept closure type implements `Clone`. Added a C# `Clone` overload that accepts an explicit delegate-clone callback, allowing callers to copy mutable captured state; the existing parameterless overload continues to share the delegate. A regression verifies independent state after cloning. Focused tests pass 9/9, and full Windows and offline Linux .NET 8 suites pass 1,327/1,327 with no skips.
+
+## Shared Bounds field mutability note — 2026-12-08
+
+The shared C# `Bounds<TPoint>` keeps settable `Min`/`Max` properties for the 0.8.0 public tuple fields. This exposes mutation to 0.3.1 callers, where Rust tuple fields are private. No code currently mutates or deconstructs the shared type; strict field-privacy parity would require separate versioned `Bounds` types and a wider API migration. Keep this as a documented cross-version adaptation while the full API audit continues.
