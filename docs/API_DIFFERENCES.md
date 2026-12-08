@@ -10,6 +10,8 @@ Both Rust `GraphPath<Point, Label>` types themselves have no label bound, while 
 
 Both Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug`, without `PartialEq`, `Eq`, or `Hash`. Their C# counterparts are mutable value structs with settable named properties; they do not add record-generated equality, hash, or deconstruction APIs.
 
+The 0.3.1 `GraphPathSvgString` debug formatter flips each ray-crossing side for `PathDirection::Anticlockwise` labels before updating the cumulative crossing count. The 0.8.0 `PathLabel` has no direction field, so its formatter uses the geometric side directly.
+
 Both Rust `CollidedGraphPath` results derive `Clone` only. Their C# `GraphPathCollisionResult` wrappers are ordinary classes without record equality/deconstruction, and `Clone()` deep-copies the owned graph so later graph mutations stay independent.
 
 ## Raster/vector clone behavior

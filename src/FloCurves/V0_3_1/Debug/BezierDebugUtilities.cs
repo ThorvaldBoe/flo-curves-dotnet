@@ -92,6 +92,7 @@ public static class BezierDebugUtilities
             {
                 var edge = path.GetEdge(collision.Edge);
                 var side = RustFloatMath.SignumAsInt(CoordinateOperations.Dot(direction, edge.ToCurve().NormalAtPos(t)));
+                if (edge.Label.Direction == PathDirection.Anticlockwise) side = -side;
                 crossingCount += side;
                 collisionNumber++;
                 var (cp1, cp2) = edge.ControlPoints;

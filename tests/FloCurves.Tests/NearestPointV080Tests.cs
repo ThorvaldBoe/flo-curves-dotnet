@@ -27,6 +27,31 @@ public class NearestPointV080Tests
     }
 
     [Fact]
+    public void RustFloatTotalCompareOrdersSignedZerosInfinitiesAndNanPayloads()
+    {
+        var expected = new[]
+        {
+            BitConverter.Int64BitsToDouble(unchecked((long)0xfff8000000000002UL)),
+            BitConverter.Int64BitsToDouble(unchecked((long)0xfff8000000000001UL)),
+            double.NegativeInfinity,
+            -1d,
+            BitConverter.Int64BitsToDouble(long.MinValue),
+            0d,
+            1d,
+            double.PositiveInfinity,
+            BitConverter.Int64BitsToDouble(0x7ff8000000000001L),
+            BitConverter.Int64BitsToDouble(0x7ff8000000000002L)
+        };
+        var actual = expected.Reverse()
+            .OrderBy(value => value, Comparer<double>.Create(RustFloatMath.TotalCompare))
+            .ToArray();
+
+        Assert.Equal(expected.Select(BitConverter.DoubleToInt64Bits), actual.Select(BitConverter.DoubleToInt64Bits));
+        for (var index = 0; index < actual.Length - 1; index++)
+            Assert.True(RustFloatMath.TotalCompare(actual[index], actual[index + 1]) < 0);
+    }
+
+    [Fact]
     public void NewtonRaphsonParameterClampMapsNaNToZeroLikeRust()
     {
         var curve = Curve<Coord2>.FromPoints(new(0d, 0d), (new(1d / 3d, 0d), new(2d / 3d, 0d)), new(1d, 0d));

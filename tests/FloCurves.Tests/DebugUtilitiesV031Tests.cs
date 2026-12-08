@@ -1,0 +1,26 @@
+using FloCurves;
+using FloCurves.V0_3_1.Bezier.Path;
+using FloCurves.V0_3_1.Debug;
+
+namespace FloCurves.Tests;
+
+public class DebugUtilitiesV031Tests
+{
+    [Theory]
+    [InlineData(PathDirection.Clockwise, "1: C-1 (-1)", "2: C0 (1)")]
+    [InlineData(PathDirection.Anticlockwise, "1: C1 (1)", "2: C0 (-1)")]
+    public void GraphDiagnosticUsesTheLabeledPathDirectionForCrossingSigns(PathDirection direction,
+        string firstCollision, string secondCollision)
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(0d, 2d)).LineTo(new(2d, 2d)).LineTo(new(2d, 0d)).LineTo(new(0d, 0d)).Build();
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(path,
+            new PathLabel(7, direction));
+
+        var output = BezierDebugUtilities.GraphPathSvgString(graph,
+            [(new Coord2(-1d, 1d), new Coord2(3d, 1d))]);
+
+        Assert.True(output.Contains(firstCollision, StringComparison.Ordinal), output);
+        Assert.True(output.Contains(secondCollision, StringComparison.Ordinal), output);
+    }
+}
