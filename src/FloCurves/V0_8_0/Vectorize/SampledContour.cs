@@ -81,6 +81,30 @@ public interface ISampledContour
 {
     ContourSize Size { get; }
     IReadOnlyList<Interval1D> InterceptsOnLine(double y);
-    IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y);
-    IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator();
+    IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
+        => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
+    IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
+        => InterceptScanEdgeIterator.Scan(this);
+}
+
+internal static class SampledContourDefaults
+{
+    public static IReadOnlyList<Interval1D> RoundAndMerge(IEnumerable<Interval1D> spans)
+    {
+        var result = new List<Interval1D>();
+        foreach (var span in spans)
+        {
+            var start = ContourIndexConversions.CeilingToUnsigned(span.Start);
+            var end = ContourIndexConversions.CeilingToUnsigned(span.End);
+            if (start == end) continue;
+
+            var rounded = new Interval1D(ContourIndexConversions.ToDouble(start), ContourIndexConversions.ToDouble(end));
+            if (result.Count > 0 && result[^1].End >= rounded.Start)
+                result[^1] = result[^1] with { End = rounded.End };
+            else
+                result.Add(rounded);
+        }
+
+        return result;
+    }
 }

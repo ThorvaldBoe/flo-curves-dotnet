@@ -7,8 +7,6 @@ public sealed class F64SampledDistanceField : ISampledContour, ISampledSignedDis
 {
     public F64SampledDistanceField(ContourSize size, IEnumerable<double> samples)
     {
-        _ = ContourIndexConversions.ToInt32(size.Width, nameof(size));
-        _ = ContourIndexConversions.ToInt32(size.Height, nameof(size));
         ArgumentNullException.ThrowIfNull(samples);
         Samples = samples.ToList();
         Size = size;
@@ -54,14 +52,16 @@ public sealed class F64SampledDistanceField : ISampledContour, ISampledSignedDis
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
     {
-        var row = ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y));
-        if ((nuint)row >= Size.Height) return Array.Empty<Interval1D>();
+        if (Size.Width == 0) return Array.Empty<Interval1D>();
+        var row = ContourIndexConversions.FloorToUnsigned(y);
+        if (row >= Size.Height) return Array.Empty<Interval1D>();
         var width = ContourIndexConversions.ToInt32(Size.Width, nameof(Size));
+        var rowIndex = ContourIndexConversions.ToInt32(row, nameof(y));
         var spans = new List<Interval1D>();
         int? start = null;
         for (var x = 0; x < width; x++)
         {
-            var inside = Samples[checked(x + checked(row * width))] < 0d;
+            var inside = Samples[checked(x + checked(rowIndex * width))] < 0d;
             if (start is null && inside) start = x;
             else if (start is not null && !inside) { spans.Add(new Interval1D(start.Value, x)); start = null; }
         }

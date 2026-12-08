@@ -48,6 +48,7 @@ public sealed class BoolSampledContour : ISampledContour, IEquatable<BoolSampled
 
     internal static void ValidateSize(ContourSize size)
     {
+        if (size.Width == 0 || size.Height == 0) return;
         _ = ContourIndexConversions.ToInt32(size.Width, nameof(size));
         _ = ContourIndexConversions.ToInt32(size.Height, nameof(size));
     }
@@ -98,6 +99,7 @@ internal static class BitmapContourOperations
 {
     public static IReadOnlyList<Interval1D> GetIntercepts(ContourSize size, double y, Func<ContourPosition, bool> isInside)
     {
+        if (size.Width == 0) return Array.Empty<Interval1D>();
         var row = ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y));
         var width = ContourIndexConversions.ToInt32(size.Width, nameof(size));
         var ranges = new List<Interval1D>();

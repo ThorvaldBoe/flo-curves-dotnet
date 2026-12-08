@@ -102,16 +102,15 @@ internal static class DistanceFieldStorage
 {
     public static void CopySamples<T>(ContourSize size, IEnumerable<T> input, out T[] values)
     {
-        _ = ContourIndexConversions.ToInt32(size.Width, nameof(size));
-        _ = ContourIndexConversions.ToInt32(size.Height, nameof(size));
         ArgumentNullException.ThrowIfNull(input);
         values = input.ToArray();
     }
 
     public static IReadOnlyList<Interval1D> InterceptsOnLine(ContourSize size, double y, Func<int, double> distanceAtX, bool allowRowsPastDeclaredHeight = false)
     {
-        var row = ContourIndexConversions.ToInt32(ContourIndexConversions.FloorToUnsigned(y));
-        if (!allowRowsPastDeclaredHeight && (nuint)row >= size.Height) return Array.Empty<Interval1D>();
+        var row = ContourIndexConversions.FloorToUnsigned(y);
+        if (!allowRowsPastDeclaredHeight && row >= size.Height) return Array.Empty<Interval1D>();
+        if (size.Width == 0) return Array.Empty<Interval1D>();
         var width = ContourIndexConversions.ToInt32(size.Width, nameof(size));
         var spans = new List<Interval1D>();
         int? start = null;

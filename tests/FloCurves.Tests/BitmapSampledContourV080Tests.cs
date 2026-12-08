@@ -89,6 +89,30 @@ public class BitmapSampledContourV080Tests
     }
 
     [Fact]
+    public void CustomSampledContoursInheritRustDefaultRoundedInterceptsAndEdgeIterator()
+    {
+        var size = new ContourSize(3, 1);
+        ISampledContour contour = new RawOnlyContour(size);
+
+        Assert.Equal(
+            new[] { new FloCurves.V0_8_0.Geometry.Interval1D(1, 3) },
+            contour.RoundedInterceptsOnLine(0));
+
+        var bitmap = new BoolSampledContour(size, [false, true, true]);
+        Assert.Equal(bitmap.EdgeCellIterator(), contour.EdgeCellIterator());
+    }
+
+    [Fact]
+    public void CustomColumnContoursInheritRustDefaultRoundedIntercepts()
+    {
+        IColumnSampledContour contour = new RawOnlyContour(new ContourSize(1, 4));
+
+        Assert.Equal(
+            new[] { new FloCurves.V0_8_0.Geometry.Interval1D(1, 3) },
+            contour.RoundedInterceptsOnColumn(0));
+    }
+
+    [Fact]
     public void BitmapSampleCountMismatchFailsWhenTheMissingSampleIsRead()
     {
         var size = new ContourSize(2, 2);
@@ -99,6 +123,24 @@ public class BitmapSampledContourV080Tests
         Assert.True(bytes.PointIsInside(new ContourPosition(0, 0)));
         Assert.Throws<ArgumentOutOfRangeException>(() => boolean.PointIsInside(new ContourPosition(1, 0)));
         Assert.Throws<ArgumentOutOfRangeException>(() => bytes.PointIsInside(new ContourPosition(1, 0)));
+    }
+
+    private sealed class RawOnlyContour(ContourSize size) : IColumnSampledContour
+    {
+        public ContourSize Size { get; } = size;
+
+        public IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> InterceptsOnLine(double y)
+            => y < Size.Height ? Spans : Array.Empty<FloCurves.V0_8_0.Geometry.Interval1D>();
+
+        public IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> InterceptsOnColumn(double x)
+            => x < Size.Width ? Spans : Array.Empty<FloCurves.V0_8_0.Geometry.Interval1D>();
+
+        private static IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> Spans =>
+        [
+            new(0.2d, 1.2d),
+            new(1.2d, 2.1d),
+            new(3.2d, 3.3d)
+        ];
     }
 }
 
