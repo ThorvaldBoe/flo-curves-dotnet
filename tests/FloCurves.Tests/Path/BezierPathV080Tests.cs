@@ -125,6 +125,22 @@ public class BezierPathV080Tests
     }
 
     [Fact]
+    public void CirclePathBoundsMatchPinnedTightAndFastBounds()
+    {
+        var circle = new FloCurves.V0_8_0.Arc.Circle<Coord2>(new(5d, 5d), 4d).ToPath();
+
+        var exact = circle.BoundingBox();
+        Assert.True(exact.Min.DistanceTo(new Coord2(1d, 1d)) < 0.1d);
+        Assert.True(exact.Max.DistanceTo(new Coord2(9d, 9d)) < 0.1d);
+
+        var fast = circle.FastBoundingBox();
+        Assert.True(fast.Min.X <= 1d);
+        Assert.True(fast.Min.Y <= 1d);
+        Assert.True(fast.Max.X >= 9d);
+        Assert.True(fast.Max.Y >= 9d);
+    }
+
+    [Fact]
     public void MatchesPinnedClockwiseAndAnticlockwiseRectangleFixtures()
     {
         var clockwise = Path080.BezierPathBuilder<Coord2>.Start(new(1d, 1d))

@@ -35,6 +35,21 @@ public class LineV080Tests
     }
 
     [Fact]
+    public void HorizontalAndVerticalLinesKeepSignedDistanceOnBothSides()
+    {
+        // Port of line/coefficients.rs::distance_from_horizontal_line and distance_from_vertical_line.
+        var horizontal = new FloCurves.V0_8_0.Line.Line<Coord2>(new(2d, 3d), new(8d, 3d));
+        Assert.InRange(Math.Abs(horizontal.DistanceTo(new Coord2(4d, 3d))), 0d, 0.001d);
+        Assert.InRange(Math.Abs(horizontal.DistanceTo(new Coord2(5d, 4d)) - 1d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(horizontal.DistanceTo(new Coord2(3d, 0d)) + 3d), 0d, 0.001d);
+
+        var vertical = new FloCurves.V0_8_0.Line.Line<Coord2>(new(2d, 3d), new(2d, 9d));
+        Assert.InRange(Math.Abs(vertical.DistanceTo(new Coord2(2d, 5d))), 0d, 0.001d);
+        Assert.InRange(Math.Abs(vertical.DistanceTo(new Coord2(3d, 4d)) - 1d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(vertical.DistanceTo(new Coord2(0d, 0d)) + 2d), 0d, 0.001d);
+    }
+
+    [Fact]
     public void LineIntersectionAndRectangleClippingRespectBounds()
     {
         Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryLineIntersection(

@@ -119,6 +119,32 @@ public class PathBooleanV080Tests
         return builder.LineTo(points[startOffset]).Build();
     }
 
+    [Fact]
+    public void PathPermutationsPreserveClosedPolygonPointsInOrder()
+    {
+        Coord2[] points =
+        [
+            new(206d, 391d), new(206d, 63d), new(281d, 66d), new(281d, 320d),
+            new(649d, 320d), new(649d, 63d), new(734d, 63d), new(734d, 391d)
+        ];
+        var expected = PermutePath(points, forward: true).Segments.Select(segment => segment.EndPoint).ToArray();
+
+        foreach (var forward in new[] { true, false })
+        for (var startOffset = 0; startOffset < points.Length; startOffset++)
+        {
+            var permuted = PermutePath(points, forward, startOffset);
+            var actual = permuted.Segments.Select(segment => segment.EndPoint).ToArray();
+            Assert.Equal(expected.Length, actual.Length);
+
+            var matches = Enumerable.Range(0, expected.Length).Any(offset =>
+                Enumerable.Range(0, expected.Length).All(index =>
+                    actual[(offset + index) % actual.Length].DistanceTo(expected[index]) <= 0.1d)
+                || Enumerable.Range(0, expected.Length).All(index =>
+                    actual[(offset - index + actual.Length) % actual.Length].DistanceTo(expected[index]) <= 0.1d));
+            Assert.True(matches, $"Forward={forward}, startOffset={startOffset}: expected cyclic point order [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}].");
+        }
+    }
+
     private static BezierPath<Coord2> CircleSlice(double centerX, double centerY, double innerRadius,
         double outerRadius, double startAngle, double endAngle, bool reverseDirection)
     {
