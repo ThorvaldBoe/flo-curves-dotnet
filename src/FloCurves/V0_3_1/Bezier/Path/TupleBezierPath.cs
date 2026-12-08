@@ -24,6 +24,7 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
 
     /// <summary>A live read-only projection used by the versioned generic path APIs.</summary>
     public IReadOnlyList<PathSegment<TPoint>> Segments => segments;
+    public IEnumerable<PathSegment<TPoint>> GetSegments() => segments;
 
     public TupleBezierPath(TPoint startPoint, List<(TPoint Control1, TPoint Control2, TPoint EndPoint)> points)
     {

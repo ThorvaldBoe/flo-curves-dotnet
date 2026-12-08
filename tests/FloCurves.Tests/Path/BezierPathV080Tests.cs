@@ -267,6 +267,7 @@ public class BezierPathV080Tests
 
         public Coord2 StartPoint => path.StartPoint;
         public IReadOnlyList<Path080.PathSegment<Coord2>> Segments => path.Segments;
+        public IEnumerable<Path080.PathSegment<Coord2>> GetSegments() => path.GetSegments();
         public RecordingPath Clone() => new(path.Clone());
 
         public static RecordingPath FromPoints(Coord2 startPoint, IEnumerable<Path080.PathSegment<Coord2>> segments)

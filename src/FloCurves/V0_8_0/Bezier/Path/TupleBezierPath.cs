@@ -24,6 +24,12 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
     public IReadOnlyList<PathSegment<TPoint>> Segments
         => cubicSegments.Select(segment => new PathSegment<TPoint>(segment.Control1, segment.Control2, segment.EndPoint)).ToArray();
 
+    public IEnumerable<PathSegment<TPoint>> GetSegments()
+    {
+        foreach (var segment in cubicSegments)
+            yield return new PathSegment<TPoint>(segment.Control1, segment.Control2, segment.EndPoint);
+    }
+
     public TupleBezierPath(TPoint startPoint,
         IEnumerable<(TPoint Control1, TPoint Control2, TPoint EndPoint)> segments)
     {

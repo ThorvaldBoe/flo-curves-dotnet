@@ -46,7 +46,7 @@ internal static class GraphPathRayCollisions
             if (collinear[edgeRef]) continue;
             var sideSum = RustFloatMath.Signum(Side(edge.StartPoint)) + RustFloatMath.Signum(Side(edge.ControlPoints.Control1))
                 + RustFloatMath.Signum(Side(edge.ControlPoints.Control2)) + RustFloatMath.Signum(Side(edge.EndPoint));
-            if (sideSum < -3.99d || sideSum > 3.99d) continue;
+            if (!(sideSum >= -3.99d && sideSum <= 3.99d)) continue;
             foreach (var (curveT, lineT, position) in BezierAlgorithms.CurveIntersectsRay(edge.ToCurve(), (rayStart, rayEnd)))
             {
                 var hit = new Hit<TPoint>(edgeRef, curveT, lineT, position);

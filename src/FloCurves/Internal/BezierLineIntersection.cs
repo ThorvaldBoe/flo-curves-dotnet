@@ -53,7 +53,7 @@ internal static class BezierLineIntersection
                 && Math.Abs(w4.X * normalizedA + w4.Y * normalizedB + normalizedC) < endpointTolerance)
                 t = 1d;
 
-            if (t < 0d || t > 1d) continue;
+            if (!(t >= 0d && t <= 1d)) continue;
             var point = CubicBezierCore.DeCasteljau4(t, w1, w2, w3, w4);
             var lineT = Math.Abs(lineB) > Math.Abs(lineA)
                 ? (point.X - lineStart.X) / (lineEnd.X - lineStart.X)

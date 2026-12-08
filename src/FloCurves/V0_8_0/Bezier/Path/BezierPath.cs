@@ -15,6 +15,7 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
 
     public TPoint StartPoint { get; }
     public IReadOnlyList<PathSegment<TPoint>> Segments => segments;
+    public IEnumerable<PathSegment<TPoint>> GetSegments() => segments;
 
     public static BezierPath<TPoint> FromPoints(TPoint startPoint, IEnumerable<PathSegment<TPoint>> segments)
         => new(startPoint, segments);
@@ -124,7 +125,7 @@ public interface IBezierPath<TPoint> where TPoint : struct, ICoordinate<TPoint>
     TPoint StartPoint { get; }
 
     /// <summary>Enumerates cubic segments; custom paths can implement this lazily.</summary>
-    IEnumerable<PathSegment<TPoint>> GetSegments() => Segments;
+    IEnumerable<PathSegment<TPoint>> GetSegments();
 
     /// <summary>Materialized compatibility view; streaming paths materialize only when this property is requested.</summary>
     IReadOnlyList<PathSegment<TPoint>> Segments => GetSegments().ToArray();

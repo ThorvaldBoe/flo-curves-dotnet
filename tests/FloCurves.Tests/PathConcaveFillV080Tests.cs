@@ -354,6 +354,7 @@ public class PathConcaveFillV080Tests
 
         public Coord2 StartPoint => path.StartPoint;
         public IReadOnlyList<PathSegment<Coord2>> Segments => path.Segments;
+        public IEnumerable<PathSegment<Coord2>> GetSegments() => path.GetSegments();
         public RecordingPath Clone() => new(path.Clone());
 
         public static RecordingPath FromPoints(Coord2 startPoint, IEnumerable<PathSegment<Coord2>> segments)
