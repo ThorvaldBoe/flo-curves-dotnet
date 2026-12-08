@@ -7,7 +7,7 @@ using FloCurves.V0_3_1.Bezier.Path;
 
 namespace FloCurves.V0_3_1.Debug;
 
-/// <summary>Diagnostic formatters corresponding to the flo_curves 0.8.0 debug module.</summary>
+/// <summary>Diagnostic formatters corresponding to the flo_curves 0.3.1 debug module.</summary>
 public static class BezierDebugUtilities
 {
     /// <summary>Formats a path as a Rust SimpleBezierPath builder expression for reproducible diagnostics.</summary>
