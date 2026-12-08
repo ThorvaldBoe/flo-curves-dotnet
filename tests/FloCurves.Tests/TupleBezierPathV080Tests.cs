@@ -1,6 +1,7 @@
 using FloCurves;
 using FloCurves.Geometry;
 using FloCurves.V0_8_0.Bezier.Path;
+using Coord3 = FloCurves.V0_8_0.Geometry.Coord3;
 
 namespace FloCurves.Tests;
 
@@ -109,6 +110,30 @@ public class TupleBezierPathV080Tests
         var fromCurves = TupleBezierPath<Coord2>.FromConnectedCurves(path.ToCurves());
         Assert.Equal(path.StartPoint, fromCurves.StartPoint);
         Assert.Equal(path.CubicSegments, fromCurves.CubicSegments);
+    }
+
+    [Fact]
+    public void ThreeDimensionalTuplePathMatchesTheSimpleBezierPath3Shape()
+    {
+        var source = (StartPoint: new Coord3(0d, 0d, 0d),
+            Segments: new List<(Coord3 Control1, Coord3 Control2, Coord3 EndPoint)>
+            {
+                (new(1d, 1d, 1d), new(2d, 2d, 2d), new(3d, 3d, 3d))
+            });
+
+        var path = TupleBezierPath<Coord3>.FromTuple(source);
+        var roundTrip = path.ToTuple();
+        var genericPath = TupleBezierPath<Coord3>.FromPath(path);
+        var offset = path.WithOffset(new Coord3(-1d, 2d, 4d));
+        var bounds = path.BoundingBox();
+
+        Assert.Equal(source.StartPoint, roundTrip.StartPoint);
+        Assert.Equal(source.Segments, roundTrip.Segments);
+        Assert.Equal(source.StartPoint, genericPath.StartPoint);
+        Assert.Equal(source.Segments, genericPath.CubicSegments);
+        Assert.Equal(new Coord3(-1d, 2d, 4d), offset.StartPoint);
+        Assert.Equal(new Coord3(2d, 5d, 7d), offset.CubicSegments[0].EndPoint);
+        Assert.Equal((new Coord3(0d, 0d, 0d), new Coord3(3d, 3d, 3d)), bounds);
     }
 
     private static TPath CreateFromFactory<TPath, TPoint>(IBezierPath<TPoint> path)

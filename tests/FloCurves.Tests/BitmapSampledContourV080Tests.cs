@@ -5,6 +5,22 @@ namespace FloCurves.Tests;
 
 public class BitmapSampledContourV080Tests
 {
+    [Theory]
+    [InlineData((int)ContourEdgeSide.Left, 7, 8, 7, 8, 7, 9)]
+    [InlineData((int)ContourEdgeSide.Right, 7, 8, 8, 8, 8, 9)]
+    [InlineData((int)ContourEdgeSide.Top, 7, 8, 7, 8, 8, 8)]
+    [InlineData((int)ContourEdgeSide.Bottom, 7, 8, 7, 9, 8, 9)]
+    public void EdgeOrientationAtCoordinateUsesThePinnedGridEndpoints(int side,
+        int x, int y, int startX, int startY, int endX, int endY)
+    {
+        var size = new ContourSize(80, 80);
+        var edge = ContourEdge.AtCoordinates((ContourEdgeSide)side, size, new ContourPosition(x, y));
+        var endpoints = edge.ToContourCoords(size);
+
+        Assert.Equal(new ContourPosition(startX, startY), endpoints.Start);
+        Assert.Equal(new ContourPosition(endX, endY), endpoints.End);
+    }
+
     [Fact]
     public void TracedEdgesExposeGridCoordinatesAndMidpointsWithoutRawEdgeConstruction()
     {

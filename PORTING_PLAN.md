@@ -795,7 +795,11 @@ Made `default(FillOptions)` and `default(FillSettings)` resolve to their Rust `D
 
 ## Zero-value stroke and subdivision defaults — 2026-12-08
 
-Made `default(StrokeOptions)` and `default(SubdivisionOffsetOptions)` resolve to the pinned Rust defaults, matching the existing `FillOptions`/`FillSettings` handling. Their `With*` builders retain all other effective defaults when called on a zero-value instance. Added direct default and builder-preservation regressions. Focused option tests pass 4/4; full Windows and offline Linux suites pass 1,345/1,345 with no skips. Offline Linux restore emitted NU1900 because vulnerability metadata was unavailable; cached packages restored and tests completed. Current estimated port progress remains about 76–77% (rough, non-binding); this batch did not cross a requested quarter milestone.
+Made `default(StrokeOptions)` and `default(SubdivisionOffsetOptions)` resolve to the pinned Rust defaults, matching the existing `FillOptions`/`FillSettings` handling. Their `With*` builders retain all other effective defaults when called on a zero-value instance. Added direct default and builder-preservation regressions. Focused option tests pass 4/4; full Windows and offline Linux suites pass 1,345/1,345 with no skips. Offline Linux restore emitted NU1900 because vulnerability metadata was unavailable; cached packages restored and tests completed. The rough overall estimate remained about 76–77% at this checkpoint.
+
+## 3D tuple paths and contour edge orientations — 2026-12-08
+
+Translated all four pinned 0.8.0 `sampled_contour.rs` edge-coordinate cases (`left_at_coordinate`, `right_at_coordinate`, `top_at_coordinate`, and `bottom_at_coordinate`) at size 80×80 and position `(7,8)`. Added a `Coord3` tuple-backed path regression for the source `SimpleBezierPath3` shape, including tuple round-trip, generic path conversion, offset, and bounds. The focused tests pass 5/5; full Windows and offline Linux suites pass 1,350/1,350 with no skips. A separate source audit found the private GraphPath `find_gaps` classification tests are only covered indirectly by existing gap-healing cases; this remains a private-implementation test opportunity rather than a public API omission. Offline Linux restore emitted NU1900 because vulnerability metadata was unavailable; cached dependencies restored and tests completed. The rough overall estimate remains about 76–77%, past the requested three-quarter marker.
 
 ## 0.8.0 direct fitting and ray-cast tracing cases — 2026-12-08
 
