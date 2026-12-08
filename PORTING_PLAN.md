@@ -935,11 +935,9 @@ Extended the irregular concave-fill corpus with a three-notch perimeter at origi
 
 Added a focused test proving that ContourFromDistanceField observes sample-array mutations made through its reference-type distance-field object after the adapter is constructed, matching repeated reads through Rust's borrowed wrapper for the common reference-type representation. The focused test passes, and complete Windows and Linux suites pass 1,368/1,368 with no skips. Passing an arbitrary custom struct field by value remains the documented C# limitation.
 
-## 0.3.1 path mapping, offsets, and connected-curve factories — 2026-12-08
+## Correction: 0.3.1 path API boundary — 2026-12-08
 
-The exact 0.3.1 path trait exposes generic map_points and with_offset operations, and the path factory provides from_connected_curves; these were absent from the current C# 0.3.1 surface even though 0.8.0 implemented them. Added concrete and interface operations to BezierPath<TPoint>, the matching methods to TupleBezierPath<TPoint>, and a generic PathFactoryOperations.FromConnectedCurves helper for caller-selected path factories. The factory uses only the first curve's start point, copies each curve's control points and endpoint, and returns an origin-start empty path for no curves.
-
-Tests cover all mapped and offset points, generic interface and custom-factory output, multiple connected curves, tuple-backed paths, and empty input. Focused tests and full suites pass 1,369/1,369 on Windows and Linux with no skips. The API difference ledger now records these methods in both version surfaces.
+An earlier API entry incorrectly attributed `map_points`, `with_offset`, and `from_connected_curves` to the 0.3.1 path traits. Inspection of the exact tag `fccd933942532562557be2a61a706ebc0a1f1888` shows these methods are absent from `BezierPath` and `BezierPathFactory`; they belong to the later 0.8.0 baseline. The erroneous 0.3.1 methods were removed from built-in and tuple-backed paths, the self-typed interface, and `PathFactoryOperations`. The 0.8.0 API remains unchanged.
 
 ## Generic curve section borrow limitation — 2026-12-08
 
@@ -1067,3 +1065,7 @@ Removed the supplemental rounded-intercept clamp at `int.MaxValue`; row and colu
 ## 0.3.1 GraphPath ray ordering parity — 2026-12-08
 
 Replaced the C# 0.3.1 overlap-aware, direction-dependent tie handling and total float ordering with the exact tag comparator: partial `LineT`, then start-point index, then edge index. The identical-rectangle regression now checks the pinned sort keys for forward and reverse rays instead of imposing label ordering absent from the source comparator. All 58 `GraphPathV031Tests` pass; the complete Windows and offline Linux .NET 8 suites both pass 1,423/1,423 without skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.
+
+## 0.3.1 path API surface correction — 2026-12-08
+
+Removed `MapPoints`, `WithOffset`, and connected-curve construction from the built-in and tuple-backed 0.3.1 paths and the self-typed interface; removed the 0.3.1-only `PathFactoryOperations` helper. The exact 0.3.1 Rust `BezierPath`/`BezierPathFactory` traits contain none of these members; they remain in the 0.8.0 namespace. A reflection regression verifies their absence from both concrete path types, the interface, and the assembly. Focused path tests pass 16/16; full Windows and offline Linux suites both pass 1,423/1,423 without skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.

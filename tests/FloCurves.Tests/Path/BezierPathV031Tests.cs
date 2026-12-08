@@ -27,58 +27,19 @@ public class BezierPathV031Tests
     }
 
     [Fact]
-    public void MapsOffsetsAndBuildsConnectedCurvesIntoBuiltInAndCustomPaths()
+    public void V031PathTypesDoNotExposeLaterBaselineOperations()
     {
-        var path = Path031.BezierPath<Coord2>.FromPoints(new(1d, 2d), new[]
+        var pathType = typeof(Path031.BezierPath<Coord2>);
+        var tuplePathType = typeof(Path031.TupleBezierPath<Coord2>);
+        var pathInterfaceType = typeof(Path031.IBezierPath<Path031.BezierPath<Coord2>, Coord2>);
+        var post031Names = new HashSet<string>(StringComparer.Ordinal)
         {
-            new Path031.PathSegment<Coord2>(new(3d, 4d), new(5d, 6d), new(7d, 8d)),
-            new Path031.PathSegment<Coord2>(new(9d, 10d), new(11d, 12d), new(13d, 14d))
-        });
+            "MapPoints", "WithOffset", "FromConnectedCurves"
+        };
 
-        var mapped = path.MapPoints(point => point * 2d);
-        Assert.Equal(new Coord2(2d, 4d), mapped.StartPoint);
-        Assert.Equal(new Path031.PathSegment<Coord2>(new(6d, 8d), new(10d, 12d), new(14d, 16d)), mapped.Segments[0]);
-        Assert.Equal(new Path031.PathSegment<Coord2>(new(18d, 20d), new(22d, 24d), new(26d, 28d)), mapped.Segments[1]);
-
-        var offset = path.WithOffset(new Coord2(10d, -2d));
-        Assert.Equal(new Coord2(11d, 0d), offset.StartPoint);
-        Assert.Equal(new Path031.PathSegment<Coord2>(new(13d, 2d), new(15d, 4d), new(17d, 6d)), offset.Segments[0]);
-        Assert.Equal(new Path031.PathSegment<Coord2>(new(19d, 8d), new(21d, 10d), new(23d, 12d)), offset.Segments[1]);
-
-        var genericMapped = path.MapPoints<RecordingPath>(point => point + new Coord2(1d, 1d));
-        Assert.Equal(new Coord2(2d, 3d), genericMapped.StartPoint);
-        Assert.Equal(new Coord2(14d, 15d), genericMapped.Segments[1].EndPoint);
-
-        Path031.IBezierPath<Path031.BezierPath<Coord2>, Coord2> genericPath = path;
-        var interfaceMapped = genericPath.MapPoints<RecordingPath>(point => point * 3d);
-        Assert.Equal(new Coord2(3d, 6d), interfaceMapped.StartPoint);
-        Assert.Equal(new Coord2(39d, 42d), interfaceMapped.Segments[1].EndPoint);
-
-        var curves = path.ToCurves();
-        var connected = Path031.BezierPath<Coord2>.FromConnectedCurves(curves);
-        Assert.Equal(path.StartPoint, connected.StartPoint);
-        Assert.Equal(path.Segments, connected.Segments);
-
-        var tupleConnected = Path031.TupleBezierPath<Coord2>.FromConnectedCurves(curves);
-        Assert.Equal(path.StartPoint, tupleConnected.StartPoint);
-        Assert.Equal(path.Segments, tupleConnected.Segments);
-        var tupleOffset = tupleConnected.WithOffset(new Coord2(-1d, 5d));
-        Assert.Equal(new Coord2(0d, 7d), tupleOffset.StartPoint);
-        Assert.Equal(new Coord2(12d, 19d), tupleOffset.Segments[1].EndPoint);
-
-        var customConnected = Path031.PathFactoryOperations
-            .FromConnectedCurves<RecordingPath, Bezier031.Curve<Coord2>, Coord2>(curves);
-        Assert.Equal(path.StartPoint, customConnected.StartPoint);
-        Assert.Equal(path.Segments, customConnected.Segments);
-
-        var emptyCurves = Array.Empty<Bezier031.Curve<Coord2>>();
-        var emptyBuiltIn = Path031.BezierPath<Coord2>.FromConnectedCurves(emptyCurves);
-        var emptyCustom = Path031.PathFactoryOperations
-            .FromConnectedCurves<RecordingPath, Bezier031.Curve<Coord2>, Coord2>(emptyCurves);
-        Assert.Equal(Coord2.Origin, emptyBuiltIn.StartPoint);
-        Assert.Empty(emptyBuiltIn.Segments);
-        Assert.Equal(Coord2.Origin, emptyCustom.StartPoint);
-        Assert.Empty(emptyCustom.Segments);
+        foreach (var type in new[] { pathType, tuplePathType, pathInterfaceType })
+            Assert.DoesNotContain(type.GetMethods(), method => post031Names.Contains(method.Name));
+        Assert.Null(pathType.Assembly.GetType("FloCurves.V0_3_1.Bezier.Path.PathFactoryOperations"));
     }
     [Fact]
     public void ReversesClosedAndOpenPathsAndSwapsControlPointOrder()
@@ -254,16 +215,4 @@ public class BezierPathV031Tests
         Assert.False(Path031.PathAlgorithms.ContainsPoint(triangle, new(2d, 2d)));
     }
 
-    private sealed class RecordingPath : Path031.IBezierPathFactory<RecordingPath, Coord2>
-    {
-        private readonly Path031.BezierPath<Coord2> path;
-
-        private RecordingPath(Path031.BezierPath<Coord2> path) => this.path = path;
-
-        public Coord2 StartPoint => path.StartPoint;
-        public IReadOnlyList<Path031.PathSegment<Coord2>> Segments => path.Segments;
-        public RecordingPath Clone() => new(path.Clone());
-
-        public static RecordingPath FromPoints(Coord2 startPoint, IEnumerable<Path031.PathSegment<Coord2>> segments)
-            => new(Path031.BezierPath<Coord2>.FromPoints(startPoint, segments));
-    }}
+}
