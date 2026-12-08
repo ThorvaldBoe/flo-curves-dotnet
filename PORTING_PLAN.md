@@ -1199,3 +1199,7 @@ Removed the zero-length chord special case in overlap collinearity normalization
 ## 0.8.0 near-endpoint root tolerance — 2026-12-08
 
 Added a regression for a distinct root at `t = 5e-7` beside an exact root at `t = 0`. The checksum-pinned published 0.8.0 crate's `solve_basis_for_t` explicitly removes roots at or below `TINY_T = 1e-6` when it restores the exact endpoint; its release result is therefore `[0]`, matching C#. This differs from the behavior of querying the `roots` crate directly and should not be confused with the flo_curves Git tag source. No implementation change was needed. Full Windows and offline Linux .NET 8 suites pass 1,471/1,471 with no skips at `f21222ee8efc93856b78c85f7015842b2b09e586`; the rough estimate remains near 81% with no milestone threshold crossed.
+
+## 0.8.0 degenerate finite-line intersection coverage — 2026-12-08
+
+Translated the upstream `intersection.rs::dot_intersects_nothing` zero-length finite-line assertion in addition to the already-covered degenerate ray case. The focused finite-line/ray test passes 2/2 on Windows and offline Linux; no implementation change was needed, and the full-suite total remains 1,471.

@@ -2,6 +2,8 @@
 
 This is a partial, source-based inventory for Bézier derivatives, tangents/normals, bounds, sections, search, parameter solving, curve-line intersections, nearest-point behavior, curve-overlap detection, and circular arc conversion at the pinned commits. It does not claim full crate API coverage. The upstream Circle and CircularArc APIs are implemented in both C# version namespaces; source fixtures cover circular arcs, four-curve circles, and circle paths.
 
+The 0.8.0 `intersection.rs::dot_intersects_nothing` zero-length finite-line case is covered separately from the degenerate ray case: `CurveIntersectsLine(curve, (point, point))` returns no hits.
+
 ### 0.8.0 release-source distinction
 
 The Git tag `v0.8.0` includes `fit_curve_cubic_with_predicted_t`, while the checksum-pinned published 0.8.0 crate archive does not. This port treats the published archive as the released 0.8.0 baseline, so the C# API does not include that tag-only function. The archive/tag API discrepancy remains documented as a source distinction.
