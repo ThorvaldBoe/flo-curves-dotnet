@@ -1,7 +1,7 @@
 using FloCurves.Geometry;
-using Coord1 = FloCurves.V0_3_1.Geometry.Coord1;
-using Bounds = FloCurves.Geometry.Bounds<FloCurves.V0_3_1.Geometry.Coord1>;
-using Curve = FloCurves.V0_3_1.Bezier.Curve<FloCurves.V0_3_1.Geometry.Coord1>;
+using Coord1 = FloCurves.Supplemental.V0_3_1.Geometry.Coord1;
+using Bounds = FloCurves.Geometry.Bounds<FloCurves.Supplemental.V0_3_1.Geometry.Coord1>;
+using Curve = FloCurves.V0_3_1.Bezier.Curve<FloCurves.Supplemental.V0_3_1.Geometry.Coord1>;
 
 namespace FloCurves.Tests;
 

@@ -1,7 +1,8 @@
 using FloCurves;
 using FloCurves.Geometry;
 using FloCurves.V0_8_0.Geometry;
-using OneDimensionalCurve = FloCurves.V0_8_0.Bezier.Curve<FloCurves.V0_8_0.Geometry.Coord1>;
+using Coord1 = FloCurves.Supplemental.V0_8_0.Geometry.Coord1;
+using OneDimensionalCurve = FloCurves.V0_8_0.Bezier.Curve<FloCurves.Supplemental.V0_8_0.Geometry.Coord1>;
 using ThreeDimensionalCurve = FloCurves.V0_8_0.Bezier.Curve<FloCurves.V0_8_0.Geometry.Coord3>;
 
 namespace FloCurves.Tests;

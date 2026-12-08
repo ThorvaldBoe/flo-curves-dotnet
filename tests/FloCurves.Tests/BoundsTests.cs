@@ -1,5 +1,6 @@
 using FloCurves.Geometry;
 using FloCurves.V0_8_0.Geometry;
+using Coord1 = FloCurves.Supplemental.V0_8_0.Geometry.Coord1;
 
 namespace FloCurves.Tests;
 

@@ -54,6 +54,25 @@ public class TupleBezierPathV080Tests
     }
 
     [Fact]
+    public void TuplePathIteratorUsesSnapshotWhenTheOwnedVectorChanges()
+    {
+        var first = (Control1: new Coord2(1d, 0d), Control2: new Coord2(2d, 0d), EndPoint: new Coord2(3d, 0d));
+        var second = (Control1: new Coord2(3d, 1d), Control2: new Coord2(3d, 2d), EndPoint: new Coord2(3d, 3d));
+        var path = new TupleBezierPath<Coord2>(Coord2.Origin, new List<(Coord2, Coord2, Coord2)> { first, second });
+        using var iterator = path.GetSegments().GetEnumerator();
+
+        Assert.True(iterator.MoveNext());
+        Assert.Equal(new PathSegment<Coord2>(first.Control1, first.Control2, first.EndPoint), iterator.Current);
+
+        path.CubicSegments[1] = (Coord2.Origin, Coord2.Origin, Coord2.Origin);
+        path.CubicSegments.Add((Coord2.Origin, Coord2.Origin, Coord2.Origin));
+
+        Assert.True(iterator.MoveNext());
+        Assert.Equal(new PathSegment<Coord2>(second.Control1, second.Control2, second.EndPoint), iterator.Current);
+        Assert.False(iterator.MoveNext());
+    }
+
+    [Fact]
     public void TupleBackedPathWorksWithGenericPathAlgorithms()
     {
         var path = TupleBezierPath<Coord2>.FromPoints(new Coord2(0d, 0d),

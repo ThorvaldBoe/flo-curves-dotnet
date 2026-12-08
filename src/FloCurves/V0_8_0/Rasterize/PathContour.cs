@@ -11,8 +11,8 @@ namespace FloCurves.V0_8_0.Rasterize;
 /// <summary>A scan-converted contour generated from Bézier paths using an even-odd winding rule.</summary>
 public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : struct, IVectorCoordinate2D<TPoint>
 {
-    private sealed record CurveEntry(Curve<FloCurves.V0_8_0.Geometry.Coord1> XCurve,
-        Curve<FloCurves.V0_8_0.Geometry.Coord1> YCurve, double MinX, double MinY, double MaxX, double MaxY);
+    private sealed record CurveEntry(Curve<FloCurves.Internal.ScalarCoordinate1> XCurve,
+        Curve<FloCurves.Internal.ScalarCoordinate1> YCurve, double MinX, double MinY, double MaxX, double MaxY);
     private sealed record Intercept(int CurveIndex, double T, double Position);
     private readonly CurveEntry[] curves;
 
@@ -36,9 +36,9 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
                 start = segment.EndPoint;
                 if (curve.IsTiny()) continue;
                 var bounds = curve.BoundingBox();
-                var xCurve = Curve<FloCurves.V0_8_0.Geometry.Coord1>.FromPoints(
+                var xCurve = Curve<FloCurves.Internal.ScalarCoordinate1>.FromPoints(
                     new(curve.StartPoint.X), (new(curve.ControlPoints.Control1.X), new(curve.ControlPoints.Control2.X)), new(curve.EndPoint.X));
-                var yCurve = Curve<FloCurves.V0_8_0.Geometry.Coord1>.FromPoints(
+                var yCurve = Curve<FloCurves.Internal.ScalarCoordinate1>.FromPoints(
                     new(curve.StartPoint.Y), (new(curve.ControlPoints.Control1.Y), new(curve.ControlPoints.Control2.Y)), new(curve.EndPoint.Y));
                 curves.Add(new CurveEntry(xCurve, yCurve, bounds.Min.X, bounds.Min.Y, bounds.Max.X, bounds.Max.Y));
             }
@@ -189,8 +189,8 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
         return SameTangentSide(previousTangent, nextTangent);
     }
 
-    private static double ControlPolygonLength(CurveSection<FloCurves.V0_8_0.Geometry.Coord1> xCurve,
-        CurveSection<FloCurves.V0_8_0.Geometry.Coord1> yCurve)
+    private static double ControlPolygonLength(CurveSection<FloCurves.Internal.ScalarCoordinate1> xCurve,
+        CurveSection<FloCurves.Internal.ScalarCoordinate1> yCurve)
     {
         var startX = xCurve.StartPoint.Value; var startY = yCurve.StartPoint.Value;
         var control1X = xCurve.ControlPoints.Control1.Value; var control1Y = yCurve.ControlPoints.Control1.Value;

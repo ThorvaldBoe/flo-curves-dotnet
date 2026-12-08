@@ -56,6 +56,17 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
+    public void OneDimensionalCoordinateHelperRemainsSupplementalInBothBaselines()
+    {
+        var assembly = typeof(FloCurves.V0_8_0.Bezier.Curve<Coord2>).Assembly;
+
+        Assert.Null(assembly.GetType("FloCurves.V0_3_1.Geometry.Coord1"));
+        Assert.Null(assembly.GetType("FloCurves.V0_8_0.Geometry.Coord1"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_3_1.Geometry.Coord1"));
+        Assert.NotNull(assembly.GetType("FloCurves.Supplemental.V0_8_0.Geometry.Coord1"));
+    }
+
+    [Fact]
     public void FatLineImplementationHelpersAreNotBaselineApis()
     {
         var assembly = typeof(FloCurves.V0_3_1.Bezier.Curve<Coord2>).Assembly;

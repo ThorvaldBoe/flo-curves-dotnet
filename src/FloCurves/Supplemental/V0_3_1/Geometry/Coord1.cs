@@ -1,8 +1,8 @@
 using FloCurves.Geometry;
 
-namespace FloCurves.V0_8_0.Geometry;
+namespace FloCurves.Supplemental.V0_3_1.Geometry;
 
-/// <summary>A one-dimensional coordinate for APIs that operate on arbitrary coordinate dimensions.</summary>
+/// <summary>A supplemental one-dimensional coordinate helper; the 0.3.1 Rust baseline does not export this type.</summary>
 public readonly record struct Coord1(double Value) : ICoordinate<Coord1>
 {
     public double X => Value;
@@ -12,16 +12,15 @@ public readonly record struct Coord1(double Value) : ICoordinate<Coord1>
 
     public double GetComponent(int index) => Value;
     public double GetComponent(nuint index) => Value;
-
     public double Dot(Coord1 other) => Value * other.Value;
     public double DistanceTo(Coord1 target) => Math.Abs(Value - target.Value);
     public bool Equals(Coord1 other) => Value == other.Value;
     public override int GetHashCode() => Value.GetHashCode();
-
     public static Coord1 FromComponents(ReadOnlySpan<double> components) => new(components[0]);
-    public static Coord1 FromBiggestComponents(Coord1 first, Coord1 second) => new(first.Value > second.Value ? first.Value : second.Value);
-    public static Coord1 FromSmallestComponents(Coord1 first, Coord1 second) => new(first.Value < second.Value ? first.Value : second.Value);
-
+    public static Coord1 FromBiggestComponents(Coord1 first, Coord1 second)
+        => new(first.Value > second.Value ? first.Value : second.Value);
+    public static Coord1 FromSmallestComponents(Coord1 first, Coord1 second)
+        => new(first.Value < second.Value ? first.Value : second.Value);
     public static Coord1 operator +(Coord1 first, Coord1 second) => new(first.Value + second.Value);
     public static Coord1 operator -(Coord1 first, Coord1 second) => new(first.Value - second.Value);
     public static Coord1 operator *(Coord1 point, double scale) => new(point.Value * scale);

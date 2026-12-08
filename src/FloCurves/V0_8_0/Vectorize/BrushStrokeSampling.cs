@@ -72,7 +72,7 @@ public static partial class BrushStrokeSampling
         ArgumentNullException.ThrowIfNull(brush);
         ArgumentNullException.ThrowIfNull(path);
 
-        var curves = new List<(Curve<Coord2> Position, Curve<Coord1> Radius)>();
+        var curves = new List<(Curve<Coord2> Position, Curve<ScalarCoordinate1> Radius)>();
         var start = path.StartPoint;
         foreach (var segment in path.GetSegments())
         {
@@ -141,7 +141,7 @@ public static partial class BrushStrokeSampling
     }
 
     private static IEnumerable<(TDaub Daub, ContourPosition Position)> EnumeratePathDaubs<TDaub>(
-        IDaubBrush<TDaub> brush, IReadOnlyList<(Curve<Coord2> Position, Curve<Coord1> Radius)> curves,
+        IDaubBrush<TDaub> brush, IReadOnlyList<(Curve<Coord2> Position, Curve<ScalarCoordinate1> Radius)> curves,
         Coord2 offset, double step, double maxError)
         where TDaub : ISampledSignedDistanceField
     {
@@ -162,7 +162,7 @@ public static partial class BrushStrokeSampling
         }
     }
 
-    private static (Curve<Coord2> Position, Curve<Coord1> Radius) ProjectCurve<TPoint>(Curve<TPoint> curve)
+    private static (Curve<Coord2> Position, Curve<ScalarCoordinate1> Radius) ProjectCurve<TPoint>(Curve<TPoint> curve)
         where TPoint : struct, IVectorCoordinate3D<TPoint>
     {
         var start = curve.StartPoint;
@@ -170,8 +170,8 @@ public static partial class BrushStrokeSampling
         var end = curve.EndPoint;
         var position = Curve<Coord2>.FromPoints(new Coord2(start.X, start.Y),
             (new Coord2(control1.X, control1.Y), new Coord2(control2.X, control2.Y)), new Coord2(end.X, end.Y));
-        var radius = Curve<Coord1>.FromPoints(new Coord1(start.Z),
-            (new Coord1(control1.Z), new Coord1(control2.Z)), new Coord1(end.Z));
+        var radius = Curve<ScalarCoordinate1>.FromPoints(new ScalarCoordinate1(start.Z),
+            (new ScalarCoordinate1(control1.Z), new ScalarCoordinate1(control2.Z)), new ScalarCoordinate1(end.Z));
         return (position, radius);
     }
 
