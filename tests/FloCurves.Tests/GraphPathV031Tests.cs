@@ -1,5 +1,6 @@
 using FloCurves;
 using FloCurves.V0_3_1.Bezier.Path;
+using System.Reflection;
 
 namespace FloCurves.Tests;
 
@@ -489,6 +490,27 @@ public class GraphPathV031Tests
         Assert.True(graph.HealExteriorGaps());
         Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(1, 0)));
         Assert.Equal(GraphPathEdgeKind.Exterior, graph.EdgeKind(new GraphEdgeRef(2, 0)));
+    }
+
+    [Fact]
+    public void EdgeHasGapMatchesPinnedForwardAndReverseClassifications()
+    {
+        var rectangle = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(1d, 5d)).LineTo(new Coord2(5d, 5d)).LineTo(new Coord2(5d, 1d))
+            .LineTo(new Coord2(1d, 1d)).Build();
+        var graph = GraphPath<Coord2, int>.FromPath(rectangle, 0);
+        graph.SetEdgeKind(new GraphEdgeRef(0, 0), GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(new GraphEdgeRef(2, 0), GraphPathEdgeKind.Exterior);
+        graph.SetEdgeKind(new GraphEdgeRef(3, 0), GraphPathEdgeKind.Exterior);
+
+        var edgeHasGap = typeof(GraphPath<Coord2, int>).GetMethod("EdgeHasGap",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(edgeHasGap);
+        bool Check(GraphEdgeRef edge) => Assert.IsType<bool>(edgeHasGap.Invoke(graph, [edge]));
+
+        Assert.True(Check(new GraphEdgeRef(0, 0)));
+        Assert.False(Check(new GraphEdgeRef(1, 0)));
+        Assert.True(Check(new GraphEdgeRef(2, 0).Reversed()));
     }
 
     [Fact]
