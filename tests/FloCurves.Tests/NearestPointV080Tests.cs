@@ -237,6 +237,40 @@ public class NearestPointV080Tests
         }
     }
 
+    [Fact]
+    public void RootFinderSelectsTheEarlierOfTwoInteriorMinimumBasins()
+    {
+        // Published flo_curves 0.8.0 archive oracle; the later basin is a local, but not global, minimum.
+        var curve = Curve<Coord2>.FromPoints(new(3d, 0d), (new(5d, 1d), new(5d, 6d)), new(3d, -2d));
+        var query = new Coord2(5d, 0d);
+
+        var t = BezierAlgorithms.NearestPointOnCurve(curve, query);
+        var nearest = curve.PointAtPos(t);
+        var competingBasin = curve.PointAtPos(0.8764d);
+
+        Assert.InRange(Math.Abs(t - 0.17352609192969226d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(nearest.X - 3.86048872409580124d), 0d, 1e-11d);
+        Assert.InRange(Math.Abs(nearest.Y - 0.79308728163919973d), 0d, 1e-11d);
+        Assert.True(nearest.DistanceTo(query) < competingBasin.DistanceTo(query));
+    }
+
+    [Fact]
+    public void RootFinderSelectsTheLaterOfTwoInteriorMinimumBasins()
+    {
+        // Published flo_curves 0.8.0 archive oracle; the earlier basin is a local, but not global, minimum.
+        var curve = Curve<Coord2>.FromPoints(new(-2d, 5d), (new(-5d, 5d), new(3d, -4d)), new(-5d, 6d));
+        var query = new Coord2(-4d, 0d);
+
+        var t = BezierAlgorithms.NearestPointOnCurve(curve, query);
+        var nearest = curve.PointAtPos(t);
+        var competingBasin = curve.PointAtPos(0.529d);
+
+        Assert.InRange(Math.Abs(t - 0.76736465075120797d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(nearest.X - (-1.67454240385250919d)), 0d, 1e-11d);
+        Assert.InRange(Math.Abs(nearest.Y - 1.75321311951695957d), 0d, 1e-11d);
+        Assert.True(nearest.DistanceTo(query) < competingBasin.DistanceTo(query));
+    }
+
     private static void AssertNearestPointIsWithinSamplingTolerance(Curve<Coord2> curve, Coord2 point)
     {
         var t = BezierAlgorithms.NearestPointOnCurve(curve, point);

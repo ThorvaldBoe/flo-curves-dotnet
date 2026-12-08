@@ -26,4 +26,14 @@ public class CurveSearchV080Tests
             (min, max) => min.X < 1.5d && max.X > 1.5d);
         Assert.Single(values);
     }
+
+    [Fact]
+    public void ReturnsAllMatchingBranchesInRustTraversalOrder()
+    {
+        // Published flo_curves 0.8.0 archive oracle: a cubic that crosses x=0.4 three times.
+        var values = BezierAlgorithms.SearchBounds4(0.01d, 0d, 2d, -1d, 1d,
+            (min, max) => min < 0.4d && max > 0.4d);
+
+        Assert.Equal(new[] { 0.849609375d, 0.568359375d, 0.0830078125d }, values);
+    }
 }
