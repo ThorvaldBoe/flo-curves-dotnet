@@ -48,7 +48,7 @@ public record struct Bounds<TPoint>(TPoint Min, TPoint Max)
 
     public bool Overlaps(Bounds<TPoint> other)
     {
-        for (var component = 0; component < TPoint.ComponentCount; component++)
+        for (nuint component = 0; component < TPoint.ComponentCount; component++)
         {
             if (Min.GetComponent(component) > other.Max.GetComponent(component)) return false;
             if (other.Min.GetComponent(component) > Max.GetComponent(component)) return false;

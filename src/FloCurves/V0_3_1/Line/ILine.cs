@@ -21,7 +21,7 @@ public interface ILine<TSelf, TPoint> : IGeo<TPoint>
         var (start, end) = Points;
         var lineDelta = end - start;
         var pointDelta = point - start;
-        for (var index = 0; index < TPoint.ComponentCount; index++)
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
         {
             var lineComponent = lineDelta.GetComponent(index);
             if (Math.Abs(lineComponent) > 0.000001d)

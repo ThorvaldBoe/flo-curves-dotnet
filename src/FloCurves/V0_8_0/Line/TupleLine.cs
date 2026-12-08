@@ -34,7 +34,7 @@ public readonly struct TupleLine<TPoint> : ILine<TupleLine<TPoint>, TPoint>
     {
         var deltaLine = End - Start;
         var deltaPoint = point - Start;
-        for (var index = 0; index < TPoint.ComponentCount; index++)
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
         {
             var lineComponent = deltaLine.GetComponent(index);
             var pointComponent = deltaPoint.GetComponent(index);

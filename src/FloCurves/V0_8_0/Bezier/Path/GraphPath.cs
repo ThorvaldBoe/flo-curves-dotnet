@@ -357,9 +357,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
 
     private static TPoint PointWithXY(double x, double y, double otherComponents)
     {
-        var components = new double[TPoint.ComponentCount];
-        for (var index = 0; index < components.Length; index++)
-            components[index] = index switch { 0 => x, 1 => y, _ => otherComponents };
+        var componentCount = checked((int)TPoint.ComponentCount);
+        var components = new double[componentCount];
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
+            components[checked((int)index)] = index switch { 0 => x, 1 => y, _ => otherComponents };
         return TPoint.FromComponents(components);
     }
 

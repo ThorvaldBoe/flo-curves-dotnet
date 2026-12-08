@@ -55,7 +55,7 @@ internal static class BezierCurveCurveIntersection
             var max = TPoint.FromBiggestComponents(TPoint.FromBiggestComponents(Start, Control1), TPoint.FromBiggestComponents(Control2, End));
             var otherMin = TPoint.FromSmallestComponents(TPoint.FromSmallestComponents(other.Start, other.Control1), TPoint.FromSmallestComponents(other.Control2, other.End));
             var otherMax = TPoint.FromBiggestComponents(TPoint.FromBiggestComponents(other.Start, other.Control1), TPoint.FromBiggestComponents(other.Control2, other.End));
-            for (var component = 0; component < TPoint.ComponentCount; component++)
+            for (nuint component = 0; component < TPoint.ComponentCount; component++)
                 if (min.GetComponent(component) > otherMax.GetComponent(component) || otherMin.GetComponent(component) > max.GetComponent(component)) return false;
             return true;
         }

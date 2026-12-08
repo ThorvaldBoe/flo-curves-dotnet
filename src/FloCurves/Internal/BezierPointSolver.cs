@@ -259,7 +259,7 @@ internal static class BezierPointSolver
         Func<double, TPoint> pointAt, double accuracy, bool use031Behavior)
         where TPoint : struct, Geometry.ICoordinate<TPoint>
     {
-        for (var dimension = 0; dimension < TPoint.ComponentCount; dimension++)
+        for (nuint dimension = 0; dimension < TPoint.ComponentCount; dimension++)
         {
             var w1 = start.GetComponent(dimension);
             var w2 = control1.GetComponent(dimension);

@@ -9,17 +9,24 @@ public interface ICoordinate<TSelf> :
     IEqualityOperators<TSelf, TSelf, bool>
     where TSelf : struct, ICoordinate<TSelf>
 {
-    static abstract int ComponentCount { get; }
+    static abstract nuint ComponentCount { get; }
     static abstract TSelf Origin { get; }
     static abstract TSelf FromComponents(ReadOnlySpan<double> components);
     static abstract TSelf FromBiggestComponents(TSelf first, TSelf second);
     static abstract TSelf FromSmallestComponents(TSelf first, TSelf second);
-    double GetComponent(int index);
+    double GetComponent(nuint index);
+
+    /// <summary>Int-index convenience overload for ordinary .NET callers.</summary>
+    double GetComponent(int index)
+    {
+        if (index < 0) throw new ArgumentOutOfRangeException(nameof(index));
+        return GetComponent((nuint)index);
+    }
 
     double Dot(TSelf other)
     {
         var result = 0d;
-        for (var index = 0; index < TSelf.ComponentCount; index++)
+        for (nuint index = 0; index < TSelf.ComponentCount; index++)
             result += GetComponent(index) * other.GetComponent(index);
         return result;
     }

@@ -7,7 +7,7 @@ public static class BezierAlgorithms
 {
     public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(nuint dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
         where TPoint : struct, ICoordinate<TPoint>
-        => CubicBezierGeometry.BezierCoefficients(checked((int)dimension), w1, w2, w3, w4);
+        => CubicBezierGeometry.BezierCoefficients(dimension, w1, w2, w3, w4);
 
     public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
         where TPoint : struct, ICoordinate<TPoint>

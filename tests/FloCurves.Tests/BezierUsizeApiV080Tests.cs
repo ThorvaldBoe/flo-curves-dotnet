@@ -12,7 +12,7 @@ public class BezierUsizeApiV080Tests
         Assert.Equal(BezierAlgorithms.BezierCoefficients(0u, points.Item1, points.Item2, points.Item3, points.Item4),
             BezierAlgorithms.BezierCoefficients(0, points.Item1, points.Item2, points.Item3, points.Item4));
         Assert.Throws<ArgumentOutOfRangeException>(() => BezierAlgorithms.BezierCoefficients(-1, points.Item1, points.Item2, points.Item3, points.Item4));
-        Assert.Throws<OverflowException>(() => BezierAlgorithms.BezierCoefficients(nuint.MaxValue, points.Item1, points.Item2, points.Item3, points.Item4));
+        Assert.Throws<ArgumentOutOfRangeException>(() => BezierAlgorithms.BezierCoefficients(nuint.MaxValue, points.Item1, points.Item2, points.Item3, points.Item4));
     }
 
     [Fact]

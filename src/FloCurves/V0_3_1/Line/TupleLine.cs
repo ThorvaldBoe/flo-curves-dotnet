@@ -18,7 +18,7 @@ public readonly record struct TupleLine<TPoint>(TPoint Start, TPoint End) : ILin
     {
         var deltaLine = End - Start;
         var deltaPoint = point - Start;
-        for (var index = 0; index < TPoint.ComponentCount; index++)
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
         {
             var lineComponent = deltaLine.GetComponent(index);
             if (Math.Abs(lineComponent) > 0.000001d)

@@ -4,7 +4,7 @@ namespace FloCurves.Internal;
 
 internal static class CubicBezierGeometry
 {
-    internal static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
+    internal static (double A, double B, double C, double D) BezierCoefficients<TPoint>(nuint dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
         where TPoint : struct, ICoordinate<TPoint>
     {
         var p1 = w1.GetComponent(dimension);
@@ -34,7 +34,7 @@ internal static class CubicBezierGeometry
         where TPoint : struct, ICoordinate<TPoint>
     {
         var extremes = new List<double> { 1d };
-        for (var component = 0; component < TPoint.ComponentCount; component++)
+        for (nuint component = 0; component < TPoint.ComponentCount; component++)
         {
             var p1 = w1.GetComponent(component);
             var p2 = w2.GetComponent(component);

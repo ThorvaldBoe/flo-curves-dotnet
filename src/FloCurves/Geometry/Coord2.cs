@@ -11,15 +11,21 @@ public record struct Coord2 : IVectorCoordinate2D<Coord2>
 
     public double Item1 => X;
     public double Item2 => Y;
-    public static int ComponentCount => 2;
+    public static nuint ComponentCount => (nuint)2;
     public static Coord2 Origin => new(0d, 0d);
 
-    public double GetComponent(int index) => index switch
+    public double GetComponent(nuint index) => index switch
     {
         0 => X,
         1 => Y,
         _ => throw new ArgumentOutOfRangeException(nameof(index), "Coord2 only has two components.")
     };
+
+    public double GetComponent(int index)
+    {
+        if (index < 0) throw new ArgumentOutOfRangeException(nameof(index));
+        return GetComponent((nuint)index);
+    }
 
     public static Coord2 FromCoordinate<TCoordinate>(TCoordinate coordinate) where TCoordinate : struct, ICoordinate2D<TCoordinate>
         => new(coordinate.X, coordinate.Y);

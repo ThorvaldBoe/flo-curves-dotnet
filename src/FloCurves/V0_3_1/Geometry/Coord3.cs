@@ -14,20 +14,26 @@ public record struct Coord3 : IVectorCoordinate3D<Coord3>
     public double Item1 => X;
     public double Item2 => Y;
     public double Item3 => Z;
-    public static int ComponentCount => 3;
+    public static nuint ComponentCount => (nuint)3;
     public static Coord3 Origin => new(0d, 0d, 0d);
 
     public Coord3(Coord2 position, double z) : this(position.X, position.Y, z) { }
 
     public void Deconstruct(out double x, out double y, out double z) => (x, y, z) = (X, Y, Z);
 
-    public double GetComponent(int index) => index switch
+    public double GetComponent(nuint index) => index switch
     {
         0 => X,
         1 => Y,
         2 => Z,
         _ => throw new ArgumentOutOfRangeException(nameof(index), "Coord3 only has three components.")
     };
+
+    public double GetComponent(int index)
+    {
+        if (index < 0) throw new ArgumentOutOfRangeException(nameof(index));
+        return GetComponent((nuint)index);
+    }
 
     public static Coord3 FromComponents(ReadOnlySpan<double> components) => new(components[0], components[1], components[2]);
     public static Coord3 FromBiggestComponents(Coord3 first, Coord3 second)

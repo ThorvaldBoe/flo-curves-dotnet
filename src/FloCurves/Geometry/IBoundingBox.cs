@@ -39,7 +39,7 @@ public interface IBoundingBox<TSelf, TPoint> : IGeo<TPoint>
 
     bool Overlaps(TSelf target)
     {
-        for (var index = 0; index < TPoint.ComponentCount; index++)
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
         {
             if (Min.GetComponent(index) > target.Max.GetComponent(index)) return false;
             if (target.Min.GetComponent(index) > Max.GetComponent(index)) return false;

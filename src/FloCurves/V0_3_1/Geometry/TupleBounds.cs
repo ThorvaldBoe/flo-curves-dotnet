@@ -70,7 +70,7 @@ public readonly struct TupleBounds<TPoint> : IBoundingBox<TupleBounds<TPoint>, T
     /// <summary>Tests whether this pair overlaps the target, including touching edges.</summary>
     public bool Overlaps(TupleBounds<TPoint> target)
     {
-        for (var index = 0; index < TPoint.ComponentCount; index++)
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
         {
             if (Min.GetComponent(index) > target.Max.GetComponent(index)) return false;
             if (target.Min.GetComponent(index) > Max.GetComponent(index)) return false;

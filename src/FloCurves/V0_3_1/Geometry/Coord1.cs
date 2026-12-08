@@ -7,11 +7,12 @@ public readonly record struct Coord1(double Value) : ICoordinate<Coord1>
 {
     public double X => Value;
     public double Item1 => Value;
-    public static int ComponentCount => 1;
+    public static nuint ComponentCount => (nuint)1;
     public static Coord1 Origin => new(0d);
 
     /// <summary>The Rust scalar coordinate returns its value for any component index.</summary>
     public double GetComponent(int index) => Value;
+    public double GetComponent(nuint index) => Value;
 
     public double Dot(Coord1 other) => Value * other.Value;
     public double DistanceTo(Coord1 target) => Math.Abs(Value - target.Value);

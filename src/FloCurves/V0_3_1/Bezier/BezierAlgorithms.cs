@@ -5,8 +5,15 @@ namespace FloCurves.V0_3_1.Bezier;
 
 public static class BezierAlgorithms
 {
-    public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
+    public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(nuint dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
         where TPoint : struct, ICoordinate<TPoint> => CubicBezierGeometry.BezierCoefficients(dimension, w1, w2, w3, w4);
+
+    public static (double A, double B, double C, double D) BezierCoefficients<TPoint>(int dimension, TPoint w1, TPoint w2, TPoint w3, TPoint w4)
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        if (dimension < 0) throw new ArgumentOutOfRangeException(nameof(dimension));
+        return BezierCoefficients(checked((nuint)dimension), w1, w2, w3, w4);
+    }
     public static TPoint Basis<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3, TPoint w4) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.Basis(t, w1, w2, w3, w4);
     public static TPoint DeCasteljau2<TPoint>(double t, TPoint w1, TPoint w2) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.DeCasteljau2(t, w1, w2);
     public static TPoint DeCasteljau3<TPoint>(double t, TPoint w1, TPoint w2, TPoint w3) where TPoint : struct, ICoordinate<TPoint> => CubicBezierCore.DeCasteljau3(t, w1, w2, w3);

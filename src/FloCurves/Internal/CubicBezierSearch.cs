@@ -5,8 +5,9 @@ namespace FloCurves.Internal;
 
 internal readonly record struct ScalarCoordinate(double Value) : ICoordinate<ScalarCoordinate>
 {
-    public static int ComponentCount => 1;
+    public static nuint ComponentCount => (nuint)1;
     public static ScalarCoordinate Origin => new(0d);
+    public double GetComponent(nuint index) => index == 0 ? Value : throw new ArgumentOutOfRangeException(nameof(index));
     public double GetComponent(int index) => index == 0 ? Value : throw new ArgumentOutOfRangeException(nameof(index));
     public static ScalarCoordinate FromComponents(ReadOnlySpan<double> components) => new(components[0]);
     public static ScalarCoordinate FromBiggestComponents(ScalarCoordinate first, ScalarCoordinate second) => new(first.Value > second.Value ? first.Value : second.Value);

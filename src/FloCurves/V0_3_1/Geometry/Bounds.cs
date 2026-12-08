@@ -47,7 +47,7 @@ public readonly struct Bounds<TPoint> : IBoundingBox<Bounds<TPoint>, TPoint>, IE
 
     public bool Overlaps(Bounds<TPoint> target)
     {
-        for (var index = 0; index < TPoint.ComponentCount; index++)
+        for (nuint index = 0; index < TPoint.ComponentCount; index++)
         {
             if (Min.GetComponent(index) > target.Max.GetComponent(index)) return false;
             if (target.Min.GetComponent(index) > Max.GetComponent(index)) return false;

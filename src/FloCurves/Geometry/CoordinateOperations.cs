@@ -10,9 +10,10 @@ public static class CoordinateOperations
     public static TCoordinate UnitVector<TCoordinate>() where TCoordinate : struct, ICoordinate<TCoordinate>
     {
         if (TCoordinate.ComponentCount == 0) throw new InvalidOperationException("A zero-dimensional coordinate has no unit vector.");
-        Span<double> components = TCoordinate.ComponentCount <= 16
-            ? stackalloc double[TCoordinate.ComponentCount]
-            : new double[TCoordinate.ComponentCount];
+        var componentCount = checked((int)TCoordinate.ComponentCount);
+        Span<double> components = componentCount <= 16
+            ? stackalloc double[componentCount]
+            : new double[componentCount];
         components.Clear();
         components[0] = 1d;
         return TCoordinate.FromComponents(components);
@@ -41,7 +42,7 @@ public static class CoordinateOperations
     public static bool IsNaN<TCoordinate>(this TCoordinate point)
         where TCoordinate : struct, ICoordinate<TCoordinate>
     {
-        for (var index = 0; index < TCoordinate.ComponentCount; index++)
+        for (nuint index = 0; index < TCoordinate.ComponentCount; index++)
             if (double.IsNaN(point.GetComponent(index))) return true;
         return false;
     }
@@ -49,11 +50,12 @@ public static class CoordinateOperations
     public static TCoordinate Round<TCoordinate>(this TCoordinate point, double accuracy)
         where TCoordinate : struct, ICoordinate<TCoordinate>
     {
-        Span<double> components = TCoordinate.ComponentCount <= 16
-            ? stackalloc double[TCoordinate.ComponentCount]
-            : new double[TCoordinate.ComponentCount];
-        for (var index = 0; index < components.Length; index++)
-            components[index] = Math.Round(point.GetComponent(index) / accuracy, MidpointRounding.AwayFromZero) * accuracy;
+        var componentCount = checked((int)TCoordinate.ComponentCount);
+        Span<double> components = componentCount <= 16
+            ? stackalloc double[componentCount]
+            : new double[componentCount];
+        for (nuint index = 0; index < TCoordinate.ComponentCount; index++)
+            components[checked((int)index)] = Math.Round(point.GetComponent(index) / accuracy, MidpointRounding.AwayFromZero) * accuracy;
         return TCoordinate.FromComponents(components);
     }
 
