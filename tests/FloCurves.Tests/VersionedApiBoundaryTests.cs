@@ -469,6 +469,49 @@ public class VersionedApiBoundaryTests
     }
 
     [Fact]
+    public void OptionalValueAdaptersExposeOnlySomeAndNoneWithoutRecordEquality()
+    {
+        var optionTypes = new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.OptionalValue<int>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.OptionalValue<int>)
+        };
+
+        foreach (var type in optionTypes)
+        {
+            Assert.True(type.IsValueType);
+            Assert.Contains(type.GetCustomAttributesData(), attribute =>
+                attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+            Assert.Null(type.GetConstructor([typeof(bool), typeof(int)]));
+            Assert.Null(type.GetMethod("Deconstruct", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.Null(type.GetMethod("op_Equality", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.DoesNotContain(type.GetInterfaces(), implemented => implemented.IsGenericType
+                && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
+            Assert.NotNull(type.GetProperty("HasValue", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
+            Assert.NotNull(type.GetProperty("Value", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
+            Assert.NotNull(type.GetProperty("None", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Static));
+            Assert.NotNull(type.GetMethod("Some", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Static));
+        }
+
+        var none031 = FloCurves.V0_3_1.Bezier.Path.OptionalValue<int>.None;
+        var some031 = FloCurves.V0_3_1.Bezier.Path.OptionalValue<int>.Some(7);
+        var none080 = FloCurves.V0_8_0.Bezier.Path.OptionalValue<int>.None;
+        var some080 = FloCurves.V0_8_0.Bezier.Path.OptionalValue<int>.Some(7);
+        Assert.False(none031.HasValue);
+        Assert.True(some031.HasValue);
+        Assert.Equal(7, some031.Value);
+        Assert.False(none080.HasValue);
+        Assert.True(some080.HasValue);
+        Assert.Equal(7, some080.Value);
+    }
+
+    [Fact]
     public void V080ContourCellAndEdgeKeepRawPayloadsCratePrivate()
     {
         var assembly = typeof(FloCurves.V0_8_0.Vectorize.ContourCell).Assembly;

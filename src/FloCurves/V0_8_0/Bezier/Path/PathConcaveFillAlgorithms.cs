@@ -6,10 +6,15 @@ using FloCurves.V0_8_0.Line;
 namespace FloCurves.V0_8_0.Bezier.Path;
 
 /// <summary>A value that may be absent, including when the wrapped type is a value type.</summary>
-public readonly record struct OptionalValue<T>(bool HasValue, T Value)
+public readonly struct OptionalValue<T>
 {
+    private OptionalValue(T value) => (HasValue, Value) = (true, value);
+
+    public bool HasValue { get; }
+    public T Value { get; }
+
     public static OptionalValue<T> None => default;
-    public static OptionalValue<T> Some(T value) => new(true, value);
+    public static OptionalValue<T> Some(T value) => new(value);
 }
 
 /// <summary>Concave outline tracing and flood filling from flo_curves 0.8.0.</summary>

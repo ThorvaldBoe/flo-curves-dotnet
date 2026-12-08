@@ -287,3 +287,7 @@ Rust `SubdivisionOffsetOptions` keeps its four values private and exposes only b
 ## Path cut result derives
 
 The pinned 0.8.0 Rust `PathCut` result has public mutable path vectors but no derives. `PathIntersection` has public mutable path vectors and derives `Clone`/`Debug`, without equality or hashing. The C# built-in and caller-selected path-factory result wrappers are ordinary classes with public settable path-list properties, no record-generated equality/deconstruction, and `Clone()` on full-intersection results that deep-copies each returned path.
+
+## Rust `Option<T>` adapters
+
+The versioned `OptionalValue<T>` wrappers represent Rust `Option<T>` outputs. They are readonly non-record structs; public construction is limited to `Some(value)` and `None`, and generated equality, hashing, operators, and deconstruction are absent. This avoids unconditional C# equality when Rust `Option<T>` only implements `PartialEq` for comparable payloads.
