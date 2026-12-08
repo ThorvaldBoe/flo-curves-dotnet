@@ -6,7 +6,7 @@ namespace FloCurves.V0_8_0.Bezier.Path;
 /// Adapts Rust's tuple-backed path representation to the 0.8.0 path interfaces.
 /// The cubic list is retained and exposed for the mutable tuple-style workflow.
 /// </summary>
-public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath<TPoint>, TPoint>
+public class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath<TPoint>, TPoint>
     where TPoint : struct, ICoordinate<TPoint>
 {
     private List<(TPoint Control1, TPoint Control2, TPoint EndPoint)> cubicSegments;
