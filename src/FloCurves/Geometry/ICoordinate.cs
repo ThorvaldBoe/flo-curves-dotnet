@@ -62,6 +62,9 @@ public interface ICoordinate3D<TSelf>
 public interface IVectorCoordinate2D<TSelf> : ICoordinate<TSelf>, ICoordinate2D<TSelf>
     where TSelf : struct, IVectorCoordinate2D<TSelf>
 {
+    /// <summary>Maps a point and tangent to its 2D normal components; implementers may customize this mapping.</summary>
+    static virtual TSelf ToNormal(TSelf point, TSelf tangent)
+        => TSelf.FromComponents(stackalloc double[2] { -tangent.Y, tangent.X });
 }
 
 /// <summary>A 3D coordinate that also supports the algebraic operations used by vector algorithms.</summary>
