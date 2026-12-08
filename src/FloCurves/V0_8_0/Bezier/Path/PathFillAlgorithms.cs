@@ -7,9 +7,9 @@ namespace FloCurves.V0_8_0.Bezier.Path;
 /// <summary>Options for ray-cast path outline tracing and flood filling.</summary>
 public readonly record struct FillSettings
 {
-    public double Step { get; init; }
-    public double FitError { get; init; }
-    public double? MinGap { get; init; }
+    internal double Step { get; init; }
+    internal double FitError { get; init; }
+    internal double? MinGap { get; init; }
 
     public FillSettings() => (Step, FitError, MinGap) = (2d, 0.5d, 5d);
 

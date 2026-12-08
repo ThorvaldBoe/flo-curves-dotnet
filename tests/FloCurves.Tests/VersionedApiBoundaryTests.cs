@@ -248,6 +248,15 @@ public class VersionedApiBoundaryTests
         Assert.Contains(strokeType.GetCustomAttributesData(), attribute =>
             attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
 
+        foreach (var (type, propertyNames) in new[]
+        {
+            (fillType, new[] { "Step", "FitError", "MinGap" }),
+            (strokeType, new[] { "Accuracy", "MinSampleDistance", "Join", "StartCap", "EndCap", "RemoveInteriorPoints" })
+        })
+        foreach (var propertyName in propertyNames)
+            Assert.Null(type.GetProperty(propertyName, System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
+
         var fill = new FloCurves.V0_8_0.Bezier.Path.FillSettings();
         var adjustedFill = fill.WithStep(1d);
         Assert.Equal(2d, fill.Step);

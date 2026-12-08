@@ -12,12 +12,12 @@ public enum LineCap { Butt, Round, Square }
 /// <summary>Controls the 0.8.0 path thickening algorithm.</summary>
 public readonly record struct StrokeOptions
 {
-    public double Accuracy { get; init; }
-    public double MinSampleDistance { get; init; }
-    public LineJoin Join { get; init; }
-    public LineCap StartCap { get; init; }
-    public LineCap EndCap { get; init; }
-    public bool RemoveInteriorPoints { get; init; }
+    internal double Accuracy { get; init; }
+    internal double MinSampleDistance { get; init; }
+    internal LineJoin Join { get; init; }
+    internal LineCap StartCap { get; init; }
+    internal LineCap EndCap { get; init; }
+    internal bool RemoveInteriorPoints { get; init; }
 
     public StrokeOptions()
         => (Accuracy, MinSampleDistance, Join, StartCap, EndCap, RemoveInteriorPoints)
