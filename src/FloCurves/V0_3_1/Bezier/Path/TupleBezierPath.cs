@@ -87,6 +87,18 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
     public TPath Reversed<TPath>() where TPath : IBezierPathFactory<TPath, TPoint>
         => IBezierPathOperations.Reverse<TPoint, TPath>(this);
 
+    public TupleBezierPath<TPoint> MapPoints(Func<TPoint, TPoint> map)
+        => MapPoints<TupleBezierPath<TPoint>>(map);
+
+    public TPath MapPoints<TPath>(Func<TPoint, TPoint> map) where TPath : IBezierPathFactory<TPath, TPoint>
+        => IBezierPathOperations.MapPoints<TPoint, TPath>(this, map);
+
+    public TupleBezierPath<TPoint> WithOffset(TPoint offset)
+        => WithOffset<TupleBezierPath<TPoint>>(offset);
+
+    public TPath WithOffset<TPath>(TPoint offset) where TPath : IBezierPathFactory<TPath, TPoint>
+        => MapPoints<TPath>(point => point + offset);
+
     /// <summary>Copies the start point and clones the Rust-style segment vector.</summary>
     public TupleBezierPath<TPoint> Clone() => new(StartPoint, new List<(TPoint, TPoint, TPoint)>(Points));
 
