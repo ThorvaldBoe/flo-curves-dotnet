@@ -274,7 +274,7 @@ At both pinned baselines (0.3.1 tag commit fccd933942532562557be2a61a706ebc0a1f1
 
 Rust-derived `PartialEq` for floating-point fields uses IEEE `==`, under which NaN is unequal to itself. C# record-generated equality uses `Double.Equals`, which considers NaN equal to itself. `Bounds<TPoint>`, 0.3.1 `FillOptions`, and 0.8.0 `LineCoefficients`, `FillSettings`, and `StrokeOptions` now define fieldwise IEEE equality explicitly; NaN self-inequality regressions guard those contracts. Other Rust-derived floating-point equality and ordering contracts continue to be audited.
 
-Rust 0.8.0 derives `PartialOrd` for `StrokeOptions`. C# exposes `PartialCompareTo`, which compares fields in declaration order and returns `null` when the first differing floating-point field is NaN, representing Rust's unordered result without imposing a total .NET ordering.
+Rust 0.8.0 derives `PartialOrd` for `StrokeOptions` and `DistanceSquared`. C# exposes `PartialCompareTo` for both: `StrokeOptions` compares fields in declaration order, and `DistanceSquared` compares its scalar value. Both return `null` when a floating-point comparison is unordered due to NaN, representing Rust's partial ordering without imposing a total .NET ordering.
 
 ## Recursive path-combination values
 

@@ -13,6 +13,14 @@ public record struct DistanceSquared(double Value)
     public static bool operator <=(DistanceSquared left, DistanceSquared right) => left.Value <= right.Value;
     public static bool operator >(DistanceSquared left, DistanceSquared right) => left.Value > right.Value;
     public static bool operator >=(DistanceSquared left, DistanceSquared right) => left.Value >= right.Value;
+
+    public int? PartialCompareTo(DistanceSquared other)
+    {
+        if (Value < other.Value) return -1;
+        if (Value > other.Value) return 1;
+        if (Value == other.Value) return 0;
+        return null;
+    }
 }
 
 /// <summary>A parabola of the form (x - X)² + Y.</summary>

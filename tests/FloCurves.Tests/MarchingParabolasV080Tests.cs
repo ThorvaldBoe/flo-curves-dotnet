@@ -64,6 +64,31 @@ public class MarchingParabolasV080Tests
     }
 
     [Fact]
+    public void DistanceSquaredPartialComparisonMatchesRustFloatOrdering()
+    {
+        var negative = new DistanceSquared(-1d);
+        var positive = new DistanceSquared(1d);
+        var zero = new DistanceSquared(0d);
+        var negativeZero = new DistanceSquared(-0d);
+
+        Assert.Equal(-1, negative.PartialCompareTo(zero));
+        Assert.Equal(1, positive.PartialCompareTo(zero));
+        Assert.Equal(0, zero.PartialCompareTo(negativeZero));
+        Assert.Equal(zero, negativeZero);
+
+        var nan1 = new DistanceSquared(double.NaN);
+        var nan2 = new DistanceSquared(double.NaN);
+        Assert.Null(nan1.PartialCompareTo(nan2));
+        Assert.Null(nan1.PartialCompareTo(zero));
+        Assert.Null(zero.PartialCompareTo(nan1));
+        Assert.False(nan1 == nan2);
+        Assert.False(nan1 < zero);
+        Assert.False(nan1 <= zero);
+        Assert.False(nan1 > zero);
+        Assert.False(nan1 >= zero);
+    }
+
+    [Fact]
     public void EmptyParabolaInputIsRejected()
         => Assert.Throws<ArgumentException>(() => new MarchingParabolasIterator(Array.Empty<Parabola>(), Array.Empty<double>()));
 }
