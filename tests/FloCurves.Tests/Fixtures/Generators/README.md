@@ -785,3 +785,14 @@ Windows and Linux Rust 1.100.1 fixtures have identical inputs and graph counts, 
 | --- | --- |
 | `graphpath-circle-matrix-0.8.0-windows.csv` | `A346B8CBFBE38D0D019147C3B7C2FD4891E0F663D50928956AC36CF5010D37E0` |
 | `graphpath-circle-matrix-0.8.0-linux.csv` | `E16F2BF59EFBEA4EF6A8E54B40A1A5A853621A0A68E8125CE4C9661B561950D9` |
+
+## flo_curves 0.8.0 seeded cubic-loop GraphPath collision matrix
+
+graphpath_cubic_matrix_oracle_080.rs runs 48 deterministic cubic-loop pair cases against the published flo_curves 0.8.0 crate archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841, source commit 59e235e20cf1d2de919d257a9eead53f49671128) with roots 0.0.8. The fixed StdRng seed [96..127] varies loop positions and dimensions across disjoint, containment, partial overlap, corner overlap, identical, and nested cases; either path can have reversed winding. The fixtures record inputs and the complete ordered GraphPath::collide point/edge output at accuracy 0.01. C# reconstructs each case and compares point slots, edge order, labels, controls, and edge kinds.
+
+Windows/MSVC and offline Linux Rust 1.100.1 output is byte-identical.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| graphpath-cubic-matrix-0.8.0-windows.csv | 9C2B59A7311D744D84167C13774956C28319A70B56935CE6726EF4DE789F5DD4 |
+| graphpath-cubic-matrix-0.8.0-linux.csv | 9C2B59A7311D744D84167C13774956C28319A70B56935CE6726EF4DE789F5DD4 |

@@ -1677,6 +1677,67 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void SeededCubicLoopCollisionMatrixMatchesPinnedRustGraphs()
+    {
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graphpath-cubic-matrix-0.8.0-windows.csv"
+            : "graphpath-cubic-matrix-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in fixture)
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(48, records.Count);
+        foreach (var record in records)
+        {
+            Assert.Equal(14, record.Header.Length);
+            var values = record.Header.Skip(2).Take(10)
+                .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var firstPath = CubicLoop(values[0], values[1], values[2], values[3], values[4]);
+            var secondPath = CubicLoop(values[5], values[6], values[7], values[8], values[9]);
+            if (record.Header[12] == "1") firstPath = firstPath.Reversed();
+            if (record.Header[13] == "1") secondPath = secondPath.Reversed();
+            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+            var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
+            var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
+            foreach (var line in record.Body.Where(line => line.StartsWith("point,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"point,{fields[2]},{fields[3]},{fields[4]}");
+            }
+            foreach (var line in record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"edge,{string.Join(',', fields.Skip(2).Take(7))}");
+            }
+
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines.ToArray());
+            var expectedKinds = record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+                .Select(line => line.Split(','))
+                .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
+                .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
+            foreach (var (startPoint, kinds) in expectedKinds)
+                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
+        }
+
+        static BezierPath<Coord2> CubicLoop(double x, double y, double width, double height, double depth)
+            => BezierPathBuilder<Coord2>.Start(new(x, y))
+                .CurveTo((new(x + width / 3d, y + height), new(x + 2d * width / 3d, y + height)),
+                    new(x + width, y))
+                .LineTo(new(x + width, y - depth)).LineTo(new(x, y - depth)).LineTo(new(x, y)).Build();
+    }
+
+    [Fact]
     public void SeededRectangleCollisionMatrixMatchesPinnedRustGraphs()
     {
         var fixtureName = OperatingSystem.IsWindows()
