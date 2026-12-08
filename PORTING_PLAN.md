@@ -956,3 +956,7 @@ A source-test inventory initially suggested an omitted 0.3.1 circularity case, b
 ## 0.8.0 caller-selected cubic bounds output — 2026-12-08
 
 The exact 0.8.0 Rust `bounding_box4` free function accepts any caller-selected `BoundingBox` implementation. C# exposed only tuple output in `V0_8_0.Bezier.BezierAlgorithms`, while the equivalent 0.3.1 overload already supported custom bounds. Added the generic 0.8.0 overload and a custom `IBoundingBox` regression that compares its extrema with tuple output. The focused test passes, and complete Windows and offline Linux suites pass 1,375/1,375 with no skips.
+
+## 0.8.0 sweep signature adaptations — 2026-12-08
+
+The pinned Rust `sweep_self` and `sweep_against` infer bounds through `HasBoundingBox` and yield references to items. The C# helpers require a bounds selector and return `TItem` values; reference-type objects preserve identity, but struct items are copied during `IEnumerable<T>` enumeration. This is recorded as a language/API adaptation. No direct reference-yielding equivalent can be safely generalized through the existing C# enumerable contract.
