@@ -149,6 +149,15 @@ public class CurveOverlapV080Tests
     }
 
     [Fact]
+    public void DegenerateEndpointChordDoesNotMakeEveryCurveCollinear()
+    {
+        var loop = Curve<Coord2>.FromPoints(new(0d, 0d), (new(2d, 3d), new(-2d, 3d)), new(0d, 0d));
+        var unrelated = Curve<Coord2>.FromPoints(new(0d, 2.25d), (new(8d, 7d), new(5d, -4d)), new(0d, 0d));
+
+        Assert.Null(BezierAlgorithms.OverlappingRegion(loop, unrelated));
+    }
+
+    [Fact]
     public void RejectsEndpointContactAndNearTinyOverlap()
     {
         var curve = Curve<Coord2>.FromPoints(new(10d, 100d), (new(90d, 30d), new(40d, 140d)), new(220d, 220d));

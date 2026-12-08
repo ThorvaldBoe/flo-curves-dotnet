@@ -150,7 +150,6 @@ internal static class BezierOverlap
         var dx = end.X - start.X;
         var dy = end.Y - start.Y;
         var length = Math.Sqrt(dx * dx + dy * dy);
-        if (length == 0d) return (0d, 0d, 0d);
         var a = dy / length;
         var b = -dx / length;
         return (a, b, -a * start.X - b * start.Y);
