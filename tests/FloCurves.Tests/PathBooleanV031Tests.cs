@@ -262,7 +262,7 @@ public class PathBooleanV031Tests
         Assert.Equal(4, path.Segments.Count);
         Assert.All(path.Segments, segment =>
             Assert.InRange(Math.Abs(segment.EndPoint.DistanceTo(new Coord2(5d, 5d)) - 4d), 0d, 0.01d));
-        AssertPathsMatchPinnedOracle(result, "path-add-identical-circles-0.3.1.csv");
+        AssertPathsMatchPinnedOracle(result, OperatingSystem.IsWindows() ? "path-add-identical-circles-0.3.1-windows.csv" : "path-add-identical-circles-0.3.1-linux.csv");
     }
 
     [Fact]

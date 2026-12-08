@@ -390,11 +390,21 @@ public sealed partial class GraphPath<TPoint, TLabel>
                 previous.candidate.EndIndex = edge.EndIndex;
                 previous.candidate.FollowingEdgeIndex = edge.FollowingEdgeIndex;
                 points[pointIndex].ForwardEdges.RemoveAt(edgeIndex);
-                foreach (var source in points[pointIndex].ConnectedFrom)
+                // Preserve Rust 0.8.0 incremental reverse links; rebuilding can change short-edge ray classification.
+                var stillConnected = false;
+                foreach (var source in points[pointIndex].ConnectedFrom.ToArray())
+                {
                     foreach (var incoming in points[source].ForwardEdges)
-                        if (incoming.EndIndex == pointIndex && incoming.FollowingEdgeIndex > edgeIndex)
-                            incoming.FollowingEdgeIndex--;
-                RecalculateReverseConnections();
+                    {
+                        if (incoming.EndIndex != pointIndex) continue;
+                        if (incoming.FollowingEdgeIndex == edgeIndex)
+                            throw new InvalidOperationException("Removed short edge is still referenced as a following edge.");
+                        if (incoming.FollowingEdgeIndex > edgeIndex) incoming.FollowingEdgeIndex--;
+                        stillConnected = true;
+                    }
+                }
+                if (!stillConnected)
+                    points[pointIndex].ConnectedFrom.RemoveAll(source => source == pointIndex);
             }
         }
     }

@@ -366,4 +366,70 @@ public class PathStrokingV080Tests
         Assert.NotEmpty(paths);
         Assert.All(paths, path => Assert.NotEmpty(path.Segments));
     }
+    [Fact]
+    public void CurvedHairpinStrokeCleanupMatchesPinnedRustGeometry()
+    {
+        var source = BezierPathBuilder<Coord2>.Start(new(-10d, -1d))
+            .CurveTo((new(-6.666666666666667d, -1d), new(-3.333333333333333d, -1d)), new(0d, -1d))
+            .CurveTo((new(1.3333333333333333d, -1d), new(1.3333333333333333d, 1d)), new(0d, 1d))
+            .CurveTo((new(-3.333333333333333d, 1d), new(-6.666666666666667d, 1d)), new(-10d, 1d))
+            .Build();
+        var cases = new (string Name, double Width, LineJoin Join, bool Cleanup)[]
+        {
+            ("w1_bevel_keep", 1d, LineJoin.Bevel, false), ("w1_bevel_cleanup", 1d, LineJoin.Bevel, true),
+            ("w1_round_keep", 1d, LineJoin.Round, false), ("w1_round_cleanup", 1d, LineJoin.Round, true),
+            ("w1_miter_keep", 1d, LineJoin.Miter, false), ("w1_miter_cleanup", 1d, LineJoin.Miter, true),
+            ("w1_9_bevel_keep", 1.9d, LineJoin.Bevel, false), ("w1_9_bevel_cleanup", 1.9d, LineJoin.Bevel, true),
+            ("w1_9_round_keep", 1.9d, LineJoin.Round, false), ("w1_9_round_cleanup", 1.9d, LineJoin.Round, true),
+            ("w1_9_miter_keep", 1.9d, LineJoin.Miter, false), ("w1_9_miter_cleanup", 1.9d, LineJoin.Miter, true),
+            ("w2_1_bevel_keep", 2.1d, LineJoin.Bevel, false), ("w2_1_bevel_cleanup", 2.1d, LineJoin.Bevel, true),
+            ("w2_1_round_keep", 2.1d, LineJoin.Round, false), ("w2_1_round_cleanup", 2.1d, LineJoin.Round, true),
+            ("w2_1_miter_keep", 2.1d, LineJoin.Miter, false), ("w2_1_miter_cleanup", 2.1d, LineJoin.Miter, true),
+            ("w3_5_bevel_keep", 3.5d, LineJoin.Bevel, false), ("w3_5_bevel_cleanup", 3.5d, LineJoin.Bevel, true),
+            ("w3_5_round_keep", 3.5d, LineJoin.Round, false), ("w3_5_round_cleanup", 3.5d, LineJoin.Round, true),
+            ("w3_5_miter_keep", 3.5d, LineJoin.Miter, false), ("w3_5_miter_cleanup", 3.5d, LineJoin.Miter, true)
+        };
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-stroke-hairpin-cleanup-0.8.0.csv"));
+        static double Number(string value) => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        foreach (var testCase in cases)
+        {
+            var options = new StrokeOptions().WithAccuracy(0.002d).WithMinSampleDistance(0.001d).WithJoin(testCase.Join);
+            if (testCase.Cleanup) options = options.WithRemoveInteriorPoints();
+            var paths = PathStroking.StrokePath(source, testCase.Width, options);
+            var rows = fixture.Skip(1).Select(line => line.Split(','))
+                .Where(fields => fields[0] == testCase.Name).ToArray();
+            Assert.NotEmpty(rows);
+            var groups = rows.GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+                .OrderBy(group => group.Key).ToArray();
+            Assert.Equal(groups.Length, paths.Count);
+            if (testCase.Name.StartsWith("w2_1_", StringComparison.Ordinal) && testCase.Cleanup)
+                Assert.Equal(2, paths.Count);
+
+            for (var pathIndex = 0; pathIndex < groups.Length; pathIndex++)
+            {
+                var group = groups[pathIndex];
+                var segmentRows = group.OrderBy(fields => int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                var actualPath = paths[pathIndex];
+                Assert.Equal(int.Parse(group.First()[2], System.Globalization.CultureInfo.InvariantCulture), actualPath.Segments.Count);
+                Assert.InRange(actualPath.StartPoint.DistanceTo(new Coord2(Number(group.First()[3]), Number(group.First()[4]))), 0d, 1e-6d);
+                Assert.Equal(actualPath.Segments.Count, segmentRows.Length);
+                var currentStart = actualPath.StartPoint;
+                for (var segmentIndex = 0; segmentIndex < segmentRows.Length; segmentIndex++)
+                {
+                    var fields = segmentRows[segmentIndex];
+                    Assert.Equal(14, fields.Length);
+                    var expected = fields.Skip(6).Select(Number).ToArray();
+                    var segment = actualPath.Segments[segmentIndex];
+                    var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                        segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                    Assert.Equal(expected.Length, actual.Length);
+                    for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                        Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                    currentStart = segment.EndPoint;
+                }
+            }
+        }
+    }
 }

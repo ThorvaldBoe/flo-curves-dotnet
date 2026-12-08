@@ -277,13 +277,14 @@ graph_collide_circles_oracle_080.rs translates graph_path_tests.rs::collide_circ
 | `path-intersect-doughnuts-0.3.1-linux.csv` | `453D6D4CE17C0F829F1CA1CC9B73C36C2DDBCC389F62912AD3E9746110F334C9` |
 ## 0.3.1 union of overlapping circles
 
-`path_add_circles_oracle_031.rs` translates `tests/bezier/path/arithmetic_add.rs::add_two_overlapping_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It unions radius-4 circles centered at `(5,5)` and `(7,5)` at tolerance `0.01`. The fixtures capture the complete ordered path and segment coordinates. The test for `arithmetic_add.rs::add_two_identical_circles` unions two radius-4 circles centered at `(5,5)` and records the complete ordered output in a Windows-generated fixture. Linux Rust output has not been independently regenerated for this case.
+`path_add_circles_oracle_031.rs` translates `tests/bezier/path/arithmetic_add.rs::add_two_overlapping_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It unions radius-4 circles centered at `(5,5)` and `(7,5)` at tolerance `0.01`. The fixtures capture the complete ordered path and segment coordinates. The test for `arithmetic_add.rs::add_two_identical_circles` unions two radius-4 circles centered at `(5,5)` and records the complete ordered output in host-specific fixtures generated from the same baseline commit. Windows and Linux Rust outputs differ in the final floating-point bits.
 
 | Host fixture | SHA-256 |
 | --- | --- |
 | `path-add-circles-0.3.1-windows.csv` | `30AA89B9E10429B4FFE2973483CFB141208437E19576C98688D9C46683B1C148` |
 | `path-add-circles-0.3.1-linux.csv` | `23633BAF23F59A7CBAAD528182D855669E31BB4462215DA8FD3EAFCAE5996750` |
-| `path-add-identical-circles-0.3.1.csv` | `51FF8FE9B679A147F2257ADDE806BD4D6AE1C1CA3064A803C080072FAF0AF534` |
+| `path-add-identical-circles-0.3.1-windows.csv` | `51FF8FE9B679A147F2257ADDE806BD4D6AE1C1CA3064A803C080072FAF0AF534` |
+| `path-add-identical-circles-0.3.1-linux.csv` | `5482A9A37F3F7F927842613E5BAA2BECEF5B5243E7E85496DBFD50325B66AE4E` |
 ## 0.3.1 subtraction of overlapping circles
 
 `path_subtract_circles_oracle_031.rs` translates `tests/bezier/path/arithmetic_sub.rs::subtract_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It subtracts a radius-4 circle centered at `(7,5)` from the radius-4 circle centered at `(5,5)` at tolerance `0.01`. The fixtures record the full ordered output path and segment coordinates.
@@ -842,3 +843,27 @@ The 0.001x case intentionally records the upstream's fixed-distance behavior: it
 | `graphpath-affine-circle-0.8.0-linux.csv` | `7E047E42DE362BC4429030CB691A6AACF7340E58D9BE530D298F17AA16D6B289` |
 
 To regenerate, copy the generator into a temporary copy of the published 0.8.0 crate as `src/bin/graphpath_affine_circle_oracle.rs`, register the bin in the temporary manifest (the archive disables autobins), and run `cargo run --offline --release --bin graphpath_affine_circle_oracle` on each host. Both generators were run from disposable archive copies; no upstream checkout or baseline archive was modified.
+
+## flo_curves 0.8.0 three-way GraphPath junction
+
+`graph_three_way_junction_oracle_080.rs` builds three distinct open line paths (horizontal, vertical, and diagonal) that share the interior point `(0,0)`, then serializes every ordered point slot, directed edge, label, and control point. The C# regression compares the full GraphPath output and separately checks the 11 point slots, 12 directed edges, and five slots at the shared coordinate. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Windows and Linux Rust outputs are byte-identical.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graph-three-way-junction-0.8.0.csv` | `4136A055BAEEF546C46E0A5114D82AA7CCC7CE4B5138EA95353507783BFFCDF8` |
+
+## flo_curves 0.8.0 line and ray intersections
+
+`line_intersection_oracle_080.rs` covers endpoint-touching and interior line-line intersections, disjoint finite segments, line-ray and ray-ray intersections, the baseline line-ray hit behind the ray origin, and the `2e-12` near-parallel ray cutoff. This pins Rust `tests/line/intersection.rs::intersection_at_0_0` alongside the existing public intersection behaviors. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. The Windows and Linux output files are byte-identical.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `line-intersections-0.8.0.csv` | `2F3934804C48FF9C75229803C2E0DB68C2A5EC5580571A73287E8A2AB0FA0174` |
+
+## flo_curves 0.8.0 curved hairpin stroke cleanup
+
+`path_stroke_hairpin_cleanup_oracle_080.rs` strokes an open three-cubic hairpin with two-unit leg spacing. The 24-case matrix covers widths `1.0`, `1.9`, `2.1`, and `3.5`, bevel/round/miter joins, and cleanup disabled/enabled. Each fixture row records output path count, ordered path starts, segment counts, and every cubic coordinate. At width `2.1`, cleanup produces two loops for all three joins. The differential exposed that Rust's short-edge removal incrementally updates reverse connections and can retain a self-reference; C# previously rebuilt those connections, changing ray-classification propagation. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Windows and Linux Rust outputs are byte-identical.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `path-stroke-hairpin-cleanup-0.8.0.csv` | `4B425D89E1364F38F810558BE983D5E033DBA09827F19D0AF6025101E587F94E` |

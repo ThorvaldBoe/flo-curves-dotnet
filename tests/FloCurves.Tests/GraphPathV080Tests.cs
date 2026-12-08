@@ -1512,6 +1512,29 @@ public class GraphPathV080Tests
             "graph-three-rect-tie-cluster-0.8.0.csv");
     }
     [Fact]
+    public void ThreeDistinctPathsMeetingAtOneInteriorPointMatchPinnedRustGraph()
+    {
+        static BezierPath<Coord2> Line(Coord2 start, Coord2 end)
+            => BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+
+        var horizontal = GraphPath<Coord2, int>.FromPath(Line(new(-4d, 0d), new(4d, 0d)), 11);
+        var vertical = GraphPath<Coord2, int>.FromPath(Line(new(0d, -4d), new(0d, 4d)), 22);
+        var diagonal = GraphPath<Coord2, int>.FromPath(Line(new(-4d, -4d), new(4d, 4d)), 33);
+        var graph = horizontal.Collide(vertical, 0.01d).Collide(diagonal, 0.01d);
+
+        Assert.Equal(11, graph.NumPoints);
+        Assert.Equal(12, graph.AllEdgeRefs().Count());
+        var junctionIndices = Enumerable.Range(0, graph.NumPoints)
+            .Where(index => graph.PointPosition(index).DistanceTo(new Coord2(0d, 0d)) < 1e-9d)
+            .ToArray();
+        Assert.Equal(5, junctionIndices.Length);
+        Assert.Equal(6, junctionIndices.Sum(index => graph.EdgeRefsForPoint(index).Count()));
+        AssertGraphMatchesPinnedOracle(graph,
+            "graph-three-way-junction-0.8.0.csv",
+            "graph-three-way-junction-0.8.0.csv");
+    }
+
+    [Fact]
     public void EdgeCollisionCountIsStableAlongEachSquareEdge()
     {
         var graph = GraphPath<Coord2, PathLabel>.FromPath(Square(), new PathLabel(0));
