@@ -5,6 +5,19 @@ namespace FloCurves.Tests;
 public class PolynomialRootRandomOracleTests
 {
     [Fact]
+    public void DepressedCubicMatchesRustPositiveZeroRootSignInBothRootsVersions()
+    {
+        var negativeZero = BitConverter.Int64BitsToDouble(long.MinValue);
+        var positiveZeroBits = BitConverter.DoubleToInt64Bits(0d);
+
+        foreach (var useRoots006 in new[] { false, true })
+        {
+            var root = Assert.Single(RealPolynomialRoots.SolveCubic(1d, 0d, 0d, negativeZero, useRoots006));
+            Assert.Equal(positiveZeroBits, BitConverter.DoubleToInt64Bits(root));
+        }
+    }
+
+    [Fact]
     public void RandomQuadraticAndCubicRootsMatchPublishedRootsArchives()
     {
         var rows = ReadRows("roots-polynomial-random-rust-0.0.6-0.0.8.csv");

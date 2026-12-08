@@ -184,7 +184,10 @@ internal static class RealPolynomialRoots
     private const double TwoThirdsPi = 2d * (Math.PI / 3d);
 
     private static double RustCbrt(double value)
-        => value < 0d ? -Math.Pow(-value, 1d / 3d) : Math.Pow(value, 1d / 3d);
+    {
+        if (value == 0d) return value;
+        return value < 0d ? -Math.Pow(-value, 1d / 3d) : Math.Pow(value, 1d / 3d);
+    }
 
     private static List<double> Normalize(IEnumerable<double> roots)
     {

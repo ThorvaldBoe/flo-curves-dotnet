@@ -1135,3 +1135,7 @@ Continued the custom-curve audit after the clipping fix. The 0.8.0 generic curve
 ## 0.8.0 custom distance-field rows beyond height — 2026-12-08
 
 The pinned adapter floors the requested row and scans the field width without an early `row >= height` return. C# had returned an empty list before consulting a custom `ISampledSignedDistanceField`. Removed that guard and added a 2×1 custom field that reports negative values for all positions; querying `y == height` now returns the Rust-matching interval `[0,2)`. This is a source-level custom-field parity case; the existing built-in field still yields an empty result outside its stored values. The focused field tests pass 4/4, and full Windows and offline Linux .NET 8 suites both pass 1,446/1,446 with no skips. The rough overall estimate remains near 77%; no milestone threshold crossed.
+
+## roots 0.0.6 and 0.0.8 signed-zero cubic root — 2026-12-08
+
+Both exact roots release tags use `-a0.cbrt()` for the depressed-cubic `a1 == 0` branch. With `a0 = -0.0`, Rust preserves the cube-root sign and returns positive zero after negation; C#'s `Math.Pow` path had returned negative zero. `RustCbrt` now returns either signed zero unchanged before the power fallback. The bit-level regression failed before the change and now passes for both roots-version modes; the focused polynomial random/stress oracle tests pass 3/3. Full Windows and offline Linux .NET 8 suites both pass 1,447/1,447 with no skips. The rough overall estimate remains near 77%; no milestone threshold crossed.
