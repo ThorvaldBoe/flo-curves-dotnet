@@ -1373,7 +1373,9 @@ public class GraphPathV080Tests
                     Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
             }
         }
-    }    [Fact]
+    }
+
+    [Fact]
     public void CurvedEdgeEndsCaseTwoMatchesPinnedRustGraph()
     {
         var source1 = BezierPathBuilder<Coord2>.Start(new(272d, 496d))
@@ -1738,6 +1740,61 @@ public class GraphPathV080Tests
             var builder = BezierPathBuilder<Coord2>.Start(points[0]);
             foreach (var point in points.Skip(1)) builder = builder.LineTo(point);
             return builder.Build();
+        }
+    }
+
+    [Fact]
+    public void SeededCircleCollisionMatrixMatchesPinnedRustGraphs()
+    {
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graphpath-circle-matrix-0.8.0-windows.csv"
+            : "graphpath-circle-matrix-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in fixture)
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(48, records.Count);
+        foreach (var record in records)
+        {
+            Assert.Equal(10, record.Header.Length);
+            var values = record.Header.Skip(2).Take(6)
+                .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var firstPath = Circle(values[0], values[1], values[2]);
+            var secondPath = Circle(values[3], values[4], values[5]);
+            if (record.Header[8] == "1") firstPath = firstPath.Reversed();
+            if (record.Header[9] == "1") secondPath = secondPath.Reversed();
+            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+
+            var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
+            var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
+            foreach (var line in record.Body.Where(line => line.StartsWith("point,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"point,{fields[2]},{fields[3]},{fields[4]}");
+            }
+            foreach (var line in record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal)))
+            {
+                var fields = line.Split(',');
+                graphLines.Add($"edge,{string.Join(',', fields.Skip(2).Take(7))}");
+            }
+
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines.ToArray());
+            var expectedKinds = record.Body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+                .Select(line => line.Split(','))
+                .GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
+                .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
+            foreach (var (startPoint, kinds) in expectedKinds)
+                Assert.Equal(kinds, graph.EdgesForPoint(startPoint).Select(edge => edge.Kind.ToString()));
         }
     }
 

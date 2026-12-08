@@ -774,3 +774,14 @@ Windows and Linux Rust 1.100.1 output topology is identical. Two control rows in
 | --- | --- |
 | `graphpath-rectangle-matrix-0.8.0-windows.csv` | `833785E1BFF06FC8E2CA4028BAB8098C01F820D71621536AFB255CA57DD03E5A` |
 | `graphpath-rectangle-matrix-0.8.0-linux.csv` | `3FAE2EC477063C3BA6F4F1C6204AE3A45037A959250870E4B77B9EED712BAFC4` |
+
+## 0.8.0 seeded circle GraphPath collision matrix
+
+`graphpath_circle_matrix_oracle_080.rs` compares 48 deterministic pairs of `Circle::to_path` curves with `GraphPath::collide` at accuracy `0.01`, using the published flo_curves 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) and `roots` 0.0.8. The fixed `StdRng` seed `[64..95]` varies center translations, radii, and winding across six repeated cases: disjoint, contained, partial overlap, near external tangency, identical, and concentric circles. Each fixture records case inputs and the full ordered graph: point slots, outgoing edges, labels, controls, and edge kinds. The temporary source copy resolved cached semver-compatible dependencies (including `rand` 0.8.8) and omitted benchmark-only Criterion; no upstream files were changed.
+
+Windows and Linux Rust 1.100.1 fixtures have identical inputs and graph counts, but 283 output rows vary in floating-point coordinates. The largest difference is about `6.2763` in near-tangent case 27. C# selects the matching host fixture and compares geometry within `1e-6`, with edge kinds exact.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-circle-matrix-0.8.0-windows.csv` | `A346B8CBFBE38D0D019147C3B7C2FD4891E0F663D50928956AC36CF5010D37E0` |
+| `graphpath-circle-matrix-0.8.0-linux.csv` | `E16F2BF59EFBEA4EF6A8E54B40A1A5A853621A0A68E8125CE4C9661B561950D9` |
