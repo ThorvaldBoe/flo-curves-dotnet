@@ -89,15 +89,13 @@ public class PathBooleanV031Tests
             }
         }
     }
-    private static void AssertPathStarts(BezierPath<Coord2> path, Coord2[] expected)
+    private static void AssertPathMatchesPinnedOrder(BezierPath<Coord2> path, Coord2[] expected)
     {
+        Assert.InRange(path.StartPoint.DistanceTo(new Coord2(1d, 1d)), 0d, 0.1d);
         var actual = path.Segments.Select(segment => segment.EndPoint).ToArray();
         Assert.Equal(expected.Length, actual.Length);
-        var matches = Enumerable.Range(0, actual.Length).Any(offset =>
-            Enumerable.Range(0, actual.Length).All(index => actual[(offset + index) % actual.Length].DistanceTo(expected[index]) < 0.1d)
-            || Enumerable.Range(0, actual.Length).All(index =>
-                actual[(offset - index + actual.Length) % actual.Length].DistanceTo(expected[index]) < 0.1d));
-        Assert.True(matches, $"Expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}].");
+        for (var index = 0; index < expected.Length; index++)
+            Assert.InRange(actual[index].DistanceTo(expected[index]), 0d, 0.1d);
     }
 
     [Fact]
@@ -513,11 +511,11 @@ public class PathBooleanV031Tests
         foreach (var (first, second, expected) in cases)
         {
             var pairwise = PathBooleanOperations.PathAdd<Coord2>([first], [second], 0.01d);
-            AssertPathStarts(Assert.Single(pairwise), expected);
+            AssertPathMatchesPinnedOrder(Assert.Single(pairwise), expected);
 
             IEnumerable<IBezierPath<Coord2>>[] pathSets = [new[] { first }, new[] { second }];
             var chain = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
-            AssertPathStarts(Assert.Single(chain), expected);
+            AssertPathMatchesPinnedOrder(Assert.Single(chain), expected);
         }
     }
 
