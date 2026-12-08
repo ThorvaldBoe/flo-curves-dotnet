@@ -10,6 +10,10 @@ Both Rust `PathLabel` types derive `Clone`, `Copy`, and `Debug`, without `Partia
 
 Both Rust `CollidedGraphPath` results derive `Clone` only. Their C# `GraphPathCollisionResult` wrappers are ordinary classes without record equality/deconstruction, and `Clone()` deep-copies the owned graph so later graph mutations stay independent.
 
+## Raster/vector clone behavior
+
+The 0.8.0 `PathContour` clone copies its stored curve-entry array. `PathDistanceField` clones its wrapper while sharing the contour and distance-field data, matching the Rust `Arc` ownership. `RayCastContour.Clone()` creates a new wrapper that shares the C# delegate; captured delegate state therefore remains shared, whereas Rust can clone closure captures when `TFn: Clone`. `ScaledContour`/`ScaledColumnContour` and `DaubBrushDistanceField` accept an explicit element-clone delegate because C# cannot express Rust's conditional `Clone` bound on an existing class type parameter. Daub clones rebuild their derived row/column indexes from the cloned values. These signatures preserve copy behavior while making the generic clone operation explicit at the call site.
+
 ## Tuple-backed lines
 
 Both Rust baselines implement `Line` for `(Point, Point)`. Each C# version namespace now provides `TupleLine<TPoint>` as an adapter, tuple extensions for line interpolation and parameter lookup, and direct tuple overloads for the supported 2D line, intersection/clipping, curve-conversion, and path-query operations. APIs whose generic contract requires `ILine<TSelf,TPoint>` still need the adapter because a C# tuple cannot implement that self-typed interface. The 0.8.0 direct generic curve-factory overload needs explicit `<TCurve,TPoint>` type arguments because C# cannot infer the output-only type parameter; `TupleLine<TPoint>.ToBezierCurve<TCurve>()` is an alternative.

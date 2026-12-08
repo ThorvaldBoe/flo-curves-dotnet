@@ -7,6 +7,24 @@ namespace FloCurves.Tests;
 public class RayCastContourV080Tests
 {
     [Fact]
+    public void CloneCopiesScaleAndReusesTheInterceptDelegate()
+    {
+        var calls = new List<double>();
+        var contour = new RayCastContour(y =>
+        {
+            calls.Add(y);
+            return [new Interval1D(1d, 3d)];
+        }, new ContourSize(5, 5)).WithScale(2d);
+
+        var clone = contour.Clone();
+
+        Assert.NotSame(contour, clone);
+        Assert.Equal(contour.Size, clone.Size);
+        Assert.Equal(contour.InterceptsOnLine(2d), clone.InterceptsOnLine(2d));
+        Assert.Equal(new[] { 4d, 4d }, calls);
+    }
+
+    [Fact]
     public void ClipsSpansToContourWidthAndDropsEmptySpans()
     {
         var contour = new RayCastContour(_ => new[]

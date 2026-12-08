@@ -10,6 +10,23 @@ namespace FloCurves.Tests;
 public class PathDistanceFieldV080Tests
 {
     [Fact]
+    public void CloneCreatesANewWrapperAndSharesTheContourAndDistanceField()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(2d, 2d))
+            .LineTo(new Coord2(18d, 2d)).LineTo(new Coord2(18d, 18d))
+            .LineTo(new Coord2(2d, 18d)).LineTo(new Coord2(2d, 2d)).Build();
+        var field = PathDistanceField<Coord2>.FromPath([path], new ContourSize(20, 20));
+
+        var clone = field.Clone();
+
+        Assert.NotSame(field, clone);
+        Assert.Same(field.AsContour, clone.AsContour);
+        Assert.Equal(field.FieldSize, clone.FieldSize);
+        Assert.Equal(field.DistanceAtPoint(new ContourPosition(10, 10)), clone.DistanceAtPoint(new ContourPosition(10, 10)));
+        Assert.Equal(field.DistanceAtPoint(new ContourPosition(0, 0)), clone.DistanceAtPoint(new ContourPosition(0, 0)));
+    }
+
+    [Fact]
     public void CirclePathProducesNegativeInteriorAndPositiveExteriorDistances()
     {
         var path = new Circle<Coord2>(new Coord2(128d, 128d), 80d).ToPath();

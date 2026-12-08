@@ -17,6 +17,9 @@ public sealed class PathDistanceField<TPoint> : ISampledSignedDistanceField<Path
     public PathContour<TPoint> AsContour { get; }
     public ContourSize FieldSize => AsContour.Size;
 
+    /// <summary>Creates a new distance-field wrapper sharing the immutable contour and field data.</summary>
+    public PathDistanceField<TPoint> Clone() => new(AsContour, distanceField);
+
     public static PathDistanceField<TPoint> FromPath(IEnumerable<IBezierPath<TPoint>> paths, ContourSize size)
         => FromContour(PathContour<TPoint>.FromPath(paths, size));
 

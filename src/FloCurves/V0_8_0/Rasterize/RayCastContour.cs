@@ -24,6 +24,9 @@ public sealed class RayCastContour : ISampledContour
 
     public ContourSize Size { get; }
 
+    /// <summary>Creates a contour wrapper that shares the intercept delegate.</summary>
+    public RayCastContour Clone() => new(interceptFunction, Size, scaleFactor);
+
     /// <summary>Returns a copy that evaluates the intercept function at y multiplied by <paramref name="scale"/>.</summary>
     public RayCastContour WithScale(double scale)
         => new(interceptFunction, Size, scale);

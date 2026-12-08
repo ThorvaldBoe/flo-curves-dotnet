@@ -31,6 +31,14 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
     public ContourSize FieldSize => Size;
     public DaubBrushDistanceField<TDaub> AsContour => this;
 
+    /// <summary>Copies the daub list using the caller-provided clone operation for each source distance field.</summary>
+    public DaubBrushDistanceField<TDaub> Clone(Func<TDaub, TDaub> cloneDaub)
+    {
+        ArgumentNullException.ThrowIfNull(cloneDaub);
+        var clonedDaubs = daubs.Select(item => (cloneDaub(item.Daub), item.Position)).ToArray();
+        return new DaubBrushDistanceField<TDaub>(Size, clonedDaubs);
+    }
+
     /// <summary>Combines daubs at their integer raster positions; uncovered samples have maximum distance.</summary>
     public static DaubBrushDistanceField<TDaub> FromDaubs(IEnumerable<(TDaub Daub, ContourPosition Position)> daubs)
     {

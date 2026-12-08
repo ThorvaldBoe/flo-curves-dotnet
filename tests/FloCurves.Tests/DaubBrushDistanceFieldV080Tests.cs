@@ -10,6 +10,31 @@ namespace FloCurves.Tests;
 public class DaubBrushDistanceFieldV080Tests
 {
     [Fact]
+    public void CloneCopiesDaubsThroughTheCallerCloneOperation()
+    {
+        var brush = CircularDistanceField.WithRadius(4d);
+        var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs(
+        [
+            (brush, new ContourPosition(1, 1)),
+            (brush, new ContourPosition(7, 3))
+        ]);
+        var clonedDaubCount = 0;
+
+        var clone = field.Clone(daub =>
+        {
+            clonedDaubCount++;
+            return daub;
+        });
+
+        Assert.NotSame(field, clone);
+        Assert.Equal(2, clonedDaubCount);
+        Assert.Equal(field.Size, clone.Size);
+        Assert.Equal(field.DistanceAtPoint(new ContourPosition(3, 3)), clone.DistanceAtPoint(new ContourPosition(3, 3)));
+        Assert.Equal(field.InterceptsOnLine(3d), clone.InterceptsOnLine(3d));
+        Assert.Equal(field.InterceptsOnColumn(3d), clone.InterceptsOnColumn(3d));
+    }
+
+    [Fact]
     public void EmptyDaubSetHasEmptyBoundsAndNoFiniteDistances()
     {
         var field = DaubBrushDistanceField<CircularDistanceField>.FromDaubs([]);

@@ -10,6 +10,22 @@ namespace FloCurves.Tests;
 public class PathContourV080Tests
 {
     [Fact]
+    public void CloneCopiesPathContourEntriesAndPreservesIntercepts()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new Coord2(1d, 1d))
+            .LineTo(new Coord2(8d, 1d)).LineTo(new Coord2(8d, 8d))
+            .LineTo(new Coord2(1d, 8d)).LineTo(new Coord2(1d, 1d)).Build();
+        var contour = PathContour<Coord2>.FromPath([path], new ContourSize(10, 10));
+
+        var clone = contour.Clone();
+
+        Assert.NotSame(contour, clone);
+        Assert.Equal(contour.Size, clone.Size);
+        Assert.Equal(contour.InterceptsOnLine(4d), clone.InterceptsOnLine(4d));
+        Assert.Equal(contour.InterceptsOnColumn(4d), clone.InterceptsOnColumn(4d));
+    }
+
+    [Fact]
     public void DuplicateInterceptSideCheckMatchesRustForNaNTangents()
     {
         Assert.False(PathContour<Coord2>.SameTangentSide(double.NaN, double.NaN));

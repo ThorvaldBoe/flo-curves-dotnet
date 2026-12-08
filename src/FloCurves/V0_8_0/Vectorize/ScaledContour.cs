@@ -30,6 +30,13 @@ public class ScaledContour<TContour> : ISampledContour where TContour : ISampled
     protected double OffsetX => offsetX;
     protected double OffsetY => offsetY;
 
+    /// <summary>Copies this wrapper using the caller-provided clone operation for its generic source contour.</summary>
+    public ScaledContour<TContour> Clone(Func<TContour, TContour> cloneContour)
+    {
+        ArgumentNullException.ThrowIfNull(cloneContour);
+        return new ScaledContour<TContour>(cloneContour(contour), scaleFactor, (offsetX, offsetY));
+    }
+
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
     {
         var sourceY = (y - offsetY) / scaleFactor;
@@ -65,6 +72,13 @@ public sealed class ScaledColumnContour<TContour> : ScaledContour<TContour>, ICo
 {
     public ScaledColumnContour(TContour contour, double scaleFactor, (double X, double Y) offset)
         : base(contour, scaleFactor, offset) { }
+
+    /// <summary>Copies this column-capable wrapper using the caller-provided source clone operation.</summary>
+    public new ScaledColumnContour<TContour> Clone(Func<TContour, TContour> cloneContour)
+    {
+        ArgumentNullException.ThrowIfNull(cloneContour);
+        return new ScaledColumnContour<TContour>(cloneContour(SourceContour), ScaleFactor, (OffsetX, OffsetY));
+    }
 
     public IReadOnlyList<Interval1D> InterceptsOnColumn(double x)
     {

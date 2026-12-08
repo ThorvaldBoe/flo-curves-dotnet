@@ -21,6 +21,9 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
 
     public ContourSize Size { get; }
 
+    /// <summary>Copies the contour and its stored curve entries.</summary>
+    public PathContour<TPoint> Clone() => new(curves, Size);
+
     public static PathContour<TPoint> FromPath(IEnumerable<IBezierPath<TPoint>> paths, ContourSize size)
     {
         var curves = new List<CurveEntry>();

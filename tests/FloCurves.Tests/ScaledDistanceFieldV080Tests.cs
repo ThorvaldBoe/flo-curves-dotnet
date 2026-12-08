@@ -11,6 +11,28 @@ namespace FloCurves.Tests;
 public class ScaledDistanceFieldV080Tests
 {
     [Fact]
+    public void ScaledContourCloneUsesTheSourceCloneOperationAndPreservesColumnCapability()
+    {
+        var source = CircularDistanceField.WithRadius(10d);
+        var contour = new ScaledColumnContour<CircularDistanceField>(source, 2d, (0.5d, 0.25d));
+
+        var clone = contour.Clone(value => value);
+
+        Assert.NotSame(contour, clone);
+        Assert.IsType<ScaledColumnContour<CircularDistanceField>>(clone);
+        Assert.Equal(contour.Size, clone.Size);
+        Assert.Equal(contour.InterceptsOnLine(22.25d), clone.InterceptsOnLine(22.25d));
+        Assert.Equal(contour.InterceptsOnColumn(22.5d), clone.InterceptsOnColumn(22.5d));
+
+        var rowOnly = new ScaledContour<F64SampledDistanceField>(
+            new F64SampledDistanceField(new ContourSize(1, 1), [2d]), 1.5d, (0.25d, 0.5d));
+        var rowOnlyClone = rowOnly.Clone(value => new F64SampledDistanceField(value.Size, value.Samples));
+        Assert.NotSame(rowOnly, rowOnlyClone);
+        Assert.Equal(rowOnly.Size, rowOnlyClone.Size);
+        Assert.Equal(rowOnly.InterceptsOnLine(1d), rowOnlyClone.InterceptsOnLine(1d));
+    }
+
+    [Fact]
     public void ScaledContourTransformsRowsColumnsAndGridSize()
     {
         var source = CircularDistanceField.WithRadius(10d);
