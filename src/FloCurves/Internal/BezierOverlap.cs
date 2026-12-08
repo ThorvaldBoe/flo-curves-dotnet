@@ -12,6 +12,16 @@ internal static class BezierOverlap
         TPoint start2, (TPoint Control1, TPoint Control2) controls2, TPoint end2,
         bool use080Behavior)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => Find(start1, controls1, end1, start2, controls2, end2,
+            point => Solve(start1, controls1, end1, point, use080Behavior),
+            point => Solve(start2, controls2, end2, point, use080Behavior), use080Behavior);
+
+    internal static ((double Start, double End) First, (double Start, double End) Second)? Find<TPoint>(
+        TPoint start1, (TPoint Control1, TPoint Control2) controls1, TPoint end1,
+        TPoint start2, (TPoint Control1, TPoint Control2) controls2, TPoint end2,
+        Func<TPoint, double?> solveCurve1, Func<TPoint, double?> solveCurve2,
+        bool use080Behavior)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var t2Start = 0d;
         var t2End = 1d;
@@ -20,19 +30,19 @@ internal static class BezierOverlap
 
         var t2StartPoint = start2;
         var t2EndPoint = end2;
-        var t = Solve(start1, controls1, end1, t2StartPoint, use080Behavior);
+        var t = solveCurve1(t2StartPoint);
         if (t is { } foundStart)
         {
             t1Start = foundStart;
         }
-        else if ((t = Solve(start2, controls2, end2, start1, use080Behavior)) is { } foundOnSecond)
+        else if ((t = solveCurve2(start1)) is { } foundOnSecond)
         {
             t2Start = foundOnSecond;
             t1Start = 0d;
         }
         else if (use080Behavior
-            && (Solve(start1, controls1, end1, t2EndPoint, use080Behavior) is { } firstEnd
-                && Solve(start2, controls2, end2, end1, use080Behavior) is { } secondEnd))
+            && (solveCurve1(t2EndPoint) is { } firstEnd
+                && solveCurve2(end1) is { } secondEnd))
         {
             t2Start = 1d;
             t2End = secondEnd;
@@ -49,15 +59,15 @@ internal static class BezierOverlap
         {
             t1End = 1d;
         }
-        else if ((t = Solve(start1, controls1, end1, t2EndPoint, use080Behavior)) is { } endOnFirst)
+        else if ((t = solveCurve1(t2EndPoint)) is { } endOnFirst)
         {
             t1End = endOnFirst;
         }
-        else if ((t = Solve(start2, controls2, end2, end1, use080Behavior)) is { } endOnSecond)
+        else if ((t = solveCurve2(end1)) is { } endOnSecond)
         {
             if (use080Behavior && t1Start > 0.9d && start2.IsNearTo(end1, SmallDistance))
             {
-                if ((t = Solve(start2, controls2, end2, start1, use080Behavior)) is { } firstOnSecond)
+                if ((t = solveCurve2(start1)) is { } firstOnSecond)
                 {
                     t2End = firstOnSecond;
                     t1End = 0d;
@@ -70,7 +80,7 @@ internal static class BezierOverlap
                 t1End = 1d;
             }
         }
-        else if (use080Behavior && (t = Solve(start2, controls2, end2, start1, use080Behavior)) is { } startOnSecond)
+        else if (use080Behavior && (t = solveCurve2(start1)) is { } startOnSecond)
         {
             t2End = startOnSecond;
             t1End = 0d;

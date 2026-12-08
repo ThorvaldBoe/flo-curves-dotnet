@@ -110,7 +110,8 @@ public static class BezierAlgorithms
         return TBounds.FromMinMax(bounds.Min, bounds.Max);
     }
     public static ((double Start, double End) First, (double Start, double End) Second)? OverlappingRegion<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2) where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => BezierOverlap.Find(curve1.StartPoint, curve1.ControlPoints, curve1.EndPoint, curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint, use080Behavior: true);
+        => BezierOverlap.Find(curve1.StartPoint, curve1.ControlPoints, curve1.EndPoint, curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint,
+            curve1.TForPoint, curve2.TForPoint, use080Behavior: true);
     public static IReadOnlyList<(double FirstT, double SecondT)> CurveIntersectsCurveClip<TPoint>(Curve<TPoint> curve1, Curve<TPoint> curve2, double accuracy) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => BezierCurveCurveIntersection.Intersections(curve1.StartPoint, curve1.ControlPoints.Control1, curve1.ControlPoints.Control2, curve1.EndPoint,
             curve2.StartPoint, curve2.ControlPoints.Control1, curve2.ControlPoints.Control2, curve2.EndPoint, accuracy, use080Behavior: true);
@@ -170,7 +171,8 @@ public static class BezierAlgorithms
         where TCurve2 : IBezierCurve<TCurve2, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => BezierOverlap.Find(curve1.StartPoint, curve1.ControlPoints, curve1.EndPoint,
-            curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint, use080Behavior: true);
+            curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint,
+            point => curve1.TForPoint(point), point => curve2.TForPoint(point), use080Behavior: true);
 
     public static IReadOnlyList<(double FirstT, double SecondT)> CurveIntersectsCurveClip<TCurve, TPoint>(
         TCurve curve1, TCurve curve2, double accuracy)

@@ -374,3 +374,7 @@ The exact tag sorts ray collisions by partial `LineT` comparison (unordered valu
 ## 0.8.0 concave-fill NaN gap threshold
 
 Concave-fill gap removal now uses the Rust predicate `distanceSquared <= minimumGapSquared`. With a NaN minimum gap this comparison is false, so no gaps are removed, matching the published release; the previous inverted C# `>` guard proceeded with removal for NaN.
+
+## Generic overlap curve-parameter dispatch
+
+Both versioned `OverlappingRegion` APIs now call each selected curve's `TForPoint` implementation when locating overlap endpoints, matching Rust's generic `BezierCurve::t_for_point` dispatch. Built-in curves retain their existing solver behavior, while custom self-typed curves can provide their own point-to-parameter operation.

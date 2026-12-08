@@ -4,6 +4,26 @@ namespace FloCurves.Tests;
 
 public class CurveOverlapV080Tests
 {
+    private readonly struct CustomParameterCurve : IBezierCurve<CustomParameterCurve, Coord2>
+    {
+        private readonly Curve<Coord2> curve;
+
+        public CustomParameterCurve(Curve<Coord2> curve) => this.curve = curve;
+        public Coord2 StartPoint => curve.StartPoint;
+        public Coord2 EndPoint => curve.EndPoint;
+        public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
+        public CustomParameterCurve Clone() => this;
+        public double? TForPoint(Coord2 point) => 0.5d;
+    }
+
+    [Fact]
+    public void GenericOverlapDispatchesCustomTForPoint()
+    {
+        var curve = new CustomParameterCurve(Fixture());
+
+        Assert.Null(BezierAlgorithms.OverlappingRegion<CustomParameterCurve, CustomParameterCurve, Coord2>(curve, curve));
+    }
+
     [Fact]
     public void DetectsAnExactCurveAndItsSubsection()
     {
