@@ -766,7 +766,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
 
     private static bool IsClockwise(IBezierPath<TPoint> path)
     {
-        var points = path.Segments.Select(segment => segment.EndPoint).ToArray();
+        var points = path.GetSegments().Select(segment => segment.EndPoint).ToArray();
         if (points.Length == 0) return true;
         var total = 0d;
         var previous = points[^1];

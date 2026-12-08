@@ -29,7 +29,7 @@ public static class BrushStroke
         ArgumentNullException.ThrowIfNull(path);
         var convertedPath = FloCurves.V0_8_0.Bezier.Path.BezierPath<TPoint>.FromPoints(
             path.StartPoint,
-            path.Segments.Select(segment => new FloCurves.V0_8_0.Bezier.Path.PathSegment<TPoint>(
+            path.GetSegments().Select(segment => new FloCurves.V0_8_0.Bezier.Path.PathSegment<TPoint>(
                 segment.Control1, segment.Control2, segment.EndPoint)));
         var (daubs, offset) = V080BrushStroke.DaubsFromPath(
             new BrushAdapter<TDaub>(brush), convertedPath, step, maxError);

@@ -10,7 +10,7 @@ public static class BezierPathConversions
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
     {
         var start = path.StartPoint;
-        foreach (var segment in path.Segments)
+        foreach (var segment in path.GetSegments())
         {
             yield return TCurve.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint);
             start = segment.EndPoint;

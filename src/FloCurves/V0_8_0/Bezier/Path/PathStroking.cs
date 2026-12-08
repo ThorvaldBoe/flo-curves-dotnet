@@ -130,11 +130,12 @@ public static partial class PathStroking
     private static Curve<TPoint>[] ToCurves<TPoint>(IBezierPath<TPoint> path)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
-        var curves = new Curve<TPoint>[path.Segments.Count];
+        var segments = path.GetSegments().ToArray();
+        var curves = new Curve<TPoint>[segments.Length];
         var start = path.StartPoint;
-        for (var index = 0; index < path.Segments.Count; index++)
+        for (var index = 0; index < segments.Length; index++)
         {
-            var segment = path.Segments[index];
+            var segment = segments[index];
             curves[index] = Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint);
             start = segment.EndPoint;
         }

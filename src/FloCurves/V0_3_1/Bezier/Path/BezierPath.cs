@@ -20,7 +20,7 @@ public sealed class BezierPath<TPoint> : IBezierPathFactory<BezierPath<TPoint>, 
         => new(startPoint, segments);
 
     public static BezierPath<TPoint> FromPath<TPath>(TPath path) where TPath : IBezierPath<TPoint>
-        => new(path.StartPoint, path.Segments);
+        => new(path.StartPoint, path.GetSegments());
 
     public BezierPath<TPoint> Clone() => new(StartPoint, segments);
 
@@ -101,7 +101,12 @@ public readonly record struct PathSegment<TPoint>(TPoint Control1, TPoint Contro
 public interface IBezierPath<TPoint> where TPoint : struct, ICoordinate<TPoint>
 {
     TPoint StartPoint { get; }
-    IReadOnlyList<PathSegment<TPoint>> Segments { get; }
+
+    /// <summary>Enumerates cubic segments; custom paths can implement this lazily.</summary>
+    IEnumerable<PathSegment<TPoint>> GetSegments() => Segments;
+
+    /// <summary>Materialized compatibility view; streaming paths materialize only when this property is requested.</summary>
+    IReadOnlyList<PathSegment<TPoint>> Segments => GetSegments().ToArray();
 
     TBounds BoundingBox<TBounds>() where TBounds : IBoundingBox<TBounds, TPoint>
     {
@@ -138,7 +143,7 @@ public interface IBezierPathFactory<TSelf, TPoint> : IBezierPath<TSelf, TPoint>
     static abstract TSelf FromPoints(TPoint startPoint, IEnumerable<PathSegment<TPoint>> segments);
 
     static virtual TSelf FromPath(IBezierPath<TPoint> path)
-        => TSelf.FromPoints(path.StartPoint, path.Segments);
+        => TSelf.FromPoints(path.StartPoint, path.GetSegments());
 }
 
 internal static class IBezierPathOperations
@@ -147,18 +152,19 @@ internal static class IBezierPathOperations
         where TPoint : struct, ICoordinate<TPoint>
         where TPath : IBezierPathFactory<TPath, TPoint>
     {
-        if (path.Segments.Count == 0)
+        var segments = path.GetSegments().ToArray();
+        if (segments.Length == 0)
             return TPath.FromPoints(path.StartPoint, Array.Empty<PathSegment<TPoint>>());
 
-        var reversed = new PathSegment<TPoint>[path.Segments.Count];
-        for (var index = 0; index < path.Segments.Count; index++)
+        var reversed = new PathSegment<TPoint>[segments.Length];
+        for (var index = 0; index < segments.Length; index++)
         {
-            var sourceIndex = path.Segments.Count - 1 - index;
-            var oldEnd = sourceIndex == 0 ? path.StartPoint : path.Segments[sourceIndex - 1].EndPoint;
-            var segment = path.Segments[sourceIndex];
+            var sourceIndex = segments.Length - 1 - index;
+            var oldEnd = sourceIndex == 0 ? path.StartPoint : segments[sourceIndex - 1].EndPoint;
+            var segment = segments[sourceIndex];
             reversed[index] = new(segment.Control2, segment.Control1, oldEnd);
         }
-        return TPath.FromPoints(path.Segments[^1].EndPoint, reversed);
+        return TPath.FromPoints(segments[^1].EndPoint, reversed);
     }
 }
 

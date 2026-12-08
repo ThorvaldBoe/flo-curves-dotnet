@@ -120,8 +120,8 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         var curves = pathArray.SelectMany(path =>
         {
             var start = path.StartPoint;
-            var pathCurves = new List<Curve<TPoint>>(path.Segments.Count);
-            foreach (var segment in path.Segments)
+            var pathCurves = new List<Curve<TPoint>>();
+            foreach (var segment in path.GetSegments())
             {
                 pathCurves.Add(Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint));
                 start = segment.EndPoint;

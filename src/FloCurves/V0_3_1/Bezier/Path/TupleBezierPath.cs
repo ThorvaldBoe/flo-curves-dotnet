@@ -55,7 +55,7 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
         where TPath : IBezierPath<TPoint>
     {
         ArgumentNullException.ThrowIfNull(path);
-        return FromPoints(path.StartPoint, path.Segments);
+        return FromPoints(path.StartPoint, path.GetSegments());
     }
 
     public Curve<TPoint>[] ToCurves() => ToCurves<Curve<TPoint>>();

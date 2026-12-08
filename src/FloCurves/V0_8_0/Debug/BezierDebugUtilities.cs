@@ -17,7 +17,7 @@ public static class BezierDebugUtilities
         var output = new StringBuilder("BezierPathBuilder::<SimpleBezierPath>::start(Coord2(");
         Point(output, path.StartPoint);
         output.Append("))");
-        foreach (var segment in path.Segments)
+        foreach (var segment in path.GetSegments())
         {
             output.Append("\n    .curve_to((Coord2("); Point(output, segment.Control1);
             output.Append("), Coord2("); Point(output, segment.Control2);

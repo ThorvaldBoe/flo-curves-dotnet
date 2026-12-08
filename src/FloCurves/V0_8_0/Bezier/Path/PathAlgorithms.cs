@@ -107,7 +107,7 @@ public static class PathAlgorithms
     }
 
     public static bool IsClockwise<TPoint>(this IBezierPath<TPoint> path) where TPoint : struct, IVectorCoordinate2D<TPoint>
-        => PointsAreClockwise(path.Segments.Select(segment => segment.EndPoint));
+        => PointsAreClockwise(path.GetSegments().Select(segment => segment.EndPoint));
 
     /// <summary>Tests polygon points using the pinned upward-positive Y convention.</summary>
     public static bool PointsAreClockwise<TPoint>(IEnumerable<TPoint> points) where TPoint : struct, IVectorCoordinate2D<TPoint>

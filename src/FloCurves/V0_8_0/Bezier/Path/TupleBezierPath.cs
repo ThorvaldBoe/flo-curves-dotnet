@@ -56,7 +56,7 @@ public sealed class TupleBezierPath<TPoint> : IBezierPathFactory<TupleBezierPath
         => new(startPoint, segments);
 
     public static TupleBezierPath<TPoint> FromPath(IBezierPath<TPoint> path)
-        => FromPoints(path.StartPoint, path.Segments);
+        => FromPoints(path.StartPoint, path.GetSegments());
 
     public static TupleBezierPath<TPoint> FromConnectedCurves(IEnumerable<Curve<TPoint>> curves)
         => FromPath(BezierPath<TPoint>.FromConnectedCurves(curves));

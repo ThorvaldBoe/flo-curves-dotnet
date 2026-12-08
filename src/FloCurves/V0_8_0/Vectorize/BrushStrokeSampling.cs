@@ -74,7 +74,7 @@ public static partial class BrushStrokeSampling
 
         var curves = new List<(Curve<Coord2> Position, Curve<Coord1> Radius)>();
         var start = path.StartPoint;
-        foreach (var segment in path.Segments)
+        foreach (var segment in path.GetSegments())
         {
             var curve = Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint);
             curves.Add(ProjectCurve(curve));

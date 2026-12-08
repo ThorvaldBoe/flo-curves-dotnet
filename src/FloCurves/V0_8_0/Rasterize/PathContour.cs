@@ -30,7 +30,7 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
         foreach (var path in paths)
         {
             var start = path.StartPoint;
-            foreach (var segment in path.Segments)
+            foreach (var segment in path.GetSegments())
             {
                 var curve = Curve<TPoint>.FromPoints(start, (segment.Control1, segment.Control2), segment.EndPoint);
                 start = segment.EndPoint;

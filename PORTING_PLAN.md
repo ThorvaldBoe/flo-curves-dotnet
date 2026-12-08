@@ -881,16 +881,22 @@ This adds broad curved-circle collision evidence; irregular cubic collision dist
 
 Added a pinned Rust oracle for 48 deterministic cubic-loop pair collisions, including containment, partial overlap, disjoint, corner, identical, nested, and reversed-winding inputs. Windows/MSVC and offline Linux Rust 1.100.1 fixtures are byte-identical. The C# regression compares ordered graph positions and edges, labels, cubic controls, and edge kinds. The focused test passes, and the full Windows suite passes 1,361/1,361 with no skips.
 
-An exact-tag follow-up audit corrected the earlier 0.3.1 factory report: with_offset, map_points, and from_connected_curves do not exist in the required 0.3.1 Rust tag, so they are not omissions and no such C# additions were retained. The known iterator contract difference remains: Rust accepts any segment iterator, while IBezierPath<TPoint> requires IReadOnlyList<PathSegment<TPoint>>. The overall rough estimate remains around 77%; this matrix improves GraphPath distribution coverage without crossing a quarter milestone.
+An exact-tag follow-up audit corrected the earlier 0.3.1 factory report: with_offset, map_points, and from_connected_curves do not exist in the required 0.3.1 Rust tag, so they are not omissions and no such C# additions were retained. The iterator/list contract concern identified at this checkpoint is resolved in the later lazy GetSegments compatibility entry. The overall rough estimate remains around 77%; this matrix improves GraphPath distribution coverage without crossing a quarter milestone.
 
 ## Exact line API widths and tuple-field access — 2026-12-08
 
 Exact-tag audits confirmed that both Rust baselines declare Line2D::which_side as i8. Changed the concrete C# line methods and their generic/tuple extensions from int to sbyte. The 0.8.0 LineCoefficients now retains its A/B/C names and helper operations while exposing mutable Item1/Item2/Item3 aliases, ToTuple, and implicit conversion to the corresponding three-value tuple.
 
-The focused line suite passes 211/211 on Windows and Linux, including compile-time sbyte assignments through concrete and extension APIs and tuple-field mutation/conversion. The complete suites passed 1,361/1,361 on both hosts after the return-width and tuple conversion changes; only the alias mutability refinement followed those full runs. The 0.3.1 and 0.8.0 audits found no other high-confidence missing named APIs in their reviewed surfaces. The known iterator-contract narrowing remains, and the API inventory is still partial. Overall rough progress remains about 77%; no requested quarter milestone was crossed.
+The focused line suite passes 211/211 on Windows and Linux, including compile-time sbyte assignments through concrete and extension APIs and tuple-field mutation/conversion. The complete suites passed 1,361/1,361 on both hosts after the return-width and tuple conversion changes; only the alias mutability refinement followed those full runs. The 0.3.1 and 0.8.0 audits found no other high-confidence missing named APIs in their reviewed surfaces. The API inventory remains partial; the earlier iterator-contract narrowing is resolved in the later lazy GetSegments checkpoint. Overall rough progress remains about 77%; no requested quarter milestone was crossed.
 
 ## GraphPath and GraphEdge diagnostic formatting — 2026-12-08
 
 Added ToRustDebugString formatter extensions for GraphPath and GraphEdge in both versioned namespaces. The point formatter callback represents Rust's generic fmt::Debug bound, while the helper preserves the pinned point/edge ordering and text layout. A probe against the exact 0.8.0 crate archive confirmed the output, including GraphPath::from_path's generated closing edge. A focused regression checks the exact structure for both C# baselines.
 
 The overall estimate remains about 77%; this closes a diagnostic API behavior gap but does not cross a requested quarter milestone. The broader API and behavioral inventory remains in progress.
+
+## Lazy path segment iteration — 2026-12-08
+
+Added GetSegments() default enumeration to both versioned IBezierPath interfaces. Existing path implementations and C# callers keep the IReadOnlyList Segments property; paths backed by streams can implement GetSegments() alone, and the compatibility property materializes only when requested. Generic path factories, curve conversion, reversal, bounds, orientation, path debug output, stroking, rasterization, vectorization adapters, and graph construction now consume the iterator API; algorithms needing indexed access materialize once locally.
+
+New list-free custom path tests cover each baseline's default list view, path copying, curve conversion, bounds, reversal, tuple adaptation, and GraphPath creation. Full suites pass 1,364/1,364 on Windows and Linux with no skips. This closes the known path-contract narrowing; the API/behavior inventory remains partial and the rough overall estimate stays near 77%.
