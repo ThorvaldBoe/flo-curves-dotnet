@@ -105,6 +105,18 @@ public class MarchingParabolaDistanceFieldV080Tests
     }
 
     [Fact]
+    public void PointIsInsideUsesRustFlattenedIndexLookupForOutOfRangeCoordinates()
+    {
+        var field = MarchingParabolaDistanceField.FromIntercepts(2, 2,
+            _ => new[] { new Interval1D(0d, 2d) },
+            _ => new[] { new Interval1D(0d, 2d) });
+
+        // Rust flattens x + y * width before calling Vec::get, so x == width aliases row 1.
+        Assert.True(field.PointIsInside(new ContourPosition(2, 0)));
+        Assert.False(field.PointIsInside(new ContourPosition(0, 2)));
+    }
+
+    [Fact]
     public void NegativeAndNanInterceptCoordinatesUseRustUnsignedIndexConversion()
     {
         var field = MarchingParabolaDistanceField.FromIntercepts(4, 4,

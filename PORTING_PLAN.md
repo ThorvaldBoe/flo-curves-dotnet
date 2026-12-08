@@ -1099,3 +1099,11 @@ Changed the encoded `ContourEdge.Value`, coordinate encoder/decoder, and direct 
 ## 0.8.0 scan-edge iteration native-width parity — 2026-12-08
 
 Updated `InterceptScanEdgeIterator` to preserve native-width x positions and lazily enumerate contour rows without narrowing the reported `nuint` height to `int`. The row cursor remains `double`, matching the published Rust iterator's `f64` y position. Added regressions for a first edge on a contour taller than `int.MaxValue` and for a first edge whose x position exceeds `int.MaxValue`. Focused iterator and contour-tracing tests pass 20/20. Full Windows and offline Linux .NET 8 suites both pass 1,434/1,434 without skips. Interval endpoints remain `double`, so exact x positions beyond `2^53` are a representational limit; array-backed contour APIs retain checked .NET allocation limits. The rough estimate remains near 77%; no milestone threshold crossed.
+
+## 0.8.0 flattened distance-field containment lookup — 2026-12-08
+
+Changed `PointIsInside` to flatten `x + y * width` and check the backing storage index as the Rust method does, rather than rejecting x/y coordinates independently. A regression pins the resulting row alias for `(width, 0)` on a fully filled 2×2 field and verifies a coordinate whose flattened index is outside the field returns false. The focused distance-field class passes 12/12. This deliberately retains the release's observable flattened lookup behavior; full Windows and offline Linux suites both pass 1,436/1,436 with no skips. The rough overall estimate remains near 77%; no milestone threshold crossed.
+
+## 0.8.0 `SweepAgainst` target-first lazy enumeration — 2026-12-08
+
+Moved source enumerator acquisition and its first `MoveNext` until after `SweepAgainst` retrieves a target item. This matches Rust's target-first iterator advancement and makes an empty target sequence leave the source untouched. A side-effecting source regression failed before the change and now passes; the complete sweep test class passes 10/10. Full Windows and offline Linux .NET 8 suites both pass 1,436/1,436 with no skips. Existing pair ordering and collision outputs remain covered by their Rust fixtures. The rough estimate remains near 77%; no requested milestone threshold crossed.

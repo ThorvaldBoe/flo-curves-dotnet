@@ -101,6 +101,22 @@ public class SweepOperationsV080Tests
     }
 
     [Fact]
+    public void AgainstSweepDoesNotAdvanceSourceWhenTargetsAreEmpty()
+    {
+        var sourceWasAdvanced = false;
+        IEnumerable<Box> Source()
+        {
+            sourceWasAdvanced = true;
+            yield return new Box(0, BoxBounds(0, 0, 1, 1));
+        }
+
+        var pairs = SweepOperations.SweepAgainst(Source(), Array.Empty<Box>(), item => item.Bounds).ToArray();
+
+        Assert.Empty(pairs);
+        Assert.False(sourceWasAdvanced);
+    }
+
+    [Fact]
     public void AgainstSweepFindsOneSourceOverlappingTwoTargets()
     {
         var source = Ordered((150, 250, 250, 350));

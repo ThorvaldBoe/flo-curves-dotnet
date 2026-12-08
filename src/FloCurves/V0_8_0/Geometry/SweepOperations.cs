@@ -62,37 +62,52 @@ public static class SweepOperations
         ArgumentNullException.ThrowIfNull(orderedTarget);
         ArgumentNullException.ThrowIfNull(boundsFor);
 
-        using var sourceIterator = orderedSource.GetEnumerator();
-        var hasSource = sourceIterator.MoveNext();
+        IEnumerator<TItem>? sourceIterator = null;
+        var sourceInitialized = false;
+        var hasSource = false;
         var sourceLastMinX = double.MinValue;
         var active = new List<(Bounds<TPoint> Bounds, TItem Item)>();
 
-        foreach (var target in orderedTarget)
+        try
         {
-            var targetBounds = boundsFor(target);
-            while (active.Count > 0)
+            foreach (var target in orderedTarget)
             {
-                if (active[^1].Bounds.Max.X >= targetBounds.Min.X) break;
-                active.RemoveAt(active.Count - 1);
+                var targetBounds = boundsFor(target);
+                if (!sourceInitialized)
+                {
+                    sourceIterator = orderedSource.GetEnumerator();
+                    hasSource = sourceIterator.MoveNext();
+                    sourceInitialized = true;
+                }
+
+                while (active.Count > 0)
+                {
+                    if (active[^1].Bounds.Max.X >= targetBounds.Min.X) break;
+                    active.RemoveAt(active.Count - 1);
+                }
+
+                while (hasSource)
+                {
+                    if (sourceLastMinX > targetBounds.Max.X) break;
+                    var source = sourceIterator!.Current;
+                    var sourceBounds = boundsFor(source);
+                    sourceLastMinX = sourceBounds.Min.X;
+                    InsertByMaxX(active, (sourceBounds, source));
+                    hasSource = sourceIterator.MoveNext();
+                }
+
+                var pending = new List<(TItem Source, TItem Target)>();
+                foreach (var candidate in active)
+                    if (candidate.Bounds.Overlaps(targetBounds))
+                        pending.Add((candidate.Item, target));
+
+                for (var index = pending.Count - 1; index >= 0; index--)
+                    yield return pending[index];
             }
-
-            while (hasSource)
-            {
-                if (sourceLastMinX > targetBounds.Max.X) break;
-                var source = sourceIterator.Current;
-                var sourceBounds = boundsFor(source);
-                sourceLastMinX = sourceBounds.Min.X;
-                InsertByMaxX(active, (sourceBounds, source));
-                hasSource = sourceIterator.MoveNext();
-            }
-
-            var pending = new List<(TItem Source, TItem Target)>();
-            foreach (var candidate in active)
-                if (candidate.Bounds.Overlaps(targetBounds))
-                    pending.Add((candidate.Item, target));
-
-            for (var index = pending.Count - 1; index >= 0; index--)
-                yield return pending[index];
+        }
+        finally
+        {
+            sourceIterator?.Dispose();
         }
     }
 

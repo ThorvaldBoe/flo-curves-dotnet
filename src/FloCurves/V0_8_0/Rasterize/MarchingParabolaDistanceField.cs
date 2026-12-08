@@ -177,11 +177,8 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 
     public bool PointIsInside(ContourPosition position)
     {
-        if (position.X >= Size.Width || position.Y >= Size.Height) return false;
-        var width = ContourIndexConversions.ToInt32(Size.Width, nameof(Size));
-        var x = ContourIndexConversions.ToInt32(position.X, nameof(position));
-        var y = ContourIndexConversions.ToInt32(position.Y, nameof(position));
-        return squaredDistances[checked(y * width + x)] <= 0d;
+        var index = unchecked(position.X + position.Y * Size.Width);
+        return index < (nuint)squaredDistances.Length && squaredDistances[checked((int)index)] <= 0d;
     }
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => SpansOnRow(RasterIndexConversions.FloorToUnsignedInt(y));

@@ -50,6 +50,14 @@ The generic `GraphPath.RayCollisions<TLine>` overload now forwards the supplied 
 
 `ContourEdge` IDs and the direct `TraceContoursFromEdges` graph use `nuint`, matching Rust's `usize` encoding and allowing a small supplied edge stream to be traced against a contour width above `int.MaxValue`. The scan-generated `TraceContoursFromSamples` path keeps x positions native-width, scans rows lazily using Rust's `f64` y cursor, and does not narrow the contour height to `int`. Interval endpoints remain represented as `double`, so integer x positions beyond `2^53` are not exact; APIs that materialize arrays retain checked .NET allocation limits.
 
+## 0.8.0 distance-field flattened containment lookup
+
+`MarchingParabolaDistanceField.PointIsInside` follows the pinned Rust implementation by flattening `x + y * width` and checking the resulting storage index, without first rejecting each coordinate against width and height. Consequently, `(width, 0)` may alias the first sample of the next row when that flattened index is in range. The C# implementation now preserves this source behavior and returns `false` when the flattened index is outside the backing array.
+
+## 0.8.0 cross-set sweep enumeration order
+
+`SweepAgainst` now obtains and advances the source enumerator only after retrieving the first target item. An empty target sequence therefore does not advance or even request a source enumerator, matching Rust's target-first `next()` behavior. Existing collision-pair ordering and output are unchanged.
+
 ## 0.8.0 path-stroking output factories
 
 Rust `stroke_path<TPathFactory, TCoord>` returns paths from a caller-selected `BezierPathFactory`. C# exposes `PathStroking.StrokePath<TPath,TPoint>` with the same factory constraint and retains the default `BezierPath<TPoint>` overload. Tests exercise custom output through the tuple-path factory both with and without interior-point removal.
