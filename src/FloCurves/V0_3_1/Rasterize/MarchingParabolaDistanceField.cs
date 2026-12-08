@@ -18,7 +18,7 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
     public ContourSize Size => RasterizeAdapters.FromV080(implementation.Size);
     internal IReadOnlyList<double> SquaredDistances => implementation.SquaredDistances;
 
-    public static MarchingParabolaDistanceField FromIntercepts(int width, int height,
+    public static MarchingParabolaDistanceField FromIntercepts(nuint width, nuint height,
         Func<double, IEnumerable<Interval1D>> interceptsForX,
         Func<double, IEnumerable<Interval1D>> interceptsForY)
     {
@@ -31,8 +31,18 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         return new MarchingParabolaDistanceField(field);
     }
 
+    /// <summary>Builds a field using .NET signed dimensions, rejecting negative values.</summary>
+    public static MarchingParabolaDistanceField FromIntercepts(int width, int height,
+        Func<double, IEnumerable<Interval1D>> interceptsForX,
+        Func<double, IEnumerable<Interval1D>> interceptsForY)
+    {
+        if (width < 0) throw new ArgumentOutOfRangeException(nameof(width));
+        if (height < 0) throw new ArgumentOutOfRangeException(nameof(height));
+        return FromIntercepts((nuint)width, (nuint)height, interceptsForX, interceptsForY);
+    }
+
     public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin,
-        int width, int height, IEnumerable<IBezierPath<TPoint>> paths)
+        nuint width, nuint height, IEnumerable<IBezierPath<TPoint>> paths)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         ArgumentNullException.ThrowIfNull(paths);
@@ -40,6 +50,16 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
         return new MarchingParabolaDistanceField(
             FloCurves.V0_8_0.Rasterize.MarchingParabolaDistanceField.FromPathRegion(
                 xOrigin, yOrigin, checked((nuint)width), checked((nuint)height), v080Paths));
+    }
+
+    /// <summary>Builds a field using .NET signed dimensions, rejecting negative values.</summary>
+    public static MarchingParabolaDistanceField FromPathRegion<TPoint>(double xOrigin, double yOrigin,
+        int width, int height, IEnumerable<IBezierPath<TPoint>> paths)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        if (width < 0) throw new ArgumentOutOfRangeException(nameof(width));
+        if (height < 0) throw new ArgumentOutOfRangeException(nameof(height));
+        return FromPathRegion(xOrigin, yOrigin, (nuint)width, (nuint)height, paths);
     }
 
     public static (MarchingParabolaDistanceField Field, Coord2 Origin) FromPath<TPoint>(

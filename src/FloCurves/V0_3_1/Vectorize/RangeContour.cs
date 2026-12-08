@@ -27,7 +27,8 @@ public sealed class RangeContour : ISampledContour
         long minY = 0;
         var maxX = 0d;
         var rows = new List<Interval1D[]>();
-        for (var y = 0; y < contour.Size.Height; y++)
+        var height = checked((int)contour.Size.Height);
+        for (var y = 0; y < height; y++)
         {
             var line = contour.InterceptsOnLine(y).ToArray();
             if (line.Length == 0)
@@ -56,10 +57,11 @@ public sealed class RangeContour : ISampledContour
     {
         ArgumentNullException.ThrowIfNull(contour);
         var sourceMinY = FloorToRustInt64(offset.Y);
-        var sourceMaxY = CeilingToRustInt64(offset.Y + contour.Size.Height);
+        var height = checked((int)contour.Size.Height);
+        var sourceMaxY = CeilingToRustInt64(offset.Y + (double)contour.Size.Height);
         ExtendYRange(sourceMinY, sourceMaxY);
 
-        for (var sourceY = 0; sourceY < contour.Size.Height; sourceY++)
+        for (var sourceY = 0; sourceY < height; sourceY++)
         {
             var incoming = contour.InterceptsOnLine(sourceY);
             if (incoming.Count == 0) continue;
@@ -130,8 +132,8 @@ public sealed class RangeContour : ISampledContour
         {
             var maxY = RustFloatMath.Max(0d, minY + rows.Count);
             return new ContourSize(
-                ToNonnegativeInt(Math.Ceiling(RustFloatMath.Max(0d, maxX))),
-                ToNonnegativeInt(Math.Ceiling(maxY)));
+                ToNonnegativeSize(Math.Ceiling(RustFloatMath.Max(0d, maxX))),
+                ToNonnegativeSize(Math.Ceiling(maxY)));
         }
     }
 
@@ -178,8 +180,10 @@ public sealed class RangeContour : ISampledContour
             : value <= long.MinValue ? long.MinValue
             : (long)value;
 
-    private static int ToNonnegativeInt(double value)
-        => value <= 0d ? 0 : value >= int.MaxValue ? int.MaxValue : (int)value;
+    private static nuint ToNonnegativeSize(double value)
+        => double.IsNaN(value) || value <= 0d ? 0
+            : value >= (double)nuint.MaxValue ? nuint.MaxValue
+            : checked((nuint)value);
 
     internal static IReadOnlyList<Interval1D> RoundAndMerge(IEnumerable<Interval1D> spans)
     {
@@ -198,8 +202,8 @@ public sealed class RangeContour : ISampledContour
 
     private static double ToUnsignedSampleCoordinate(double value)
         => double.IsNaN(value) || value <= 0d ? 0d
-            : value >= int.MaxValue ? int.MaxValue
-            : Math.Ceiling(value);
+            : value >= (double)nuint.MaxValue ? (double)nuint.MaxValue
+            : (double)checked((nuint)Math.Ceiling(value));
 }
 
 /// <summary>Stores a sampled contour as horizontal and vertical spans.</summary>

@@ -112,20 +112,22 @@ public sealed class ContourFromDistanceField<TDistanceField>(TDistanceField dist
 
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
     {
-        var row = double.IsNaN(y) || y <= 0d ? 0 : y >= int.MaxValue ? int.MaxValue : (int)Math.Floor(y);
+        var row = double.IsNaN(y) || y <= 0d ? 0
+            : y >= (double)nuint.MaxValue ? nuint.MaxValue
+            : checked((nuint)Math.Floor(y));
         var spans = new List<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D>();
-        int? start = null;
-        for (var x = 0; x < Size.Width; x++)
+        nuint? start = null;
+        for (nuint x = 0; x < Size.Width; x = checked(x + 1))
         {
             var inside = DistanceField.DistanceAtPoint(new ContourPosition(x, row)) < 0d;
             if (start is null && inside) start = x;
             else if (start is not null && !inside)
             {
-                spans.Add(new(start.Value, x));
+                spans.Add(new((double)start.Value, (double)x));
                 start = null;
             }
         }
-        if (start is not null) spans.Add(new(start.Value, Size.Width));
+        if (start is not null) spans.Add(new((double)start.Value, (double)Size.Width));
         return spans;
     }
 

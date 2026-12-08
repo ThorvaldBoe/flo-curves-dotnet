@@ -10,10 +10,24 @@ using FloCurves.Supplemental.V0_3_1.Geometry;
 namespace FloCurves.Supplemental.V0_3_1.Vectorize;
 
 /// <summary>The dimensions of a sampled contour in sample coordinates.</summary>
-public record struct ContourSize(int Width, int Height);
+public record struct ContourSize(nuint Width, nuint Height)
+{
+    /// <summary>Creates a contour size from .NET integer dimensions, rejecting negative values.</summary>
+    public ContourSize(int width, int height) : this(ToUnsigned(width, nameof(width)), ToUnsigned(height, nameof(height))) { }
+
+    private static nuint ToUnsigned(int value, string parameterName)
+        => value < 0 ? throw new ArgumentOutOfRangeException(parameterName) : (nuint)value;
+}
 
 /// <summary>An integer sample coordinate, with y increasing down the contour.</summary>
-public record struct ContourPosition(int X, int Y);
+public record struct ContourPosition(nuint X, nuint Y)
+{
+    /// <summary>Creates a sample coordinate from .NET integer coordinates, rejecting negative values.</summary>
+    public ContourPosition(int x, int y) : this(ToUnsigned(x, nameof(x)), ToUnsigned(y, nameof(y))) { }
+
+    private static nuint ToUnsigned(int value, string parameterName)
+        => value < 0 ? throw new ArgumentOutOfRangeException(parameterName) : (nuint)value;
+}
 
 /// <summary>The four inside/outside sample bits of a contour cell (TL=1, TR=2, BL=4, BR=8).</summary>
 public readonly record struct ContourCell(byte Value)
@@ -58,10 +72,10 @@ internal static class VectorizeAdapters
     internal static IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> FromV080(IEnumerable<V080Interval> intervals)
         => intervals.Select(interval => new FloCurves.Supplemental.V0_3_1.Geometry.Interval1D(interval.Start, interval.End)).ToArray();
 
-    internal static V080Size ToV080(ContourSize size) => new(checked((nuint)size.Width), checked((nuint)size.Height));
-    internal static ContourSize FromV080(V080Size size) => new(checked((int)size.Width), checked((int)size.Height));
-    internal static V080Position ToV080(ContourPosition position) => new(checked((nuint)position.X), checked((nuint)position.Y));
-    internal static ContourPosition FromV080(V080Position position) => new(checked((int)position.X), checked((int)position.Y));
+    internal static V080Size ToV080(ContourSize size) => new(size.Width, size.Height);
+    internal static ContourSize FromV080(V080Size size) => new(size.Width, size.Height);
+    internal static V080Position ToV080(ContourPosition position) => new(position.X, position.Y);
+    internal static ContourPosition FromV080(V080Position position) => new(position.X, position.Y);
 
     internal static IEnumerable<(ContourPosition Position, ContourCell Cell)> ScanEdges(ISampledContour contour)
         => InterceptScanEdgeIterator.Scan(contour);

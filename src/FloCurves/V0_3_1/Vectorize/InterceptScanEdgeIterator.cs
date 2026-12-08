@@ -38,7 +38,7 @@ public sealed class InterceptScanEdgeIterator : IEnumerable<(ContourPosition Pos
         var current = new List<Interval1D>();
         var finished = false;
         var yPosition = 0d;
-        var xPosition = 0;
+        nuint xPosition = 0;
         var previousIndex = 0;
         var currentIndex = 0;
 
@@ -58,12 +58,12 @@ public sealed class InterceptScanEdgeIterator : IEnumerable<(ContourPosition Pos
                     current.Clear();
                 }
 
-                int? firstX = null;
+                nuint? firstX = null;
                 if (previous.Count > 0) firstX = ToCoordinate(previous[0].Start);
                 if (current.Count > 0)
                 {
                     var currentFirstX = ToCoordinate(current[0].Start);
-                    firstX = firstX.HasValue ? Math.Min(firstX.Value, currentFirstX) : currentFirstX;
+                    firstX = firstX.HasValue ? Min(firstX.Value, currentFirstX) : currentFirstX;
                 }
 
                 if (firstX.HasValue)
@@ -116,7 +116,7 @@ public sealed class InterceptScanEdgeIterator : IEnumerable<(ContourPosition Pos
                 if (beforeUpper && beforeLower)
                 {
                     if (upper is { } nextUpper && lower is { } nextLower)
-                        xPosition = Math.Min(ToCoordinate(nextUpper.Start), ToCoordinate(nextLower.Start));
+                        xPosition = Min(ToCoordinate(nextUpper.Start), ToCoordinate(nextLower.Start));
                     else if (upper is { } onlyUpper)
                         xPosition = ToCoordinate(onlyUpper.Start);
                     else
@@ -128,7 +128,7 @@ public sealed class InterceptScanEdgeIterator : IEnumerable<(ContourPosition Pos
                     && xPosition > ToCoordinate(insideUpper.Start) && xPosition < ToCoordinate(insideUpper.End)
                     && xPosition > ToCoordinate(insideLower.Start) && xPosition < ToCoordinate(insideLower.End))
                 {
-                    xPosition = Math.Min(ToCoordinate(insideUpper.End), ToCoordinate(insideLower.End));
+                    xPosition = Min(ToCoordinate(insideUpper.End), ToCoordinate(insideLower.End));
                     continue;
                 }
 
@@ -136,7 +136,7 @@ public sealed class InterceptScanEdgeIterator : IEnumerable<(ContourPosition Pos
                 var (bottomLeft, bottomRight) = Corners(lower, xPosition);
                 var cell = ContourCell.FromCorners(topLeft, topRight, bottomLeft, bottomRight);
                 var position = new ContourPosition(xPosition, ToCoordinate(yPosition));
-                xPosition++;
+                xPosition = checked(xPosition + 1);
                 yield return (position, cell);
             }
 
@@ -144,7 +144,7 @@ public sealed class InterceptScanEdgeIterator : IEnumerable<(ContourPosition Pos
         }
     }
 
-    private static (bool Left, bool Right) Corners(Interval1D? span, int x)
+    private static (bool Left, bool Right) Corners(Interval1D? span, nuint x)
     {
         if (span is not { } range) return (false, false);
         var start = ToCoordinate(range.Start);
@@ -152,8 +152,10 @@ public sealed class InterceptScanEdgeIterator : IEnumerable<(ContourPosition Pos
         return (x > start && x <= end, x >= start && x < end);
     }
 
-    private static int ToCoordinate(double value)
+    private static nuint Min(nuint first, nuint second) => first < second ? first : second;
+
+    private static nuint ToCoordinate(double value)
         => double.IsNaN(value) || value <= 0d ? 0
-            : value >= int.MaxValue ? int.MaxValue
-            : (int)value;
+            : value >= (double)nuint.MaxValue ? nuint.MaxValue
+            : checked((nuint)Math.Truncate(value));
 }

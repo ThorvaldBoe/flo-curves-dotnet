@@ -18,7 +18,7 @@ public readonly record struct ContourEdge(int Value)
             ContourEdgeSide.Bottom => checked(offset + edgeWidth),
             _ => throw new ArgumentOutOfRangeException(nameof(side))
         };
-        return new ContourEdge(checked((offset << 1) | ((int)side & 1)));
+        return new ContourEdge(checked((int)(offset * 2 + (uint)((int)side & 1))));
     }
 
     public bool IsHorizontal => (Value & 1) == 1;
@@ -27,20 +27,22 @@ public readonly record struct ContourEdge(int Value)
     public (ContourPosition Start, ContourPosition End) ToContourCoords(ContourSize size)
     {
         var edgeWidth = checked(size.Width + 1);
-        var coordinateIndex = Value >> 1;
+        var coordinateIndex = checked((nuint)(Value >> 1));
         var x = coordinateIndex % edgeWidth;
         var y = coordinateIndex / edgeWidth;
         return IsHorizontal
-            ? (new ContourPosition(x, y), new ContourPosition(x + 1, y))
-            : (new ContourPosition(x, y), new ContourPosition(x, y + 1));
+            ? (new ContourPosition(x, y), new ContourPosition(checked(x + 1), y))
+            : (new ContourPosition(x, y), new ContourPosition(x, checked(y + 1)));
     }
 
     public Coord2 ToCoords(ContourSize size)
     {
         var edgeWidth = checked(size.Width + 1);
-        var coordinateIndex = Value >> 1;
+        var coordinateIndex = checked((nuint)(Value >> 1));
         var x = coordinateIndex % edgeWidth;
         var y = coordinateIndex / edgeWidth;
-        return IsHorizontal ? new Coord2(x + 0.5d, y) : new Coord2(x, y + 0.5d);
+        return IsHorizontal
+            ? new Coord2((double)x + 0.5d, (double)y)
+            : new Coord2((double)x, (double)y + 0.5d);
     }
 }

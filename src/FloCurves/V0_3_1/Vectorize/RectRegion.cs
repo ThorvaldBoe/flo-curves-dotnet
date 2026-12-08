@@ -304,9 +304,9 @@ public sealed class RectRegion : ISampledContour
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => InterceptScanEdgeIterator.Scan(this);
 
-    private static int ToSize(double value)
+    private static nuint ToSize(double value)
     {
         var rounded = Math.Ceiling(FloCurves.Internal.RustFloatMath.Max(value, 0d));
-        return double.IsNaN(rounded) || rounded <= 0d ? 0 : rounded >= int.MaxValue ? int.MaxValue : (int)rounded;
+        return double.IsNaN(rounded) || rounded <= 0d ? 0 : checked((nuint)rounded);
     }
 }

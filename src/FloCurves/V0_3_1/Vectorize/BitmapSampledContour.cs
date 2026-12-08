@@ -20,9 +20,7 @@ public sealed class BoolSampledContour : ISampledContour
     }
     public List<bool> Samples { get => implementation.Samples; set => implementation.Samples = value; }
     public bool PointIsInside(ContourPosition position)
-        => position.X < 0 || position.Y < 0
-            ? false
-            : implementation.PointIsInside(VectorizeAdapters.ToV080(position));
+        => implementation.PointIsInside(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)
@@ -47,9 +45,7 @@ public sealed class U8SampledContour : ISampledContour
     }
     public List<byte> Samples { get => implementation.Samples; set => implementation.Samples = value; }
     public bool PointIsInside(ContourPosition position)
-        => position.X < 0 || position.Y < 0
-            ? false
-            : implementation.PointIsInside(VectorizeAdapters.ToV080(position));
+        => implementation.PointIsInside(VectorizeAdapters.ToV080(position));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> InterceptsOnLine(double y)
         => VectorizeAdapters.FromV080(implementation.InterceptsOnLine(y));
     public IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> RoundedInterceptsOnLine(double y)

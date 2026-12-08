@@ -52,7 +52,7 @@ public sealed class RangeContourV031Tests
 
         Assert.Equal(new[] { new Interval1D(0d, 1d) }, boolean.InterceptsOnLine(0d));
         Assert.Equal(new[] { new Interval1D(1d, 2d) }, bytes.InterceptsOnLine(1d));
-        Assert.False(((BoolSampledContour)boolean).PointIsInside(new ContourPosition(-1, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ContourPosition(-1, 0));
 
         var horizontal = ContourEdge.AtCoordinates(ContourEdgeSide.Top, new(2, 2), new(1, 1));
         Assert.True(horizontal.IsHorizontal);
