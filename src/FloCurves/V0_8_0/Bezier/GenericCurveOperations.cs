@@ -153,7 +153,7 @@ public static partial class CurveOffset
         foreach (var (start, end) in ScalingFeatureSpans<TCurve, TPoint>(curve))
         {
             if (start == end) continue;
-            var section = new CurveSection<TCurve, TPoint>(curve, start, end);
+            var section = curve.Section(start, end);
             var (t1, t2) = section.OriginalCurveTValues();
             results.AddRange(SubdivideScalingGeneric<TCurve, TCurve, TPoint>(
                 section, t1 * distance + initialOffset, t2 * distance + initialOffset, 0));

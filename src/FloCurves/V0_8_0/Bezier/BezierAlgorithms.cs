@@ -172,7 +172,21 @@ public static class BezierAlgorithms
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => BezierOverlap.Find(curve1.StartPoint, curve1.ControlPoints, curve1.EndPoint,
             curve2.StartPoint, curve2.ControlPoints, curve2.EndPoint,
-            point => curve1.TForPoint(point), point => curve2.TForPoint(point), use080Behavior: true);
+            point => curve1.TForPoint(point), point => curve2.TForPoint(point), use080Behavior: true,
+            (t1, t2) => SectionControlPoints<TCurve1, TPoint>(curve1, t1, t2),
+            (t1, t2) => SectionControlPoints<TCurve2, TPoint>(curve2, t1, t2));
+
+    private static (TPoint Control1, TPoint Control2) SectionControlPoints<TCurve, TPoint>(TCurve curve, double t1, double t2)
+        where TCurve : IBezierCurve<TCurve, TPoint>
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        if (t2 < t1)
+        {
+            var controls = curve.Section(t2, t1).ControlPoints;
+            return (controls.Control2, controls.Control1);
+        }
+        return curve.Section(t1, t2).ControlPoints;
+    }
 
     public static IReadOnlyList<(double FirstT, double SecondT)> CurveIntersectsCurveClip<TCurve, TPoint>(
         TCurve curve1, TCurve curve2, double accuracy)

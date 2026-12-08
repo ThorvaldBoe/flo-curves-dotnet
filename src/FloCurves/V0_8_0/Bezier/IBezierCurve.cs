@@ -58,7 +58,7 @@ public interface IBezierCurve<TSelf, TPoint> : IGeo<TPoint>
         => BezierAlgorithms.FindExtremities(StartPoint, ControlPoints.Control1, ControlPoints.Control2, EndPoint);
 
     double CurveLength(double maxError)
-        => new CurveSection<TSelf, TPoint>((TSelf)this, 0d, 1d).EstimateLength(maxError);
+        => ((TSelf)this).Section(0d, 1d).EstimateLength(maxError);
 
     double EstimateLength() => CurveLength(0.01d);
 

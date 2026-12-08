@@ -18,7 +18,7 @@ public static partial class CurveOffset
     {
         var sections = LegacyOffsetFeatureSpans<TCurve, TPoint>(curve)
             .Where(span => span.Start != span.End)
-            .Select(span => new CurveSection<TCurve, TPoint>(curve, span.Start, span.End))
+            .Select(span => curve.Section(span.Start, span.End))
             .ToList();
 
         while (true)

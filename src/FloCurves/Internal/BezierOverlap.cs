@@ -20,7 +20,9 @@ internal static class BezierOverlap
         TPoint start1, (TPoint Control1, TPoint Control2) controls1, TPoint end1,
         TPoint start2, (TPoint Control1, TPoint Control2) controls2, TPoint end2,
         Func<TPoint, double?> solveCurve1, Func<TPoint, double?> solveCurve2,
-        bool use080Behavior)
+        bool use080Behavior,
+        Func<double, double, (TPoint Control1, TPoint Control2)>? sectionCurve1 = null,
+        Func<double, double, (TPoint Control1, TPoint Control2)>? sectionCurve2 = null)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var t2Start = 0d;
@@ -107,9 +109,11 @@ internal static class BezierOverlap
             && IsCollinear(controls2.Control1, line) && IsCollinear(controls2.Control2, line))
             return ((t1Start, t1End), (t2Start, t2End));
 
-        var firstSectionControls = SectionControls(start1, controls1, end1, t1Start, t1End);
+        var firstSectionControls = sectionCurve1 is null
+            ? SectionControls(start1, controls1, end1, t1Start, t1End)
+            : sectionCurve1(t1Start, t1End);
         var secondSectionControls = t2Start != 0d || t2End != 1d
-            ? SectionControls(start2, controls2, end2, t2Start, t2End)
+            ? sectionCurve2 is null ? SectionControls(start2, controls2, end2, t2Start, t2End) : sectionCurve2(t2Start, t2End)
             : controls2;
         return firstSectionControls.Control1.IsNearTo(secondSectionControls.Control1, SmallDistance)
             && firstSectionControls.Control2.IsNearTo(secondSectionControls.Control2, SmallDistance)

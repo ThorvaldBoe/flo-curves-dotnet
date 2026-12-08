@@ -5,19 +5,25 @@ namespace FloCurves.Tests;
 
 public class CurveCurveClipTests
 {
-    private readonly struct SectionOverrideCurve : V080.IBezierCurve<SectionOverrideCurve, Coord2>
+    private readonly struct SectionOverrideCurve : V080.IBezierCurveFactory<SectionOverrideCurve, Coord2>
     {
         private readonly V080.Curve<Coord2> curve;
+        public static int SectionCalls;
 
         public SectionOverrideCurve(V080.Curve<Coord2> curve) => this.curve = curve;
         public Coord2 StartPoint => curve.StartPoint;
         public Coord2 EndPoint => curve.EndPoint;
         public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
         public SectionOverrideCurve Clone() => this;
+        public static SectionOverrideCurve FromPoints(Coord2 startPoint, (Coord2 Control1, Coord2 Control2) controlPoints, Coord2 endPoint)
+            => new(V080.Curve<Coord2>.FromPoints(startPoint, controlPoints, endPoint));
 
         // A custom curve implementation can define the entire initial section used by clipping.
         public V080.CurveSection<SectionOverrideCurve, Coord2> Section(double tMin, double tMax)
-            => new(this, 0d, 0d);
+        {
+            SectionCalls++;
+            return new(this, 0d, 0d);
+        }
     }
 
     private readonly struct SectionOverrideCurve031 : V031.IBezierCurve<SectionOverrideCurve031, Coord2>
@@ -31,6 +37,25 @@ public class CurveCurveClipTests
         public SectionOverrideCurve031 Clone() => this;
         public V031.CurveSection<SectionOverrideCurve031, Coord2> Section(double tMin, double tMax)
             => new(this, 0d, 0d);
+    }
+
+    private readonly struct TrackingSectionCurve031 : V031.IBezierCurveFactory<TrackingSectionCurve031, Coord2>
+    {
+        private readonly V031.Curve<Coord2> curve;
+        public static int SectionCalls;
+
+        public TrackingSectionCurve031(V031.Curve<Coord2> curve) => this.curve = curve;
+        public Coord2 StartPoint => curve.StartPoint;
+        public Coord2 EndPoint => curve.EndPoint;
+        public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
+        public TrackingSectionCurve031 Clone() => this;
+        public static TrackingSectionCurve031 FromPoints(Coord2 startPoint, (Coord2 Control1, Coord2 Control2) controlPoints, Coord2 endPoint)
+            => new(V031.Curve<Coord2>.FromPoints(startPoint, controlPoints, endPoint));
+        public V031.CurveSection<TrackingSectionCurve031, Coord2> Section(double tMin, double tMax)
+        {
+            SectionCalls++;
+            return new(this, tMin, tMax);
+        }
     }
 
     [Fact]
@@ -49,6 +74,50 @@ public class CurveCurveClipTests
         var second = new SectionOverrideCurve031(LineCurveV031(new(0d, 10d), new(10d, 0d)));
 
         Assert.Empty(V031.BezierAlgorithms.CurveIntersectsCurveClip<SectionOverrideCurve031, Coord2>(first, second, 0.01d));
+    }
+
+    [Fact]
+    public void GenericLengthAndWalkingUseCustomSections()
+    {
+        var curve = new SectionOverrideCurve(LineCurve(new(0d, 0d), new(10d, 10d)));
+
+        Assert.Equal(0d, ((V080.IBezierCurve<SectionOverrideCurve, Coord2>)curve).CurveLength(0.01d));
+        var uneven = Assert.Single(V080.CurveWalking.WalkCurveUnevenly<SectionOverrideCurve, Coord2>(curve, 1));
+        Assert.Equal(uneven.StartPoint, uneven.EndPoint);
+        var even = Assert.Single(V080.CurveWalking.WalkCurveEvenly<SectionOverrideCurve, Coord2>(curve, 100d, 0.1d));
+        Assert.Equal(even.StartPoint, even.EndPoint);
+    }
+
+    [Fact]
+    public void GenericScalingOffsetUsesCustomSections()
+    {
+        var curve = new SectionOverrideCurve(LineCurve(new(0d, 0d), new(10d, 10d)));
+
+        SectionOverrideCurve.SectionCalls = 0;
+        _ = V080.CurveOffset.OffsetScaling<SectionOverrideCurve, Coord2>(curve, 0d, 1d);
+        Assert.True(SectionOverrideCurve.SectionCalls > 0);
+    }
+
+    [Fact]
+    public void Generic031OffsetDispatchesThroughCustomSections()
+    {
+        var curve = new TrackingSectionCurve031(LineCurveV031(new(0d, 0d), new(10d, 10d)));
+
+        TrackingSectionCurve031.SectionCalls = 0;
+        _ = V031.CurveOffset.Offset<TrackingSectionCurve031, Coord2>(curve, 0d, 1d);
+        Assert.True(TrackingSectionCurve031.SectionCalls > 0);
+    }
+
+    [Fact]
+    public void GenericOverlapValidationUsesCustomSectionsInBothBaselines()
+    {
+        var curve080 = V080.Curve<Coord2>.FromPoints(new(0d, 0d), (new(0d, 10d), new(10d, 10d)), new(10d, 0d));
+        var custom080 = new SectionOverrideCurve(curve080);
+        Assert.Null(V080.BezierAlgorithms.OverlappingRegion<SectionOverrideCurve, SectionOverrideCurve, Coord2>(custom080, custom080));
+
+        var curve031 = V031.Curve<Coord2>.FromPoints(new(0d, 0d), (new(0d, 10d), new(10d, 10d)), new(10d, 0d));
+        var custom031 = new SectionOverrideCurve031(curve031);
+        Assert.Null(V031.BezierAlgorithms.OverlappingRegion<SectionOverrideCurve031, SectionOverrideCurve031, Coord2>(custom031, custom031));
     }
 
     [Fact]

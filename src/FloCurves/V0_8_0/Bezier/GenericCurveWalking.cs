@@ -66,7 +66,7 @@ public sealed class EvenWalkIterator<TCurve, TPoint> : IEnumerable<CurveSection<
         var nextT = lastT + increment;
         if (nextT >= 1d && lastPoint.DistanceTo(curve.PointAtPos(1d)) < distance)
         {
-            var finalSection = new CurveSection<TCurve, TPoint>(curve, lastT, 1d);
+            var finalSection = curve.Section(lastT, 1d);
             lastT = 1d;
             return finalSection;
         }
@@ -98,12 +98,12 @@ public sealed class EvenWalkIterator<TCurve, TPoint> : IEnumerable<CurveSection<
 
         if (nextT > 1d)
         {
-            var finalSection = new CurveSection<TCurve, TPoint>(curve, lastT, 1d);
+            var finalSection = curve.Section(lastT, 1d);
             lastT = 1d;
             return finalSection;
         }
 
-        var section = new CurveSection<TCurve, TPoint>(curve, lastT, nextT);
+        var section = curve.Section(lastT, nextT);
         lastPoint = nextPoint;
         lastIncrement = increment;
         lastT = nextT;
@@ -120,7 +120,7 @@ public static partial class CurveWalking
         if (numSubdivisions == 0) yield break;
         var step = 1d / (double)numSubdivisions;
         for (nuint index = 0; index < numSubdivisions; index++)
-            yield return new(curve, step * (double)index, step * (double)(index + 1));
+            yield return curve.Section(step * (double)index, step * (double)(index + 1));
     }
 
     public static IEnumerable<CurveSection<TCurve, TPoint>> WalkCurveUnevenly<TCurve, TPoint>(TCurve curve, int numSubdivisions)
