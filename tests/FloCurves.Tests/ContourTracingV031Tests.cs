@@ -106,4 +106,48 @@ public sealed class ContourTracingV031Tests
 
         Assert.True(maxError <= 0.2d, $"Maximum radial error {maxError} exceeds 0.2.");
     }
+
+    [Fact]
+    public void TripleDiagonalSamplesTraceThreeClosedLoopsAsPinnedBy031()
+    {
+        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::triple_loops.
+        var contour = new U8SampledContour(new(3, 3),
+        [
+            1, 0, 0,
+            0, 1, 0,
+            0, 0, 1
+        ]);
+
+        var loops = ContourTracing.TraceContoursFromSamples(contour);
+
+        Assert.Equal(3, loops.Count);
+        Assert.All(loops, loop =>
+        {
+            Assert.NotEmpty(loop);
+            Assert.Equal(loop[0], loop[^1]);
+        });
+    }
+
+    [Fact]
+    public void PerimeterWithoutGridEdgeSamplesTracesTwoClosedLoopsAsPinnedBy031()
+    {
+        // Mirrors flo_curves 0.3.1 tests/bezier/vectorize/marching_squares_tests.rs::perimeter_without_edges.
+        var contour = new U8SampledContour(new(5, 5),
+        [
+            0, 0, 0, 0, 0,
+            0, 1, 1, 1, 0,
+            0, 1, 0, 1, 0,
+            0, 1, 1, 1, 0,
+            0, 0, 0, 0, 0
+        ]);
+
+        var loops = ContourTracing.TraceContoursFromSamples(contour);
+
+        Assert.Equal(2, loops.Count);
+        Assert.All(loops, loop =>
+        {
+            Assert.NotEmpty(loop);
+            Assert.Equal(loop[0], loop[^1]);
+        });
+    }
 }
