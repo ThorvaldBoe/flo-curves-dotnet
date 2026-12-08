@@ -23,6 +23,22 @@ public class ContourFromDistanceFieldV080Tests
     }
 
     [Fact]
+    public void AdapterObservesUpdatesThroughAReferenceTypeDistanceField()
+    {
+        var samples = new[] { 1d, 1d, 1d, 1d, 1d };
+        var field = new TestDistanceField(new ContourSize(5, 1), samples);
+        var contour = new ContourFromDistanceField<TestDistanceField>(field);
+
+        Assert.Empty(contour.InterceptsOnLine(0d));
+
+        samples[1] = -1d;
+        samples[2] = -1d;
+        samples[4] = -1d;
+
+        Assert.Equal(new[] { new Interval1D(1d, 3d), new Interval1D(4d, 5d) },
+            contour.InterceptsOnLine(0d));
+    }
+    [Fact]
     public void AdapterClampsNegativeAndNanRowsLikeRustFloatToUnsignedCast()
     {
         var field = new TestDistanceField(new ContourSize(3, 1), new[] { 1d, -1d, 1d });

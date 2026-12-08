@@ -655,7 +655,7 @@ Later default-value correction: `FillSettings` now uses sentinel-backed fields s
 
 ## ContourFromDistanceField Copy semantics — 2026-12-07
 
-At 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128`, Rust `ContourFromDistanceField` derives Clone and Copy. The C# wrapper is now a mutable struct, retaining its settable `DistanceField` property; a regression verifies the value kind and that assigning then changing a copy leaves the original wrapper unchanged. This generic wrapper stores the C# field value directly, so a struct distance-field argument is copied along with the wrapper; Rust stores a borrow. That distinction remains an approximation because C# does not expose a safe general-purpose stored borrow with this API shape. Rust 0.3.1 lacks this wrapper; its C# version remains supplemental. Full .NET 8 suite passes 1,264/1,264 with no skips on Windows and offline Linux.
+At 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128`, Rust `ContourFromDistanceField` derives Clone and Copy. The C# wrapper is now a mutable struct, retaining its settable `DistanceField` property; a regression verifies the value kind and that assigning then changing a copy leaves the original wrapper unchanged. This generic wrapper stores the C# field value directly, so a struct distance-field argument is copied along with the wrapper; Rust stores a borrow. A focused test now verifies that mutations through a reference-type field remain visible after wrapper construction. Struct fields are still copied; that distinction remains an approximation because C# does not expose a safe general-purpose stored borrow with this API shape. Rust 0.3.1 lacks this wrapper; its C# version remains supplemental. Full .NET 8 suite passes 1,264/1,264 with no skips on Windows and offline Linux.
 
 
 ## Rust PartialEq IEEE behavior — 2026-12-07
@@ -926,3 +926,7 @@ The tiny case produces 11 points and 14 edges instead of the 10 points and 12 ed
 ## 0.8.0 offset three-notch concave-fill differential — 2026-12-08
 
 Extended the irregular concave-fill corpus with a three-notch perimeter at origin offset (250,175) and seed (262,225). The Rust oracle and C# test compare the complete ordered fitted curves, including every start point, control pair, and endpoint. A separate 500×350 path-contour probe compares inside/outside samples away from polygon edges against the input polygon. Windows and Linux Rust outputs are byte-identical (SHA-256 5E0832472EB53231EE17AEAE9A61EE4063F3B9BD28DF025E5861E7FD55951BEE). Focused tests and full suites pass 1,367/1,367 on Windows and Linux with no skips. This adds one asymmetric-origin case while broader irregular boundary coverage and the API/behavior audit remain open.
+
+## 0.8.0 sampled-contour live reference regression — 2026-12-08
+
+Added a focused test proving that ContourFromDistanceField observes sample-array mutations made through its reference-type distance-field object after the adapter is constructed, matching repeated reads through Rust's borrowed wrapper for the common reference-type representation. The focused test passes, and complete Windows and Linux suites pass 1,368/1,368 with no skips. Passing an arbitrary custom struct field by value remains the documented C# limitation.
