@@ -206,6 +206,17 @@ public class PointSolverV080Tests
     }
 
     [Fact]
+    public void ExactEndpointUsesPublishedReleaseToleranceForNearbyInteriorRoot()
+    {
+        const double epsilon = 0.0000005d;
+        var roots = BezierAlgorithms.SolveBasisForT(
+            0d, -epsilon / 3d, (1d - 2d * epsilon) / 3d, 1d - epsilon, 0d);
+
+        // The 0.8.0 release filters roots at or below TINY_T after restoring an exact endpoint.
+        Assert.Equal(new[] { 0d }, roots);
+    }
+
+    [Fact]
     public void RepeatedAndNearRepeatedScalarRootsMatchRoots008()
     {
         var doubleRoot = BezierAlgorithms.SolveBasisForT(0.25d, -1d / 12d, -1d / 12d, 0.25d, 0d);
