@@ -798,3 +798,7 @@ Translated `path_distance_field_tests.rs::trace_chisel_paths` using the exact pi
 ## 0.3.1 generic cubic bounds and scalar derivative — 2026-12-08
 
 Added `BezierAlgorithms.BoundingBox4<TBounds,TPoint>` so callers can select an `IBoundingBox` result type as allowed by Rust `bounding_box4<Point,Bounds>`; the existing tuple overload remains available. A custom-box regression compares its extrema with the tuple result. Also added the direct pinned scalar `derivative4(1,2,3,4) == (3,3,3)` case, supplementing the existing derivative-through-tangent checks. Both focused tests pass; full Windows and offline Linux suites pass 1,331/1,331 with no skips. Offline Linux restore emitted NU1900 because the vulnerability feed was inaccessible; cached packages restored and tests completed.
+
+## 0.8.0 moved-line offset geometry — 2026-12-08
+
+Strengthened the existing `offset.rs::move_offset_1` translation. Besides its single-curve and maximum offset-error checks, it now verifies that both output endpoints lie within the source's 0.01 signed-distance tolerance of the line through the two control points. The focused test passes 1/1 and the complete Windows and offline Linux suites pass 1,331/1,331 with no skips; the offline restore again reported NU1900 for unavailable vulnerability-feed metadata while using cached packages.

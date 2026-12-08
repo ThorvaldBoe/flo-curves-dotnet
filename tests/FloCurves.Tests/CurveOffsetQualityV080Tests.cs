@@ -1,6 +1,7 @@
 using FloCurves;
 using FloCurves.Geometry;
 using FloCurves.V0_8_0.Bezier;
+using FloCurves.V0_8_0.Line;
 
 namespace FloCurves.Tests;
 
@@ -44,7 +45,11 @@ public class CurveOffsetQualityV080Tests
     {
         var source = C(new(163d, 579d), new(163d, 579d), new(405d, 684d), new(405d, 684d));
         var offset = CurveOffset.Offset(source, 10d, 10d);
-        Assert.Single(offset);
+        var result = Assert.Single(offset);
+        var controls = result.ControlPoints;
+        var controlLine = (controls.Control1, controls.Control2);
+        Assert.True(controlLine.DistanceTo(result.StartPoint) < 0.01d);
+        Assert.True(controlLine.DistanceTo(result.EndPoint) < 0.01d);
         Assert.True(MaxOffsetError(source, offset, 10d, 10d) <= 1d);
     }
 
