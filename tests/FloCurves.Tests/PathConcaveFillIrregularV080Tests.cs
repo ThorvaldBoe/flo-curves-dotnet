@@ -83,6 +83,68 @@ public class PathConcaveFillIrregularV080Tests
     }
 
     [Fact]
+    public void NarrowConcaveChannelFillGraphMatchesPinnedRustOracle()
+    {
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(120d, 0d), new(120d, 120d), new(65d, 120d),
+            new(65d, 5d), new(55d, 5d), new(55d, 120d), new(0d, 120d)
+        ];
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(new Coord2(30d, 60d),
+            new FillSettings(), PolygonRayCast(vertices));
+        Assert.NotNull(paths);
+        Assert.Single(paths!);
+
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths!.Select((path, index) =>
+            (Path: (IBezierPath<Coord2>)path, Label: index)));
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "concave-narrow-channel-graphpath-0.8.0-windows.csv"));
+        var expectedFillPathCount = int.Parse(
+            Assert.Single(fixture.Where(line => line.StartsWith("fill_paths,", StringComparison.Ordinal))).Split(',')[1],
+            System.Globalization.CultureInfo.InvariantCulture);
+        var countFields = Assert.Single(fixture.Where(line => line.StartsWith("counts,", StringComparison.Ordinal))).Split(',');
+        var expectedPointCount = int.Parse(countFields[1], System.Globalization.CultureInfo.InvariantCulture);
+        var expectedEdgeCount = int.Parse(countFields[2], System.Globalization.CultureInfo.InvariantCulture);
+        var expectedPoints = fixture.Where(line => line.StartsWith("point,", StringComparison.Ordinal))
+            .Select(line => line.Split(',').Skip(1)
+                .Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray())
+            .ToArray();
+        var expectedEdges = fixture.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(line => line.Split(',').Skip(1).ToArray()).ToArray();
+
+        Assert.Equal(14, expectedPointCount);
+        Assert.Equal(14, expectedEdgeCount);
+        Assert.Equal(expectedFillPathCount, paths.Count);
+        Assert.Equal(expectedPointCount, (int)graph.NumPoints);
+        Assert.Equal(expectedEdgeCount, graph.AllEdgeRefs().Count);
+        for (var pointIndex = 0; pointIndex < expectedPointCount; pointIndex++)
+        {
+            var point = graph.PointPosition((nuint)pointIndex);
+            Assert.InRange(Math.Abs(point.X - expectedPoints[pointIndex][1]), 0d, 1e-6d);
+            Assert.InRange(Math.Abs(point.Y - expectedPoints[pointIndex][2]), 0d, 1e-6d);
+        }
+
+        var actualEdges = graph.AllEdges().ToArray();
+        Assert.Equal(expectedEdges.Length, actualEdges.Length);
+        for (var edgeIndex = 0; edgeIndex < actualEdges.Length; edgeIndex++)
+        {
+            var expected = expectedEdges[edgeIndex];
+            var actual = actualEdges[edgeIndex];
+            Assert.Equal(int.Parse(expected[0], System.Globalization.CultureInfo.InvariantCulture), (int)actual.StartPointIndex);
+            Assert.Equal(int.Parse(expected[1], System.Globalization.CultureInfo.InvariantCulture), (int)actual.EndPointIndex);
+            Assert.Equal(expected[2], actual.Kind.ToString());
+            Assert.Equal(int.Parse(expected[3], System.Globalization.CultureInfo.InvariantCulture), actual.Label);
+            var controls = actual.ControlPoints;
+            var values = new[] { controls.Control1.X, controls.Control1.Y, controls.Control2.X, controls.Control2.Y };
+            for (var valueIndex = 0; valueIndex < values.Length; valueIndex++)
+            {
+                var expectedValue = double.Parse(expected[valueIndex + 4], System.Globalization.CultureInfo.InvariantCulture);
+                Assert.InRange(Math.Abs(values[valueIndex] - expectedValue), 0d, 1e-6d);
+            }
+        }
+    }
+
+    [Fact]
     public void IrregularConcaveFillCurvesMatchPinnedRustOracle()
     {
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
