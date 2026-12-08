@@ -136,8 +136,8 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
         return Clip(spans, Size.Height);
     }
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => RoundAndMerge(InterceptsOnLine(y));
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => RoundAndMerge(InterceptsOnColumn(x));
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => RoundAndMerge(InterceptsOnLine(y));
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnColumn(double x) => RoundAndMerge(InterceptsOnColumn(x));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 
 
@@ -216,19 +216,6 @@ public sealed class PathContour<TPoint> : IColumnSampledContour where TPoint : s
             .Where(span => span.Start < span.End)
             .ToArray();
 
-    private static IReadOnlyList<Interval1D> RoundAndMerge(IEnumerable<Interval1D> spans)
-    {
-        var rounded = spans.Select(span => new Interval1D(Math.Ceiling(span.Start), Math.Ceiling(span.End)))
-            .Where(span => !span.IsEmpty).ToList();
-        if (rounded.Count <= 1) return rounded;
-        var merged = new List<Interval1D>();
-        var current = rounded[0];
-        foreach (var next in rounded.Skip(1))
-        {
-            if (current.End >= next.Start) current = current with { End = next.End };
-            else { merged.Add(current); current = next; }
-        }
-        merged.Add(current);
-        return merged;
-    }
+    private static IReadOnlyList<IndexRange1D> RoundAndMerge(IEnumerable<Interval1D> spans)
+        => SampledContourDefaults.RoundAndMerge(spans);
 }

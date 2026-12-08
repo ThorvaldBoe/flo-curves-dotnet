@@ -50,7 +50,7 @@ public sealed class F32SampledDistanceField : ISampledContour, ISampledSignedDis
             : double.MaxValue;
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => DistanceFieldStorage.InterceptsOnLine(Size, y, x => DistanceAtPoint(new ContourPosition(x, ToRow(y))));
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
     private static int ToRow(double y) => double.IsNaN(y) || y <= 0d ? 0 : y >= int.MaxValue ? int.MaxValue : (int)Math.Floor(y);
 }
@@ -94,7 +94,7 @@ public sealed class U8SampledDistanceField : ISampledContour, ISampledSignedDist
         => DistanceFieldStorage.InterceptsOnLine(Size, y,
             x => DistanceAtPoint(new ContourPosition((nuint)x, ContourIndexConversions.FloorToUnsigned(y))),
             allowRowsPastDeclaredHeight: true);
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 }
 

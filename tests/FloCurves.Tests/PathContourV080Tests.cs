@@ -138,7 +138,7 @@ public class PathContourV080Tests
         var contour = PathContour<Coord2>.FromPath(new IBezierPath<Coord2>[] { outer, inner }, new ContourSize(1000, 1000));
         var interceptCount = 0;
 
-        static void CheckSpanRadii(IReadOnlyList<Interval1D> spans, Func<double, Coord2> pointAt)
+        static void CheckSpanRadii(IReadOnlyList<IndexRange1D> spans, Func<double, Coord2> pointAt)
         {
             static void CheckRadius(Coord2 point, Coord2 center, double radius)
                 => Assert.True(Math.Abs(point.DistanceTo(center) - radius) < 2d,
@@ -146,15 +146,15 @@ public class PathContourV080Tests
 
             if (spans.Count == 1)
             {
-                CheckRadius(pointAt(spans[0].Start), new Coord2(500d, 500d), 300d);
-                CheckRadius(pointAt(spans[0].End), new Coord2(500d, 500d), 300d);
+                CheckRadius(pointAt((double)spans[0].Start), new Coord2(500d, 500d), 300d);
+                CheckRadius(pointAt((double)spans[0].End), new Coord2(500d, 500d), 300d);
             }
             else if (spans.Count == 2)
             {
-                CheckRadius(pointAt(spans[0].Start), new Coord2(500d, 500d), 300d);
-                CheckRadius(pointAt(spans[0].End), new Coord2(500d, 500d), 200d);
-                CheckRadius(pointAt(spans[1].Start), new Coord2(500d, 500d), 200d);
-                CheckRadius(pointAt(spans[1].End), new Coord2(500d, 500d), 300d);
+                CheckRadius(pointAt((double)spans[0].Start), new Coord2(500d, 500d), 300d);
+                CheckRadius(pointAt((double)spans[0].End), new Coord2(500d, 500d), 200d);
+                CheckRadius(pointAt((double)spans[1].Start), new Coord2(500d, 500d), 200d);
+                CheckRadius(pointAt((double)spans[1].End), new Coord2(500d, 500d), 300d);
             }
         }
 

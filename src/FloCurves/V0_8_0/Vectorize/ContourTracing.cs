@@ -222,7 +222,8 @@ public static partial class ContourTracing
         public CachedRowContour(ContourSize size, IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D>[] rows) => (Size, this.rows) = (size, rows);
         public ContourSize Size { get; }
         public IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> InterceptsOnLine(double y) => Row(y);
-        public IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> RoundedInterceptsOnLine(double y) => Row(y);
+        public IReadOnlyList<FloCurves.V0_8_0.Geometry.IndexRange1D> RoundedInterceptsOnLine(double y)
+            => SampledContourDefaults.RoundAndMerge(Row(y));
         public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
         private IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> Row(double y)
         {

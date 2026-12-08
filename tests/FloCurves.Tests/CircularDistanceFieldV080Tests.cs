@@ -76,7 +76,7 @@ public class CircularDistanceFieldV080Tests
         var expectedSpan = new Interval1D(4d - Math.Sqrt(5.25d), 4d + Math.Sqrt(5.25d));
         Assert.Equal(new[] { expectedSpan }, circle.InterceptsOnLine(3d));
         Assert.Equal(new[] { expectedSpan }, circle.InterceptsOnColumn(3d));
-        Assert.Equal(new[] { new Interval1D(2d, 7d) }, circle.RoundedInterceptsOnLine(3d));
+        Assert.Equal(new[] { new IndexRange1D(2, 7) }, circle.RoundedInterceptsOnLine(3d));
         Assert.Empty(circle.InterceptsOnLine(0d));
     }
 

@@ -143,7 +143,6 @@ public sealed class RangeContourV080Tests
     {
         public ContourSize Size => size;
         public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => [span];
-        public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => [span];
         public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => throw new NotSupportedException();
     }
 
@@ -167,8 +166,6 @@ public sealed class RangeContourV080Tests
             var width = checked((int)Size.Width);
             return Spans(height, y => pixels[checked(column + y * width)]);
         }
-        public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
-        public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => InterceptsOnColumn(x);
         public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
         private static IReadOnlyList<Interval1D> Spans(int length, Func<int, bool> isInside)
         {

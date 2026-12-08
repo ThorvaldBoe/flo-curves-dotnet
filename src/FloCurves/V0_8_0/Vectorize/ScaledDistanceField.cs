@@ -58,7 +58,7 @@ public class ScaledDistanceField<TDistanceField> : ISampledContour,
     }
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => contour.InterceptsOnLine(y);
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => contour.RoundedInterceptsOnLine(y);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => contour.RoundedInterceptsOnLine(y);
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => contour.EdgeCellIterator();
 
     private static nuint ToIndex(double value) => ContourIndexConversions.FloorToUnsigned(value);
@@ -82,5 +82,5 @@ public sealed class ColumnScaledDistanceField<TDistanceField> : ScaledDistanceFi
     ColumnScaledDistanceField<TDistanceField> ISampledSignedDistanceField<ColumnScaledDistanceField<TDistanceField>>.AsContour => this;
 
     public IReadOnlyList<Interval1D> InterceptsOnColumn(double x) => columnContour.InterceptsOnColumn(x);
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => columnContour.RoundedInterceptsOnColumn(x);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnColumn(double x) => columnContour.RoundedInterceptsOnColumn(x);
 }

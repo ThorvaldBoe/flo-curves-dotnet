@@ -20,8 +20,8 @@ public class ContourInterceptsIteratorV080Tests
         var rows = new ContourInterceptsIterator(contour).ToArray();
 
         Assert.Equal(3, rows.Length);
-        Assert.Equal(new[] { new Interval1D(1d, 3d) }, rows[0]);
-        Assert.Equal(new[] { new Interval1D(0d, 2d) }, rows[1]);
+        Assert.Equal(new[] { new IndexRange1D(1, 3) }, rows[0]);
+        Assert.Equal(new[] { new IndexRange1D(0, 2) }, rows[1]);
         Assert.Empty(rows[2]);
     }
 
@@ -50,10 +50,10 @@ public class ContourInterceptsIteratorV080Tests
         public ContourSize Size { get; } = new(1, (nuint)int.MaxValue + 1);
         public double LastLine { get; private set; } = double.NaN;
         public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => Array.Empty<Interval1D>();
-        public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
+        public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y)
         {
             LastLine = y;
-            return Array.Empty<Interval1D>();
+            return Array.Empty<IndexRange1D>();
         }
         public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
             => Array.Empty<(ContourPosition, ContourCell)>();

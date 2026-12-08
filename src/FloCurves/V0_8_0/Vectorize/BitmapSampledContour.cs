@@ -43,7 +43,7 @@ public sealed class BoolSampledContour : ISampledContour, IEquatable<BoolSampled
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => BitmapContourOperations.GetIntercepts(Size, y, PointIsInside);
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 
     internal static void ValidateSize(ContourSize size)
@@ -91,7 +91,7 @@ public sealed class U8SampledContour : ISampledContour, IEquatable<U8SampledCont
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y)
         => BitmapContourOperations.GetIntercepts(Size, y, PointIsInside);
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 }
 

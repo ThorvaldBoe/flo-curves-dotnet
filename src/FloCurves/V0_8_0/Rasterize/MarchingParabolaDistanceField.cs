@@ -184,7 +184,10 @@ public sealed class MarchingParabolaDistanceField : ISampledContour
 
     public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => SpansOnRow(RasterIndexConversions.FloorToUnsignedInt(y));
     public IReadOnlyList<Interval1D> InterceptsOnColumn(double x) => SpansOnColumn(RasterIndexConversions.FloorToUnsignedInt(x));
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y)
+        => SpansOnRow(RasterIndexConversions.FloorToUnsignedInt(y))
+            .Select(span => new IndexRange1D(checked((nuint)span.Start), checked((nuint)span.End)))
+            .ToArray();
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 
     private IReadOnlyList<Interval1D> SpansOnRow(nuint y)

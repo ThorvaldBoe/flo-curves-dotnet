@@ -8,6 +8,6 @@ namespace FloCurves.V0_8_0.Vectorize;
 public interface IColumnSampledContour : ISampledContour
 {
     IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> InterceptsOnColumn(double x);
-    IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> RoundedInterceptsOnColumn(double x)
+    IReadOnlyList<FloCurves.V0_8_0.Geometry.IndexRange1D> RoundedInterceptsOnColumn(double x)
         => SampledContourDefaults.RoundAndMerge(InterceptsOnColumn(x));
 }

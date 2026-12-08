@@ -41,8 +41,8 @@ public class ScaledDistanceFieldV080Tests
         Assert.Equal(new ContourSize(47, 47), contour.Size);
         Assert.Equal(new[] { new Interval1D(2.5d, 42.5d) }, contour.InterceptsOnLine(22.25d));
         Assert.Equal(new[] { new Interval1D(2.25d, 42.25d) }, contour.InterceptsOnColumn(22.5d));
-        Assert.Equal(new[] { new Interval1D(3d, 43d) }, contour.RoundedInterceptsOnLine(22.25d));
-        Assert.Equal(new[] { new Interval1D(3d, 43d) }, contour.RoundedInterceptsOnColumn(22.5d));
+        Assert.Equal(new[] { new IndexRange1D(3, 43) }, contour.RoundedInterceptsOnLine(22.25d));
+        Assert.Equal(new[] { new IndexRange1D(3, 43) }, contour.RoundedInterceptsOnColumn(22.5d));
     }
 
     [Fact]
@@ -295,8 +295,8 @@ public class ScaledDistanceFieldV080Tests
             if (spans.Count == 0) emptyRows++;
             for (var index = 0; index < spans.Count; index++)
             {
-                Assert.InRange(spans[index].Start, 0d, width);
-                Assert.InRange(spans[index].End, spans[index].Start, width);
+                Assert.InRange<nuint>(spans[index].Start, 0, (nuint)width);
+                Assert.InRange<nuint>(spans[index].End, spans[index].Start, (nuint)width);
                 if (index > 0) Assert.True(spans[index - 1].End < spans[index].Start);
                 for (var x = (int)spans[index].Start; x < (int)spans[index].End; x++)
                     bitmap[x + y * width] = true;

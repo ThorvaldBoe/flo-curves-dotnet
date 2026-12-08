@@ -80,8 +80,8 @@ public class DaubBrushDistanceFieldV080Tests
         Assert.Equal(-10d, field.DistanceAtPoint(new ContourPosition(26, 16)));
         Assert.Equal(new[] { new Interval1D(6d, 36d) }, field.InterceptsOnLine(16d));
         Assert.Equal(new[] { new Interval1D(6d, 26d) }, field.InterceptsOnColumn(16d));
-        Assert.Equal(new[] { new Interval1D(6d, 36d) }, field.RoundedInterceptsOnLine(16d));
-        Assert.Equal(new[] { new Interval1D(6d, 26d) }, field.RoundedInterceptsOnColumn(16d));
+        Assert.Equal(new[] { new IndexRange1D(6, 36) }, field.RoundedInterceptsOnLine(16d));
+        Assert.Equal(new[] { new IndexRange1D(6, 26) }, field.RoundedInterceptsOnColumn(16d));
     }
 
     [Fact]
@@ -315,9 +315,9 @@ public class DaubBrushDistanceFieldV080Tests
             return distance;
         }
         public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => Array.Empty<Interval1D>();
-        public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => Array.Empty<Interval1D>();
+        public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => Array.Empty<IndexRange1D>();
         public IReadOnlyList<Interval1D> InterceptsOnColumn(double x) => Array.Empty<Interval1D>();
-        public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => Array.Empty<Interval1D>();
+        public IReadOnlyList<IndexRange1D> RoundedInterceptsOnColumn(double x) => Array.Empty<IndexRange1D>();
         public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => Array.Empty<(ContourPosition, ContourCell)>();
     }
 }

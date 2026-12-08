@@ -100,8 +100,8 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
         return spans;
     }
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => RoundAndMerge(InterceptsOnLine(y));
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => RoundAndMerge(InterceptsOnColumn(x));
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => RoundAndMerge(InterceptsOnLine(y));
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnColumn(double x) => RoundAndMerge(InterceptsOnColumn(x));
 
     public double DistanceAtPoint(ContourPosition position)
     {
@@ -215,17 +215,6 @@ public sealed class DaubBrushDistanceField<TDaub> : IColumnSampledContour, ISamp
         spans.Insert(0, span);
     }
 
-    private static IReadOnlyList<Interval1D> RoundAndMerge(IEnumerable<Interval1D> spans)
-    {
-        var result = new List<Interval1D>();
-        foreach (var span in spans)
-        {
-            var rounded = new Interval1D(Math.Ceiling(span.Start), Math.Ceiling(span.End));
-            if (rounded.IsEmpty) continue;
-            if (result.Count > 0 && result[^1].End >= rounded.Start)
-                result[^1] = result[^1] with { End = rounded.End };
-            else result.Add(rounded);
-        }
-        return result;
-    }
+    private static IReadOnlyList<IndexRange1D> RoundAndMerge(IEnumerable<Interval1D> spans)
+        => SampledContourDefaults.RoundAndMerge(spans);
 }

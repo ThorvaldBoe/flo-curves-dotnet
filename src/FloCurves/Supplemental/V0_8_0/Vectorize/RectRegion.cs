@@ -143,7 +143,7 @@ public sealed class RectRegion : ISampledContour
         return Array.Empty<Interval1D>();
     }
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y)
         => RangeContour.RoundAndMerge(InterceptsOnLine(y));
 
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()

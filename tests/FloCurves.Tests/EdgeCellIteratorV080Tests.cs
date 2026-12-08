@@ -137,13 +137,14 @@ public class EdgeCellIteratorV080Tests
         Assert.Empty(contour.EdgeCellIterator());
     }
 
-    private static (bool Left, bool Right) CornerBits(IReadOnlyList<Interval1D> ranges, int x)
+    private static (bool Left, bool Right) CornerBits(IReadOnlyList<IndexRange1D> ranges, int x)
     {
+        var index = (nuint)x;
         foreach (var range in ranges)
         {
-            if (x > range.End) continue;
-            if (x < range.Start) break;
-            return (x > range.Start && x <= range.End, x >= range.Start && x < range.End);
+            if (index > range.End) continue;
+            if (index < range.Start) break;
+            return (index > range.Start && index <= range.End, index >= range.Start && index < range.End);
         }
         return (false, false);
     }

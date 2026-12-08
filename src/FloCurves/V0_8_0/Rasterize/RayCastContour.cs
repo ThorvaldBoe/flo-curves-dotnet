@@ -56,35 +56,6 @@ public sealed class RayCastContour : ISampledContour
         return result;
     }
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
-    {
-        var rounded = InterceptsOnLine(y)
-            .Select(interval => new Interval1D(SaturatingUnsigned(interval.Start), SaturatingUnsigned(interval.End)))
-            .Where(interval => interval.Start != interval.End)
-            .ToList();
-        if (rounded.Count <= 1) return rounded;
-
-        var merged = new List<Interval1D>(rounded.Count);
-        var current = rounded[0];
-        for (var index = 1; index < rounded.Count; index++)
-        {
-            var next = rounded[index];
-            if (current.End >= next.Start)
-                current = new Interval1D(current.Start, next.End);
-            else
-            {
-                merged.Add(current);
-                current = next;
-            }
-        }
-        merged.Add(current);
-        return merged;
-    }
-
-    private static double SaturatingUnsigned(double value)
-    {
-        var rounded = Math.Ceiling(value);
-        if (double.IsNaN(rounded) || rounded <= 0d) return 0d;
-        return rounded >= ulong.MaxValue ? ulong.MaxValue : rounded;
-    }
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y)
+        => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
 }

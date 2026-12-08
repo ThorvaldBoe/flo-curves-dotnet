@@ -33,4 +33,9 @@ internal static class RasterizeAdapters
     internal static IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> FromV080(
         IEnumerable<FloCurves.V0_8_0.Geometry.Interval1D> intervals)
         => intervals.Select(interval => new FloCurves.Supplemental.V0_3_1.Geometry.Interval1D(interval.Start, interval.End)).ToArray();
+
+    internal static IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> FromV080(
+        IEnumerable<FloCurves.V0_8_0.Geometry.IndexRange1D> intervals)
+        => intervals.Select(interval => new FloCurves.Supplemental.V0_3_1.Geometry.Interval1D(
+            (double)interval.Start, (double)interval.End)).ToArray();
 }

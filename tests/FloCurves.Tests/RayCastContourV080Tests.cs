@@ -89,7 +89,7 @@ public class RayCastContourV080Tests
             new Interval1D(2.01d, 3d), new Interval1D(5.1d, 5.2d)
         }, new ContourSize(8, 1));
 
-        Assert.Equal(new[] { new Interval1D(1d, 3d), new Interval1D(6d, 6d) }.Where(i => !i.IsEmpty), contour.RoundedInterceptsOnLine(0d));
+        Assert.Equal(new[] { new IndexRange1D(1, 3), new IndexRange1D(6, 6) }.Where(i => !i.IsEmpty), contour.RoundedInterceptsOnLine(0d));
     }
 
     [Fact]

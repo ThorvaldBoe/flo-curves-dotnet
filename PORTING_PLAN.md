@@ -1167,3 +1167,7 @@ Changed GraphPath side classification and shared Bézier ray root filtering to p
 ## 0.3.1 uneven-walk native-size overloads — 2026-12-08
 
 Added `nuint` overloads for built-in and generic uneven curve walking in the supplemental 0.3.1 surface, matching Rust's `usize` subdivision count while retaining checked signed convenience overloads. The regression covers zero, normal, negative signed, and counts beyond `Int32.MaxValue`. Full Windows .NET 8 tests pass 1,460/1,460 with no skips after this change.
+
+## 0.8.0 rounded sampled spans retain native-width indices — 2026-12-08
+
+Replaced rounded row/column intercept endpoints represented as `double` with `IndexRange1D(nuint Start, nuint End)`, matching the pinned Rust `Range<usize>` results and preserving values beyond 2^53 exactly. Continuous, unrounded intercepts remain `Interval1D(double, double)`. Updated raster/vector implementations, default rounding and edge scanning, version adapters, and test helpers. Added an exact endpoint regression for 9007199254740993..9007199254740995. Full Windows .NET 8 suite passes 1,461/1,461 with no skips.

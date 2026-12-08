@@ -91,19 +91,8 @@ public sealed class SampledDaubBrushDistanceField<TDaub> : ISampledContour,
         return spans;
     }
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y)
-    {
-        var result = new List<Interval1D>();
-        foreach (var span in InterceptsOnLine(y))
-        {
-            var rounded = new Interval1D(Math.Ceiling(span.Start), Math.Ceiling(span.End));
-            if (rounded.IsEmpty) continue;
-            if (result.Count > 0 && result[^1].End >= rounded.Start)
-                result[^1] = result[^1] with { End = rounded.End };
-            else result.Add(rounded);
-        }
-        return result;
-    }
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y)
+        => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
 
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => InterceptScanEdgeIterator.Scan(this);

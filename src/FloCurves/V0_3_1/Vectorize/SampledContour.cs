@@ -72,6 +72,11 @@ internal static class VectorizeAdapters
     internal static IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> FromV080(IEnumerable<V080Interval> intervals)
         => intervals.Select(interval => new FloCurves.Supplemental.V0_3_1.Geometry.Interval1D(interval.Start, interval.End)).ToArray();
 
+    internal static IReadOnlyList<FloCurves.Supplemental.V0_3_1.Geometry.Interval1D> FromV080(
+        IEnumerable<FloCurves.V0_8_0.Geometry.IndexRange1D> intervals)
+        => intervals.Select(interval => new FloCurves.Supplemental.V0_3_1.Geometry.Interval1D(
+            (double)interval.Start, (double)interval.End)).ToArray();
+
     internal static V080Size ToV080(ContourSize size) => new(size.Width, size.Height);
     internal static ContourSize FromV080(V080Size size) => new(size.Width, size.Height);
     internal static V080Position ToV080(ContourPosition position) => new(position.X, position.Y);

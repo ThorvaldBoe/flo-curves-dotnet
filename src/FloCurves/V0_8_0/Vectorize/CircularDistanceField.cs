@@ -102,8 +102,8 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
         return new[] { new Interval1D(centerY - intercept, centerY + intercept) };
     }
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => RoundIntercepts(InterceptsOnLine(y));
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnColumn(double x) => RoundIntercepts(InterceptsOnColumn(x));
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => RoundIntercepts(InterceptsOnLine(y));
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnColumn(double x) => RoundIntercepts(InterceptsOnColumn(x));
 
     public double DistanceAtPoint(ContourPosition position)
     {
@@ -114,9 +114,7 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
 
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator() => InterceptScanEdgeIterator.Scan(this);
 
-    private static IReadOnlyList<Interval1D> RoundIntercepts(IReadOnlyList<Interval1D> intercepts)
-        => intercepts.Select(intercept => new Interval1D(Math.Ceiling(intercept.Start), Math.Ceiling(intercept.End)))
-            .Where(intercept => !intercept.IsEmpty)
-            .ToArray();
+    private static IReadOnlyList<IndexRange1D> RoundIntercepts(IReadOnlyList<Interval1D> intercepts)
+        => SampledContourDefaults.RoundAndMerge(intercepts);
 
 }

@@ -58,7 +58,7 @@ public struct ContourFromDistanceField<TDistanceField> : ISampledContour, IEquat
         return spans;
     }
 
-    public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => InterceptsOnLine(y);
+    public IReadOnlyList<IndexRange1D> RoundedInterceptsOnLine(double y) => SampledContourDefaults.RoundAndMerge(InterceptsOnLine(y));
     public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
         => InterceptScanEdgeIterator.Scan(this);
 

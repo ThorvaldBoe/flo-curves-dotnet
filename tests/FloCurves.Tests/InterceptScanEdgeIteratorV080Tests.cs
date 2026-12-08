@@ -14,7 +14,7 @@ public class InterceptScanEdgeIteratorV080Tests
             false, true, false,
             false, false, false
         });
-        IEnumerable<IEnumerable<Interval1D>> Rows()
+        IEnumerable<IEnumerable<IndexRange1D>> Rows()
         {
             for (nuint y = 0; y < contour.Size.Height; y++) yield return contour.RoundedInterceptsOnLine((double)y);
         }
@@ -28,12 +28,12 @@ public class InterceptScanEdgeIteratorV080Tests
     public void FromIteratorEnumeratesSourceScanlinesOnlyOnce()
     {
         var enumerationCount = 0;
-        IEnumerable<IEnumerable<Interval1D>> Rows()
+        IEnumerable<IEnumerable<IndexRange1D>> Rows()
         {
             if (++enumerationCount > 1) throw new InvalidOperationException("The scanline source may only be enumerated once.");
-            yield return Array.Empty<Interval1D>();
-            yield return new[] { new Interval1D(1d, 2d) };
-            yield return Array.Empty<Interval1D>();
+            yield return Array.Empty<IndexRange1D>();
+            yield return new[] { new IndexRange1D(1, 2) };
+            yield return Array.Empty<IndexRange1D>();
         }
 
         var edgeIterator = InterceptScanEdgeIterator.FromIterator(Rows());
@@ -78,11 +78,10 @@ public class InterceptScanEdgeIteratorV080Tests
 
     private sealed class DelegateContour(
         ContourSize size,
-        Func<double, IReadOnlyList<Interval1D>> roundedSpans) : ISampledContour
+        Func<double, IReadOnlyList<Interval1D>> rawSpans) : ISampledContour
     {
         public ContourSize Size => size;
-        public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => roundedSpans(y);
-        public IReadOnlyList<Interval1D> RoundedInterceptsOnLine(double y) => roundedSpans(y);
+        public IReadOnlyList<Interval1D> InterceptsOnLine(double y) => rawSpans(y);
         public IEnumerable<(ContourPosition Position, ContourCell Cell)> EdgeCellIterator()
             => InterceptScanEdgeIterator.Scan(this);
     }

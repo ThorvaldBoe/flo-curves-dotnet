@@ -95,7 +95,7 @@ public class BitmapSampledContourV080Tests
         ISampledContour contour = new RawOnlyContour(size);
 
         Assert.Equal(
-            new[] { new FloCurves.V0_8_0.Geometry.Interval1D(1, 3) },
+            new[] { new FloCurves.V0_8_0.Geometry.IndexRange1D(1, 3) },
             contour.RoundedInterceptsOnLine(0));
 
         var bitmap = new BoolSampledContour(size, [false, true, true]);
@@ -108,8 +108,20 @@ public class BitmapSampledContourV080Tests
         IColumnSampledContour contour = new RawOnlyContour(new ContourSize(1, 4));
 
         Assert.Equal(
-            new[] { new FloCurves.V0_8_0.Geometry.Interval1D(1, 3) },
+            new[] { new FloCurves.V0_8_0.Geometry.IndexRange1D(1, 3) },
             contour.RoundedInterceptsOnColumn(0));
+    }
+
+    [Fact]
+    public void RoundedInterceptsPreserveNativeWidthIndicesAboveDoublePrecision()
+    {
+        if (nuint.Size < sizeof(ulong)) return;
+        var start = nuint.Parse("9007199254740993");
+        var end = start + 2;
+        ISampledContour contour = new ExactRoundedContour(new ContourSize(end, 1), start, end);
+
+        Assert.Equal(new[] { new FloCurves.V0_8_0.Geometry.IndexRange1D(start, end) },
+            contour.RoundedInterceptsOnLine(0));
     }
 
     [Fact]
@@ -141,6 +153,15 @@ public class BitmapSampledContourV080Tests
             new(1.2d, 2.1d),
             new(3.2d, 3.3d)
         ];
+    }
+
+    private sealed class ExactRoundedContour(ContourSize size, nuint start, nuint end) : ISampledContour
+    {
+        public ContourSize Size { get; } = size;
+        public IReadOnlyList<FloCurves.V0_8_0.Geometry.Interval1D> InterceptsOnLine(double y)
+            => Array.Empty<FloCurves.V0_8_0.Geometry.Interval1D>();
+        public IReadOnlyList<FloCurves.V0_8_0.Geometry.IndexRange1D> RoundedInterceptsOnLine(double y)
+            => [new(start, end)];
     }
 }
 
