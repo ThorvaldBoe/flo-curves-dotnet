@@ -207,6 +207,10 @@ public class VersionedApiBoundaryTests
         Assert.True(fieldType.IsValueType);
         Assert.Contains(fieldType.GetCustomAttributesData(), attribute =>
             attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+
+        foreach (var propertyName in new[] { "Radius", "CenterX", "CenterY" })
+            Assert.Null(fieldType.GetProperty(propertyName, System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
     }
 
     [Fact]
@@ -216,6 +220,15 @@ public class VersionedApiBoundaryTests
         Assert.True(optionsType.IsValueType);
         Assert.Contains(optionsType.GetCustomAttributesData(), attribute =>
             attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IsReadOnlyAttribute");
+        Assert.Null(optionsType.GetMethod("Deconstruct", System.Reflection.BindingFlags.Public
+            | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly));
+        Assert.Null(optionsType.GetMethod("op_Equality", System.Reflection.BindingFlags.Public
+            | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly));
+        Assert.DoesNotContain(optionsType.GetInterfaces(), implemented => implemented.IsGenericType
+            && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
+        foreach (var propertyName in new[] { "InitialSubdivisions", "MinDistance", "MaxDistance", "MaxError" })
+            Assert.Null(optionsType.GetProperty(propertyName, System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance));
 
         var original = new FloCurves.V0_8_0.Bezier.SubdivisionOffsetOptions();
         var modified = original.WithMaxError(2d);
@@ -340,6 +353,60 @@ public class VersionedApiBoundaryTests
             Assert.Null(type.GetProperty("Graph")?.SetMethod);
             Assert.Null(type.GetProperty("HadCollisions")?.SetMethod);
         }
+    }
+
+    [Fact]
+    public void PathCombineVariantsExposeRustCloneWithoutRecordEqualityOrDeconstruction()
+    {
+        var types = new[]
+        {
+            typeof(FloCurves.V0_3_1.Bezier.Path.PathCombine<Coord2>),
+            typeof(FloCurves.V0_3_1.Bezier.Path.PathCombinePaths<Coord2>),
+            typeof(FloCurves.V0_3_1.Bezier.Path.PathCombineRemoveInterior<Coord2>),
+            typeof(FloCurves.V0_3_1.Bezier.Path.PathCombineAdd<Coord2>),
+            typeof(FloCurves.V0_3_1.Bezier.Path.PathCombineSubtract<Coord2>),
+            typeof(FloCurves.V0_3_1.Bezier.Path.PathCombineIntersect<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCombine<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCombinePaths<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCombineRemoveInterior<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCombineAdd<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCombineSubtract<Coord2>),
+            typeof(FloCurves.V0_8_0.Bezier.Path.PathCombineIntersect<Coord2>)
+        };
+
+        foreach (var type in types)
+        {
+            Assert.True(type.IsClass);
+            Assert.Null(type.GetMethod("Deconstruct", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.Null(type.GetMethod("op_Equality", System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly));
+            Assert.DoesNotContain(type.GetMethods(System.Reflection.BindingFlags.Public
+                | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly), method =>
+                method.Name is nameof(object.Equals) or nameof(object.GetHashCode));
+            Assert.DoesNotContain(type.GetInterfaces(), implemented => implemented.IsGenericType
+                && implemented.GetGenericTypeDefinition() == typeof(IEquatable<>));
+        }
+
+        var path031 = FloCurves.V0_3_1.Bezier.Path.BezierPath<Coord2>.FromPoints(
+            new Coord2(1d, 2d), [new FloCurves.V0_3_1.Bezier.Path.PathSegment<Coord2>(new(3d, 4d), new(5d, 6d), new(7d, 8d))]);
+        var expression031 = new FloCurves.V0_3_1.Bezier.Path.PathCombineAdd<Coord2>([
+            new FloCurves.V0_3_1.Bezier.Path.PathCombinePaths<Coord2>([path031])]);
+        var cloned031 = expression031.Clone();
+        Assert.NotSame(expression031, cloned031);
+        Assert.NotSame(expression031.Operations, cloned031.Operations);
+        var clonedPath031 = Assert.IsType<FloCurves.V0_3_1.Bezier.Path.PathCombinePaths<Coord2>>(Assert.Single(cloned031.Operations));
+        Assert.NotSame(path031, Assert.Single(clonedPath031.Paths));
+
+        var path080 = FloCurves.V0_8_0.Bezier.Path.BezierPath<Coord2>.FromPoints(
+            new Coord2(1d, 2d), [new FloCurves.V0_8_0.Bezier.Path.PathSegment<Coord2>(new(3d, 4d), new(5d, 6d), new(7d, 8d))]);
+        var expression080 = new FloCurves.V0_8_0.Bezier.Path.PathCombineAdd<Coord2>([
+            new FloCurves.V0_8_0.Bezier.Path.PathCombinePaths<Coord2>([path080])]);
+        var cloned080 = expression080.Clone();
+        Assert.NotSame(expression080, cloned080);
+        Assert.NotSame(expression080.Operations, cloned080.Operations);
+        var clonedPath080 = Assert.IsType<FloCurves.V0_8_0.Bezier.Path.PathCombinePaths<Coord2>>(Assert.Single(cloned080.Operations));
+        Assert.NotSame(path080, Assert.Single(clonedPath080.Paths));
     }
 
     [Fact]

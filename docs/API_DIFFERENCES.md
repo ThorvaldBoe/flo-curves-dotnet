@@ -275,3 +275,11 @@ At both pinned baselines (0.3.1 tag commit fccd933942532562557be2a61a706ebc0a1f1
 Rust-derived `PartialEq` for floating-point fields uses IEEE `==`, under which NaN is unequal to itself. C# record-generated equality uses `Double.Equals`, which considers NaN equal to itself. `Bounds<TPoint>`, 0.3.1 `FillOptions`, and 0.8.0 `LineCoefficients`, `FillSettings`, and `StrokeOptions` now define fieldwise IEEE equality explicitly; NaN self-inequality regressions guard those contracts. Other Rust-derived floating-point equality and ordering contracts continue to be audited.
 
 Rust 0.8.0 derives `PartialOrd` for `StrokeOptions`. C# exposes `PartialCompareTo`, which compares fields in declaration order and returns `null` when the first differing floating-point field is NaN, representing Rust's unordered result without imposing a total .NET ordering.
+
+## Recursive path-combination values
+
+Both pinned Rust `PathCombine` enums derive `Clone` and `Debug`, but not equality or hashing. Their C# representations use abstract base classes and sealed variant classes with recursive `Clone()` methods that copy the expression and contained path geometry. They do not add record-generated equality, hashing, or deconstruction APIs. The C# expression stores paths through `IBezierPath<TPoint>` rather than Rust's single concrete path type parameter; cloning converts stored paths to the versioned built-in `BezierPath<TPoint>` representation.
+
+## Private 0.8.0 option and field state
+
+Rust `SubdivisionOffsetOptions` keeps its four values private and exposes only builder methods. The C# version is a readonly non-record struct with private storage and internal algorithm accessors; public callers use the matching `With*` methods. Rust `CircularDistanceField` likewise has private radius and center values with no getters. The C# implementation keeps those read accessors internal and exposes sampled-field behavior publicly.

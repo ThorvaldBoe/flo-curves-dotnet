@@ -27,9 +27,9 @@ public readonly struct CircularDistanceField : IColumnSampledContour,
     public CircularDistanceField AsContour => this;
     ISampledContour ISampledSignedDistanceField<ISampledContour>.AsContour => this;
     IColumnSampledContour ISampledSignedDistanceField<IColumnSampledContour>.AsContour => this;
-    public double Radius => radius;
-    public double CenterX => centerX;
-    public double CenterY => centerY;
+    internal double Radius => radius;
+    internal double CenterX => centerX;
+    internal double CenterY => centerY;
 
     public bool Equals(CircularDistanceField other)
         => radius == other.radius

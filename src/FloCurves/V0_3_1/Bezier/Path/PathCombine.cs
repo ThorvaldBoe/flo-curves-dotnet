@@ -3,27 +3,60 @@ using FloCurves.Geometry;
 namespace FloCurves.V0_3_1.Bezier.Path;
 
 /// <summary>A recursive description of a 0.3.1 path arithmetic expression.</summary>
-public abstract record PathCombine<TPoint> where TPoint : struct, IVectorCoordinate2D<TPoint>;
+public abstract class PathCombine<TPoint> where TPoint : struct, IVectorCoordinate2D<TPoint>
+{
+    public abstract PathCombine<TPoint> Clone();
+}
 
 /// <summary>Returns a path set directly.</summary>
-public sealed record PathCombinePaths<TPoint>(IReadOnlyList<IBezierPath<TPoint>> Paths) : PathCombine<TPoint>
-    where TPoint : struct, IVectorCoordinate2D<TPoint>;
+public sealed class PathCombinePaths<TPoint>(IReadOnlyList<IBezierPath<TPoint>> paths) : PathCombine<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
+{
+    public IReadOnlyList<IBezierPath<TPoint>> Paths { get; } = paths;
+
+    public override PathCombinePaths<TPoint> Clone()
+        => new PathCombinePaths<TPoint>(Paths.Select(path => (IBezierPath<TPoint>)BezierPath<TPoint>.FromPath(path)).ToArray());
+}
 
 /// <summary>Removes interior points from a path set.</summary>
-public sealed record PathCombineRemoveInterior<TPoint>(IReadOnlyList<IBezierPath<TPoint>> Paths) : PathCombine<TPoint>
-    where TPoint : struct, IVectorCoordinate2D<TPoint>;
+public sealed class PathCombineRemoveInterior<TPoint>(IReadOnlyList<IBezierPath<TPoint>> paths) : PathCombine<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
+{
+    public IReadOnlyList<IBezierPath<TPoint>> Paths { get; } = paths;
+
+    public override PathCombineRemoveInterior<TPoint> Clone()
+        => new PathCombineRemoveInterior<TPoint>(Paths.Select(path => (IBezierPath<TPoint>)BezierPath<TPoint>.FromPath(path)).ToArray());
+}
 
 /// <summary>Adds the results of several path expressions.</summary>
-public sealed record PathCombineAdd<TPoint>(IReadOnlyList<PathCombine<TPoint>> Operations) : PathCombine<TPoint>
-    where TPoint : struct, IVectorCoordinate2D<TPoint>;
+public sealed class PathCombineAdd<TPoint>(IReadOnlyList<PathCombine<TPoint>> operations) : PathCombine<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
+{
+    public IReadOnlyList<PathCombine<TPoint>> Operations { get; } = operations;
+
+    public override PathCombineAdd<TPoint> Clone()
+        => new PathCombineAdd<TPoint>(Operations.Select(operation => operation.Clone()).ToArray());
+}
 
 /// <summary>Subtracts each following expression from the first.</summary>
-public sealed record PathCombineSubtract<TPoint>(IReadOnlyList<PathCombine<TPoint>> Operations) : PathCombine<TPoint>
-    where TPoint : struct, IVectorCoordinate2D<TPoint>;
+public sealed class PathCombineSubtract<TPoint>(IReadOnlyList<PathCombine<TPoint>> operations) : PathCombine<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
+{
+    public IReadOnlyList<PathCombine<TPoint>> Operations { get; } = operations;
+
+    public override PathCombineSubtract<TPoint> Clone()
+        => new PathCombineSubtract<TPoint>(Operations.Select(operation => operation.Clone()).ToArray());
+}
 
 /// <summary>Intersects the first expression with each following expression.</summary>
-public sealed record PathCombineIntersect<TPoint>(IReadOnlyList<PathCombine<TPoint>> Operations) : PathCombine<TPoint>
-    where TPoint : struct, IVectorCoordinate2D<TPoint>;
+public sealed class PathCombineIntersect<TPoint>(IReadOnlyList<PathCombine<TPoint>> operations) : PathCombine<TPoint>
+    where TPoint : struct, IVectorCoordinate2D<TPoint>
+{
+    public IReadOnlyList<PathCombine<TPoint>> Operations { get; } = operations;
+
+    public override PathCombineIntersect<TPoint> Clone()
+        => new PathCombineIntersect<TPoint>(Operations.Select(operation => operation.Clone()).ToArray());
+}
 
 /// <summary>Evaluates recursive path arithmetic expressions.</summary>
 public static class PathCombination

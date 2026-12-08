@@ -1,18 +1,36 @@
 namespace FloCurves.V0_8_0.Bezier;
 
 /// <summary>Sampling and fit settings for the 0.8.0 subdivision-based offset algorithm.</summary>
-public readonly record struct SubdivisionOffsetOptions
+public readonly struct SubdivisionOffsetOptions
 {
-    public nuint InitialSubdivisions { get; init; }
-    public double MinDistance { get; init; }
-    public double MaxDistance { get; init; }
-    public double MaxError { get; init; }
+    private readonly nuint initialSubdivisions;
+    private readonly double minDistance;
+    private readonly double maxDistance;
+    private readonly double maxError;
+
+    internal nuint InitialSubdivisions => initialSubdivisions;
+    internal double MinDistance => minDistance;
+    internal double MaxDistance => maxDistance;
+    internal double MaxError => maxError;
 
     public SubdivisionOffsetOptions()
-        => (InitialSubdivisions, MinDistance, MaxDistance, MaxError) = (3, 0.1d, 30d, 1d);
+        : this(3, 0.1d, 30d, 1d)
+    {
+    }
 
-    public SubdivisionOffsetOptions WithInitialSubdivisions(nuint value) => this with { InitialSubdivisions = value };
-    public SubdivisionOffsetOptions WithMinDistance(double value) => this with { MinDistance = value };
-    public SubdivisionOffsetOptions WithMaxDistance(double value) => this with { MaxDistance = value };
-    public SubdivisionOffsetOptions WithMaxError(double value) => this with { MaxError = value };
+    private SubdivisionOffsetOptions(nuint initialSubdivisions, double minDistance, double maxDistance, double maxError)
+        => (this.initialSubdivisions, this.minDistance, this.maxDistance, this.maxError)
+            = (initialSubdivisions, minDistance, maxDistance, maxError);
+
+    public SubdivisionOffsetOptions WithInitialSubdivisions(nuint value)
+        => new(value, minDistance, maxDistance, maxError);
+
+    public SubdivisionOffsetOptions WithMinDistance(double value)
+        => new(initialSubdivisions, value, maxDistance, maxError);
+
+    public SubdivisionOffsetOptions WithMaxDistance(double value)
+        => new(initialSubdivisions, minDistance, value, maxError);
+
+    public SubdivisionOffsetOptions WithMaxError(double value)
+        => new(initialSubdivisions, minDistance, maxDistance, value);
 }
