@@ -821,6 +821,19 @@ To regenerate, copy the generator into a temporary export of the exact 0.3.1 tag
 
 To regenerate, copy the generator to `src/bin/graph_collision_oracle.rs` in a temporary export of the exact 0.3.1 tag, add a matching binary target, and run `cargo run --offline --release --bin graph_collision_oracle` on Windows and Linux. The run used cached `itertools` 0.8.2 and `smallvec` 1.15.0 with exact roots 0.0.6. The upstream checkout was not modified.
 
+## flo_curves 0.3.1 curved GraphPath collision differential
+
+`graphpath_curved_collision_oracle_031.rs` exports complete ordered graphs for a cubic/line crossing in both operand orders, two tangent circles, and two coincident circles. It was run on Windows/MSVC from a disposable export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, with exact roots 0.0.6 and offline cached dependencies. The upstream checkout was not modified. The CSV rows store every point slot and each outgoing edge's start/end indices, label, and control points; C# also checks edge kinds and following-edge consistency.
+
+The focused Windows C# run matched the tangent and coincident circle graphs. Both cubic/line cases have confirmed parity differences although point and edge counts match (8 points, 10 edges): in forward order, an edge label/order differs at the first shared collision node; in reversed order, an edge endpoint index differs. Keep the exact Rust outputs as the comparison baseline; these are known failing differential assertions, not production geometry fixes. The Linux C# run has not been validated; the test currently uses the same recorded oracle files there.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-cubic-line-0.3.1.csv` | `2C450C67379A8ED8EFAC94473E9CD7C15CDABFC2F7964916AEACCDF8D90627A0` |
+| `graphpath-cubic-line-reversed-0.3.1.csv` | `8729212F94C5EE70EA68FDB296F2774B9BFF8CF5BE22AAC494EF4F9FF42BC7DD` |
+| `graphpath-tangent-circles-0.3.1.csv` | `010E169124D10DC48CE015A4173C62B7D1023B63DB5BDA45892DAD7764E9757A` |
+| `graphpath-coincident-circles-0.3.1.csv` | `6FE57EAD385F4FD4ED49D8D6B1F8BACA124E1F8EBEFC7712D4AB022B456AC229` |
+
 ## flo_curves 0.8.0 irregular six-cubic GraphPath collision matrix
 
 `graphpath_irregular_cubic_matrix_oracle_080.rs` generates 24 deterministic pairs of closed, six-cubic concave loops from the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8 and cached `rand` 0.9.5. The six angular anchors alternate outer/inner radii; each cubic gets independent handle lengths and small normal offsets. The 24 cases cover four disjoint pairs, four contained pairs, and sixteen partial overlaps; paths are independently perturbed and some input windings are reversed. Every path start, control, and endpoint is serialized in the case header so C# reconstructs the exact Rust input for each host.

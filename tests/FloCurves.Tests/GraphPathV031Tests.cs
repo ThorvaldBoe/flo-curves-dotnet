@@ -466,6 +466,56 @@ public class GraphPathV031Tests
         AssertGraphMatchesPinnedOracle(graph, "graph-collide-circles-0.3.1-windows.csv", "graph-collide-circles-0.3.1-linux.csv");
     }
 
+    [Theory]
+    [InlineData("cubic-line")]
+    [InlineData("cubic-line-reversed")]
+    [InlineData("tangent-circles")]
+    [InlineData("coincident-circles")]
+    public void CurvedPathCollisionsMatchPinnedRust031Graph(string caseName)
+    {
+        GraphPath<Coord2, int> graph;
+        switch (caseName)
+        {
+            case "cubic-line":
+            case "cubic-line-reversed":
+            {
+                var cubic = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+                    .CurveTo((new Coord2(0d, 10d), new Coord2(10d, 10d)), new Coord2(10d, 0d)).Build();
+                var line = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 5d))
+                    .LineTo(new Coord2(10d, 5d)).Build();
+                var cubicGraph = GraphPath<Coord2, int>.FromPath(cubic, 1);
+                var lineGraph = GraphPath<Coord2, int>.FromPath(line, 2);
+                graph = caseName == "cubic-line-reversed"
+                    ? lineGraph.Collide(cubicGraph, 0.01d)
+                    : cubicGraph.Collide(lineGraph, 0.01d);
+                break;
+            }
+            case "tangent-circles":
+            {
+                var first = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath();
+                var second = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(13d, 5d), 4d).ToPath();
+                graph = GraphPath<Coord2, int>.FromPath(first, 1)
+                    .Collide(GraphPath<Coord2, int>.FromPath(second, 2), 0.01d);
+                break;
+            }
+            case "coincident-circles":
+            {
+                var circle = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath();
+                graph = GraphPath<Coord2, int>.FromPath(circle, 1)
+                    .Collide(GraphPath<Coord2, int>.FromPath(circle, 2), 0.01d);
+                break;
+            }
+            default:
+                throw new ArgumentOutOfRangeException(nameof(caseName));
+        }
+
+        AssertGraphMatchesPinnedOracle(graph,
+            $"graphpath-{caseName}-0.3.1.csv",
+            $"graphpath-{caseName}-0.3.1.csv");
+        Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
     [Fact]
     public void ExteriorPathsReconstructsClosedCyclesFromMarkedEdges()
     {
