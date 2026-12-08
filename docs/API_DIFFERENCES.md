@@ -328,3 +328,7 @@ The published crate exposes `sweep_self` and `sweep_against` over items implemen
 ## 0.8.0 generic bounding-box providers
 
 `IHasBoundingBox<TPoint>` now requires a caller-selected `GetBoundingBox<TBounds>()` implementation, matching the Rust `HasBoundingBox::get_bounding_box<Bounds>()` contract. Its default non-generic overload returns the built-in `Bounds<TPoint>` convenience. Built-in curve, graph-edge, and bounds providers support the generic method; a custom-provider regression demonstrates returning a custom `IBoundingBox` type.
+
+## 0.8.0 graph-ray edge overlap
+
+The C# ray-ordering predicate follows the published Rust `control_points_overlap` source exactly: its fallback uses signed `SMALL_DISTANCE` comparisons, including the source's repeated second-curve second-control distance term. This preserves the baseline's asymmetric behavior for collinear controls rather than substituting an absolute-distance tolerance.

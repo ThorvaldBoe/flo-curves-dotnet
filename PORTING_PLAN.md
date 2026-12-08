@@ -1051,3 +1051,7 @@ Added a static virtual `IVectorCoordinate2D<T>.ToNormal(point, tangent)` customi
 ## 0.8.0 LMS offset custom-normal parity — 2026-12-08
 
 Fixed the direct and generic `OffsetLmsSampling` and `OffsetLmsSubdivisions` APIs to call `TPoint.ToNormal(point, unitTangent)` for each source sample. The published 0.8.0 Rust archive passes both the sampled point and tangent into `Normalize::to_normal`; the C# paths had bypassed the customization and hardcoded a 90-degree rotation. A custom-coordinate test exercises all four APIs and confirms their fitted output starts at the custom normal offset. Focused normal tests pass 2/2; the full Windows and offline Linux .NET 8 suites both pass 1,419/1,419 without skips. The rough non-binding estimate remains near 77%; no milestone crossed.
+
+## 0.8.0 graph-ray overlap threshold parity — 2026-12-08
+
+Replaced the C# `CloseDistance` fallback in edge-overlap classification with the pinned Rust signed `SMALL_DISTANCE` comparisons, including the source's duplicated second-curve control-2 term. Added focused positive-offset and negative-offset cases to pin the source asymmetry. The focused regression passes 1/1; complete Windows and offline Linux suites both pass 1,420/1,420 with no skips. The rough non-binding parity estimate remains near 77%; no milestone crossed.

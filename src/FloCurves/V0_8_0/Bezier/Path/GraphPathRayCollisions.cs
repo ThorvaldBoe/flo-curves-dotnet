@@ -198,7 +198,7 @@ internal static class GraphPathRayCollisions
         return false;
     }
 
-    private static bool CurvesOverlap<TPoint>(TPoint firstStart, (TPoint Control1, TPoint Control2) firstControls, TPoint firstEnd,
+    internal static bool CurvesOverlap<TPoint>(TPoint firstStart, (TPoint Control1, TPoint Control2) firstControls, TPoint firstEnd,
         TPoint secondStart, (TPoint Control1, TPoint Control2) secondControls, TPoint secondEnd)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
@@ -213,12 +213,12 @@ internal static class GraphPathRayCollisions
 
         var firstControl1Distance = Distance(firstControls.Control1);
         var firstControl2Distance = Distance(firstControls.Control2);
-        var secondControl1Distance = Distance(secondControls.Control1);
         var secondControl2Distance = Distance(secondControls.Control2);
-        return Math.Abs(firstControl1Distance) < CloseDistance
-            && Math.Abs(firstControl2Distance) < CloseDistance
-            && Math.Abs(secondControl1Distance) < CloseDistance
-            && Math.Abs(secondControl2Distance) < CloseDistance;
+        // Preserve the pinned Rust predicate, including its signed comparisons and duplicated cp2_b term.
+        return firstControl1Distance <= SmallDistance
+            && secondControl2Distance <= SmallDistance
+            && firstControl2Distance <= SmallDistance
+            && secondControl2Distance < SmallDistance;
     }
 
     internal static int RustSignum(double value) => RustFloatMath.SignumAsInt(value);
