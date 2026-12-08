@@ -299,7 +299,7 @@ public class VersionedApiBoundaryTests
         var nanLine = new FloCurves.V0_8_0.Line.LineCoefficients(double.NaN, 1d, 2d);
         Assert.False(nanLine.Equals(nanLine));
 
-        var nanFill = new FloCurves.V0_8_0.Bezier.Path.FillSettings { MinGap = double.NaN };
+        var nanFill = new FloCurves.V0_8_0.Bezier.Path.FillSettings().WithMinGap(double.NaN);
         Assert.False(nanFill.Equals(nanFill));
 
         var nanStroke = new FloCurves.V0_8_0.Bezier.Path.StrokeOptions { Accuracy = double.NaN };
@@ -554,6 +554,10 @@ public class VersionedApiBoundaryTests
         var fitErrorProperty = optionsType.GetProperty("FitError", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         Assert.Equal(2d, stepProperty?.GetValue(defaults));
         Assert.Equal(1d, fitErrorProperty?.GetValue(defaults));
+        var zeroValue = default(FloCurves.V0_3_1.Bezier.Path.FillOptions);
+        Assert.Equal(defaults, zeroValue);
+        Assert.Equal(2d, stepProperty?.GetValue(zeroValue));
+        Assert.Equal(1d, fitErrorProperty?.GetValue(zeroValue));
         Assert.False(defaults.WithStep(double.NaN).Equals(defaults.WithStep(double.NaN)));
     }
 

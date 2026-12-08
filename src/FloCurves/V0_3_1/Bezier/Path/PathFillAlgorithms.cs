@@ -6,17 +6,24 @@ namespace FloCurves.V0_3_1.Bezier.Path;
 /// <summary>Options for convex outline tracing and flood filling in flo_curves 0.3.1.</summary>
 public readonly record struct FillOptions
 {
-    internal double Step { get; init; }
-    internal double FitError { get; init; }
+    private readonly double step;
+    private readonly double fitError;
+    private readonly bool initialized;
 
-    public FillOptions() => (Step, FitError) = (2d, 1d);
+    internal double Step => initialized ? step : 2d;
+    internal double FitError => initialized ? fitError : 1d;
+
+    public FillOptions() => (step, fitError, initialized) = (2d, 1d, true);
 
     public bool Equals(FillOptions other) => Step == other.Step && FitError == other.FitError;
 
     public override int GetHashCode() => HashCode.Combine(Step, FitError);
 
-    public FillOptions WithStep(double value) => this with { Step = value };
-    public FillOptions WithFitError(double value) => this with { FitError = value };
+    public FillOptions WithStep(double value) => new(value, FitError);
+    public FillOptions WithFitError(double value) => new(Step, value);
+
+    private FillOptions(double step, double fitError)
+        => (this.step, this.fitError, initialized) = (step, fitError, true);
 }
 
 /// <summary>Incremental ray tracing and flood filling from flo_curves 0.3.1.</summary>

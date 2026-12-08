@@ -7,11 +7,16 @@ namespace FloCurves.V0_8_0.Bezier.Path;
 /// <summary>Options for ray-cast path outline tracing and flood filling.</summary>
 public readonly record struct FillSettings
 {
-    internal double Step { get; init; }
-    internal double FitError { get; init; }
-    internal double? MinGap { get; init; }
+    private readonly double step;
+    private readonly double fitError;
+    private readonly double? minGap;
+    private readonly bool initialized;
 
-    public FillSettings() => (Step, FitError, MinGap) = (2d, 0.5d, 5d);
+    internal double Step => initialized ? step : 2d;
+    internal double FitError => initialized ? fitError : 0.5d;
+    internal double? MinGap => initialized ? minGap : 5d;
+
+    public FillSettings() => (step, fitError, minGap, initialized) = (2d, 0.5d, 5d, true);
 
     public bool Equals(FillSettings other)
         => Step == other.Step && FitError == other.FitError
@@ -20,9 +25,12 @@ public readonly record struct FillSettings
 
     public override int GetHashCode() => HashCode.Combine(Step, FitError, MinGap);
 
-    public FillSettings WithStep(double value) => this with { Step = value };
-    public FillSettings WithFitError(double value) => this with { FitError = value };
-    public FillSettings WithMinGap(double? value) => this with { MinGap = value };
+    public FillSettings WithStep(double value) => new(value, FitError, MinGap);
+    public FillSettings WithFitError(double value) => new(Step, value, MinGap);
+    public FillSettings WithMinGap(double? value) => new(Step, FitError, value);
+
+    private FillSettings(double step, double fitError, double? minGap)
+        => (this.step, this.fitError, this.minGap, initialized) = (step, fitError, minGap, true);
 }
 
 /// <summary>A ray collision and the caller-defined item associated with it.</summary>

@@ -43,6 +43,25 @@ public class PathConcaveFillV080Tests
     }
 
     [Fact]
+    public void ConcaveFillSupportsCallerPathFactoriesAndEmptyOptionalResults()
+    {
+        var center = new Coord2(10d, 10d);
+        var custom = PathConcaveFillAlgorithms.FloodFillConcave<RecordingPath, Coord2, int>(
+            center, new FillSettings(), CircleRayCast(center, 50d));
+
+        Assert.True(custom.HasValue);
+        var customPaths = custom.Value.ToArray();
+        var customPath = Assert.Single(customPaths);
+        Assert.NotEmpty(customPath.Segments);
+
+        var noHits = PathConcaveFillAlgorithms.FloodFillConcave<RecordingPath, Coord2, int>(center,
+            new FillSettings(), static (_, _) => Array.Empty<RayCollision<Coord2, int>>());
+        Assert.False(noHits.HasValue);
+        Assert.Null(PathConcaveFillAlgorithms.FloodFillConcave(center, new FillSettings(),
+            static (_, _) => Array.Empty<RayCollision<Coord2, int>>()));
+    }
+
+    [Fact]
     public void ConcaveOffsetCircleFloodFillPreservesPinnedRadius()
     {
         var center = new Coord2(10d, 10d);
@@ -301,4 +320,18 @@ public class PathConcaveFillV080Tests
 
             return collisions;
         };
+
+    private sealed class RecordingPath : IBezierPathFactory<RecordingPath, Coord2>
+    {
+        private readonly BezierPath<Coord2> path;
+
+        private RecordingPath(BezierPath<Coord2> path) => this.path = path;
+
+        public Coord2 StartPoint => path.StartPoint;
+        public IReadOnlyList<PathSegment<Coord2>> Segments => path.Segments;
+        public RecordingPath Clone() => new(path.Clone());
+
+        public static RecordingPath FromPoints(Coord2 startPoint, IEnumerable<PathSegment<Coord2>> segments)
+            => new(BezierPath<Coord2>.FromPoints(startPoint, segments));
+    }
 }

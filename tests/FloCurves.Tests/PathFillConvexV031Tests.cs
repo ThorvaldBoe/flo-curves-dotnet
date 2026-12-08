@@ -20,6 +20,10 @@ public class PathFillConvexV031Tests
         Assert.Equal(17, outline.Count);
         Assert.Equal(new Coord2(10d, 15d), outline[0]);
         Assert.All(outline, point => Assert.InRange(Math.Abs(point.DistanceTo(center) - radius), 0d, 1e-10));
+
+        var defaultValueOutline = FloCurves.V0_3_1.Bezier.Path.PathFillAlgorithms.TraceOutlineConvex(
+            center, default, CircleRayCast(center, radius));
+        Assert.Equal(outline, defaultValueOutline);
     }
 
     [Fact]
