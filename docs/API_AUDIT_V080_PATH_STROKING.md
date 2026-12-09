@@ -41,4 +41,15 @@ The algorithm uses the join option and cleanup flag. The cap properties are inte
 
 `PathStrokingV080Tests` covers default/zero-value options, partial ordering and NaN, all join styles, cap no-op behavior, closed paths, pinned Rust stroke outputs for curved, circular, multi-cubic, self-crossing, and hairpin paths, and optional interior cleanup. The separate `PathStrokingCurvedCleanupV080Tests` now adds a closed cubic figure-eight with two lobes meeting at one center point; with width 2 and cleanup enabled, each join style produces three output paths. Its fixture compares every ordered output cubic and verifies each returned loop closes. `PathStrokingFactoryV080Tests.StrokePathReturnsCallerSelectedFactory` covers the caller-selected output type. `VersionedApiBoundaryTests.FillAndStrokeOptionsRetainRustCopyValueSemanticsIn080Baseline` checks that option fields stay non-public and that default value semantics and NaN equality match the source.
 
+The active source assertions map to the C# checks as follows:
+
+| Rust source test | Assertion intent | C# coverage |
+| --- | --- | --- |
+| `tests/bezier/path/stroke_tests.rs::stroke_closes_path_1` | Stroke the pinned closed 13-cubic path; require one result, at least one curve, and identical start/end points. | `PathStrokingV080Tests.PinnedClosedInputStrokeRegressionReturnsOneClosedSubpath` asserts one nonempty closed path and compares all ordered curve coordinates to the Rust fixture. |
+| `src/bezier/path/stroke.rs::test::bevel_join_90_degrees` | The final bevel join segment begins at `(2,2)` and ends at `(3,3)`, each within `0.01`. | `PathStrokeJoinCornersV080Tests.BevelJoinAtNinetyDegreesKeepsThePinnedEndpoints` exercises the same inputs and tolerance. |
+| `src/bezier/path/stroke.rs::test::rounded_join_90_degrees` | The final round-join segment begins at `(2,2)` and ends at `(3,2.5)`, each within `0.01`. | `PathStrokeJoinCornersV080Tests.RoundJoinAtNinetyDegreesKeepsThePinnedEndpoints`. |
+| `src/bezier/path/stroke.rs::test::rounded_join_180_degrees` | The final round-join segment begins at `(2,2)` and ends at `(2,3)`, each within `0.01`. | `PathStrokeJoinCornersV080Tests.RoundJoinAtOneHundredEightyDegreesKeepsThePinnedEndpoints`. |
+
+The three module tests use `debug_assert!`; Rust's test profile enables those assertions. The C# join tests preserve the exact test inputs and endpoint tolerance. The external closed-path test is covered more strictly by the full ordered-geometry fixture. This source-test mapping found no uncovered active assertion or public stroke item requiring a new regression.
+
 No missing public symbol or confirmed behavior gap was found. C# adds built-in-path and caller-selected factory overloads and exposes value-type/record conveniences; the option names, defaults, join choices, cap no-op behavior, cleanup result behavior, and generic constraints map to the published 0.8.0 API.
