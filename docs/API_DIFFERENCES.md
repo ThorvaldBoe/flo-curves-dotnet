@@ -473,3 +473,4 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.8.0 curve fitting](API_AUDIT_V080_CURVE_FITTING.md)
 - [0.8.0 path foundation API](API_AUDIT_V080_PATH_FOUNDATION.md)
 - [0.8.0 path intersection and point API](API_AUDIT_V080_PATH_INTERSECTION.md)
+- [0.8.0 path bounds API](API_AUDIT_V080_PATH_BOUNDS.md)
