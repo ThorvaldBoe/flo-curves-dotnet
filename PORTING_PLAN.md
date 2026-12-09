@@ -1560,3 +1560,5 @@ Integrated side audit commit `328976c`. Three gaps between non-identical irregul
 ## 0.3.1 Arc API audit
 
 The item-by-item public surface and active upstream unit-test mapping for the exact 0.3.1 Arc module is recorded in [API_AUDIT_V031_ARC.md](docs/API_AUDIT_V031_ARC.md).
+
+The 0.3.1 Arc API audit at `docs/API_AUDIT_V031_ARC.md` maps all public items and active upstream assertions; it found no missing symbol or numerical mismatch. A direct test now covers all three caller-selected factory routes (`Circle.ToCurves<TCurve>`, `CircularArc.ToBezierCurve<TCurve>`, and `Circle.ToPath<TPath>`). The focused regression passes 1/1 and the full .NET 8 Release suite passes 1,661/1,661 on Windows with no skips. No production code changed; the overall API and behavior audit remains incomplete, estimated parity approximately 83%.
