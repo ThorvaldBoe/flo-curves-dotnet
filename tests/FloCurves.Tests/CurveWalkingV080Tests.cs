@@ -87,6 +87,39 @@ public class CurveWalkingV080Tests
         if (isPoint) Assert.True(Math.Abs(adaptiveLength) < 0.1d);
     }
 
+    [Fact]
+    public void FiniteVariableStepSequenceKeepsTheLastStepForBothWalkerApis()
+    {
+        var curve = FixtureOne();
+        var concrete = CurveWalking.WalkCurveEvenly(curve, 1d, 0.1d)
+            .VaryBy(new[] { 1d, 2d }).ToArray();
+        var generic = CurveWalking.WalkCurveEvenly<Curve<Coord2>, Coord2>(curve, 1d, 0.1d)
+            .VaryBy(new[] { 1d, 2d }).ToArray();
+
+        AssertFiniteWalk(concrete,
+            static section => section.ChordLength(),
+            static section => section.OriginalCurveTValues());
+        AssertFiniteWalk(generic,
+            static section => section.ChordLength(),
+            static section => section.OriginalCurveTValues());
+
+        static void AssertFiniteWalk<TSection>(
+            IReadOnlyList<TSection> sections,
+            Func<TSection, double> chordLength,
+            Func<TSection, (double Min, double Max)> tValues)
+        {
+            Assert.Equal(141, sections.Count);
+            Assert.InRange(Math.Abs(tValues(sections[0]).Max - 0.03763436431978988d), 0d, 1e-14d);
+            Assert.InRange(Math.Abs(tValues(sections[1]).Max - 0.06594890708816556d), 0d, 1e-14d);
+            for (var index = 0; index < sections.Count - 1; index++)
+            {
+                var expectedDistance = index == 0 ? 1d : 2d;
+                Assert.InRange(Math.Abs(chordLength(sections[index]) - expectedDistance), 0d, 0.1d);
+            }
+            Assert.Equal(1d, tValues(sections[^1]).Max);
+        }
+    }
+
     public static IEnumerable<object[]> LengthCases()
     {
         var point = new Coord2(412d, 500d);
