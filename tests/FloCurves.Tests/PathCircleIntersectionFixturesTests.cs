@@ -8,6 +8,13 @@ namespace FloCurves.Tests;
 
 public class PathCircleIntersectionFixturesTests
 {
+    private readonly record struct GenericLine080(Coord2 Start, Coord2 End)
+        : FloCurves.V0_8_0.Line.ILine<GenericLine080, Coord2>
+    {
+        public (Coord2 Start, Coord2 End) Points => (Start, End);
+        public static GenericLine080 FromPoints(Coord2 startPoint, Coord2 endPoint) => new(startPoint, endPoint);
+    }
+
     [Fact]
     public void Pinned031CircleLineIntersectionsMatchRustFixtures()
     {
@@ -89,6 +96,21 @@ public class PathCircleIntersectionFixturesTests
         Assert.Empty(Path080.PathAlgorithms.IntersectsRay(circle, center, new Coord2(5d, 8.9999d)));
         Assert.Empty(Path080.PathAlgorithms.IntersectsRay(circle, new FloCurves.V0_8_0.Line.Line<Coord2>(center, new Coord2(5d, 8.9999d))));
     }
+
+    [Fact]
+    public void Pinned080PathLineIntersectionAcceptsGenericLineImplementations()
+    {
+        var center = new Coord2(5d, 5d);
+        var circle = new Circle080(center, 4d).ToPath();
+        var line = new GenericLine080(center, new Coord2(5d, 9.5d));
+
+        var endpointHits = Path080.PathAlgorithms.IntersectsLine(circle, center, line.End);
+        var genericLineHits = Path080.PathAlgorithms.IntersectsLine(circle, line);
+
+        Assert.Single(genericLineHits);
+        Assert.Equal(endpointHits, genericLineHits);
+    }
+
     private static void CheckCircleLines<TPath, TCurve>(
         TPath path,
         Func<TPath, Coord2, Coord2, IReadOnlyList<(nuint SegmentIndex, double CurveT, double LineT)>> intersect,
