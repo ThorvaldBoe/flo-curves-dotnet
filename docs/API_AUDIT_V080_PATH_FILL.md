@@ -1,0 +1,36 @@
+# flo_curves 0.8.0 path fill algorithms audit
+
+## Baseline and exports
+
+This audit uses the published `flo_curves-0.8.0.crate`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`. Its `.cargo_vcs_info.json` records source commit `59e235e20cf1d2de919d257a9eead53f49671128`. The archive declares `roots` 0.0.8.
+
+`bezier/path/mod.rs` publicly exposes the `algorithms` module. `algorithms/mod.rs` re-exports all public items from `fill_convex`, `fill_concave`, and `fill_settings`. The `algorithms` module is specific to the 0.8.0 baseline; it is not part of the 0.3.1 path exports.
+
+## Rust public API
+
+- `RayCollision<Coord, Item>` requires `Coord: Coordinate + Coordinate2D`, exposes mutable public fields `position` and `what`, and has `new(position, what)`. It derives `Clone` only.
+- `FillSettings` has private-to-crate fields and derives `Clone`, `Copy`, `PartialEq`, and `Debug`. Its public value-style setters are `with_step`, `with_fit_error`, and `with_min_gap(Option<f64>)`; `Default` is step `2.0`, fit error `0.5`, and minimum gap `Some(5.0)`.
+- `trace_outline_convex<Coord, Item, RayList, RayFn>(center, &FillSettings, cast_ray) -> Vec<RayCollision<Coord, Item>>` requires `Coord: Coordinate + Coordinate2D`, `RayList: IntoIterator<Item=RayCollision<Coord, Item>>`, and `RayFn: Fn(Coord, Coord) -> RayList`.
+- `flood_fill_convex<Path, Coord, Item, RayList, RayFn>(...) -> Option<Path>` has the same ray-caster bounds and requires `Path: BezierPathFactory<Point=Coord>`.
+- `trace_outline_concave<Coord, Item, RayList, RayFn>(...) -> Vec<RayCollision<Coord, Option<Item>>>` uses the same coordinate and ray-caster bounds. `None` marks a self-intersection inserted while tracing; `Some(item)` retains a caller-provided ray hit.
+- `flood_fill_concave<Path, Coord, Item, RayList, RayFn>(...) -> Option<Vec<Path>>` requires the same path-factory, coordinate, and ray-caster bounds as the convex fill.
+
+The outline functions adaptively ray-cast around the center using `FillSettings.Step`. Fill functions fit the traced outline using `FitError`; the concave path also removes interior overlaps. `MinGap` controls gap joining during concave tracing. `trace_outline_convex_partial` and the concave implementation helper types/functions are private and are not missing public APIs.
+
+## C# mapping
+
+The public C# counterparts are `PathFillAlgorithms`, `PathConcaveFillAlgorithms`, `FillSettings`, and `RayCollision<TPoint,TItem>` in `FloCurves.V0_8_0.Bezier.Path`. C# maps `Option<double>` to `double?`; `FillSettings` is an immutable readonly record struct with `WithStep`, `WithFitError`, and `WithMinGap`. Its explicit parameterless constructor and default-value handling preserve Rust `Default` values, including `default(FillSettings)`.
+
+`RayCollision` is a mutable value struct with `Position` and `What` properties and a matching constructor. Value copying supplies the practical `Clone + Copy` behavior for this generic data, while it does not add record-generated equality.
+
+Both `TraceOutlineConvex` and `TraceOutlineConcave` map the Rust `Vec` to `IReadOnlyList`. The concave trace maps `Option<Item>` to `OptionalValue<TItem>`, preserving the distinction between source ray hits and inserted self-intersections. For fill results, C# offers nullable concrete-path overloads and `OptionalValue<TPath>` or `OptionalValue<IReadOnlyList<TPath>>` generic factory overloads, adapting Rust `Option<Path>` and `Option<Vec<Path>>` for value-type-capable APIs.
+
+## Behavioral QA and audit result
+
+The published archive contains no dedicated integration-test directory for these algorithms, so Rust source-level behavior is exercised through oracle generators compiled from the pinned source commit. C# coverage is in `PathFillConvexV080Tests`, `PathConcaveFillV080Tests`, and `PathConcaveFillIrregularV080Tests`, with source-oracle fixtures documented in `tests/FloCurves.Tests/Fixtures/Generators/README.md`.
+
+The convex tests cover default settings and immutable updates, circle trace spacing and radius, fitted circle paths, doughnut boundaries, custom path factories, and empty optional results. Concave tests cover circle and offset-circle fills, two-loop doughnuts, sparse or unreachable ray hits, gap settings, L/U shapes, and irregular concave inputs; fixture suites compare ordered path and cubic geometry, while topology checks and `PathContour` queries verify resulting filled regions away from boundaries. These tests can be run as behavioral QA after any change to the C# fill port, with the pinned Rust generators as the reference oracle.
+
+No public item in the archive's `algorithms` exports is missing. The generic ray-caster contract, result multiplicity, self-intersection marker, settings defaults, custom path factories, and empty-result behavior have corresponding C# surfaces and tests. No production change was indicated by this API inventory.
+
+Recheck this inventory against the published archive if the versioned path API changes.
