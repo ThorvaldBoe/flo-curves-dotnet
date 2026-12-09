@@ -1520,3 +1520,7 @@ After integrating recent test-only audits for 0.3.1 CurveSection conversion and 
 ## 0.8.0 generic self-intersection input coverage — 2026-12-09
 
 Integrated the custom self-typed input regression and API map note as local commit db2a3a2. The three active source assertions for simple, full-curve, and narrow loops were already covered; the gap was the public generic overload with a non-built-in IBezierCurve implementation. The new test compares the resulting parameters by evaluating both points on that custom curve. Focused .NET 8 Release self-intersection tests pass 5/5 after integration; no mismatch was found. Overall parity remains estimated at about 83% and the complete audit remains open.
+
+## 0.8.0 path-intersection generic line contract — 2026-12-09
+
+Integrated the side-chat path-intersection audit as local commit `3f738c1`. The pinned 0.8.0 Rust path-intersection source cases were already represented; the audit found one untested public call shape, `IntersectsLine(path, custom ILine)`, and added a direct regression comparing its hit tuple with the endpoint-pair overload. No production mismatch or production-code change was found. The focused path-intersection filter passes 34/34, and the full Windows .NET 8 Release suite passes 1,647/1,647 with no skips after integration. The full API/behavior audit remains incomplete; estimated parity remains approximately 83%.
