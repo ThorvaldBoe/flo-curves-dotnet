@@ -40,6 +40,23 @@ The matching types are `FloCurves.V0_3_1.Bezier.IBezierCurve<TSelf,TPoint>`, `IB
 
 `Curve2DExtensions.Characteristics` and `.Features` map the two `BezierCurve2D` blanket methods. They accept any self-typed curve whose point implements `IVectorCoordinate2D<TPoint>`, which extends the coordinate contract plus 2D access. No nearest-point operations belong to the pinned 0.3.1 `BezierCurve2D` trait.
 
+## Search bounds and extremities: source-test map
+
+The pinned `search_bounds4<Point, MatchFn>(min_size, w1, w2, w3, w4, match) -> Vec<f64>` requires `Point: Coordinate` and `MatchFn: Fn(Point, Point) -> bool`. It recursively bisects the cubic at parameter midpoints, computes each half's exact cubic bounding box, and only descends when `match(min, max)` accepts that box. A half is accepted once its bounding-box diagonal squared is at most `min_size * min_size`; the returned parameter is the midpoint of that half's parameter interval. The pending halves are processed last-in-first-out, so the returned vector preserves traversal order rather than being sorted numerically. `min_size` is squared directly; the function does not clamp it or validate its sign.
+
+`BezierCurve::search_with_bounds(max_error, match_fn)` supplies the four curve points to this helper and preserves the caller's predicate and result ordering. C# exposes the equivalent generic and scalar `BezierAlgorithms.SearchBounds4` overloads; `IBezierCurve.SearchWithBounds` delegates to the generic overload. The scalar overload is an additional C# convenience because Rust's generic coordinate contract also accepts scalar `f64`.
+
+`BezierCurve::find_extremities() -> Vec<f64>` delegates to `bounds::find_extremities`; C# maps it through `IBezierCurve.FindExtremities`, `Curve<TPoint>.FindExtremities()`, and `BezierAlgorithms.FindExtremities<TPoint>`. The helper seeds its result with `1.0`, then appends in component order the in-range derivative roots and second-derivative candidate roots used by exact bounding-box evaluation. The returned candidates are not sorted or deduplicated; the initial `1.0` accounts for the endpoint in the bound calculation.
+
+| Active 0.3.1 Rust assertion | C# coverage | Audit result |
+| --- | --- | --- |
+| `tests/bezier/search.rs::search_for_x_coordinate`: one interval for target `1.5`, and evaluating its returned parameter is within `0.01` of the target | `CurveSearchV031Tests.FindsTheParameterForAnXCoordinate`; the 11-row Rust oracle test also pins exact returned parameters | Covered; the oracle additionally pins the non-sorted output order and split-boundary two-result case. |
+| `tests/bezier/search.rs::coordinate_outside_curve_produces_no_results`: target `5` yields no matching interval | `CurveSearchV031Tests.CoordinatesOutsideTheCurveHaveNoMatches` | Covered. |
+| `tests/bezier/bounds.rs::get_straight_line_bounds`: exact endpoint bounds for linear controls | `CurveGeometryV031Tests.StraightLineBoundsMatchThePinnedEndpoints` | Covered; this exercises extrema indirectly through `bounding_box4`. |
+| `tests/bezier/bounds.rs::get_curved_line_bounds`: interior minimum and endpoint maximum within `0.0001` | `CurveGeometryV031Tests.CurvedBoundsIncludeTheInteriorMinimum` | Covered; this exercises the extremity candidates indirectly. |
+
+The upstream tests do not call `BezierCurve::search_with_bounds` or `find_extremities` directly. The search helper itself is covered by the two source search tests and the C# Rust-oracle matrix; the curve default's delegation and the extremity list are not separately asserted by an active upstream test. Existing C# coverage likewise tests the public helper and bounding-box result rather than directly asserting those two trait calls. This is a direct-call coverage limitation, not evidence of a behavior mismatch; the trait default bodies delegate to the same helpers. No additional Rust-backed fixture is warranted by the active source assertions in this scope.
+
 C# `Curve<TPoint>` is a mutable value-type struct with public settable properties instead of Rust's public fields. It constrains `TPoint : struct, ICoordinate<TPoint>`, implements the same self-typed factory/curve contracts and `IGeo<TPoint>` through that interface, and explicitly provides `Clone`. Its `IEquatable`, `==`, `!=`, and `GetHashCode` members adapt Rust's derived `PartialEq` and add .NET hash/equality conveniences; coordinate floating-point equality preserves NaN inequality. C# `default(Curve<TPoint>)` constructs a zero-valued struct, while the Rust type has no `Default` implementation. Rust `Debug` has no directly equivalent C# trait implementation.
 
 ## Existing core coverage and result
