@@ -50,13 +50,14 @@ The 0.8.0 `find_extremities<Point: Coordinate>(w1, w2, w3, w4) -> Vec<f64>` help
 
 | Observable source behavior/assertion | C# test coverage | Result |
 | --- | --- | --- |
-| A matching interval for a scalar x target; evaluate its returned `t` and stay within the requested error | `CurveSearchV080Tests.FindsTheParameterForAnXCoordinate` | Covered. |
-| A predicate that excludes the whole curve yields an empty result | `CurveSearchV080Tests.CoordinatesOutsideTheCurveHaveNoMatches` | Covered. |
-| The generic coordinate overload accepts a `Coord2` curve and evaluates the predicate on its bounds | `CurveSearchV080Tests.SearchesGenericCoordinateBounds` | Covered by a C# generic-contract test. |
-| Multiple matching branches preserve source traversal order; the three-crossing scalar case returns `[0.849609375, 0.568359375, 0.0830078125]` | `CurveSearchV080Tests.ReturnsAllMatchingBranchesInRustTraversalOrder` | Covered by an archive-backed expected-output assertion. This extends the 0.3.1 two-branch ordering matrix with a three-branch case. |
-| Exact bounds use curve extremity candidates | `CurveGeometryV080Tests` curved and straight bound assertions | Covered indirectly through `bounding_box4`; the archive does not package upstream tests, and the current C# tests do not directly pin the returned `find_extremities` vector. |
+| `tests/bezier/search.rs::search_for_x_coordinate`: one scalar x-target result, evaluated within `0.01` | `CurveSearchV080Tests.FindsTheParameterForAnXCoordinate` | Direct source-test mapping. |
+| `tests/bezier/search.rs::coordinate_outside_curve_produces_no_results`: target `5` outside the curve yields an empty result | `CurveSearchV080Tests.CoordinatesOutsideTheCurveHaveNoMatches` | Direct source-test mapping. |
+| Generic `Coord2` bounds predicate | `CurveSearchV080Tests.SearchesGenericCoordinateBounds` | C# overload-contract test beyond the source's scalar cases. |
+| Three matching branches retain Rust traversal order: `[0.849609375, 0.568359375, 0.0830078125]` | `CurveSearchV080Tests.ReturnsAllMatchingBranchesInRustTraversalOrder` | Archive-backed output case beyond the upstream two active assertions. |
+| Default curve method forwards its four points and predicate to `search_bounds4` | `CurveSearchV080Tests.CurveDefaultSearchWithBoundsForwardsItsControlPointsAndPredicate` | Added because `search.rs` tests called the free function directly and no C# test invoked `IBezierCurve.SearchWithBounds` through its interface. |
+| Exact bounds use curve extremity candidates | `CurveGeometryV080Tests` curved and straight bound assertions | Covered indirectly through `bounding_box4`; `find_extremities` itself is a separate helper and no direct vector assertion is made here. |
 
-The published crate artifact contains the implementation source but does not package the upstream `tests/` directory, so it cannot itself provide test source files to map. The exact artifact identity and embedded source revision are recorded in this audit's baseline section; the C# three-branch expected vector is the focused observable-output check. No missing public symbol or confirmed parity mismatch was found. Direct-call assertions for `SearchWithBounds` and the extremity vector remain a coverage opportunity; no uncovered assertion from the published artifact requires a new test.
+The published crate artifact contains the implementation source but does not package the upstream `tests/` directory; `tests/bezier/search.rs` was read at its embedded source revision `59e235e20cf1d2de919d257a9eead53f49671128` (Git blob SHA `568b7291001d16b153e234de6ec5ba856b436cc2`). The tests do not assert a separate search-function output vector beyond the matching count/value tolerance and no-match case. The new interface-default regression covers the related public C# call path. No production discrepancy or missing search behavior was found; direct `find_extremities` output remains a separate coverage opportunity.
 
 ## Existing core coverage and result
 
