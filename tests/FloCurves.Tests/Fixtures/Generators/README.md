@@ -41,6 +41,13 @@ To regenerate, copy the generator into a disposable exact-source export as `src/
 | `point-solver-adversarial-0.3.1.csv` | `E37A207C38257E409C57BFB9CAD2ED8C738436F91AC97794BFE425AAAAD0B0CC` |
 | `point-solver-adversarial-0.8.0.csv` | `DA03D29E60D55AA938638FBF77DA7BC519AB29A60FA94EC970A911BEAC00A3C6` |
 
+## Repeated-root point-to-parameter self-intersection
+
+`point_solver_self_intersection_oracle.rs` constructs a cubic with the exact mathematical crossing `B(0.2) = B(0.8)`, then queries both parameters for four profiles: the original curve, a large translation, a 90-degree rotation, and reversed control-point order. The pinned `t_for_point` result is near `0.2` for both positions, so this corpus checks the source's deterministic choice among multiple valid parameters rather than expecting the query's generating parameter. It contains eight queries per baseline.
+
+Windows/MSVC and offline Linux Rust 1.100.1 outputs are identical across all eight rows for both baselines, and the 0.3.1 and 0.8.0 outputs are identical. The generator ran from disposable exact-source exports: flo_curves 0.3.1 commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6, and published 0.8.0 archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. The C# regressions reproduce the loop profiles and compare the evaluated target points and returned parameter within `1e-9`.
+
+Fixture SHA-256: `356A50E5E7097619310AAEDD669012F313AC4E4C6FCAF218B9BE6695089A6D9A`.
 ## Native Windows run provenance
 
 Windows runs used the exact flo_curves 0.3.1 tag source and exact published 0.8.0 crate source, with exact roots 0.0.6 and 0.0.8 dependencies. crates.io DNS was unavailable, so the temporary runs resolved other semver-compatible dependencies from the local Cargo cache; for 0.8.0 the temporary manifest also omitted the Criterion benchmark dev-dependency. No pinned source checkout or archive was modified. These results isolate host-dependent Rust math output for the tested corpora, not exhaustive floating-point equivalence.
