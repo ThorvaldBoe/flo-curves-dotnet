@@ -30,7 +30,7 @@ public class CurveSectionV031Tests
         Assert.InRange(Math.Abs(section.SectionTForOriginalT(0.2d)), 0d, 0.01d);
         Assert.InRange(Math.Abs(section.SectionTForOriginalT(0.4d) - 0.5d), 0d, 0.01d);
         Assert.InRange(Math.Abs(section.SectionTForOriginalT(0.6d) - 1d), 0d, 0.01d);
-        var converted = section.ToCurve();
+        var converted = Curve<Coord2>.FromCurve(section);
         for (var index = 0; index <= 10; index++)
         {
             var t = index / 10d;
@@ -44,7 +44,8 @@ public class CurveSectionV031Tests
         var reference = Curve<Coord2>.FromPoints(new Coord2(2d, 3d),
             (new Coord2(4d, 5d), new Coord2(5d, 0d)), new Coord2(6d, 2d));
         var source = new CustomCurve(reference);
-        var section = new CurveSection<CustomCurve, Coord2>(source, 0.25d, 0.75d);
+        IBezierCurve<CustomCurve, Coord2> curveContract = source;
+        var section = curveContract.Section(0.25d, 0.75d);
 
         Assert.Equal((0.25d, 0.75d), section.OriginalCurveTValues());
         for (var index = 0; index <= 10; index++)
@@ -55,6 +56,11 @@ public class CurveSectionV031Tests
 
         var subsection = section.Subsection(0.25d, 0.75d);
         Assert.Equal((0.375d, 0.625d), subsection.OriginalCurveTValues());
+        for (var index = 0; index <= 10; index++)
+        {
+            var t = index / 10d;
+            Assert.True(subsection.PointAtPos(t).DistanceTo(reference.PointAtPos(t * 0.25d + 0.375d)) < 0.0001d);
+        }
         Assert.Equal(section.OriginalCurveTValues(), section.Clone().OriginalCurveTValues());
     }
 
