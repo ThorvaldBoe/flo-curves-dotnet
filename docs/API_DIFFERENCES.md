@@ -410,6 +410,8 @@ The retained `FloCurves.Supplemental.V0_3_1.Vectorize` facade rounds interval bo
 
 The exact tag sorts ray collisions by partial `LineT` comparison (unordered values compare equal), then `GraphEdgeRef.StartIndex`, then `EdgeIndex`. It does not apply the 0.8.0 overlap-aware or direction-dependent tie ordering. The C# 0.3.1 `GraphPath.RayCollisions` comparator follows these source keys.
 
+See the [focused 0.3.1 GraphPath ray-collision API audit](API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md) for the exact public result contract, line parameter behavior, filtering/classification stages, generic bounds, and test coverage.
+
 ## 0.3.1 GraphPath accuracy-grid rounding
 
 `CombineOverlappingPoints` now computes the source's reciprocal multiplier once, multiplies point coordinates by it before rounding, then divides snapped grid coordinates by the multiplier. This preserves the pinned Rust operation order at floating-point half-cell boundaries, where coordinate division by `accuracy` can produce a different bucket.
