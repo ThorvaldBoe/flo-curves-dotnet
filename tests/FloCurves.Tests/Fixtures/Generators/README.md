@@ -195,6 +195,10 @@ The fixtures were generated with Rust 1.100.1 from a disposable extraction of th
 | `path-shared-edge-intersect-reversed-order-0.8.0.csv` | `A563386EDD1FBD15E3967EB1633CFC4F5911575B33CC4A7A43679601AEED3EBF` |
 | `path-shared-edge-subtract-reversed-order-0.8.0.csv` | `08877431C5968BA42E947678142068239ECCF1F2828CA2727B9813AF8F3C2867` |
 
+## 0.8.0 ring-and-crossbar arithmetic matrix
+
+`path_ring_crossbar_boolean_oracle_080.rs` uses the published `flo_curves-0.8.0.crate` (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. It combines a rectangular ring (the inner contour has opposite winding) with a horizontal bar that crosses the ring and extends beyond it. The generator records ordered geometry for `path_add`, `path_intersect`, `path_sub`, and all three output groups of `path_full_intersect`, in forward/swapped operand order and forward/reversed winding. C# compares each output path count, start, segment count, and every ordered cubic control/end coordinate within `1e-6`. The APIs return paths, not GraphPath edge kinds. The 394-row Windows/MSVC Rust 1.100.1 fixture SHA-256 is `1202866A18ED075ADBA3206D20E9CA719042FAC8E92B6EA83A8D7B6571138742`.
+
 
 ## Expanded random 2,048-case point-solver corpus
 

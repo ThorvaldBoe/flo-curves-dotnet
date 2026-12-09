@@ -88,6 +88,48 @@ public class PathBooleanV080Tests
         }
     }
 
+    private static void AssertRingCrossbarMatchesPinnedOracle(
+        IReadOnlyList<BezierPath<Coord2>> paths, string operation, string variant, string group)
+    {
+        const double coordinateTolerance = 1e-6d;
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "path-ring-crossbar-boolean-0.8.0-windows.csv"));
+        static double Number(string value) => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        var countRow = Assert.Single(lines.Where(line => line.StartsWith($"paths,{operation},{variant},{group},", StringComparison.Ordinal)))
+            .Split(',');
+        Assert.Equal(paths.Count, int.Parse(countRow[4], System.Globalization.CultureInfo.InvariantCulture));
+        var pathRows = lines.Where(line => line.StartsWith($"path,{operation},{variant},{group},", StringComparison.Ordinal))
+            .Select(line => line.Split(','))
+            .ToDictionary(fields => int.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture));
+        var segmentRows = lines.Where(line => line.StartsWith($"segment,{operation},{variant},{group},", StringComparison.Ordinal))
+            .Select(line => line.Split(','))
+            .GroupBy(fields => int.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(groupRows => groupRows.Key, groupRows => groupRows
+                .OrderBy(fields => int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+
+        for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+        {
+            var path = paths[pathIndex];
+            var pathFields = pathRows[pathIndex];
+            Assert.InRange(path.StartPoint.DistanceTo(new Coord2(Number(pathFields[5]), Number(pathFields[6]))), 0d, coordinateTolerance);
+            Assert.Equal(int.Parse(pathFields[7], System.Globalization.CultureInfo.InvariantCulture), path.Segments.Count);
+            var expectedSegments = segmentRows[pathIndex];
+            Assert.Equal(path.Segments.Count, expectedSegments.Length);
+            var currentStart = path.StartPoint;
+            for (var segmentIndex = 0; segmentIndex < path.Segments.Count; segmentIndex++)
+            {
+                var expected = expectedSegments[segmentIndex].Skip(6).Select(Number).ToArray();
+                var segment = path.Segments[segmentIndex];
+                var actual = new[] { currentStart.X, currentStart.Y, segment.Control1.X, segment.Control1.Y,
+                    segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                Assert.Equal(8, expected.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, coordinateTolerance);
+                currentStart = segment.EndPoint;
+            }
+        }
+    }
+
     private static BezierPath<Coord2> Rectangle(double left, double top, double right, double bottom)
         => BezierPathBuilder<Coord2>.Start(new(left, top))
             .LineTo(new(right, top)).LineTo(new(right, bottom)).LineTo(new(left, bottom)).LineTo(new(left, top)).Build();
@@ -542,6 +584,46 @@ public class PathBooleanV080Tests
                 swapOperands ? "path-shared-edge-intersect-reversed-order-0.8.0.csv" : "path-shared-edge-intersect-0.8.0.csv");
             AssertPathsMatchPinnedOracle(PathBooleanOperations.PathSubtract<Coord2>(first, second, 0.01d),
                 swapOperands ? "path-shared-edge-subtract-reversed-order-0.8.0.csv" : "path-shared-edge-subtract-0.8.0.csv");
+        }
+    }
+
+    [Fact]
+    public void RingCrossbarBooleansAndFullIntersectionMatchPinnedRustAcrossOrderAndWinding()
+    {
+        foreach (var (variant, swapOperands, reverseWinding) in new[]
+        {
+            ("forward", false, false),
+            ("swapped", true, false),
+            ("reversed", false, true),
+            ("reversed_swapped", true, true)
+        })
+        {
+            var outer = Rectangle(0d, 0d, 10d, 10d);
+            var inner = Rectangle(3d, 3d, 7d, 7d).Reversed();
+            var crossbar = Rectangle(-1d, 4d, 11d, 6d);
+            if (reverseWinding)
+            {
+                outer = outer.Reversed();
+                inner = inner.Reversed();
+                crossbar = crossbar.Reversed();
+            }
+
+            IBezierPath<Coord2>[] ring = [outer, inner];
+            IBezierPath<Coord2>[] bar = [crossbar];
+            var first = swapOperands ? bar : ring;
+            var second = swapOperands ? ring : bar;
+
+            AssertRingCrossbarMatchesPinnedOracle(
+                PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d), "add", variant, "R");
+            AssertRingCrossbarMatchesPinnedOracle(
+                PathBooleanOperations.PathIntersect<Coord2>(first, second, 0.01d), "intersect", variant, "R");
+            AssertRingCrossbarMatchesPinnedOracle(
+                PathBooleanOperations.PathSubtract<Coord2>(first, second, 0.01d), "subtract", variant, "R");
+
+            var full = PathBooleanOperations.PathFullIntersect<Coord2>(first, second, 0.01d);
+            AssertRingCrossbarMatchesPinnedOracle(full.IntersectingPath, "full_intersect", variant, "I");
+            AssertRingCrossbarMatchesPinnedOracle(full.ExteriorPath1, "full_intersect", variant, "A");
+            AssertRingCrossbarMatchesPinnedOracle(full.ExteriorPath2, "full_intersect", variant, "B");
         }
     }
 

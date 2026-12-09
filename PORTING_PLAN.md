@@ -1586,3 +1586,7 @@ The 0.8.0 overlap audit in `docs/API_AUDIT_V080_OVERLAPS.md` maps all 22 active 
 The item-by-item public surface, generic conversion call shapes, and active upstream test mapping for the published 0.8.0 Arc module are recorded in [API_AUDIT_V080_ARC.md](docs/API_AUDIT_V080_ARC.md).
 
 The 0.8.0 Arc API audit in `docs/API_AUDIT_V080_ARC.md` maps the published module exports and all three active Rust tests. A direct regression now covers caller-selected factories for circle curves, a circular-arc curve, and a path. It passes 1/1 on main; the full .NET 8 Release suite passes 1,664/1,664 on Windows with no skips. No production code changed; the overall API and behavior audit remains incomplete.
+
+## 0.8.0 ring-crossbar boolean arithmetic — 2026-12-09
+
+The pinned archive’s crossbar assertions had cleanup coverage, while direct boolean coverage used no inner ring. The side audit adds a four-variant ring-plus-crossbar oracle for add, intersect, subtract, and full-intersect, comparing ordered path geometry and all full-intersection groups. The generator and fixture provenance are in `tests/FloCurves.Tests/Fixtures/Generators/README.md`; no production change was needed.
