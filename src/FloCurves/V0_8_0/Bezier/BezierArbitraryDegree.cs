@@ -103,6 +103,15 @@ internal static class BezierArbitraryDegree
                 continue;
             }
 
+            if (crossings == 1 && StartsAtOneSidedNegativeZero(section))
+            {
+                // A plateau at an exact zero crossing can fail the flatness check forever.
+                // If every remaining control point is nonpositive, the section starts at
+                // its only crossing. Return that exact endpoint instead of subdividing.
+                roots.Add(section[0].X);
+                continue;
+            }
+
             var (left, right) = Subdivide(0.5d, section);
             pending.Push(right);
             pending.Push(left);
@@ -110,6 +119,20 @@ internal static class BezierArbitraryDegree
         return roots;
     }
 
+    private static bool StartsAtOneSidedNegativeZero<TPoint>(IReadOnlyList<TPoint> points)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        if (points[0].Y != 0d) return false;
+
+        var hasNegativeControl = false;
+        for (var index = 1; index < points.Count; index++)
+        {
+            if (points[index].Y > 0d) return false;
+            hasNegativeControl |= points[index].Y < 0d;
+        }
+
+        return hasNegativeControl;
+    }
     private static int CountXAxisCrossings<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var crossings = 0;
