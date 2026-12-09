@@ -18,7 +18,7 @@ The C# counterparts are `PathAlgorithms.IntersectsLine`, `IntersectsRay`, `Inter
 
 Rust's `usize` section indices map to C# `nuint`. Rust's `Vec` result for path/path intersections maps to `IReadOnlyList`; its lazy line/ray iterators are also materialized as `IReadOnlyList`, so C# changes deferred enumeration into eager evaluation. Result parameters and the implementation's traversal order are preserved. `ClosestPoint` retains the source empty-path sentinel, including `sqrt(double.MaxValue)` and the origin. Rust `ray.rs` helpers are represented by internal C# collision machinery rather than public APIs.
 
-The ray behavior is intentionally pinned to code rather than the broader function comment: `PathAlgorithms.IntersectsRay` delegates to the same finite-line implementation as `IntersectsLine`. Existing comments and `API_DIFFERENCES.md` record this source-doc mismatch. The unbounded ray routine exists for curve-level operations and is not what the path wrapper calls.
+The ray behavior is intentionally pinned to code rather than the broader function comment: `PathAlgorithms.IntersectsRay` delegates to the same finite-line implementation as `IntersectsLine`. Existing comments and `API_DIFFERENCES.md` record this source-doc mismatch. The unbounded ray routine exists for curve-level operations and is not what the path wrapper calls. The active Rust `intersection.rs` tests pass tuple lines; `PathCircleIntersectionFixturesTests.Pinned080PathLineIntersectionAcceptsGenericLineImplementations` additionally checks the C# generic `ILine` overload against its endpoint-pair overload.
 
 ## Existing behavioral QA and audit result
 
