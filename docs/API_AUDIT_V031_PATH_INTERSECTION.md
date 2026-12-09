@@ -28,3 +28,18 @@ The cubic-circle addendum applies the same boundary/normal-offset probe to the e
 No public item is missing. The remaining audit finding is the path_intersects_ray documentation/implementation discrepancy above. The (5,8) containment mismatch is resolved and regression-tested.
 
 The endpoint matrix uses a single vertical cubic path crossed at x=2. Both Rust path_intersects_line and the documented-as-ray path_intersects_ray include intersections at query line_t=0 and line_t=1, in forward and reversed query directions; their curve parameter is 0.49996249906265611. Segments ending 1e-9 before the crossing or starting 1e-9 after it return no hit. C# IntersectsLine and IntersectsRay match all ordered (segment, curve_t, line_t) results.
+
+## Active source-test mapping
+
+This maps active integration-test assertions at the exact 0.3.1 tag to path-level C# coverage.
+
+| Rust test | Assertions | C# counterpart |
+| --- | --- | --- |
+| `intersection.rs::awkward_line_intersects_circle` | Vertical up/down and nearly vertical finite lines each hit once. | `BezierPathIntersectionV031Tests.IntersectsCircleWithVerticalAndNearlyVerticalRays`; also the circle line fixture. |
+| `intersection.rs::line_intersects_circle`, `line_does_not_intersect_circle` | A 21-angle sweep across the radius-4 boundary hits once near the analytic point; a 3.9999-length segment inside the circle misses. | `PathCircleIntersectionFixturesTests.Pinned031CircleLineIntersectionsMatchRustFixtures` checks the same hit sweep and miss controls. |
+| `intersection.rs::circle_intersects_circle` | Two offset radius-4 paths produce two paired intersections within 0.5. | `PathCircleIntersectionFixturesTests.Pinned031CirclePathIntersectionsMatchRustFixtures` and `BezierPathIntersectionV031Tests.IntersectsTwoOffsetCirclePathsAtTwoPairedPoints`. |
+| `point.rs::simple_path_contains_point`, `point_on_edge_is_not_in_path`, `corner_is_in_path` | Square interior points, bottom/left edge exclusions, and near-corner interior points. | `BezierPathV031Tests.ContainsInteriorPointsButExcludesSquareEdgesAndOutsidePoints` plus `SquareVerticesAndAdjacentBoundaryPointsMatchPinned031RustOracle`. All 14 boundary classifications match, including `(5,8)` after the roots 0.0.6 correction documented above. |
+| `point.rs::points_outside_bounds_are_outside_path` | Five points above, below, left, right, and near the upper bound are rejected. | The square test repeats above/left cases, and square/circle boundary tests add exterior cases; three exact source coordinates are not repeated verbatim. |
+| `point.rs::circle_contains_point`, `circle_edge_is_inside`, `circle_edges_do_not_contain_point`, `crossing_first_point_leaves_us_outside_circle` | Circle interior, near-cardinal boundary sides, exterior points inside the control bounds, and `(1.5,1.5)` where the cast meets the first/last circle point. | `BezierPathV031Tests.ContainsPointsInCubicCircleApproximationAndRejectsExteriorPoints`, the 24-case cubic-circle boundary oracle, and `HandlesContainmentRayCollinearWithAPathEdge`. |
+
+The mapping found no uncovered material source assertion or new behavior mismatch. The path-ray documentation/implementation discrepancy above remains; the `(5,8)` containment mismatch is fixed and regression-tested on the current main branch.
