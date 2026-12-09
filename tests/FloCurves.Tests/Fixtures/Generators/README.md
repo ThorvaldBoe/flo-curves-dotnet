@@ -1021,6 +1021,10 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 | --- | --- |
 | `line-intersections-0.3.1.csv` | `168593D6BF6878A75E8571459BCCA3F1F48C1CC6566F984CA35791DFCB28E97F` |
 
+## flo_curves 0.3.1 path line/ray endpoint parameters
+
+`path_intersection_endpoint_oracle_031.rs` compares exact-tag `path_intersects_line` and `path_intersects_ray` on the same vertical cubic path, with a crossing at the query segment's start or end, reversed directions, and `1e-9` adjacent misses. Both functions include endpoint parameters 0 and 1 and return the same ordered `(segment, curve_t, line_t)` result; the adjacent misses return no rows. The path control points are explicit and match the C# fixture exactly. Rust 1.100.1 generated this fixture offline from a disposable `git archive` of tag `0.3.1` (commit `fccd933942532562557be2a61a706ebc0a1f1888`, roots 0.0.6); no upstream checkout was modified. Focused C# line and ray assertions match all 12 case/API outputs. Fixture SHA-256: `C12972F59FCAA9A618D4256B8307A7C53911AA2220CAD30F332725ACE957CF7B`.
+
 ## flo_curves 0.8.0 GraphPath ray-hit tuples
 
 `graphpath_ray_hits_oracle_080.rs` records every ray hit's order, identity in the ordered forward-edge list, reversed-reference flag, collision kind, curve parameter, ray parameter, and coordinate. The four cases cover a two-hit cubic arch crossing, an exact rectangle-corner hit, the curved triangle-apex tangent (no hits), and a four-hit self-intersection graph after `self_collide(0.01)`. The pinned published archive has SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. The generator was built with Rust 1.100.1 in offline release mode from a disposable archive extraction, with dev dependencies omitted and the generator explicitly registered because the archive disables autobins; the archive was not modified. Windows/MSVC and network-disabled Linux Rust outputs are byte-identical, and C# output matches them bit-for-bit for all nine fixture rows.
