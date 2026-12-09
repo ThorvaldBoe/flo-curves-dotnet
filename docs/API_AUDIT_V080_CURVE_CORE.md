@@ -80,6 +80,20 @@ Before this map, normal tests covered all twelve Rust normal tests, but the tang
 
 The pinned archive's public methods, generic bounds, and concrete `Curve` traits map to the versioned C# surface. The version-only additions and the field/property, lifetime, value-copy, equality, and `Debug` adaptations are recorded above. No missing public core symbol or confirmed behavior gap was found.
 
+## Curve-section active source-test map
+
+The active assertions in `tests/bezier/section.rs` at the pinned source commit map as follows:
+
+| Rust test/assertion | C# coverage |
+| --- | --- |
+| `section_points_match`: sampled section positions correspond to the original parameter interval | `CurveSectionV080Tests.SectionParametersAndPointsMapToTheOriginalCurve` |
+| `generate_curve_from_section`: factory conversion preserves sampled geometry | `CurveSectionV080Tests.CurveFactoryConvertsASectionThroughItsFromCurveDefault` directly invokes `Curve<Coord2>.FromCurve(section)`; `SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` also checks the `ToCurve` convenience. |
+| `section_of_section`: subsection positions map to the composed original interval | `CurveSectionV080Tests.SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` |
+| `recover_original_t_values` and `map_t_values_back_to_section` | `CurveSectionV080Tests.SectionParametersAndPointsMapToTheOriginalCurve` and `...SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` |
+| `recover_original_t_values_from_subsection` | `CurveSectionV080Tests.SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` |
+
+The source has six active tests. Before this mapping, conversion geometry was covered through `ToCurve`, and the generic factory default was tested on a full curve, but no test passed a `CurveSection` to `Curve<TPoint>.FromCurve`. The added direct call closes that overload gap; no implementation discrepancy was found.
+
 ## Derivative helper source-test map
 
 At embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `src/bezier/derivative.rs` exports `derivative4<Point: Coordinate>(w1, w2, w3, w4) -> (Point, Point, Point)`, `derivative3<Point: Coordinate>(wn1, wn2, wn3) -> (Point, Point)`, and `derivative2<Point: Coordinate>(wnn1, wnn2) -> Point`. They return adjacent control-point differences scaled by three, scaled by two, or unscaled, respectively. C# maps these to scalar overloads and generic `TPoint : struct, ICoordinate<TPoint>` overloads on `BezierAlgorithms`.
