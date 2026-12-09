@@ -482,3 +482,5 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.8.0 Space1D API](API_AUDIT_V080_SPACE1D.md)
 
 - [0.8.0 nearest-point API](API_AUDIT_V080_NEAREST_POINT.md)
+
+- [0.8.0 coordinate extension API](API_AUDIT_V080_COORDINATE_EXT.md)
