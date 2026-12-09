@@ -1270,3 +1270,8 @@ Added targeted tests for negative midpoint ties and negative round accuracy, a n
 ## 0.8.0 irregular acute-notch Linux oracle — 2026-12-09
 
 Regenerated cases 11 and 12 from the published 0.8.0 archive on Rust 1.100.1 in a network-disabled Linux container using the offline local Cargo cache. Their 88-row Linux oracle is byte-identical to the Windows fixture (same one-path topology, fitted curves, and four contour queries); both platforms now select host-specific fixture files. The Linux fixture SHA-256 is 3DCCDE194A8631FB79798BB1E02EE96C9BD5BCCDA3C377F0A6A57EA2B0356A87. The opposed-near-contact notch oracle remains Windows-only. Overall rough parity remains approximately 83%; no quarter milestone crossed.
+
+
+## 0.8.0 opposing-notch Linux oracle — 2026-12-09
+
+Regenerated the opposing near-contact notch case from the published archive on offline Linux Rust 1.100.1. Windows and Linux match on one-path topology and all six PathContour queries; three fitted coordinate values differ by at most 4.263256414560601e-14, so C# now selects host-specific fixtures. The Linux fixture SHA-256 is 257D6B438BEB369EA8C5F12A362FEADAE6B4CC698170EA8F3B6515B2283AAC73. The focused Windows and offline Linux C# tests each pass 1/1. Overall rough parity remains approximately 83%.

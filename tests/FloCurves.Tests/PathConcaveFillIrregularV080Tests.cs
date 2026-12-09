@@ -148,6 +148,7 @@ public class PathConcaveFillIrregularV080Tests
     [Fact]
     public void OpposedNearContactNotchesFillMatchesPinnedRustOracle()
     {
+        var isWindows = OperatingSystem.IsWindows();
         Coord2[] vertices =
         [
             new(0d, 0d), new(200d, 0d), new(200d, 38d), new(104d, 38d),
@@ -160,7 +161,7 @@ public class PathConcaveFillIrregularV080Tests
         var path = Assert.Single(paths!);
         var curves = path.ToCurves().ToArray();
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-opposed-notches-0.8.0.csv"));
+            isWindows ? "concave-opposed-notches-0.8.0.csv" : "concave-opposed-notches-0.8.0-linux.csv"));
         var pathRow = Assert.Single(fixture.Where(line => line.StartsWith("path,", StringComparison.Ordinal))).Split(',');
         var expectedCurveCount = int.Parse(pathRow[2], System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(expectedCurveCount, curves.Length);
