@@ -41,7 +41,7 @@ The published archive does not include its upstream `tests/` tree. The active te
 | `...::circle_edges_do_not_contain_point` | Two points inside the cubic control bounds but outside the circle are rejected. | The cubic-circle containment test checks both exact points. |
 | `...::crossing_first_point_leaves_us_outside_circle` | `(1.5,1.5)` remains outside when its containment ray meets the path's shared start/end. | The cubic-circle containment test checks the same point. |
 
-The source path tests do not call `path_intersects_ray`; `Pinned080PathRayWrapperPreservesFiniteLineImplementation` separately checks that exported wrapper and its documented finite-segment behavior. The six added square/circle assertions fill concrete source-test gaps; they do not change the observed API behavior.
+The source path tests do not call `path_intersects_ray`; `Pinned080PathRayWrapperPreservesFiniteLineImplementation` separately checks that exported wrapper and its documented finite-segment behavior. `PathIntersectsRayOracleV080Tests.PathRayTupleMatrixMatchesPublished080RustOutput` additionally pins exact ordered tuples for reversed query endpoints, multiple path sections, both query endpoints, and a zero-length query. The six added square/circle assertions fill concrete source-test gaps; these tests do not change the observed API behavior.
 
 A separate oracle run compiled from the exact published-source commit `59e235e20cf1d2de919d257a9eead53f49671128` uses the Rust `BezierPathBuilder` on an irregular concave outline. It classifies three points in both occupied arms as contained and two points in the notch/outside as not contained; `BezierPathV080Tests.ContainsBothArmsOfAnIrregularConcavePathButExcludesItsNotch` pins those five results.
 
