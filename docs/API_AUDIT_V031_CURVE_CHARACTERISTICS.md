@@ -29,6 +29,22 @@ The 0.3.1 classifier and feature algorithms remain versioned independently from 
 
 The upstream unit cases cover loop classification and self-intersection parameters, both inflection kinds, cusps, arches, reversed and degenerate controls, and direct self-intersection queries. C# coverage is in `CurveCharacteristicsV031Tests`; `BezierV031Tests` exercises both direct cubic entry points against the corresponding curve overloads. `CurveCharacteristicsRustOracleTests` compares category, feature kind, and parameters for a deterministic 1,024-curve corpus generated against both pinned versions. Keep the exact 0.3.1 fixtures as behavioral QA when changing this module.
 
+## Active source-test mapping
+
+The exact-tag inline test module contains 24 active tests. The direct source assertion map is:
+
+| Rust 0.3.1 assertion | C# coverage |
+| --- | --- |
+| `canonical_curve_coeffs_are_valid_1` | The canonical transform is private and has no C# public-contract counterpart. Its observable categories/features are differentially covered by `CurveCharacteristicsRustOracleTests`; there is no direct C# assertion over the internal canonical control coordinates. |
+| `detect_loop_1`, `detect_loop_2`, `detect_loop_3`; `not_loop_1` through `not_loop_5` | `MatchesRemainingPinnedNotLoopAndArchInputs` explicitly pins `not_loop_1` and `not_loop_3`; `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface`, `DetectsPinnedLoopAndFindsItsFeatureParameters`, and `MatchesPinnedReversedNonLoopAndDegenerateInflectionClassification` cover the other loop/non-loop cases and reversed input. |
+| `detect_loop_1_feature` | `DetectsPinnedLoopAndFindsItsFeatureParameters`, `FindsPinnedSimpleSelfIntersection`, and `FindsPinnedNarrowLoopSelfIntersection` check the returned parameters by evaluating the two points. |
+| `cusp_1` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` pins the cusp category. |
+| `single_inflection_1`, `single_inflection_1_feature` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` pins the category/kind; `PreservesPinnedReversedDegenerateInflectionClassification` and `ReversedCollinearityMapsInteriorDoubleInflectionParameterLike031` pin source-specific parameter results. |
+| `arch_1`, `arch_2` | `MatchesRemainingPinnedNotLoopAndArchInputs` explicitly pins `arch_1`; `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` pins the other arch result. |
+| `double_inflection_1`, `double_inflection_1_feature` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` and `MatchesPinnedReversedNonLoopAndDegenerateInflectionClassification` pin the category and validate the returned inflection parameters geometrically. |
+| `degenerate_single_point`, `degenerate_horizontal_line`, `degenerate_horizontal_line_overlapping_control_points`, `degenerate_line_only_two_control_points`, `degenerate_cubic_curve`, `degenerate_cubic_curve_feature`, `degenerate_needs_reversal` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface`, `MatchesPinnedReversedNonLoopAndDegenerateInflectionClassification`, and `PreservesPinnedReversedDegenerateInflectionClassification` cover point/line/cubic degeneracies, feature parameters, and reversal-sensitive classification. |
+
+`BezierV031Tests` also calls both public four-point entry points and compares them with their curve overloads. The 1,024-row deterministic C# Rust oracle additionally compares category, feature kind, and returned parameters. The private canonical-coordinate unit assertion is therefore covered indirectly through public outputs and the larger differential corpus, but its intermediate coordinates are not asserted directly.
 ## Audit result
 
 This is a source/API review with no implementation changes. No missing public symbol or confirmed behavior gap was found in this bounded module audit. Recheck against the pinned tag if the baseline or C# API changes.
