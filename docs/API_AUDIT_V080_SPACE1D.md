@@ -23,7 +23,13 @@ This review uses the published `flo_curves` 0.8.0 crate archive, whose `.cargo_v
 
 ## Behavior QA and current coverage
 
-The Rust module has one randomized test that builds 2,000 spaces, validates non-overlap with `verify()`, and checks midpoint/end membership, region coverage, and retrieval of all values. C# coverage is in `tests/FloCurves.Tests/Space1DV080Tests.cs`: it checks a concrete overlap partition, half-open point queries and deduplicated range results, equal/inverted interval behavior, 2,000 deterministic randomized spaces, and clone behavior with mutable reference data. Clone tests verify a single clone per stored datum, independent data objects, preserved region handles, and empty-index cloning. These Rust cases are behavioral QA for the port; passing them does not replace broader API and edge-case review.
+The exact release source contains one randomized unit test, `src/geo/space1.rs::test::random`. It builds 2,000 spaces, checks the non-overlapping representation with test-only `verify()`, verifies midpoint/end membership and `regions_in_range` coverage for each input range, and retrieves all values with a whole-space `data_in_region` query.
+
+| Rust source test | C# coverage | Comparison scope |
+| --- | --- | --- |
+| `test::random` | `Space1DV080Tests.RandomizedRangeQueriesAgreeWithNaiveMembership` | Both run 2,000 generated spaces and check structural validity, midpoint/end membership, per-range coverage, and retrieval of every datum. The generators differ (`StdRng` seeded with `[0,1,...,31]` in Rust versus `System.Random(148902)` in C#), so this is independent property-style QA, not a same-input Rust differential. C# checks region lengths and ordering directly, covering the intent of test-only `verify()`. |
+
+The other C# coverage in `tests/FloCurves.Tests/Space1DV080Tests.cs` checks a concrete overlap partition, half-open point queries and deduplicated range results, equal/inverted interval behavior, and clone behavior with mutable reference data. Clone tests verify a single clone per stored datum, independent data objects, preserved region handles, and empty-index cloning. These cases supplement the upstream randomized test; this audit does not claim every C# case is an upstream test translation or replace broader API and edge-case review.
 
 The C# 0.8.0 surface maps every public Rust member listed above. The `Clone` derive uses a caller-supplied copier as the C# mapping for Rust's conditional `TData: Clone` bound; clone tests verify the stored-data and interval-handle structure. The source test helper and the language-level iterator/list adaptation are recorded so future API reviews do not mistake them for missing implementation.
 
