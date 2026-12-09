@@ -2435,6 +2435,21 @@ public class GraphPathV080Tests
             .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
         foreach (var (pointIndex, kinds) in expectedKinds)
             Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+
+        var edgeRefs = graph.AllEdgeRefs().ToArray();
+        var followingRows = fixture.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, followingRows.Length);
+        for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+        {
+            Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][1], System.Globalization.CultureInfo.InvariantCulture));
+            var following = graph.FollowingEdgeRef(edgeRefs[edgeIndex]);
+            var actualIndex = Array.IndexOf(edgeRefs, following);
+            if (followingRows[edgeIndex][2] == "none")
+                Assert.Equal(-1, actualIndex);
+            else
+                Assert.Equal(int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture), actualIndex);
+        }
     }
     private static void AssertPathStarts(BezierPath<Coord2> path, params Coord2[] expected)
     {
