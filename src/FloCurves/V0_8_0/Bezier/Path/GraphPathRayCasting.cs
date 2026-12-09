@@ -130,7 +130,10 @@ public static class GraphPathRayCasting
                     else
                     {
                         foreach (var edgeRef in edgesToSet)
-                                graph.SetEdgeKindConnected(edgeRef, GraphPathEdgeKind.Interior);
+                        {
+                            // In Rust consumer builds test_assert! is compiled out, then this update is unconditional.
+                            graph.SetEdgeKindConnected(edgeRef, GraphPathEdgeKind.Interior);
+                        }
                     }
                 }
             }
