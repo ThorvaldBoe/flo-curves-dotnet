@@ -321,6 +321,42 @@ public class GraphPathV031Tests
         Assert.Equal((nuint)4, graph.NumPoints);
     }
 
+    [Theory]
+    [InlineData("straddle", false)]
+    [InlineData("ties-interleaved", true)]
+    [InlineData("ties-reversed", true)]
+    public void CombineOverlappingPointsNearGridBoundariesMatchesPinnedRust(string scenario, bool expectedChanged)
+    {
+        var fixtureName = $"graphpath-merge-boundaries-{scenario}-0.3.1";
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            fixtureName + (OperatingSystem.IsWindows() ? "-windows.csv" : "-linux.csv"));
+        var fixture = File.ReadAllLines(fixturePath);
+        var inputFields = fixture.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
+        Assert.Equal(21, inputFields.Length);
+        var paths = Enumerable.Range(0, 4).Select(index =>
+        {
+            var offset = 1 + index * 5;
+            var start = new Coord2(
+                double.Parse(inputFields[offset], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 1], System.Globalization.CultureInfo.InvariantCulture));
+            var end = new Coord2(
+                double.Parse(inputFields[offset + 2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 3], System.Globalization.CultureInfo.InvariantCulture));
+            var label = int.Parse(inputFields[offset + 4], System.Globalization.CultureInfo.InvariantCulture);
+            var path = BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+            return ((FloCurves.V0_3_1.Bezier.Path.IBezierPath<Coord2>)path, label);
+        }).ToArray();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+
+        var changed = graph.CombineOverlappingPoints(0.1d);
+        var expectedChange = bool.Parse(fixture.Single(line => line.StartsWith("changed,", StringComparison.Ordinal)).Split(',')[1]);
+        Assert.Equal(expectedChanged, expectedChange);
+        Assert.Equal(expectedChange, changed);
+        AssertGraphMatchesPinnedOracle(graph,
+            fixtureName + "-windows.csv", fixtureName + "-linux.csv");
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
     [Fact]
     public void CollideSplitsSeveralHitsAlongTheSameSourceEdges()
     {
