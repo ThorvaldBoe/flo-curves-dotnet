@@ -41,6 +41,15 @@ Windows runs used the exact flo_curves 0.3.1 tag source and exact published 0.8.
 
 The long 201-point case pins the baselines' different batch boundaries and output topology. C# comparisons are verified on Windows; macOS has not been run.
 
+## flo_curves 0.3.1 direct cubic fitting
+
+`curve_fit_cubic_oracle_031.rs` calls the public `fit_curve_cubic` API with explicit endpoint tangent vectors for three cases: a two-point line (the source ignores the supplied tangents), a smooth five-sample fit, and a seven-sample zigzag that recursively splits into five output curves. It records the full ordered start/control/end coordinates. The C# test compares all 24 coordinates per output curve.
+
+The generator was run with Rust 1.100.1 in offline release mode from a disposable `git archive` of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and roots 0.0.6. The upstream checkout was not modified.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `fit-cubic-0.3.1-rust.csv` | `902804ADF938BAA9E75540251DCEF298C0022660B93E65A30FB992972A3D25AC` |
 ## Self-intersection host check
 
 The pinned 0.8.0 Rust `find_self_intersection_point` oracle returns `(0.0, 1.0)` for `whole_curve_is_a_loop` on Windows and Linux. A C# Linux run exposed a clipper result containing only the shared split seam `(1.0, 0.0)`; C# now maps that seam-only result back to the closed curve's endpoint parameters. The focused test and complete 956-test C# suite pass on both Windows and Linux. The temporary oracle was run from an isolated exact-source archive; the upstream checkout was not modified. macOS remains unvalidated.

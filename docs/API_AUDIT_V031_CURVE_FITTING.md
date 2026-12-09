@@ -1,0 +1,28 @@
+# flo_curves 0.3.1 Curve Fitting API Audit
+
+## Baseline and exports
+
+This audit uses the exact `0.3.1` tag commit `fccd933942532562557be2a61a706ebc0a1f1888`. `src/bezier/mod.rs` declares private `fit` and re-exports its public items. The tag exports exactly `fit_curve` and `fit_curve_cubic`; the exact tag's test tree contains no fitting integration tests and no test reference to either function.
+
+## Rust public surface and behavior
+
+- `fit_curve<Curve: BezierCurveFactory + BezierCurve>(&[Curve::Point], max_error) -> Option<Vec<Curve>>` estimates endpoint tangents and automatically fits sampled points. Fewer than two points returns `None`.
+- `fit_curve_cubic<Curve: BezierCurveFactory + BezierCurve>(&[Curve::Point], &start_tangent, &end_tangent, max_error) -> Vec<Curve>` fits one or more cubic segments with caller-supplied endpoint tangent vectors.
+
+The 0.3.1 implementation uses a 100-point maximum block size, four refinement iterations, and an attempt threshold of four times the requested error. The automatic function advances by 100 points per block and skips a final one-point block, as the source specifies. The cubic function's two-point branch emits a straight cubic with controls at 0.33 and 0.66 of the chord and ignores the tangents; fewer than two points reaches source indexing and panics. Longer inputs are chord-length parameterized, refined, then recursively split at the greatest-error sample when needed.
+
+The 0.3.1 tag has no `fit_curve_loop` or `fit_curve_cubic_with_predicted_t`; those later APIs must not be added to its versioned surface. The 0.8.0 published crate has a loop fitter and a different point-block policy, so its behavior is not a replacement oracle for this baseline.
+
+## C# mapping
+
+`FloCurves.V0_3_1.Bezier.CurveFitting` maps `fit_curve` to nullable `IReadOnlyList<TCurve>` and `fit_curve_cubic` to `IReadOnlyList<TCurve>`. Each operation has a built-in `Curve<TPoint>` overload and a caller-selected factory overload. The generic forms model the Rust curve/factory type parameter; `TPoint : struct, ICoordinate<TPoint>` expresses the coordinate requirement. For direct cubic fitting with fewer than two points, C# throws `ArgumentException` rather than exposing Rust's panic; ordinary valid-input behavior is compared numerically.
+
+## Behavioral QA
+
+Because the pinned Rust tag has no fitting integration tests, the C# suite uses small Rust oracle generators compiled against the exact tag, then supplements them with broad fixed Rust-output corpora. `CurveFittingRustOracleTests.V031CurveFittingMatchesPinnedWindowsRustOutputs` compares the complete ordered output for four inputs, including a 201-sample case that exercises the 100-point block boundary. `CurveFittingRandomRustOracleTests.V031RandomizedDifficultCurvesMatchPinnedRustOutputs` compares 48 generated cases. `CurveFittingRandomRustOracleTests.V031AdversarialScaleAndTranslationCurvesMatchPinnedRustOutputs` compares 60 cases / 1,770 samples spanning hairpins, cusps, near-linear and repeated samples, scales from `1e-8` to `1e8`, and translated coordinates. The new `CurveFittingCubicV031OracleTests.FitCurveCubicMatchesPinnedRustOutputs` compares every ordered segment coordinate for a two-point line, an ordinary fit, and a recursive multi-segment fit using explicit tangents.
+
+These exact-output tests use the Rust implementation as behavioral QA: segment count, order, endpoints and both controls are compared, rather than only checking whether input samples fall within an approximate error bound.
+
+## Audit result
+
+No missing 0.3.1 fitting symbol was found. Direct `fit_curve_cubic` outputs now have a pinned exact-tag differential; no production code change was required. Recheck these signatures and block semantics against the tag when changing this versioned surface.
