@@ -54,4 +54,33 @@ public class CurveDistortionV080Tests
         var empty = BezierPath<Coord2>.FromPoints(new(0d, 0d), Array.Empty<PathSegment<Coord2>>());
         Assert.Null(CurveDistortion.DistortPath(empty, (point, _, _) => point, 1d, 0.1d));
     }
+
+    [Fact]
+    public void GenericDistortionOverloadsHonorCurveAndPathFactories()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(0d, 0d),
+            (new Coord2(0d, 0d), new Coord2(10d, 0d)), new(10d, 0d));
+        static Coord2 Lift(Coord2 point, double _) => new(point.X, point.Y + 1d);
+        var builtInCurves = CurveDistortion.DistortCurve(curve, Lift, 0.25d, 0.05d);
+        var genericCurves = CurveDistortion.DistortCurve<Curve<Coord2>, Curve<Coord2>, Coord2>(
+            curve, Lift, 0.25d, 0.05d);
+
+        Assert.NotNull(builtInCurves);
+        Assert.NotNull(genericCurves);
+        Assert.Equal(builtInCurves!.Select(item => (item.ControlPoints.Control1, item.ControlPoints.Control2, item.EndPoint)),
+            genericCurves!.Select(item => (item.ControlPoints.Control1, item.ControlPoints.Control2, item.EndPoint)));
+
+        var path = BezierPathBuilder<Coord2>.Start(new(0d, 0d)).LineTo(new(10d, 0d)).Build();
+        var genericPath = CurveDistortion.DistortPath<TupleBezierPath<Coord2>, Coord2>(
+            path, (point, _, _) => new Coord2(point.X, point.Y + 1d), 0.25d, 0.05d);
+        Assert.True(genericPath.HasValue);
+        Assert.Equal(new Coord2(0d, 1d), genericPath.Value.StartPoint);
+        Assert.NotEmpty(genericPath.Value.Segments);
+        Assert.InRange(genericPath.Value.Segments[^1].EndPoint.DistanceTo(new Coord2(10d, 1d)), 0d, 0.01d);
+
+        var emptyPath = BezierPath<Coord2>.FromPoints(new(0d, 0d), Array.Empty<PathSegment<Coord2>>());
+        var noGenericPath = CurveDistortion.DistortPath<TupleBezierPath<Coord2>, Coord2>(
+            emptyPath, (point, _, _) => point, 1d, 0.1d);
+        Assert.False(noGenericPath.HasValue);
+    }
 }
