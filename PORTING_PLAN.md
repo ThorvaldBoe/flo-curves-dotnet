@@ -1480,3 +1480,7 @@ Integrated the pinned `normal.rs` and `tangent.rs` source-test map as local comm
 ## Full-suite checkpoint after search and normal/tangent audits — 2026-12-09
 
 After integrating the 0.8.0 search-default and normal/tangent source-test coverage, the full Windows .NET 8 Release suite passes 1,637/1,637 with no skips (28 seconds). This is the current Windows suite count; the last full offline Linux checkpoint remains 1,631/1,631 before these test-only additions. No production code changed in these three audit integrations. Overall flo_curves parity is still estimated at about 83%, and the API/behavior audit remains incomplete.
+
+## 0.8.0 derivative helper overload coverage — 2026-12-09
+
+Integrated the 0.8.0 derivative source-test map and direct overload test as local commit c66c695. The pinned source has one active derivative assertion for scalar derivative4; the existing tests already cover generic derivative4 and derivative3 through curve characteristics. New focused coverage checks scalar and generic derivative4, derivative3, and derivative2 outputs and difference ordering. The focused .NET 8 Release geometry tests pass 7/7 after integration; no production mismatch was found. Source identity is embedded commit 59e235e20cf1d2de919d257a9eead53f49671128 in the published archive with SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841. Overall parity remains estimated at about 83%; the full audit remains incomplete.
