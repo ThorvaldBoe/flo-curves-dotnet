@@ -34,4 +34,19 @@ public class DebugUtilitiesV080Tests
         Assert.Contains("<!-- Ray (Coord2(-1, 1), Coord2(3, 1)) -->", output);
         Assert.Contains("collisions", output);
     }
+
+    [Fact]
+    public void PathDiagnosticUsesRustDisplayFloatFormatting()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1e-7, 1e20)).Build();
+        var output = BezierDebugUtilities.BezierPathToRustDefinition(path);
+        Assert.StartsWith("BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0000001, 100000000000000000000))", output);
+
+        var special = BezierPathBuilder<Coord2>.Start(new(-0d, double.NegativeInfinity)).Build();
+        var specialOutput = BezierDebugUtilities.BezierPathToRustDefinition(special);
+        Assert.StartsWith("BezierPathBuilder::<SimpleBezierPath>::start(Coord2(-0, -inf))", specialOutput);
+        var otherSpecials = BezierPathBuilder<Coord2>.Start(new(double.PositiveInfinity, double.NaN)).Build();
+        var otherOutput = BezierDebugUtilities.BezierPathToRustDefinition(otherSpecials);
+        Assert.StartsWith("BezierPathBuilder::<SimpleBezierPath>::start(Coord2(inf, NaN))", otherOutput);
+    }
 }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using FloCurves.Geometry;
 using FloCurves.Internal;
@@ -109,7 +108,7 @@ public static class BezierDebugUtilities
 
     private static TPoint Scale<TPoint>(TPoint point, TPoint origin, double scale) where TPoint : struct, IVectorCoordinate2D<TPoint>
         => (point - origin) * scale;
-    private static string F(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+    private static string F(double value) => RustFloatDisplay.Format(value);
     private static void Point<TPoint>(StringBuilder output, TPoint point) where TPoint : struct, ICoordinate2D<TPoint>
         => output.Append(F(point.X)).Append(", ").Append(F(point.Y));
     private static void CurveDefinition<TPoint>(StringBuilder output, TPoint start, TPoint cp1, TPoint cp2, TPoint end)
