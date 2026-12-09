@@ -640,9 +640,17 @@ public class GraphPathV031Tests
                 throw new ArgumentOutOfRangeException(nameof(caseName));
         }
 
-        AssertGraphMatchesPinnedOracle(graph,
-            $"graphpath-{caseName}-0.3.1.csv",
-            $"graphpath-{caseName}-0.3.1.csv");
+        var windowsFixture = $"graphpath-{caseName}-0.3.1.csv";
+        var linuxFixture = caseName is "cubic-cubic-crossing-reversed"
+            or "cubic-cubic-interior-crossing"
+            or "tangent-circles"
+            or "tangent-circles-reversed"
+            or "coincident-circles"
+            or "coincident-circles-reversed"
+            or "overlapping-circles-reversed"
+                ? $"graphpath-{caseName}-0.3.1-linux.csv"
+                : windowsFixture;
+        AssertGraphMatchesPinnedOracle(graph, windowsFixture, linuxFixture);
         Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
         AssertFollowingEdgesAreConsistent(graph);
     }

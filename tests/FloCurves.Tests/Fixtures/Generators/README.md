@@ -944,6 +944,20 @@ The original cubic/line outputs exposed two graph mismatches despite equal point
 | `graphpath-coincident-circles-reversed-0.3.1.csv` | `AFBBE7F2860A0A72728A0086B912C3C3390FF4CB7EA9B47077A67BEBA1A5E21E` |
 | `graphpath-overlapping-circles-reversed-0.3.1.csv` | `E55D69292D78D13E6D53B9D970F4A48E396F5AEE820DAD8FA0509C2843C81F7F` |
 
+The same 15 cases were regenerated on Linux from a disposable `git archive` of the same tag using the existing `rust:1.100.1` image (`sha256:81a87d0b3d296888fc77f27fa8cd09a17b211a77f029254cbd6e67d148ec4539`), `--network none`, and the host Cargo cache mounted read-only. The archive's manifest pins `roots` 0.0.6; the source checkout was not modified. Graph point slots, edge counts/order, endpoints, labels, and following-edge slots match all 15 Windows outputs. Eight Linux outputs are row-for-row identical after line-ending normalization and reuse their existing fixtures. Seven cases have only host-level coordinate shifts (maximum absolute delta `2.04281036531029e-14`) and use separate Linux fixtures:
+
+| Linux fixture | SHA-256 |
+| --- | --- |
+| `graphpath-cubic-cubic-crossing-reversed-0.3.1-linux.csv` | `207D8A33D453B43481F4BC63CBE1CA65A59674293EDF624D4309844517035D13` |
+| `graphpath-cubic-cubic-interior-crossing-0.3.1-linux.csv` | `06BCCDB2A7CB2DB46AC1EC9DDF6E36405B5494B1DD76A3EC2D31C2A1E333075B` |
+| `graphpath-tangent-circles-0.3.1-linux.csv` | `605420FC9B159B3CDDEC37C8DA38CD2640DBC34F03BAFFE69B681AE45EEC2E31` |
+| `graphpath-tangent-circles-reversed-0.3.1-linux.csv` | `3AC4ECD89BF83EA4E1F873096BE8EE2CAE1D07C59A2EAFD9C03D7847943EC2A3` |
+| `graphpath-coincident-circles-0.3.1-linux.csv` | `86F7251F63B9706B7C0A0FC44BA88A51A88AA5E58AB4F8686B62E2C1B511AAD1` |
+| `graphpath-coincident-circles-reversed-0.3.1-linux.csv` | `D21134B8B151C737983741DFF2E16371AFBE46E040AA82740698D2BD031DB4FB` |
+| `graphpath-overlapping-circles-reversed-0.3.1-linux.csv` | `B8E932E83C324C198EFDF10A709222C74593507A9845CC3C41680FB916E77182` |
+
+`GraphPathV031Tests.CurvedPathCollisionsMatchPinnedRust031Graph` selects these Linux fixtures on non-Windows hosts and the existing Windows fixtures on Windows. Its 15 focused cases pass in the Linux .NET 8 SDK container (`sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5`), with networking disabled and the NuGet package cache read-only. The test compares all point slots and ordered edge metadata, with `1e-8` coordinate tolerance.
+
 ## flo_curves 0.3.1 cubic/line tangency
 
 The curved collision generator also records a cubic arch tangent to a straight rectangle edge in both operand orders. The arch starts at `(0,0)`, has controls `(0,10)` and `(10,10)`, ends at `(10,0)`, and closes along the baseline. The rectangle spans `x=4..6`, `y=7.5..8.5`, so its lower edge is tangent to the arch at `(5,7.5)`. Each complete output graph has 7 point slots and 8 directed edges; the reversed output preserves the pinned Rust intersection coordinate `4.99999999999993694`.

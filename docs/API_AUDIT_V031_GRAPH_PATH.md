@@ -31,7 +31,7 @@ Rust `GraphPath` implements `Geo` with the weaker `Point: Coordinate` bound, whi
 
 ## Audit result and behavioral QA
 
-No missing named public GraphPath symbol was found. Existing behavior coverage is in `GraphPathV031Tests`, `GraphPathRay*V031Tests`, `ExteriorPathOrderV031Tests`, `GraphPathDebugFormattingTests`, and `GraphPathReferenceLabelsV031Tests`; arithmetic behavior is tracked separately. The complete flo_curves suite passed 1,517 tests on Windows after the latest 0.3.1 cubic-cubic collision oracle was added. Linux-native GraphPath output for that new fixture set has not been generated.
+No missing named public GraphPath symbol was found. Existing behavior coverage is in `GraphPathV031Tests`, `GraphPathRay*V031Tests`, `ExteriorPathOrderV031Tests`, `GraphPathDebugFormattingTests`, and `GraphPathReferenceLabelsV031Tests`; arithmetic behavior is tracked separately. The complete flo_curves suite passed 1,517 tests on Windows after the latest 0.3.1 cubic-cubic collision oracle was added. Linux-native Rust 1.100.1 outputs have now been generated for all 15 curved-collision matrix cases from the exact 0.3.1 tag; seven host-specific fixture files capture only floating-point coordinate shifts (maximum `2.1e-14`), while graph slot/edge structure and order match. The focused Linux C# differential passes all 15 cases. Fixture hashes and container provenance are in `tests/FloCurves.Tests/Fixtures/Generators/README.md`.
 
 The curved-collision differential matrix now also covers a cubic arch tangent to a straight boundary in both operand orders. These pinned 0.3.1 cases compare complete ordered graph and edge metadata; both pass in `GraphPathV031Tests`.
 
