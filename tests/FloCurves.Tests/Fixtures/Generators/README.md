@@ -1021,6 +1021,14 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 | --- | --- |
 | `line-intersections-0.3.1.csv` | `168593D6BF6878A75E8571459BCCA3F1F48C1CC6566F984CA35791DFCB28E97F` |
 
+## flo_curves 0.8.0 GraphPath following-edge traversal
+
+`graph_following_edge_oracle_080.rs` constructs a counter-clockwise square, lets the pinned 0.8.0 `GraphPath::from_path` normalize it, and records the first forward edge, the reverse edge entering point 0, and `following_edge_ref` applied to that reverse edge. The output confirms the directed slots `0 -> 1`, `0 -> 3`, and `3 -> 2`, respectively, including edge direction, label, and endpoint coordinates. The generator ran offline from the published archive at source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with `roots` 0.0.8 and Rust 1.100.1. Only the disposable extracted copy's manifest was adjusted to omit unused dev dependencies and register the generator binary; neither the archive nor the upstream checkout was modified. Fixture SHA-256: `507C5DA1C13A8FDA74DB444F94740861E8D81A91CB76EE568919130CDFEC4A7C`.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graph-following-edge-0.8.0.csv` | `507C5DA1C13A8FDA74DB444F94740861E8D81A91CB76EE568919130CDFEC4A7C` |
+
 ## flo_curves 0.3.1 path line/ray endpoint parameters
 
 `path_intersection_endpoint_oracle_031.rs` compares exact-tag `path_intersects_line` and `path_intersects_ray` on the same vertical cubic path, with a crossing at the query segment's start or end, reversed directions, and `1e-9` adjacent misses. Both functions include endpoint parameters 0 and 1 and return the same ordered `(segment, curve_t, line_t)` result; the adjacent misses return no rows. The path control points are explicit and match the C# fixture exactly. Rust 1.100.1 generated this fixture offline from a disposable `git archive` of tag `0.3.1` (commit `fccd933942532562557be2a61a706ebc0a1f1888`, roots 0.0.6); no upstream checkout was modified. Focused C# line and ray assertions match all 12 case/API outputs. Fixture SHA-256: `C12972F59FCAA9A618D4256B8307A7C53911AA2220CAD30F332725ACE957CF7B`.

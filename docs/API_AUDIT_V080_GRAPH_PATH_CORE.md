@@ -37,3 +37,7 @@ The pinned `graph_path_tests.rs` directly covers simple graph creation/readback,
 ## Separate 0.8.0 collision behavior differential
 
 GraphPathV080Tests.NonCollinearParabolaOverlapParameterMatrixMatchesPinnedRustGraphs adds an eight-case A(t) = (t, t^2) overlap family against the published 0.8.0 Rust oracle. The cases include forward and reversed affine parameter ranges and compare the complete ordered graph: point slots, coordinates, edge endpoints, labels, and control points. The fixture provenance and archive checksum are recorded in tests/FloCurves.Tests/Fixtures/Generators/README.md.
+
+## 0.8.0 following-edge traversal oracle
+
+The active upstream `graph_path_tests.rs` has no dedicated `following_edge_ref` assertion. `graph_following_edge_oracle_080.rs` now calls the public method on both a forward edge and a reverse view of a normalized counter-clockwise square, then records the reverse continuation across the closing edge. The C# `CounterClockwiseInputIsReversedAndReverseTraversalCanContinue` test compares direction, start/end point slots, label, and endpoint geometry for all three views against the Rust fixture. Rust 0.8.0 returns forward `0 -> 1`, reverse `0 -> 3`, then reverse-following `3 -> 2`. Generator provenance and the fixture checksum are recorded in `tests/FloCurves.Tests/Fixtures/Generators/README.md`.

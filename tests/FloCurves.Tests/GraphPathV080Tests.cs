@@ -62,7 +62,33 @@ public class GraphPathV080Tests
         Assert.True(firstReverse.IsReversed);
         Assert.Equal(new Coord2(0d, 0d), firstReverse.StartPoint);
         Assert.Equal(new Coord2(2d, 0d), firstReverse.EndPoint);
-        Assert.Equal(new Coord2(2d, 0d), graph.GetEdge(graph.FollowingEdgeRef(firstReverse.EdgeRef)).StartPoint);
+
+        var actual = new[]
+        {
+            (Name: "forward", Edge: graph.GetEdge(graph.AllEdgeRefs().First())),
+            (Name: "reverse", Edge: firstReverse),
+            (Name: "reverse_following", Edge: graph.GetEdge(graph.FollowingEdgeRef(firstReverse.EdgeRef)))
+        };
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "graph-following-edge-0.8.0.csv"));
+        Assert.Equal(actual.Length, fixture.Length);
+        for (var index = 0; index < actual.Length; index++)
+        {
+            var fields = fixture[index].Split(',');
+            var (name, edge) = actual[index];
+            Assert.Equal("edge", fields[0]);
+            Assert.Equal(name, fields[1]);
+            Assert.Equal(bool.Parse(fields[2]), edge.IsReversed);
+            Assert.Equal((nuint)int.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture), edge.StartPointIndex);
+            Assert.Equal((nuint)int.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture), edge.EndPointIndex);
+            Assert.Equal(int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture), edge.Label);
+            var values = new[] { edge.StartPoint.X, edge.StartPoint.Y, edge.EndPoint.X, edge.EndPoint.Y };
+            for (var coordinate = 0; coordinate < values.Length; coordinate++)
+            {
+                var expected = double.Parse(fields[coordinate + 6], System.Globalization.CultureInfo.InvariantCulture);
+                Assert.InRange(Math.Abs(values[coordinate] - expected), 0d, 1e-12d);
+            }
+        }
     }
 
     [Fact]
