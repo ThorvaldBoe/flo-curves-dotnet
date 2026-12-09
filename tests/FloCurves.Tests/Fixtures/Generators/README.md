@@ -827,9 +827,19 @@ To regenerate, copy the generator to `src/bin/graph_collision_oracle.rs` in a te
 
 ## flo_curves 0.3.1 curved GraphPath collision differential
 
-`graphpath_curved_collision_oracle_031.rs` exports complete ordered graphs for a cubic/line crossing in both operand orders, two tangent circles, and two coincident circles. It was run on Windows/MSVC from a disposable export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, with exact roots 0.0.6 and offline cached dependencies. The upstream checkout was not modified. The CSV rows store every point slot and each outgoing edge's start/end indices, label, and control points; C# also checks edge kinds and following-edge consistency.
+`graphpath_curved_collision_oracle_031.rs` exports complete ordered graphs for a cubic/line crossing in both operand orders, tangent and coincident circles in both operand orders, and overlapping circles with reversed operand order. Together with the existing forward overlapping-circle fixture, this adds curved operand-order coverage beyond the original cubic/line, tangent, and coincident cases. It was built with Rust 1.100.1 in offline release mode using roots 0.0.6 from a disposable export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the upstream checkout was not modified. CSV edge rows store start/end indices, label, control points, and the global slot of the following edge ref. C# compares all points and ordered edge data, checks exact following-edge refs when present, and checks edge kinds and following-edge consistency.
 
-The exact Rust outputs initially exposed two cubic/line graph mismatches although point and edge counts matched (8 points, 10 edges): forward order differed in edge label/order at the first shared collision node, and reversed order differed in an endpoint index. The cause was an unstable C# sort and suppression of nearby positive split parameters; pinned Rust uses stable sorting and retains those parameters. After aligning split ordering and filtering with the 0.3.1 source, all four focused cases pass. The complete .NET 8 suites pass 1,481/1,481 with no skips on Windows and offline Linux.
+The original cubic/line outputs exposed two graph mismatches despite equal point and edge counts: forward order differed in edge label/order at the first shared collision node, and reversed order differed in an endpoint index. Those were fixed by matching pinned Rust split ordering and parameter filtering. All seven current curved collision cases pass against their exact Rust fixtures on Windows.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-cubic-line-0.3.1.csv` | `078EA2851025BA12B02118936C0FEF5C4A6F05E57448FA5F516DD2EFB2112BEF` |
+| `graphpath-cubic-line-reversed-0.3.1.csv` | `3A0A4E2FF6800C503B118EC2D2AC8A41757D1785DBBDD5644C252528D713C979` |
+| `graphpath-tangent-circles-0.3.1.csv` | `228D002F6D8A9B54A3ECDE30ED37CAE3CBA3F12D1B68FE1D50D60853B42831C5` |
+| `graphpath-tangent-circles-reversed-0.3.1.csv` | `A92E749952BAF2CF58266545C1CD159BF113935D90ADE487537E7FD7F99BB1A7` |
+| `graphpath-coincident-circles-0.3.1.csv` | `4B5B3B1F8F4EC338875E0D2E82B5DAB3A779546BE9D3B03F17255D8D2CA8DC35` |
+| `graphpath-coincident-circles-reversed-0.3.1.csv` | `AFBBE7F2860A0A72728A0086B912C3C3390FF4CB7EA9B47077A67BEBA1A5E21E` |
+| `graphpath-overlapping-circles-reversed-0.3.1.csv` | `E55D69292D78D13E6D53B9D970F4A48E396F5AEE820DAD8FA0509C2843C81F7F` |
 ## flo_curves 0.3.1 multiple accuracy-grid merge groups
 
 `graphpath_multi_group_merge_oracle_031.rs` builds four one-segment paths in interleaved input order. Paths 1/3 start in the accuracy-grid cell near `(0,0)` and paths 2/4 start in the distinct cell near `(10,0)`. It calls the public `combine_overlapping_points(0.1)` on the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and records all eight point slots and eight ordered edges. Windows/MSVC and offline Linux Rust 1.100.1 produce identical normalized rows; the C# differential compares the full graph and verifies each closed path retains its own label through following-edge traversal. The exact tag source was archived to a temporary directory; the upstream checkout was not modified.

@@ -3,15 +3,19 @@ use flo_curves::arc::*;
 use flo_curves::bezier::path::*;
 
 fn emit(graph: &GraphPath<Coord2, i32>) {
+    let edge_refs = graph.all_edge_refs().collect::<Vec<_>>();
     println!("counts,{},{}", graph.num_points(), graph.all_edges().count());
     for point_index in 0..graph.num_points() {
         let point = graph.point_position(point_index);
         println!("point,{point_index},{:.17},{:.17}", point.0, point.1);
         for edge in graph.edges_for_point(point_index) {
             let (control1, control2) = edge.control_points();
-            println!("edge,{},{},{},{:.17},{:.17},{:.17},{:.17}",
+            let edge_ref = GraphEdgeRef::from(&edge);
+            let following_ref = graph.following_edge_ref(edge_ref);
+            let following_slot = edge_refs.iter().position(|candidate| *candidate == following_ref).unwrap();
+            println!("edge,{},{},{},{:.17},{:.17},{:.17},{:.17},{}",
                 edge.start_point_index(), edge.end_point_index(), edge.label(),
-                control1.0, control1.1, control2.0, control2.1);
+                control1.0, control1.1, control2.0, control2.1, following_slot);
         }
     }
 }
@@ -29,16 +33,31 @@ fn cubic_line(reverse: bool) -> GraphPath<Coord2, i32> {
     else { cubic_graph.collide(line_graph, 0.01) }
 }
 
-fn tangent_circles() -> GraphPath<Coord2, i32> {
+fn tangent_circles(reverse: bool) -> GraphPath<Coord2, i32> {
     let first = Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
     let second = Circle::new(Coord2(13.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
-    GraphPath::from_path(&first, 1).collide(GraphPath::from_path(&second, 2), 0.01)
+    let first_graph = GraphPath::from_path(&first, 1);
+    let second_graph = GraphPath::from_path(&second, 2);
+    if reverse { second_graph.collide(first_graph, 0.01) }
+    else { first_graph.collide(second_graph, 0.01) }
 }
 
-fn coincident_circles() -> GraphPath<Coord2, i32> {
+fn coincident_circles(reverse: bool) -> GraphPath<Coord2, i32> {
     let first = Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
     let second = Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
-    GraphPath::from_path(&first, 1).collide(GraphPath::from_path(&second, 2), 0.01)
+    let first_graph = GraphPath::from_path(&first, 1);
+    let second_graph = GraphPath::from_path(&second, 2);
+    if reverse { second_graph.collide(first_graph, 0.01) }
+    else { first_graph.collide(second_graph, 0.01) }
+}
+
+fn overlapping_circles(reverse: bool) -> GraphPath<Coord2, i32> {
+    let first = Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
+    let second = Circle::new(Coord2(12.9, 5.0), 4.0).to_path::<SimpleBezierPath>();
+    let first_graph = GraphPath::from_path(&first, 1);
+    let second_graph = GraphPath::from_path(&second, 2);
+    if reverse { second_graph.collide(first_graph, 0.01) }
+    else { first_graph.collide(second_graph, 0.01) }
 }
 
 fn main() {
@@ -46,8 +65,11 @@ fn main() {
     let graph = match case.as_str() {
         "cubic-line" => cubic_line(false),
         "cubic-line-reversed" => cubic_line(true),
-        "tangent-circles" => tangent_circles(),
-        "coincident-circles" => coincident_circles(),
+        "tangent-circles" => tangent_circles(false),
+        "tangent-circles-reversed" => tangent_circles(true),
+        "coincident-circles" => coincident_circles(false),
+        "coincident-circles-reversed" => coincident_circles(true),
+        "overlapping-circles-reversed" => overlapping_circles(true),
         _ => panic!("unknown case"),
     };
     emit(&graph);

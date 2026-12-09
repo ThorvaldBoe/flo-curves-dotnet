@@ -512,7 +512,10 @@ public class GraphPathV031Tests
     [InlineData("cubic-line")]
     [InlineData("cubic-line-reversed")]
     [InlineData("tangent-circles")]
+    [InlineData("tangent-circles-reversed")]
     [InlineData("coincident-circles")]
+    [InlineData("coincident-circles-reversed")]
+    [InlineData("overlapping-circles-reversed")]
     public void CurvedPathCollisionsMatchPinnedRust031Graph(string caseName)
     {
         GraphPath<Coord2, int> graph;
@@ -533,18 +536,36 @@ public class GraphPathV031Tests
                 break;
             }
             case "tangent-circles":
+            case "tangent-circles-reversed":
             {
-                var first = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath();
-                var second = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(13d, 5d), 4d).ToPath();
-                graph = GraphPath<Coord2, int>.FromPath(first, 1)
-                    .Collide(GraphPath<Coord2, int>.FromPath(second, 2), 0.01d);
+                var first = GraphPath<Coord2, int>.FromPath(
+                    new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath(), 1);
+                var second = GraphPath<Coord2, int>.FromPath(
+                    new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(13d, 5d), 4d).ToPath(), 2);
+                graph = caseName.EndsWith("reversed", StringComparison.Ordinal)
+                    ? second.Collide(first, 0.01d)
+                    : first.Collide(second, 0.01d);
                 break;
             }
             case "coincident-circles":
+            case "coincident-circles-reversed":
             {
-                var circle = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath();
-                graph = GraphPath<Coord2, int>.FromPath(circle, 1)
-                    .Collide(GraphPath<Coord2, int>.FromPath(circle, 2), 0.01d);
+                var first = GraphPath<Coord2, int>.FromPath(
+                    new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath(), 1);
+                var second = GraphPath<Coord2, int>.FromPath(
+                    new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath(), 2);
+                graph = caseName.EndsWith("reversed", StringComparison.Ordinal)
+                    ? second.Collide(first, 0.01d)
+                    : first.Collide(second, 0.01d);
+                break;
+            }
+            case "overlapping-circles-reversed":
+            {
+                var first = GraphPath<Coord2, int>.FromPath(
+                    new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath(), 1);
+                var second = GraphPath<Coord2, int>.FromPath(
+                    new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(12.9d, 5d), 4d).ToPath(), 2);
+                graph = second.Collide(first, 0.01d);
                 break;
             }
             default:
@@ -1105,6 +1126,7 @@ public class GraphPathV031Tests
         var expectedEdges = lines.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).GroupBy(fields => int.Parse(fields[1]))
             .ToDictionary(group => group.Key, group => group.ToArray());
+        var allEdgeRefs = graph.AllEdgeRefs().ToArray();
         for (nuint pointIndex = 0; pointIndex < graph.NumPoints; pointIndex++)
         {
             var actualEdges = graph.EdgesForPoint((nuint)pointIndex).ToArray();
@@ -1117,13 +1139,18 @@ public class GraphPathV031Tests
                 Assert.Equal((nuint)int.Parse(fields[1]), edge.StartPointIndex);
                 Assert.Equal((nuint)int.Parse(fields[2]), edge.EndPointIndex);
                 Assert.Equal(int.Parse(fields[3]), edge.Label);
-                var expected = fields.Skip(4).Select(value => double.Parse(value,
+                var expected = fields.Skip(4).Take(4).Select(value => double.Parse(value,
                     System.Globalization.CultureInfo.InvariantCulture)).ToArray();
                 var controls = edge.ControlPoints;
                 var actual = new[] { controls.Control1.X, controls.Control1.Y, controls.Control2.X, controls.Control2.Y };
                 Assert.Equal(expected.Length, actual.Length);
                 for (var coordinate = 0; coordinate < actual.Length; coordinate++)
                     Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-8d);
+                if (fields.Length > 8)
+                {
+                    var expectedFollowing = allEdgeRefs[int.Parse(fields[8])];
+                    Assert.Equal(expectedFollowing, graph.FollowingEdgeRef((GraphEdgeRef)edge));
+                }
             }
         }
     }
