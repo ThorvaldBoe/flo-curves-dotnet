@@ -15,6 +15,17 @@ public sealed class Space1D<TData>
 
     public static Space1D<TData> Empty() => new(Array.Empty<TData>(), Array.Empty<Region>());
 
+    /// <summary>Copies the interval index and clones each stored datum with the supplied clone operation.</summary>
+    public Space1D<TData> Clone(Func<TData, TData> cloneData)
+    {
+        ArgumentNullException.ThrowIfNull(cloneData);
+        var clonedValues = values.Select(cloneData).ToArray();
+        var clonedRegions = regions
+            .Select(region => new Region(region.Range, region.Handles.ToArray()))
+            .ToArray();
+        return new Space1D<TData>(clonedValues, clonedRegions);
+    }
+
     /// <summary>Returns the input data in insertion order, including entries with empty intervals.</summary>
     public IReadOnlyList<TData> Data => values;
 

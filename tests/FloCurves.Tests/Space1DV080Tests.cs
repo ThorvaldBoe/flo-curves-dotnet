@@ -61,6 +61,61 @@ public class Space1DV080Tests
     }
 
     [Fact]
+    public void CloneCopiesRegionHandlesAndUsesTheCallerToCloneEachDatumOnce()
+    {
+        var first = new MutableDatum("first");
+        var second = new MutableDatum("second");
+        var space = Space1D<MutableDatum>.FromData(new[]
+        {
+            (new Interval1D(0d, 2d), first),
+            (new Interval1D(1d, 3d), second)
+        });
+
+        var cloneCalls = 0;
+        var clone = space.Clone(value =>
+        {
+            cloneCalls++;
+            return new MutableDatum(value.Name);
+        });
+
+        Assert.NotSame(space, clone);
+        Assert.Equal(2, cloneCalls);
+        Assert.Equal(new[] { "first", "second" }, clone.Data.Select(value => value.Name));
+        Assert.NotSame(space.Data[0], clone.Data[0]);
+        Assert.NotSame(space.Data[1], clone.Data[1]);
+
+        var originalRegions = space.AllRegions();
+        var clonedRegions = clone.AllRegions();
+        Assert.Equal(originalRegions.Select(region => region.Range), clonedRegions.Select(region => region.Range));
+        Assert.Equal(originalRegions.SelectMany(region => region.Data).Select(value => value.Name),
+            clonedRegions.SelectMany(region => region.Data).Select(value => value.Name));
+        Assert.Same(clone.Data[0], clonedRegions[0].Data[0]);
+        Assert.Same(clone.Data[0], clonedRegions[1].Data[0]);
+        Assert.Same(clone.Data[1], clonedRegions[1].Data[1]);
+        Assert.Same(clone.Data[1], clonedRegions[2].Data[0]);
+
+        clone.Data[0].Name = "changed clone";
+        Assert.Equal("first", space.Data[0].Name);
+
+        var valueSpace = Space1D<int>.FromData(new[] { (new Interval1D(0d, 1d), 7) });
+        var valueClone = valueSpace.Clone(value => value);
+        Assert.Equal(new[] { 7 }, valueClone.Data);
+        Assert.Equal(valueSpace.AllRegions().Select(region => region.Range),
+            valueClone.AllRegions().Select(region => region.Range));
+        Assert.Throws<ArgumentNullException>(() => space.Clone(null!));
+
+        var emptyCloneCalls = 0;
+        var emptyClone = Space1D<MutableDatum>.Empty().Clone(value =>
+        {
+            emptyCloneCalls++;
+            return new MutableDatum(value.Name);
+        });
+        Assert.Empty(emptyClone.Data);
+        Assert.Empty(emptyClone.AllRegions());
+        Assert.Equal(0, emptyCloneCalls);
+    }
+
+    [Fact]
     public void RandomizedRangeQueriesAgreeWithNaiveMembership()
     {
         var random = new Random(148902);
@@ -94,5 +149,10 @@ public class Space1DV080Tests
             Assert.Equal(input.Length, allData.Count);
             Assert.Equal(input.Select(item => item.id).Order(), allData.Order());
         }
+    }
+
+    private sealed class MutableDatum(string name)
+    {
+        public string Name { get; set; } = name;
     }
 }
