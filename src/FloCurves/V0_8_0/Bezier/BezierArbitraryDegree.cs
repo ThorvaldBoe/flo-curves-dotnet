@@ -103,12 +103,12 @@ internal static class BezierArbitraryDegree
                 continue;
             }
 
-            if (crossings == 1 && StartsAtOneSidedNegativeZero(section))
+            if (crossings == 1 && TryGetOneSidedZeroEndpointRoot(
+                section, static point => point.X, static point => point.Y, out var endpointRoot))
             {
-                // A plateau at an exact zero crossing can fail the flatness check forever.
-                // If every remaining control point is nonpositive, the section starts at
-                // its only crossing. Return that exact endpoint instead of subdividing.
-                roots.Add(section[0].X);
+                // A zero plateau can fail the flatness check forever when its remaining
+                // controls lie on one side. Return the exact crossing endpoint instead.
+                roots.Add(endpointRoot);
                 continue;
             }
 
@@ -119,16 +119,37 @@ internal static class BezierArbitraryDegree
         return roots;
     }
 
-    private static bool StartsAtOneSidedNegativeZero<TPoint>(IReadOnlyList<TPoint> points)
-        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    internal static bool TryGetOneSidedZeroEndpointRoot<TPoint>(
+        IReadOnlyList<TPoint> points, Func<TPoint, double> xForPoint, Func<TPoint, double> yForPoint, out double rootX)
     {
-        if (points[0].Y != 0d) return false;
+        rootX = 0d;
+        if (points.Count == 0) return false;
 
-        var hasNegativeControl = false;
-        for (var index = 1; index < points.Count; index++)
+        if (yForPoint(points[0]) == 0d && AllRemainingControlsNonpositive(points, yForPoint, 1, points.Count))
         {
-            if (points[index].Y > 0d) return false;
-            hasNegativeControl |= points[index].Y < 0d;
+            rootX = xForPoint(points[0]);
+            return true;
+        }
+
+        var last = points.Count - 1;
+        if (yForPoint(points[last]) == 0d && AllRemainingControlsNonpositive(points, yForPoint, 0, last))
+        {
+            rootX = xForPoint(points[last]);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool AllRemainingControlsNonpositive<TPoint>(
+        IReadOnlyList<TPoint> points, Func<TPoint, double> yForPoint, int start, int end)
+    {
+        var hasNegativeControl = false;
+        for (var index = start; index < end; index++)
+        {
+            var y = yForPoint(points[index]);
+            if (y > 0d) return false;
+            hasNegativeControl |= y < 0d;
         }
 
         return hasNegativeControl;

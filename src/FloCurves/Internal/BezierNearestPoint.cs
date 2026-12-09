@@ -1,4 +1,5 @@
 using FloCurves.Geometry;
+using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Line;
 
 namespace FloCurves.Internal;
@@ -77,6 +78,12 @@ internal static class BezierNearestPoint
                     guess -= y / dy;
                 }
                 roots.Add(Evaluate(points, guess).X);
+                continue;
+            }
+            if (crossings == 1 && BezierArbitraryDegree.TryGetOneSidedZeroEndpointRoot(
+                points, static point => point.X, static point => point.Y, out var endpointRoot))
+            {
+                roots.Add(endpointRoot);
                 continue;
             }
             var split = Subdivide(points, 0.5d);

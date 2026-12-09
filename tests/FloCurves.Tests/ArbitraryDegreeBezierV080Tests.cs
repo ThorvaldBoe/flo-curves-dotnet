@@ -16,16 +16,18 @@ public class ArbitraryDegreeBezierV080Tests
             Assert.Equal(expected[index], roots[index], precision: 3);
     }
 
-    [Fact]
-    public void RootFinderTerminatesAtAnExactTripleCrossingAfterSubdivisionStopsMakingProgress()
+    [Theory]
+    [InlineData(1d)]
+    [InlineData(-1d)]
+    public void RootFinderTerminatesAtAnExactTripleCrossingAfterSubdivisionStopsMakingProgress(double direction)
     {
         var controlPoints = new[]
         {
-            new Coord2(0d, 1d), new Coord2(1d / 3d, -1d),
-            new Coord2(2d / 3d, 1d), new Coord2(1d, -1d)
+            new Coord2(0d, direction), new Coord2(1d / 3d, -direction),
+            new Coord2(2d / 3d, direction), new Coord2(1d, -direction)
         };
 
-        Assert.Equal([1d, -1d, 1d, -1d], controlPoints.Select(point => point.Y));
+        Assert.Equal([direction, -direction, direction, -direction], controlPoints.Select(point => point.Y));
         var roots = BezierAlgorithms.FindBezierRoots(controlPoints);
 
         Assert.Equal([0.5d], roots);
