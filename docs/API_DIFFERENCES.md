@@ -422,6 +422,8 @@ See the [focused 0.3.1 GraphPath ray-collision API audit](API_AUDIT_V031_GRAPH_R
 
 Concave-fill gap removal now uses the Rust predicate `distanceSquared <= minimumGapSquared`. With a NaN minimum gap this comparison is false, so no gaps are removed, matching the published release; the previous inverted C# `>` guard proceeded with removal for NaN.
 
+The pinned `concave_min_gap_edges_oracle_080.rs` differential now records path counts and topology for negative, zero, NaN, positive/negative infinity, and absent gap thresholds. Windows and offline Linux Rust 1.100.1 produce identical oracle rows; the corresponding C# suite passes on both .NET hosts.
+
 ## Generic overlap curve-parameter dispatch
 
 Both versioned `OverlappingRegion` APIs now call each selected curve's `TForPoint` implementation when locating overlap endpoints, matching Rust's generic `BezierCurve::t_for_point` dispatch. Built-in curves retain their existing solver behavior, while custom self-typed curves can provide their own point-to-parameter operation.
