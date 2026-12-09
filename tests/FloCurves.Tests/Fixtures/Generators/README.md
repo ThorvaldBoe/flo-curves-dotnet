@@ -1225,14 +1225,14 @@ The fixtures were generated with Rust 1.100.1 in offline release mode from a dis
 
 ## flo_curves 0.8.0 transverse cubic/line GraphPath crossing
 
-`graphpath_cubic_line_crossing_oracle_080.rs` collides a single arch cubic from `(0,0)` through `(0,10),(10,10)` to `(10,0)` with an open horizontal line path from `(-1,5)` to `(11,5)`. The line crosses the arch twice. Forward and reversed operand order each produce 8 graph point slots and 10 directed edges; the fixture records ordered points, edge endpoints/labels/controls/kinds, and the two curve-clip parameter pairs. The C# differential checks the complete graph and ordered intersection parameters.
+`graphpath_cubic_line_crossing_oracle_080.rs` collides a single arch cubic from `(0,0)` through `(0,10),(10,10)` to `(10,0)` with an open horizontal line path from `(-1,5)` to `(11,5)`. The line crosses the arch twice. Forward and reversed operand order each produce 8 graph point slots and 10 directed edges; the fixture records ordered points, edge endpoints/labels/controls/kinds, the two curve-clip parameter pairs, and a separate `following,<edge_index>,<successor_index|none>` row for each edge. Successor indices use canonical `all_edge_refs()` order and equality lookup of `following_edge_ref()` results. The C# differential checks every geometry/hit row and successor mapping. Only Windows/MSVC fixtures currently exist for this case; no Linux fixture variant is present.
 
 The oracle was built offline with Rust 1.100.1 against the published archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. A disposable extraction and consumer project were used; the archive and upstream checkout were not modified. Fixtures are Windows/MSVC outputs.
 
 | Fixture | SHA-256 | Points | Edges |
 | --- | --- | ---: | ---: |
-| `graphpath-cubic-line-crossing-0.8.0.csv` | `1E1B24D05BFDDA3DBF4A8319A1DF0BFF612F185367626CB65089813CB15E19A4` | 8 | 10 |
-| `graphpath-cubic-line-crossing-reversed-0.8.0.csv` | `B9D541B328321C6EEDF092BC920DEF17493EA33F5668ACB88736F96C8A7CB4BE` | 8 | 10 |
+| `graphpath-cubic-line-crossing-0.8.0.csv` | `61D41C5DD05E17886CB8716D5F4CD9DB790515BAEF637F4A41EEBFC67D046F21` | 8 | 10 |
+| `graphpath-cubic-line-crossing-reversed-0.8.0.csv` | `B954F07FDA0BBF023229B36D85094B15F44E0D5274BF78A91EB6E2E71496B8D2` | 8 | 10 |
 
 The fixtures were generated with Rust 1.100.1 in offline release mode from a disposable `git archive` export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, whose manifest pins `roots` 0.0.6. The upstream checkout was not modified. Run the existing generator with `cubic-cubic-tangent` or `cubic-cubic-tangent-reversed` after placing it in `src/bin` in a temporary tag export. Both operand orders pass against their full Rust graphs; no parity mismatch was found.
 

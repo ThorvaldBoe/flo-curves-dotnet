@@ -2410,7 +2410,8 @@ public class GraphPathV080Tests
             Assert.InRange(Math.Abs(clips[index].SecondT - double.Parse(expected[3], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
         }
 
-        var graphWithoutKinds = lines.Where(row => !row.StartsWith("hit,", StringComparison.Ordinal))
+        var graphWithoutKinds = lines.Where(row => !row.StartsWith("hit,", StringComparison.Ordinal)
+                && !row.StartsWith("following,", StringComparison.Ordinal))
             .Select(row => row.StartsWith("edge,", StringComparison.Ordinal)
                 ? string.Join(',', row.Split(',').Take(8))
                 : row).ToArray();
@@ -2421,6 +2422,20 @@ public class GraphPathV080Tests
             .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
         foreach (var (pointIndex, kinds) in expectedKinds)
             Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+
+        var edgeRefs = graph.AllEdgeRefs().ToArray();
+        var followingRows = lines.Where(row => row.StartsWith("following,", StringComparison.Ordinal))
+            .Select(row => row.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, followingRows.Length);
+        for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+        {
+            Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][1], System.Globalization.CultureInfo.InvariantCulture));
+            var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+            if (followingRows[edgeIndex][2] == "none")
+                Assert.Equal(-1, actualFollowing);
+            else
+                Assert.Equal(int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+        }
     }
 
     [Theory]
