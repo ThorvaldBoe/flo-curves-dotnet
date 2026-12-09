@@ -505,6 +505,13 @@ public class GraphPathV031Tests
             graph.EdgesForPoint(edge.EndPointIndex).Count() > 1).EndPointIndex;
         Assert.Contains(graph.EdgesForPoint(nextIntersection), edge => edge.EndPointIndex == intersectionPoint);
         AssertFollowingEdgesAreConsistent(graph);
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graph-collide-circles-0.3.1-windows.csv"
+            : "graph-collide-circles-0.3.1-linux.csv";
+        var edgeRows = File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName))
+            .Where(line => line.StartsWith("edge,", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(graph.AllEdgeRefs().Count, edgeRows.Length);
+        Assert.All(edgeRows, row => Assert.Equal(9, row.Split(',').Length));
         AssertGraphMatchesPinnedOracle(graph, "graph-collide-circles-0.3.1-windows.csv", "graph-collide-circles-0.3.1-linux.csv");
     }
 
