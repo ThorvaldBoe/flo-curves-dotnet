@@ -1504,3 +1504,7 @@ Added the active source-test map for the six tests in tests/bezier/section.rs at
 ## 0.8.0 generic deformation input coverage — 2026-12-09
 
 Integrated the 0.8.0 deformation source-test map into the maintained offset audit and added a custom-input-curve regression as local commit b8ccacd. The three active move_point assertions remain covered; the added test exercises the generic input-curve bound independently from the selected output factory. Focused .NET 8 Release deformation tests pass 6/6 after integration. No arithmetic mismatch or production change was found. The published archive identity remains SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841 at embedded source commit 59e235e20cf1d2de919d257a9eead53f49671128. Overall parity remains approximately 83%; the full API/behavior audit is incomplete.
+
+## 0.8.0 heterogeneous curve-overlap call shape — 2026-12-09
+
+Added direct generic overlap coverage as local commit 1b1dfbf and documented it in API_DIFFERENCES.md (commit 852369d). CurveSection<Coord2> is passed directly to OverlappingRegion beside Curve<Coord2> in both operand orders; the returned parameter intervals are checked against the pinned section range. Existing source-derived tests converted the section to a built-in Curve and therefore did not exercise heterogeneous curve type arguments. Focused .NET 8 Release overlap tests pass 11/11 after integration. No mismatch was found; overall parity remains about 83% and the API/behavior audit remains incomplete.
