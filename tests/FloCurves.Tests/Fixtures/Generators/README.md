@@ -1021,6 +1021,17 @@ The fixtures were generated from the exact 0.3.1 tag source, commit `fccd9339425
 | `graphpath-cubic-cubic-crossing-0.3.1.csv` | `F5439FAEC6DA6B6714CB096575A5385692385390D9802E7C91DD5F9F3E1E342E` | 10 | 16 |
 | `graphpath-cubic-cubic-crossing-reversed-0.3.1.csv` | `8B05695A716DF80BD4D071E2F1367BC4475E7C103BA8CA8F58F3218C6EB57F3A` | 10 | 16 |
 
+## flo_curves 0.3.1 single interior cubic/cubic crossing
+
+The generator adds a distinct pair of open cubic paths with one transverse interior crossing. Both x-coordinate cubics use controls `0` and `10`, so they share the same strictly increasing x parameterization. Their y-coordinate difference is `2 - 4t^3`, giving one shared point at `t = ∛(1/2)` on both curves; neither endpoint coincides. The two operand orders serialize complete graphs with 8 point slots and 12 directed edges at accuracy `0.01`. C# compares ordered points, endpoints, labels, controls, following-edge references, and requires uncategorised edge kinds.
+
+The fixtures were generated with Rust 1.100.1 in offline release mode from a disposable `git archive` export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, whose manifest pins `roots` 0.0.6. The upstream checkout was not modified. Run the existing generator with `cubic-cubic-interior-crossing` or `cubic-cubic-interior-crossing-reversed` after placing it in `src/bin` in a temporary tag export. Both operand orders match the pinned Rust graphs; no parity mismatch was found.
+
+| Fixture | SHA-256 | Points | Edges |
+| --- | --- | ---: | ---: |
+| `graphpath-cubic-cubic-interior-crossing-0.3.1.csv` | `CFC63D0DE544F22966FD1CD6715190A3ABE3B3027BD25B1902538387606D9439` | 8 | 12 |
+| `graphpath-cubic-cubic-interior-crossing-reversed-0.3.1.csv` | `E0604EDF2882A6C4D457DA79448C31BEAADBD5C1B9CA094AC371E3C2DD6654F6` | 8 | 12 |
+
 ## flo_curves 0.3.1 cubic/cubic apex tangency
 
 `graphpath_curved_collision_oracle_031.rs` also covers two closed paths whose cubic arcs meet at the exact shared apex `(5,7.5)` with a common horizontal tangent. The upper cubic runs from `(0,0)` through `(0,10),(10,10)` to `(10,0)`; the lower cubic returns from `(10,15)` through `(10,5),(0,5)` to `(0,15)`, with each path closed by a straight segment. In both operand orders the pinned Rust result retains four original point slots and four directed edges without creating an intersection vertex. The C# differential compares the complete ordered graph, including edge labels, controls, following-edge references, and uncategorised edge kinds.
@@ -1032,4 +1043,4 @@ The fixtures were generated with Rust 1.100.1 in offline release mode from a dis
 | `graphpath-cubic-cubic-tangent-0.3.1.csv` | `B7BEDACC247E8C3C730FAC5CF033FE1FD93E509A0A1106BFD44E1583AB06AC59` | 4 | 4 |
 | `graphpath-cubic-cubic-tangent-reversed-0.3.1.csv` | `27D32EF493AA0334AB48870135B3B91B237BC48EE279F68FD6B1CC121EB20051` | 4 | 4 |
 
-The 0.3.1 curved-collision differential theory now contains thirteen named cases: cubic/line crossing and tangency, cubic/cubic crossing and tangency, tangent and coincident circles in both operand orders, and reversed overlapping circles. The existing forward overlapping-circle fixture remains covered by its separate test.
+The 0.3.1 curved-collision differential theory now contains fifteen named cases: cubic/line crossing and tangency, two-crossing and single-crossing cubic/cubic pairs, cubic/cubic tangency, tangent and coincident circles in both operand orders, and reversed overlapping circles. The existing forward overlapping-circle fixture remains covered by its separate test.

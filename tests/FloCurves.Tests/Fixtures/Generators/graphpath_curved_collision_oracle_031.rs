@@ -63,6 +63,19 @@ fn cubic_cubic_crossing(reverse: bool) -> GraphPath<Coord2, i32> {
     else { first_graph.collide(second_graph, 0.01) }
 }
 
+fn cubic_cubic_interior_crossing(reverse: bool) -> GraphPath<Coord2, i32> {
+    let first = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, 0.0))
+        .curve_to((Coord2(0.0, 10.0), Coord2(10.0, 10.0)), Coord2(10.0, 0.0))
+        .build();
+    let second = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, -2.0))
+        .curve_to((Coord2(0.0, 8.0), Coord2(10.0, 8.0)), Coord2(10.0, 2.0))
+        .build();
+    let first_graph = GraphPath::from_path(&first, 1);
+    let second_graph = GraphPath::from_path(&second, 2);
+    if reverse { second_graph.collide(first_graph, 0.01) }
+    else { first_graph.collide(second_graph, 0.01) }
+}
+
 fn cubic_cubic_tangent(reverse: bool) -> GraphPath<Coord2, i32> {
     let upper = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, 0.0))
         .curve_to((Coord2(0.0, 10.0), Coord2(10.0, 10.0)), Coord2(10.0, 0.0))
@@ -114,6 +127,8 @@ fn main() {
         "cubic-line-tangent-reversed" => cubic_line_tangent(true),
         "cubic-cubic-crossing" => cubic_cubic_crossing(false),
         "cubic-cubic-crossing-reversed" => cubic_cubic_crossing(true),
+        "cubic-cubic-interior-crossing" => cubic_cubic_interior_crossing(false),
+        "cubic-cubic-interior-crossing-reversed" => cubic_cubic_interior_crossing(true),
         "cubic-cubic-tangent" => cubic_cubic_tangent(false),
         "cubic-cubic-tangent-reversed" => cubic_cubic_tangent(true),
         "tangent-circles" => tangent_circles(false),
