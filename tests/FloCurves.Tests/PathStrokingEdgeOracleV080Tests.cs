@@ -41,6 +41,17 @@ public class PathStrokingEdgeOracleV080Tests
         AssertCase("small_arch_min_default", path, 0.02d, tightFit.WithMinSampleDistance(0.1d));
     }
 
+    [Fact]
+    public void SmallCurvedPathWithZeroMinimumSampleDistanceMatchesPinnedRust()
+    {
+        var path = BezierPath<Coord2>.FromPoints(new Coord2(0d, 0d),
+        [
+            new PathSegment<Coord2>(new Coord2(0d, 0.1d), new Coord2(0.1d, 0.1d), new Coord2(0.1d, 0d))
+        ]);
+        var options = new StrokeOptions().WithAccuracy(0.00001d).WithMinSampleDistance(0d);
+        AssertCase("small_arch_min_zero", path, 0.02d, options);
+    }
+
     private static void AssertCase(string caseName, BezierPath<Coord2> source, double width, StrokeOptions options)
     {
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
