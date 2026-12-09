@@ -136,6 +136,18 @@ This uses the same published 0.8.0 archive and temporary generator setup describ
 | `offset-variant-boundary-inputs-0.8.0.csv` | `1231971EF6C9DA052F82FA75BCC5B87E0C9D6B7AF2054AF53A58EE57E670BA00` |
 | `offset-variant-boundary-0.8.0.csv` | `69044E7026BF28B5D23854BC8D24A66E4630CA1700D627F0EA6B2BBC972C9412` |
 
+## 0.8.0 non-finite offset values and degenerate curves
+
+`offset_nonfinite_oracle_080.rs` compares `offset_scaling`, `offset_lms_sampling`, and `offset_lms_subdivisions` for six bounded inputs: a straight cubic with both offsets NaN; a straight cubic from positive to negative infinity; a point cubic with both offsets NaN; a point cubic with both offsets positive infinity; and a diagonal straight cubic ending at positive or negative infinity. Each of the 18 method calls terminates in the pinned source. All outputs are `Some`; the point cubic returns 32 scaling curves and one curve from each LMS method, while the other cases return one curve per method. Constant infinite LMS endpoint values evaluate through `(final - initial) * t + initial`, so equal infinite endpoints become NaN; the diagonal cases also preserve signed infinities in output controls/endpoints. The fixture records all ordered cubic coordinates.
+
+The C# differential maps Rust's `NaN`, `inf`, and `-inf` output spellings to IEEE values: NaN must match NaN, infinities must match with the same sign, and finite values retain the existing scale/ULP tolerance. The six-case fixture was generated on Windows/MSVC with Rust 1.100.1 using the published flo_curves 0.8.0 archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and `roots` 0.0.8. The temporary archive copy had only its unused dev-dependencies and lockfile removed and the generator bin registered for offline build; neither the `.crate` archive nor upstream checkout was changed.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `offset-variant-nonfinite-inputs-0.8.0.csv` | `F24863FBDB8F21A8E54570241EF9C1F11D0430CBB395E201055C7E80A9D45BB6` |
+| `offset-variant-nonfinite-0.8.0.csv` | `ED6214BB1C9CF2C7061AB0D919F474360F528F3D9DF653AE3FE7D81F8AD5C622` |
+| `offset_nonfinite_oracle_080.rs` | `BE9C0E34CF27BE51D7F52D212E1A69D149F86CC521EA28213E5B4E33F8F581CC` |
+
 ## Seeded randomized offset differential
 
 `curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seed `260612`; regenerating the file yields the same SHA-256. The 48 inputs are split evenly into independently random cubic controls, broad arches, and S-curves, with endpoint offsets chosen independently in [-10, 10].
