@@ -109,6 +109,37 @@ public class BezierV031Tests
     }
 
     [Fact]
+    public void CurveInterfaceSubdivideUsesCallerSelectedOutputFactory()
+    {
+        const double split = 0.33d;
+        var curve = Curve<Coord2>.FromPoints(new Coord2(1d, 1d),
+            (new Coord2(3d, 3d), new Coord2(4d, 4d)), new Coord2(2d, 2d));
+        IBezierCurve<Curve<Coord2>, Coord2> source = curve;
+
+        var (left, right) = source.Subdivide<FactoryCurve>(split);
+        IBezierCurve<FactoryCurve, Coord2> leftCurve = left;
+        IBezierCurve<FactoryCurve, Coord2> rightCurve = right;
+        var expected = BezierAlgorithms.Subdivide4(split,
+            curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint);
+
+        Assert.Equal(expected.Left.Start, left.StartPoint);
+        Assert.Equal(expected.Left.Control1, left.ControlPoints.Control1);
+        Assert.Equal(expected.Left.Control2, left.ControlPoints.Control2);
+        Assert.Equal(expected.Left.End, left.EndPoint);
+        Assert.Equal(expected.Right.Start, right.StartPoint);
+        Assert.Equal(expected.Right.Control1, right.ControlPoints.Control1);
+        Assert.Equal(expected.Right.Control2, right.ControlPoints.Control2);
+        Assert.Equal(expected.Right.End, right.EndPoint);
+
+        for (var index = 0; index < 100; index++)
+        {
+            var t = index / 100d;
+            Assert.True(leftCurve.PointAtPos(t).DistanceTo(source.PointAtPos(t * split)) < 0.001d);
+            Assert.True(rightCurve.PointAtPos(t).DistanceTo(source.PointAtPos(split + t * (1d - split))) < 0.001d);
+        }
+    }
+
+    [Fact]
     public void ReverseSwapsEndpointsAndControlPoints()
     {
         var curve = Curve<Coord2>.FromPoints(new Coord2(1d, 2d), (new Coord2(3d, 4d), new Coord2(5d, 6d)), new Coord2(7d, 8d));
