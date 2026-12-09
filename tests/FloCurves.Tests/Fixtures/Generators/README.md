@@ -1012,4 +1012,15 @@ The fixtures were generated from the exact 0.3.1 tag source, commit `fccd9339425
 | `graphpath-cubic-cubic-crossing-0.3.1.csv` | `F5439FAEC6DA6B6714CB096575A5385692385390D9802E7C91DD5F9F3E1E342E` | 10 | 16 |
 | `graphpath-cubic-cubic-crossing-reversed-0.3.1.csv` | `8B05695A716DF80BD4D071E2F1367BC4475E7C103BA8CA8F58F3218C6EB57F3A` | 10 | 16 |
 
-The 0.3.1 curved-collision differential theory now contains eleven named cases: cubic/line crossing and tangency, cubic/cubic crossing, tangent and coincident circles in both operand orders, and reversed overlapping circles. The existing forward overlapping-circle fixture remains covered by its separate test.
+## flo_curves 0.3.1 cubic/cubic apex tangency
+
+`graphpath_curved_collision_oracle_031.rs` also covers two closed paths whose cubic arcs meet at the exact shared apex `(5,7.5)` with a common horizontal tangent. The upper cubic runs from `(0,0)` through `(0,10),(10,10)` to `(10,0)`; the lower cubic returns from `(10,15)` through `(10,5),(0,5)` to `(0,15)`, with each path closed by a straight segment. In both operand orders the pinned Rust result retains four original point slots and four directed edges without creating an intersection vertex. The C# differential compares the complete ordered graph, including edge labels, controls, following-edge references, and uncategorised edge kinds.
+
+The fixtures were generated with Rust 1.100.1 in offline release mode from a disposable `git archive` export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, whose manifest pins `roots` 0.0.6. The upstream checkout was not modified. Run the existing generator with `cubic-cubic-tangent` or `cubic-cubic-tangent-reversed` after placing it in `src/bin` in a temporary tag export. Both operand orders pass against their full Rust graphs; no parity mismatch was found.
+
+| Fixture | SHA-256 | Points | Edges |
+| --- | --- | ---: | ---: |
+| `graphpath-cubic-cubic-tangent-0.3.1.csv` | `B7BEDACC247E8C3C730FAC5CF033FE1FD93E509A0A1106BFD44E1583AB06AC59` | 4 | 4 |
+| `graphpath-cubic-cubic-tangent-reversed-0.3.1.csv` | `27D32EF493AA0334AB48870135B3B91B237BC48EE279F68FD6B1CC121EB20051` | 4 | 4 |
+
+The 0.3.1 curved-collision differential theory now contains thirteen named cases: cubic/line crossing and tangency, cubic/cubic crossing and tangency, tangent and coincident circles in both operand orders, and reversed overlapping circles. The existing forward overlapping-circle fixture remains covered by its separate test.

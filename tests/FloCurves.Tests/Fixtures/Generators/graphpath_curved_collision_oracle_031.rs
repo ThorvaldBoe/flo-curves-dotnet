@@ -63,6 +63,21 @@ fn cubic_cubic_crossing(reverse: bool) -> GraphPath<Coord2, i32> {
     else { first_graph.collide(second_graph, 0.01) }
 }
 
+fn cubic_cubic_tangent(reverse: bool) -> GraphPath<Coord2, i32> {
+    let upper = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, 0.0))
+        .curve_to((Coord2(0.0, 10.0), Coord2(10.0, 10.0)), Coord2(10.0, 0.0))
+        .line_to(Coord2(0.0, 0.0))
+        .build();
+    let lower = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, 15.0))
+        .line_to(Coord2(10.0, 15.0))
+        .curve_to((Coord2(10.0, 5.0), Coord2(0.0, 5.0)), Coord2(0.0, 15.0))
+        .build();
+    let upper_graph = GraphPath::from_path(&upper, 1);
+    let lower_graph = GraphPath::from_path(&lower, 2);
+    if reverse { lower_graph.collide(upper_graph, 0.01) }
+    else { upper_graph.collide(lower_graph, 0.01) }
+}
+
 fn tangent_circles(reverse: bool) -> GraphPath<Coord2, i32> {
     let first = Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
     let second = Circle::new(Coord2(13.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
@@ -99,6 +114,8 @@ fn main() {
         "cubic-line-tangent-reversed" => cubic_line_tangent(true),
         "cubic-cubic-crossing" => cubic_cubic_crossing(false),
         "cubic-cubic-crossing-reversed" => cubic_cubic_crossing(true),
+        "cubic-cubic-tangent" => cubic_cubic_tangent(false),
+        "cubic-cubic-tangent-reversed" => cubic_cubic_tangent(true),
         "tangent-circles" => tangent_circles(false),
         "tangent-circles-reversed" => tangent_circles(true),
         "coincident-circles" => coincident_circles(false),
