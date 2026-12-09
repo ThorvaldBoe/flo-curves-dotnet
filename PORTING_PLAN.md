@@ -1516,3 +1516,7 @@ Integrated the active solve.rs source-test map and the missing second scalar mid
 ## Full Windows suite checkpoint — 2026-12-09
 
 After integrating recent test-only audits for 0.3.1 CurveSection conversion and 0.8.0 characteristics, deformation, overlap, and point solving, the full Windows .NET 8 Release suite passes 1,644/1,644 with no skips (25 seconds). No production code changed in these integrations. The most recent full offline Linux result remains 1,631/1,631 before these additions. The complete API/behavior audit remains open; estimated parity stays at approximately 83%.
+
+## 0.8.0 generic self-intersection input coverage — 2026-12-09
+
+Integrated the custom self-typed input regression and API map note as local commit db2a3a2. The three active source assertions for simple, full-curve, and narrow loops were already covered; the gap was the public generic overload with a non-built-in IBezierCurve implementation. The new test compares the resulting parameters by evaluating both points on that custom curve. Focused .NET 8 Release self-intersection tests pass 5/5 after integration; no mismatch was found. Overall parity remains estimated at about 83% and the complete audit remains open.
