@@ -31,3 +31,5 @@ A second oracle run from the same published-source commit uses two polylines tha
 No missing named path intersection, containment, or closest-point API was found. The iterator-to-read-only-list shape and the source ray-doc mismatch are the notable documented adaptations.
 
 Recheck these signatures against the published archive if the versioned path API changes.
+
+An additional exact-source tie oracle targets `path_closest_point` specifically: two adjacent sections that tie at a shared vertex and two geometrically coincident reversed sections both select section 0. The strict-less-than update in the Rust scan preserves the earliest section on an exact squared-distance tie. `PathClosestPointFixturesTests.ClosestPointRetainsFirstSectionForExactDistanceTies` compares index, parameter, distance, and point against the pinned 0.8.0 oracle.
