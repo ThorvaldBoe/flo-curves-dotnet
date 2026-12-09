@@ -593,6 +593,16 @@ The two new polygons also expose a pinned-source fill behavior difference from t
 | `concave-irregular-0.8.0-linux.csv` | `91F799E45D29155D97BB203B45D8E38844CD3C205A43E900C712FC47262C26D3` |
 | `concave-irregular-addendum-0.8.0-windows.csv` | `3DCCDE194A8631FB79798BB1E02EE96C9BD5BCCDA3C377F0A6A57EA2B0356A87` |
 
+## 0.8.0 irregular concave fill with two polygon holes
+
+`concave_multi_hole_oracle_080.rs` applies the pinned `flood_fill_concave` to an uneven, deeply notched outer polygon with two separate irregular polygon holes. It records all ordered fitted curves and eight `PathContour` point queries. The published crate archive SHA-256 is `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` is 0.0.8. Rust 1.100.1 generated the Windows fixture from a disposable archive extraction using offline cached semver-compatible non-`roots` dependencies. The archive and upstream checkout were not modified.
+
+The pinned Rust output has four paths with 65, 12, 2, and 16 curves. C# returns seven paths with 4, 65, 4, 4, 12, 2, and 16 curves, so the focused differential test preserves a confirmed mismatch for integration; no production code was changed.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `concave-multi-hole-0.8.0-windows.csv` | `DE7AC59873E27D1B47C7773CFC130C8357521F5B8619ABB8B98ECCBFC4D78FE9` |
+
 ## 0.8.0 opposing near-contact concave notches
 
 `concave_opposed_notches_oracle_080.rs` fills a rectangle with two deep opposing side notches. Their tips stop at x=96 and x=104, leaving an eight-unit neck of interior between them. This probes a near-contact neck rather than another one-sided, U-shaped, or multi-turn channel. The fixture stores the single traced contour's full ordered 37 cubic segments and six pinned `PathContour` inside/outside queries, including the point at the center of the neck. C# agrees with all fitted coordinates and all six point-query results.

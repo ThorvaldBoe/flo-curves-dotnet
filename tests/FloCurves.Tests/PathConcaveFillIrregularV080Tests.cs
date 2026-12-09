@@ -347,6 +347,72 @@ public class PathConcaveFillIrregularV080Tests
         }
     }
 
+    [Fact]
+    public void ConcaveOuterWithTwoIrregularHolesMatchesPinnedRustOracle()
+    {
+        Coord2[][] loops =
+        [
+            [new(0d, 0d), new(190d, 0d), new(190d, 145d), new(155d, 142d),
+             new(152d, 90d), new(129d, 88d), new(126d, 143d), new(82d, 146d),
+             new(79d, 78d), new(52d, 75d), new(49d, 147d), new(0d, 150d)],
+            [new(89d, 23d), new(104d, 25d), new(108d, 35d), new(99d, 42d), new(88d, 37d)],
+            [new(151d, 35d), new(168d, 29d), new(177d, 39d), new(172d, 53d), new(158d, 55d), new(148d, 46d)]
+        ];
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(new Coord2(25d, 50d),
+            new FillSettings(), MultiLoopRayCast(loops));
+        Assert.NotNull(paths);
+
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "concave-multi-hole-0.8.0-windows.csv"));
+        var caseRow = Assert.Single(fixture.Where(line => line.StartsWith("case,", StringComparison.Ordinal))).Split(',');
+        var expectedPathCount = int.Parse(caseRow[2], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(expectedPathCount == paths!.Count,
+            $"Rust path count {expectedPathCount} ({string.Join(',', fixture.Where(line => line.StartsWith("path,", StringComparison.Ordinal)).Select(line => line.Split(',')[2]))}); " +
+            $"C# path count {paths.Count} ({string.Join(',', paths.Select(path => path.ToCurves().Count()))}).");
+        var pathRows = fixture.Where(line => line.StartsWith("path,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        var curveRows = fixture.Where(line => line.StartsWith("curve,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(paths.Count, pathRows.Length);
+        var expectedCurves = curveRows.Select(row => (PathIndex: int.Parse(row[1], System.Globalization.CultureInfo.InvariantCulture),
+            CurveIndex: int.Parse(row[2], System.Globalization.CultureInfo.InvariantCulture),
+            Values: row.Skip(3).Select(value => double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray())).ToArray();
+
+        for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+        {
+            var expectedCount = int.Parse(pathRows[pathIndex][2], System.Globalization.CultureInfo.InvariantCulture);
+            var curves = paths[pathIndex].ToCurves().ToArray();
+            Assert.Equal(expectedCount, curves.Length);
+            for (var curveIndex = 0; curveIndex < curves.Length; curveIndex++)
+            {
+                var expected = Assert.Single(expectedCurves.Where(curve =>
+                    curve.PathIndex == pathIndex && curve.CurveIndex == curveIndex)).Values;
+                var curve = curves[curveIndex];
+                var actual = new[]
+                {
+                    curve.StartPoint.X, curve.StartPoint.Y,
+                    curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                    curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                    curve.EndPoint.X, curve.EndPoint.Y
+                };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+            }
+        }
+
+        var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(191, 151));
+        var topology = fixture.Where(line => line.StartsWith("topology,", StringComparison.Ordinal));
+        Assert.Equal(8, topology.Count());
+        foreach (var line in topology)
+        {
+            var fields = line.Split(',');
+            var x = int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Equal(bool.Parse(fields[3]), ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
+        }
+    }
+
     private static void AssertInputPolygonTopology(int caseIndex, Coord2[] vertices,
         IReadOnlyList<BezierPath<Coord2>> paths)
     {
@@ -429,6 +495,35 @@ public class PathConcaveFillIrregularV080Tests
 
                 collisions.Add((rayPosition,
                     new RayCollision<Coord2, int>(from + ray * rayPosition, index)));
+            }
+
+            return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
+        };
+
+    private static Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>> MultiLoopRayCast(
+        IReadOnlyList<Coord2[]> loops)
+        => (from, to) =>
+        {
+            var ray = to - from;
+            var collisions = new List<(double Position, RayCollision<Coord2, int> Hit)>();
+            var edgeId = 0;
+            foreach (var vertices in loops)
+            {
+                for (var index = 0; index < vertices.Length; index++, edgeId++)
+                {
+                    var start = vertices[index];
+                    var edge = vertices[(index + 1) % vertices.Length] - start;
+                    var delta = start - from;
+                    var determinant = ray.X * edge.Y - ray.Y * edge.X;
+                    if (Math.Abs(determinant) < 1e-12d) continue;
+
+                    var rayPosition = (delta.X * edge.Y - delta.Y * edge.X) / determinant;
+                    var edgePosition = (delta.X * ray.Y - delta.Y * ray.X) / determinant;
+                    if (edgePosition < -1e-12d || edgePosition > 1d + 1e-12d) continue;
+
+                    collisions.Add((rayPosition,
+                        new RayCollision<Coord2, int>(from + ray * rayPosition, edgeId)));
+                }
             }
 
             return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
