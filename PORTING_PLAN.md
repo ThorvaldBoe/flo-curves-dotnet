@@ -1592,3 +1592,7 @@ The 0.8.0 Arc API audit in `docs/API_AUDIT_V080_ARC.md` maps the published modul
 The pinned archive’s crossbar assertions had cleanup coverage, while direct boolean coverage used no inner ring. The side audit adds a four-variant ring-plus-crossbar oracle for add, intersect, subtract, and full-intersect, comparing ordered path geometry and all full-intersection groups. The generator and fixture provenance are in `tests/FloCurves.Tests/Fixtures/Generators/README.md`; no production change was needed.
 
 The integrated 0.8.0 ring-crossbar differential passes 1/1 on main. It covers four operand-order/winding variants for add, intersect, subtract, and all three full-intersection groups. The oracle is from published archive SHA-256 `09185B48758F5AE32E6927210F428DFA9BA5810E389562A8C7D653BC94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8; the 394-row fixture hash is recorded in the generator README. The full .NET 8 Release suite passes 1,665/1,665 on Windows with no skips. No production mismatch was found.
+
+## 0.8.0 cubic/line GraphPath crossing — 2026-12-09
+
+The pinned GraphPath collision matrix already covers tangencies and coincident curved paths, but not a transverse cubic/line crossing. The side audit adds both operand orders and compares the complete ordered graph (points, edges, labels, controls, kinds) plus curve-clip parameter pairs. The oracle provenance and fixture hashes are in the generator README. No production change was needed.
