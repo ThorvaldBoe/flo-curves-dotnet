@@ -192,6 +192,9 @@ public class BezierPathV031Tests
         Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(1d, 4d)));
         Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(5d, 20d)));
         Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(-5d, 5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(5d, -5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(20d, 5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(3d, 20d)));
     }
 
     [Fact]
