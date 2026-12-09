@@ -1,0 +1,47 @@
+# flo_curves 0.8.0 Bézier Curve Core API Audit
+
+## Baseline and exports
+
+This audit uses the published `flo_curves-0.8.0.crate`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`. Its `.cargo_vcs_info.json` records source commit `59e235e20cf1d2de919d257a9eead53f49671128`; the archive uses `roots` 0.0.8. `src/bezier/mod.rs` declares `curve` private and re-exports `curve::*`, exposing `BezierCurve`, `BezierCurveFactory`, the blanket `BezierCurve2D` implementation, and `Curve<Coord>` through `bezier`.
+
+## Rust trait surface
+
+`BezierCurve: Geo + Clone + Sized` requires `start_point()`, `end_point()`, and `control_points()`. The default method `all_points()` returns the start, both controls, and end. The remaining defaults are:
+
+- `reverse<Curve: BezierCurveFactory<Point=Self::Point>>(&self) -> Curve`.
+- `point_at_pos(f64) -> Point` and `t_for_point(&Point) -> Option<f64>`.
+- `subdivide<Curve: BezierCurveFactory<Point=Self::Point>>(&self, f64) -> (Curve, Curve)`.
+- `bounding_box<Bounds: BoundingBox<Point=Self::Point>>(&self) -> Bounds` and `fast_bounding_box` with the same bound.
+- `search_with_bounds<MatchFn: Fn(Point, Point) -> bool>(&self, max_error, match_fn) -> Vec<f64>`.
+- `find_extremities(&self) -> Vec<f64>` and `estimate_length(&self) -> f64`.
+- `section(&self, t_min, t_max) -> CurveSection<'_, Self>`.
+
+`BezierCurveFactory: BezierCurve` requires `from_points(start, controls, end) -> Self`. Its defaults are `from_curve<Curve: BezierCurve<Point=Self::Point>>(&Curve) -> Self`, `fit_from_points(&[Point], max_error) -> Option<Vec<Self>>`, and `with_offset(&self, offset: Point) -> Self`. These methods preserve the source point type while allowing factory-selected result types. No default fit error or offset is supplied.
+
+`BezierCurve2D: BezierCurve` is blanket implemented when `Self::Point: Coordinate + Coordinate2D`. Its public methods are `characteristics()`, `features(accuracy)`, `nearest_t(&Point) -> f64`, `nearest_point(&Point) -> Point`, `distance_to(&Point) -> f64`, and `flatness() -> f64`. The nearest-point method internals and characteristic algorithms are covered by separate audits and are not repeated here.
+
+## Concrete `Curve` type
+
+`Curve<Coord: Coordinate>` has public fields `start_point`, `end_point`, and `control_points: (Coord, Coord)`. It derives `Clone`, `Copy`, `Debug`, and `PartialEq`; it does not implement `Default`, `Eq`, or `Hash`. It implements `Geo`, `BezierCurveFactory`, `BezierCurve`, and `HasBoundingBox`. Its factory constructor stores the supplied points and its required curve accessors return those fields.
+
+The 0.8.0 curve core adds `all_points` and `with_offset` relative to the 0.3.1 trait surface. The length API also changes: 0.3.1 takes a `max_t` and samples a partial parameter range, while 0.8.0 estimates the whole curve through `curve_length(self, 0.01)`. Detailed section behavior remains in the section audit.
+
+## C# mapping and adaptations
+
+The matching C# API is in `FloCurves.V0_8_0.Bezier`: `IBezierCurve<TSelf,TPoint>`, `IBezierCurveFactory<TSelf,TPoint>`, `Curve2DExtensions`, and `Curve<TPoint>`. `IBezierCurve` inherits `IGeo<TPoint>`, requires `TSelf : IBezierCurve<TSelf,TPoint>` and `TPoint : struct, ICoordinate<TPoint>`, and maps all required accessors and Rust defaults to `Clone`, `StartPoint`, `EndPoint`, `ControlPoints`, `AllPoints`, `Reverse`, `PointAtPos`, `TForPoint`, `Subdivide`, bounds, search, extremities, length, and `Section` members. `Option<f64>` maps to nullable `double`; returned Rust vectors map to `IReadOnlyList`. Generic curve and bounds factories use `IBezierCurveFactory<TCurve,TPoint>` and `IBoundingBox<TBounds,TPoint>` constraints.
+
+The C# length surface has `CurveLength(maxError)`, `EstimateLength()`, and `EstimateLength(maxError)`. The parameterless estimate uses the same `0.01` tolerance as Rust; the explicit-error form adapts Rust's public `curve_length` operation. `Section` carries the curve and point types in `CurveSection<TSelf,TPoint>` rather than Rust's borrow lifetime.
+
+`IBezierCurveFactory` requires static `FromPoints` and provides static virtual `FromCurve<TSource>`, `FitFromPoints`, and instance `WithOffset`. Their generic point/factory constraints and output types map the Rust associated-point contracts. C# accepts curve values and `IReadOnlyList<TPoint>` where Rust takes a borrowed curve or slice; these preserve the data contract without requiring a Rust lifetime.
+
+`Curve2DExtensions` maps all six `BezierCurve2D` methods as extensions on any compatible self-typed curve. Its point bound `struct, IVectorCoordinate2D<TPoint>` corresponds to the blanket implementation's coordinate plus 2D requirement. This is an extension-method adaptation; C# does not declare a separate `BezierCurve2D` interface.
+
+C# `Curve<TPoint>` is a mutable value-type struct with PascalCase settable properties in place of Rust's public fields. It constrains `TPoint : struct, ICoordinate<TPoint>`, implements the factory and curve interfaces, and implements `IHasBoundingBox<TPoint>`, corresponding to Rust's `HasBoundingBox`. Its `IEquatable`, `==`, `!=`, and `GetHashCode` members adapt `PartialEq` and add .NET hash/equality conveniences. Struct assignment supplies value-copy behavior; `Clone()` is explicit. Floating-point equality keeps NaN unequal. `default(Curve<TPoint>)` is zero-initialized in C#, whereas Rust defines no `Default` implementation. Rust `Debug` has no directly equivalent C# trait surface.
+
+`AllPoints()` is a virtual interface default and can be overridden by custom C# curves; generic consumers can therefore respect custom all-point representation. `AllPointsDispatchV080Tests` pins that dispatch. Fitting and characteristic algorithm details remain in their separate records.
+
+## Existing core coverage and result
+
+`BezierV080Tests` covers curve equality including NaN, evaluation, subdivision, reversal, generic factory conversion, and full-curve length estimates. `CurveGeometryV080Tests` covers bounds, tangent, and normal operations; `CurveSectionV080Tests` covers section mapping and custom self-typed curves. `CurveCharacteristicsV080Tests` and `CurveCharacteristicsRustOracleTests` exercise the 2D extension methods. `AllPointsDispatchV080Tests` covers the 0.8.0 all-points override behavior.
+
+The pinned archive's public methods, generic bounds, and concrete `Curve` traits map to the versioned C# surface. The version-only additions and the field/property, lifetime, value-copy, equality, and `Debug` adaptations are recorded above. No missing public core symbol or confirmed behavior gap was found.

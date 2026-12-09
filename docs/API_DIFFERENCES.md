@@ -462,6 +462,7 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.3.1 curve characteristics](API_AUDIT_V031_CURVE_CHARACTERISTICS.md)
 - [0.3.1 core Bézier curve API](API_AUDIT_V031_CURVE_CORE.md)
 - [0.8.0 curve characteristics](API_AUDIT_V080_CURVE_CHARACTERISTICS.md)
+- [0.8.0 core Bézier curve API](API_AUDIT_V080_CURVE_CORE.md)
 - [0.8.0 curve walking and distortion](API_AUDIT_V080_CURVE_WALKING_DISTORTION.md)
 - [0.8.0 path contour and query API](API_AUDIT_V080_PATH_CONTOUR.md)
 - [0.8.0 GraphPath arithmetic](API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md)
