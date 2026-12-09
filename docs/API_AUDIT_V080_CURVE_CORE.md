@@ -40,6 +40,24 @@ C# `Curve<TPoint>` is a mutable value-type struct with PascalCase settable prope
 
 `AllPoints()` is a virtual interface default and can be overridden by custom C# curves; generic consumers can therefore respect custom all-point representation. `AllPointsDispatchV080Tests` pins that dispatch. Fitting and characteristic algorithm details remain in their separate records.
 
+## Search bounds and extremities: archive-backed coverage map
+
+The published archive baseline is identified above by its checksum and `.cargo_vcs_info.json` commit. Its public search function is `search_bounds4<Point, MatchFn>(min_size, w1, w2, w3, w4, match_fn) -> Vec<f64>`, with `Point: Coordinate` and `MatchFn: Fn(Point, Point) -> bool`; the curve default `search_with_bounds(max_error, match_fn)` delegates using the curve's four points. The C# counterparts are generic and scalar `BezierAlgorithms.SearchBounds4` plus `IBezierCurve.SearchWithBounds`. The scalar overload is a C# convenience over Rust's generic scalar coordinate contract.
+
+The search recursively bisects the curve, tests each half's exact bounding box with the caller predicate, and returns a midpoint estimate once `diagonal.dot(diagonal) <= min_size * min_size`. Its pending halves are processed LIFO, so matching parameters retain traversal order and are not sorted. `max_error` is passed through as `min_size`; the search does not normalize or clamp it. The C# internal implementation follows the same split, predicate, threshold, and append order.
+
+The 0.8.0 `find_extremities<Point: Coordinate>(w1, w2, w3, w4) -> Vec<f64>` helper and `BezierCurve::find_extremities() -> Vec<f64>` default map to `BezierAlgorithms.FindExtremities<TPoint>` and `IBezierCurve.FindExtremities`. As in 0.3.1, the helper returns ordered candidate parameters for exact bounds calculation; it seeds `1.0` and appends in-range derivative candidates without sorting or deduplication. No signature or search/extremity behavior difference from the 0.3.1 core contract was identified.
+
+| Observable source behavior/assertion | C# test coverage | Result |
+| --- | --- | --- |
+| A matching interval for a scalar x target; evaluate its returned `t` and stay within the requested error | `CurveSearchV080Tests.FindsTheParameterForAnXCoordinate` | Covered. |
+| A predicate that excludes the whole curve yields an empty result | `CurveSearchV080Tests.CoordinatesOutsideTheCurveHaveNoMatches` | Covered. |
+| The generic coordinate overload accepts a `Coord2` curve and evaluates the predicate on its bounds | `CurveSearchV080Tests.SearchesGenericCoordinateBounds` | Covered by a C# generic-contract test. |
+| Multiple matching branches preserve source traversal order; the three-crossing scalar case returns `[0.849609375, 0.568359375, 0.0830078125]` | `CurveSearchV080Tests.ReturnsAllMatchingBranchesInRustTraversalOrder` | Covered by an archive-backed expected-output assertion. This extends the 0.3.1 two-branch ordering matrix with a three-branch case. |
+| Exact bounds use curve extremity candidates | `CurveGeometryV080Tests` curved and straight bound assertions | Covered indirectly through `bounding_box4`; the archive does not package upstream tests, and the current C# tests do not directly pin the returned `find_extremities` vector. |
+
+The published crate artifact contains the implementation source but does not package the upstream `tests/` directory, so it cannot itself provide test source files to map. The exact artifact identity and embedded source revision are recorded in this audit's baseline section; the C# three-branch expected vector is the focused observable-output check. No missing public symbol or confirmed parity mismatch was found. Direct-call assertions for `SearchWithBounds` and the extremity vector remain a coverage opportunity; no uncovered assertion from the published artifact requires a new test.
+
 ## Existing core coverage and result
 
 `BezierV080Tests` covers curve equality including NaN, evaluation, subdivision, reversal, generic factory conversion, and full-curve length estimates. `CurveGeometryV080Tests` covers bounds, tangent, and normal operations; `CurveSectionV080Tests` covers section mapping and custom self-typed curves. `CurveCharacteristicsV080Tests` and `CurveCharacteristicsRustOracleTests` exercise the 2D extension methods. `AllPointsDispatchV080Tests` covers the 0.8.0 all-points override behavior.
