@@ -5,6 +5,26 @@ namespace FloCurves.Tests;
 public class CurveGeometryV080Tests
 {
     [Fact]
+    public void ScalarAndGenericDerivativeHelpersMatchTheirControlPointDifferences()
+    {
+        Assert.Equal((9d, -6d, 15d), BezierAlgorithms.Derivative4(1d, 4d, 2d, 7d));
+        Assert.Equal((6d, 10d), BezierAlgorithms.Derivative3(1d, 4d, 9d));
+        Assert.Equal(3d, BezierAlgorithms.Derivative2(1d, 4d));
+
+        var cubic = BezierAlgorithms.Derivative4(
+            new Coord2(1d, 2d), new Coord2(4d, 8d), new Coord2(2d, 10d), new Coord2(7d, 1d));
+        Assert.Equal(new Coord2(9d, 18d), cubic.First);
+        Assert.Equal(new Coord2(-6d, 6d), cubic.Second);
+        Assert.Equal(new Coord2(15d, -27d), cubic.Third);
+
+        var quadratic = BezierAlgorithms.Derivative3(
+            new Coord2(1d, 2d), new Coord2(4d, 6d), new Coord2(9d, -1d));
+        Assert.Equal(new Coord2(6d, 8d), quadratic.First);
+        Assert.Equal(new Coord2(10d, -14d), quadratic.Second);
+        Assert.Equal(new Coord2(3d, -5d), BezierAlgorithms.Derivative2(new Coord2(1d, 3d), new Coord2(4d, -2d)));
+    }
+
+    [Fact]
     public void DerivativesAndTangentMatchTheRustFixtures()
     {
         var first = BezierAlgorithms.Derivative4(new Coord2(1d, 1d), new Coord2(2d, 2d), new Coord2(3d, 3d), new Coord2(4d, 4d));
