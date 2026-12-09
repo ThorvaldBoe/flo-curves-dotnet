@@ -24,6 +24,8 @@ The ray functions preserve source semantics, including their direction checks an
 - `line_intersects_ray` restricts only the finite-line parameter, so it can return an intersection behind the ray origin.
 - `ray_intersects_ray` does not restrict either ray parameter. It returns the supporting-line intersection when the absolute divisor is strictly greater than `2e-12`, even when the point lies behind both origins.
 
+The adjacent-threshold oracle probes the determinant one representable `f64` below, exactly at, and one representable value above `2e-12`. It confirms the cutoff belongs only to ray-ray intersection: line-line and line-ray return the finite crossing for all three values, while ray-ray rejects the first two and accepts the last. This matches the Rust strict `abs(divisor) > RAY_DIVISOR_SMALLEST_VALUE` check; no C# behavior mismatch was found.
+
 For zero-length lines, the unnormalized coefficient function returns `(0,0,0)`; the normalized function divides by a zero norm and returns NaNs, matching the implementation rather than its doc comment. In 0.8.0, `pos_for_point` chooses the first component where both line and point deltas exceed `1e-6`; this differs from the 0.3.1 rule and is covered by `LineVersionBehaviorDifferencesTests`.
 
 ## Coverage and result

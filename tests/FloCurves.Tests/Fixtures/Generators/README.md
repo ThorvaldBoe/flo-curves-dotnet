@@ -984,11 +984,11 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 
 ## flo_curves 0.8.0 line and ray intersections
 
-`line_intersection_oracle_080.rs` covers endpoint-touching and interior line-line intersections, disjoint finite segments, line-ray and ray-ray intersections, the baseline line-ray hit behind the ray origin, a ray-ray hit behind both ray origins, and the `2e-12` near-parallel ray cutoff. The ray-ray case confirms the source computes the supporting-line intersection without checking either ray parameter. This pins Rust `tests/line/intersection.rs::intersection_at_0_0` alongside the other public intersection behaviors. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. The added row was generated on Windows/MSVC with Rust 1.100.1; its integer result is `(2,0)`. The prior Windows/Linux rows are byte-identical.
+`line_intersection_oracle_080.rs` covers endpoint-touching and interior line-line intersections, disjoint finite segments, line-ray and ray-ray intersections, the baseline line-ray hit behind the ray origin, a ray-ray hit behind both ray origins, and the `2e-12` near-parallel ray cutoff. Its adjacent-boundary matrix tests determinants one representable `f64` below, exactly at, and one representable value above `2e-12` for each API. Line-line and line-ray report the supporting-line hit in all three cases; ray-ray rejects below and at the strict cutoff, but hits above it. The ray-ray cases also confirm the source computes supporting-line intersections without checking either ray parameter. This pins Rust `tests/line/intersection.rs::intersection_at_0_0` alongside the other public intersection behaviors. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. The generator uses `f64::from_bits` to select exact adjacent values. The fixture is generated with Rust 1.100.1; existing Windows/Linux rows remain byte-identical.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| `line-intersections-0.8.0.csv` | `56505DE596F96E40EE01842CA9A7ADBA2863813A797F813A357409484524A803` |
+| `line-intersections-0.8.0.csv` | `6DA1F5C6338D41403CBAC0F1B191F513FAA81E9DA317D28179CDB86A7CE1A107` |
 
 ## flo_curves 0.8.0 GraphPath ray-hit tuples
 

@@ -6,3 +6,12 @@ ray-ray-behind-both-origins,hit,2.00000000000000000,0.00000000000000000
 line-line-disjoint,none,,
 line-ray-behind-origin,hit,0.00000000000000000,0.00000000000000000
 ray-ray-near-parallel,none,,
+line-line-divisor-below,hit,0.50000000000000000,0.00000000000000000
+line-ray-divisor-below,hit,0.50000000000000000,0.00000000000000000
+ray-ray-divisor-below,none,,
+line-line-divisor-equal,hit,0.50000000000000000,0.00000000000000000
+line-ray-divisor-equal,hit,0.50000000000000000,0.00000000000000000
+ray-ray-divisor-equal,none,,
+line-line-divisor-above,hit,0.50000000000000000,0.00000000000000000
+line-ray-divisor-above,hit,0.50000000000000000,0.00000000000000000
+ray-ray-divisor-above,hit,0.50000000000000000,0.00000000000000000
