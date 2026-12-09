@@ -428,7 +428,7 @@ The pinned `concave_min_gap_edges_oracle_080.rs` differential now records path c
 
 ## Generic overlap curve-parameter dispatch
 
-Both versioned `OverlappingRegion` APIs now call each selected curve's `TForPoint` implementation when locating overlap endpoints, matching Rust's generic `BezierCurve::t_for_point` dispatch. Built-in curves retain their existing solver behavior, while custom self-typed curves can provide their own point-to-parameter operation.
+Both versioned `OverlappingRegion` APIs now call each selected curve's `TForPoint` implementation when locating overlap endpoints, matching Rust's generic `BezierCurve::t_for_point` dispatch. Built-in curves retain their existing solver behavior, while custom self-typed curves can provide their own point-to-parameter operation. In 0.8.0, `CurveOverlapV080Tests.GenericOverlapAcceptsASectionAsADistinctCurveTypeInEitherOrder` also passes `CurveSection<Coord2>` directly beside `Curve<Coord2>` in both operand orders, matching the pinned generic source call without first converting the section to a built-in curve.
 
 ## 0.8.0 core GraphPath API audit
 
