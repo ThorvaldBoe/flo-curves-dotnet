@@ -130,7 +130,6 @@ public static class GraphPathRayCasting
                     else
                     {
                         foreach (var edgeRef in edgesToSet)
-                            if (graph.EdgeKind(edgeRef) != GraphPathEdgeKind.Exterior)
                                 graph.SetEdgeKindConnected(edgeRef, GraphPathEdgeKind.Interior);
                     }
                 }
