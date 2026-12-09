@@ -1366,3 +1366,7 @@ The published archive's overlap signature and 22 active source tests are mapped 
 ## 0.8.0 Arc API audit
 
 The published archive's Arc exports, factory contracts, radius/sweep behavior, and three active source tests are mapped in [API_AUDIT_V080_ARC.md](docs/API_AUDIT_V080_ARC.md). Added coverage for the three caller-selected curve/path factory overloads in the V0_8_0 namespace; no production changes.
+
+## 0.8.0 ring-crossbar boolean arithmetic — 2026-12-09
+
+The pinned `arithmetic_add.rs` crossbar tests exercise cleanup and overlapped-point extraction, while direct boolean coverage previously used a rectangle/bar pair without an inner ring. Added a four-variant ring-plus-crossbar oracle for add, intersect, subtract, and full-intersect, comparing ordered path geometry and all full-intersection groups. The published archive generator and 394-row Windows fixture are documented in `tests/FloCurves.Tests/Fixtures/Generators/README.md`; the focused test passes. No production change was needed.
