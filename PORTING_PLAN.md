@@ -1556,3 +1556,7 @@ Integrated side audit commit `3bb82c7`. The fixture checks both insertion orders
 ## 0.8.0 near-equal concave-fill hole ordering — 2026-12-09
 
 Integrated side audit commit `328976c`. Three gaps between non-identical irregular holes (`0.1`, `0.001`, `0.00001`) were tested in both insertion orders. All six Rust calls terminate, and C# matches the ordered fitted paths, graph points and edges, metadata, and six topology samples; output changes with insertion order, with no parity mismatch. The oracle used the published 0.8.0 archive (SHA-256 `09185B48758F5AE32E6927210F428DFA9BA5810E389562A8C7D653BC94337841`), embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. Fixture and generator hashes are in `tests/FloCurves.Tests/Fixtures/Generators/README.md`. The focused matrix passes 6/6 and the full .NET 8 Release suite passes 1,660/1,660 on Windows with no skips. The overall API and behavior audit remains incomplete; estimated parity is approximately 83%.
+
+## 0.3.1 Arc API audit
+
+The item-by-item public surface and active upstream unit-test mapping for the exact 0.3.1 Arc module is recorded in [API_AUDIT_V031_ARC.md](docs/API_AUDIT_V031_ARC.md).
