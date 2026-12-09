@@ -25,7 +25,14 @@ public sealed partial class GraphPath<TPoint, TLabel>
         Line<TPoint> ray)
     {
         ArgumentNullException.ThrowIfNull(ray);
-        var (crossingHits, collinearHits) = FindRawRayHits(ray);
+        return RayCollisionsCore(ray, ray.PosForPoint);
+    }
+
+    private IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisionsCore(
+        Line<TPoint> ray, Func<TPoint, double> lineParameter)
+    {
+        ArgumentNullException.ThrowIfNull(ray);
+        var (crossingHits, collinearHits) = FindRawRayHits(ray, lineParameter);
         crossingHits = RemoveHitsAtCollinearBoundaries(crossingHits, ray);
         var hits = MoveCollinearHitsToRunEnd(collinearHits.Concat(crossingHits), ray);
         hits = FilterHitsAtVertices(hits, ray);
@@ -50,7 +57,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
     public IReadOnlyList<(GraphRayCollision Collision, double CurveT, double LineT, TPoint Position)> RayCollisions<TLine>(
         TLine ray)
         where TLine : ILine<TLine, TPoint>
-        => RayCollisions(new Line<TPoint>(ray.Points.Start, ray.Points.End));
+    {
+        ArgumentNullException.ThrowIfNull(ray);
+        return RayCollisionsCore(new Line<TPoint>(ray.Points.Start, ray.Points.End), ray.PosForPoint);
+    }
 
     private static int CompareHits(RayHit first, RayHit second)
     {
@@ -60,7 +70,8 @@ public sealed partial class GraphPath<TPoint, TLabel>
         var startOrder = first.Edge.StartIndex.CompareTo(second.Edge.StartIndex);
         return startOrder != 0 ? startOrder : first.Edge.EdgeIndex.CompareTo(second.Edge.EdgeIndex);
     }
-    private (List<RayHit> CrossingHits, List<RayHit> CollinearHits) FindRawRayHits(Line<TPoint> ray)
+    private (List<RayHit> CrossingHits, List<RayHit> CollinearHits) FindRawRayHits(
+        Line<TPoint> ray, Func<TPoint, double> lineParameter)
     {
         var coefficients = ray.Coefficients();
         var raw = new List<RayHit>();
@@ -123,7 +134,7 @@ public sealed partial class GraphPath<TPoint, TLabel>
         foreach (var edgeRef in CrossingEdgesForCollinearSection(section, coefficients))
         {
             var point = points[edgeRef.StartIndex].Position;
-            collinearHits.Add(new RayHit(edgeRef, 0d, ray.PosForPoint(point), point));
+            collinearHits.Add(new RayHit(edgeRef, 0d, lineParameter(point), point));
         }
         return (raw, collinearHits);
     }

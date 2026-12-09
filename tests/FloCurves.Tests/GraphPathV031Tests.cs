@@ -7,6 +7,20 @@ namespace FloCurves.Tests;
 public class GraphPathV031Tests
 {
     [Fact]
+    public void GraphAndEdgesExposeTheirPinnedGeoAndBezierCurveTraits()
+    {
+        var graph = GraphPath<Coord2, int>.FromPath(SamplePath(), 7);
+        var edge = graph.AllEdges().First();
+        FloCurves.Geometry.IGeo<Coord2> graphGeo = graph;
+        FloCurves.V0_3_1.Bezier.IBezierCurve<GraphEdge<Coord2, int>, Coord2> curve = edge;
+        FloCurves.Geometry.IGeo<Coord2> edgeGeo = edge;
+
+        Assert.Same(graph, graphGeo);
+        Assert.Same(edge, edgeGeo);
+        Assert.Equal(edge.StartPoint, curve.PointAtPos(0d));
+    }
+
+    [Fact]
     public void PublicGraphPathPointCountsAndIndicesUseNativeSize()
     {
         var graphType = typeof(GraphPath<Coord2, int>);
