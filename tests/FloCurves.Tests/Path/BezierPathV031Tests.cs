@@ -195,6 +195,39 @@ public class BezierPathV031Tests
     }
 
     [Fact]
+    public void SquareVerticesAndAdjacentBoundaryPointsMatchPinned031RustOracle()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-contains-point-square-boundary-0.3.1.csv"));
+        var square = Path031.BezierPath<Coord2>.FromPoints(new(1d, 2d), new[]
+        {
+            new Path031.PathSegment<Coord2>(new(3d, 2d), new(6d, 2d), new(9d, 2d)),
+            new Path031.PathSegment<Coord2>(new(9d, 4d), new(9d, 6d), new(9d, 8d)),
+            new Path031.PathSegment<Coord2>(new(6d, 8d), new(3d, 8d), new(1d, 8d)),
+            new Path031.PathSegment<Coord2>(new(1d, 6d), new(1d, 4d), new(1d, 2d))
+        });
+
+        Assert.Equal(14, fixture.Length);
+        var mismatches = new List<string>();
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            Assert.Equal("point", fields[0]);
+            var x = double.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expected = bool.Parse(fields[3]);
+            var actual = Path031.PathAlgorithms.ContainsPoint(square, new Coord2(x, y));
+            if (expected != actual)
+            {
+                var hits = Path031.PathAlgorithms.IntersectsRay(square, new Coord2(9.01d, 8.01d), new Coord2(x, y));
+                mismatches.Add($"({x:R},{y:R}): Rust={expected}, C#={actual}, " +
+                    $"C# hits=[{string.Join("; ", hits.Select(hit => $"segment={hit.SegmentIndex},curveT={hit.CurveT:R},lineT={hit.LineT:R}"))}]");
+            }
+        }
+        Assert.Empty(mismatches);
+    }
+
+    [Fact]
     public void ContainsPointsInCubicCircleApproximationAndRejectsExteriorPoints()
     {
         const double handle = 2.2091389993231738d;
