@@ -1351,6 +1351,8 @@ Added a two-direction exact-tag oracle for a shared endpoint where a linear cubi
 
 Added an exact-tag `path_contains_point` differential for six points on repeated-y ledges of an irregular C-shaped polygon. The generator encodes straight cubic segments with exact one-third/two-thirds controls to avoid builder approximation. Rust 0.3.1 returns `true,true,true,true,true,false`. The separate 0.8.0 `PathContour` query at the same coordinates returns `true,false,false,true,true,false`; it queries a fitted contour rather than the source polygon, so this records distinct version/API semantics rather than a parity failure. Oracle source is tag `0.3.1` at `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6; fixture SHA-256 `FC1FAC3B03B49CF801DEE4920FC244FA492B103749EAB1C0A23BDBB6EC8609B0`. Full .NET 8 Release suites pass 1,577/1,577 on Windows and network-disabled Linux with no skips. No production code changed; rough parity remains about 83% and the full API/behavior audit is incomplete.
 
+The item-by-item public signature, ray-crossing behavior, active source assertions, boundary classification, and generic C# interface mapping for 0.3.1 `path_contains_point` are recorded in [API_AUDIT_V031_PATH_CONTAINS_POINT.md](docs/API_AUDIT_V031_PATH_CONTAINS_POINT.md). A reversed-winding square oracle adds the missing orientation case: only the exact top-edge midpoint changes classification between windings, and C# matches the reversed result. The known forward-winding `(5,8)` parity mismatch remains documented and failing on this side branch.
+
 ## 0.3.1 Arc API audit
 
 The item-by-item public surface and active upstream unit-test mapping for the exact 0.3.1 Arc module is recorded in [API_AUDIT_V031_ARC.md](docs/API_AUDIT_V031_ARC.md).
