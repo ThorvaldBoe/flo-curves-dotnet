@@ -78,6 +78,20 @@ public class CurveGeometryV080Tests
     }
 
     [Fact]
+    public void FindExtremitiesReturnsThePinnedOrderedParameters()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
+            (new Coord2(0d, 2d), new Coord2(1d, 2d)), new Coord2(1d, 0d));
+
+        var helperExtremities = BezierAlgorithms.FindExtremities(
+            curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint);
+
+        Assert.Equal(new[] { 1d, 0.5d }, helperExtremities);
+        Assert.Equal(helperExtremities, curve.FindExtremities());
+        Assert.Equal((new Coord2(0d, 0d), new Coord2(1d, 1.5d)), curve.BoundingBox());
+    }
+
+    [Fact]
     public void EndpointNormalUsesThe080TangentEpsilonAdjustment()
     {
         var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d), (new Coord2(0d, 0d), new Coord2(1e-9d, 0d)), new Coord2(1e-9d, 0d));
