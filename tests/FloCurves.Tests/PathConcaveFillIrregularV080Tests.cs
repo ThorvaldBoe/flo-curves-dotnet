@@ -237,6 +237,15 @@ public class PathConcaveFillIrregularV080Tests
         }
 
         Assert.Equal(13, expectedPaths.Count);
+        // Cases 2 and 10 are the same diagonal-notch polygon in opposite winding orders.
+        var windingSamples = new (int X, int Y, bool Inside)[]
+        {
+            (20, 60, true),
+            (80, 40, false)
+        };
+        Assert.Equal(windingSamples, expectedTopology[2]);
+        Assert.Equal(windingSamples, expectedTopology[10]);
+        Assert.Equal(expectedTopology[2], expectedTopology[10]);
         var inputs = new (Coord2 Center, Coord2[] Vertices)[]
         {
             (new(12d, 50d),
