@@ -826,6 +826,16 @@ The pinned `remove_interior_points_1` test inputs in the 0.3.1 release archive a
 | `path-stroke-circle-0.8.0-windows.csv` | `AE4CA3B03DD0C4BC1483ADE4A026AC545A41F9A7ECF8F1A5EEB4BF1093078A25` |
 | `path-stroke-circle-0.8.0-linux.csv` | `9580CFD50FBBBD5671ACB8E9B2D3C5EA721529F69F7A06FE98B76D2664997BEE` |
 
+## flo_curves 0.8.0 stroke empty-path and sampling boundaries
+
+`path_stroke_edge_oracle_080.rs` records complete ordered stroke geometry for an empty path at positive, zero, and negative widths; an arch using default, tight, adjacent-binary64, and infinite accuracy settings; minimum sample distances zero and positive infinity; and a small-scale arch whose minimum sample distance changes subdivision. The source returns no paths for every empty input. The broad arch produces 4 segments with default or infinite accuracy and 10 with accuracy `0.01` or its next representable value. On the scaled arch with accuracy `0.00001`, Rust returns 14 segments at minimum distance `0.1` and 17 at zero. The CSV contains every path start and ordered cubic control/end point. C# compares all coordinates within `1e-6` for empty paths, broad-arch settings, and the small-arch default minimum distance. The pinned Rust zero-minimum case is a minimal reproducer for a C# call that exceeded a bounded 15-second VSTest session, so it is fixture-only rather than a test that could hang the suite.
+
+The generator uses the published flo_curves 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) and roots 0.0.8, run offline with Rust 1.100.1 on Windows/MSVC. The source archive was extracted to a disposable worktree directory; only that copy's manifest had the unused dev-dependency section and lockfile removed to resolve the cached release dependencies, and the generator bin target was registered there. Neither the published archive nor upstream checkout was modified. Zero/negative width on nonempty paths was not run because the source's `width * 20` maximum-distance threshold drives pathological subdivision; see the path-stroking audit.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `path-stroke-edge-cases-0.8.0.csv` | `C44E0DD796D59F3B1E51D67BA6E281B96B1A229A630BB77F19F85FE39228F18C` |
+
 ## flo_curves 0.8.0 rectangle colliding with an identical rectangle
 
 `graph_collide_rectangle_with_self_oracle_080.rs` translates `tests/bezier/path/graph_path_tests.rs::collide_rectangle_with_self` from the published flo_curves 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. It creates two GraphPaths from the exact same rectangle with labels 1 and 2, collides them at accuracy `0.1`, and serializes every point slot and outgoing edge, including controls and labels. Windows/MSVC and offline Linux Rust 1.100.1 outputs are byte-identical; the C# regression checks the full graph and the upstream 8-point/4-connected-point invariant.
