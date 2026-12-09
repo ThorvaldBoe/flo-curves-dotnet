@@ -1052,6 +1052,21 @@ To regenerate, place the oracle at `src/bin/graphpath_multi_group_merge_oracle_0
 | `graphpath-tangent-circles-0.3.1.csv` | `010E169124D10DC48CE015A4173C62B7D1023B63DB5BDA45892DAD7764E9757A` |
 | `graphpath-coincident-circles-0.3.1.csv` | `6FE57EAD385F4FD4ED49D8D6B1F8BACA124E1F8EBEFC7712D4AB022B456AC229` |
 
+## flo_curves 0.3.1 accuracy-grid boundary merges
+
+`graphpath_merge_boundaries_oracle_031.rs` pins three direct `combine_overlapping_points(0.1)` cases using four separate line paths. `straddle` puts positive and negative x coordinates on opposite sides of the half-cell boundaries (`0.049/0.051` and `-0.049/-0.051`), so no points merge despite their proximity. `ties-interleaved` and `ties-reversed` place two groups at the signed half-cell ties and just beyond (`0.05/0.051` and `-0.05/-0.051`), then reverse path insertion order in the latter. The source returns `false` for the straddle and `true` for both multi-group cases. Each fixture records the return value, full ordered graph, labels, controls, and each edge's canonical successor index. The C# theory compares the source return result and complete graph, including remapped path continuation.
+
+The generator is built from exact source commit `fccd933942532562557be2a61a706ebc0a1f1888` (flo_curves 0.3.1; manifest roots 0.0.6) with Rust 1.100.1. Independent Windows/MSVC and offline Linux runs produce identical normalized rows. The upstream checkout was not modified. Focused C# coverage passes 3/3.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-merge-boundaries-straddle-0.3.1-windows.csv` | `6F68A580018EFC2D24BFF500E8548983C0E7CD614108A30C31C75F7D93D3FF9D` |
+| `graphpath-merge-boundaries-straddle-0.3.1-linux.csv` | `50F4DC5B15570FB3CCF375FB98A8C12CD6DB0BBFE268FF2EA25C49FE514E5FEF` |
+| `graphpath-merge-boundaries-ties-interleaved-0.3.1-windows.csv` | `FC76E6D01626393E8ED295FF01814A1CE954621FBA8C5FBEE2A3B15037235CB9` |
+| `graphpath-merge-boundaries-ties-interleaved-0.3.1-linux.csv` | `6AB3762686BA515A8F34818534CA251B265796D22C1FAA39E563C9B01239AE84` |
+| `graphpath-merge-boundaries-ties-reversed-0.3.1-windows.csv` | `B3F690762BD5EC4DA5D080B50361EFE3EA4B66CC9096B09A6080E830BE124093` |
+| `graphpath-merge-boundaries-ties-reversed-0.3.1-linux.csv` | `DEE7474CDC99D7A788BFCD0BA43D01D5C3F4354D80F21B46D97E05221C3E6BC1` |
+
 ## flo_curves 0.8.0 irregular six-cubic GraphPath collision matrix
 
 `graphpath_irregular_cubic_matrix_oracle_080.rs` generates 24 deterministic pairs of closed, six-cubic concave loops from the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8 and cached `rand` 0.9.5. The six angular anchors alternate outer/inner radii; each cubic gets independent handle lengths and small normal offsets. The 24 cases cover four disjoint pairs, four contained pairs, and sixteen partial overlaps; paths are independently perturbed and some input windings are reversed. Every path start, control, and endpoint is serialized in the case header so C# reconstructs the exact Rust input for each host.
