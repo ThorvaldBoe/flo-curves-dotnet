@@ -26,4 +26,16 @@ The exact 0.3.1 reversal behavior is retained: the original start point is prese
 
 Existing `BezierPathV031Tests`, `TupleBezierPathV031Tests`, and `StreamingBezierPathTests` cover concrete and tuple paths, caller-selected path factories, reversal, bounds, builder output, orientation, empty paths, and lazy custom segment sources. The focused regression in `BezierPathV031Tests` additionally checks that the direct conversion selects a custom curve factory and does not enumerate a custom path until the returned iterator is consumed; it verifies connected curve endpoints.
 
+The active exact-tag source assertions map to the C# tests as follows:
+
+| Rust source test | Assertion scope | C# coverage |
+| --- | --- | --- |
+| `tests/bezier/path/path.rs::reverse_rectangle` | Reverse a closed rectangle, preserve its start point, and check the four reversed segment endpoints in order. | `BezierPathV031Tests.ReversesClosedAndOpenPathsAndSwapsControlPointOrder` covers the closed rectangle and adds open-path and control-swap cases. |
+| `tests/bezier/path/to_curves.rs::convert_path_to_bezier_curves` | Convert two cubic segments and assert both complete curves, including continuity between the first end and second start. | `BezierPathV031Tests.ConvertsPathSegmentsToConnectedCurvesAndEmptyPathToNoCurves` checks the same connected endpoints and all controls; `GenericPathToCurvesUsesRequestedFactoryAndIsLazy` adds selected-factory and lazy-enumeration coverage. |
+| `tests/bezier/path/to_curves.rs::no_points_means_no_curve` | An empty tuple path converts to zero curves. | `BezierPathV031Tests.ConvertsPathSegmentsToConnectedCurvesAndEmptyPathToNoCurves`. |
+| `tests/bezier/path/is_clockwise.rs::rectangle_is_clockwise` | A rectangle built with a repeated starting vertex is clockwise under the positive-Y-up convention. | `BezierPathV031Tests.MatchesPinnedClockwiseAndAnticlockwiseRectangleFixtures` uses the same duplicate starting vertex. |
+| `tests/bezier/path/is_clockwise.rs::rectangle_is_anticlockwise` | Reversing rectangle traversal changes the classification to anticlockwise. | `BezierPathV031Tests.MatchesPinnedClockwiseAndAnticlockwiseRectangleFixtures`. |
+
+The pinned test tree has no standalone `path_builder.rs` test file. The builder is used by the reversal and orientation source tests; C# additionally checks its line-control factors and explicit cubic controls in `BuilderCreatesRustCompatibleLineAndCubicSegments`. `StreamingBezierPathTests.Version031OperationsAcceptLazySegmentsWithoutAListImplementation` covers generic `FromPath` conversion to both concrete and tuple-backed paths, along with iteration, conversion, bounds, and reversal on a lazy source. This mapping found no uncovered active source assertion that requires a new regression.
+
 No missing named API or confirmed behavior mismatch was found. No production code change was needed. Rust derives do not define extra path equality/debug behavior for the trait or builder; the C# concrete path likewise remains a class without record-generated equality, while `PathSegment<TPoint>` intentionally has record value semantics for its tuple-like source representation.
