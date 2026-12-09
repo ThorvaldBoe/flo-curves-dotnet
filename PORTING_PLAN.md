@@ -1596,3 +1596,5 @@ The integrated 0.8.0 ring-crossbar differential passes 1/1 on main. It covers fo
 ## 0.8.0 cubic/line GraphPath crossing — 2026-12-09
 
 The pinned GraphPath collision matrix already covers tangencies and coincident curved paths, but not a transverse cubic/line crossing. The side audit adds both operand orders and compares the complete ordered graph (points, edges, labels, controls, kinds) plus curve-clip parameter pairs. The oracle provenance and fixture hashes are in the generator README. No production change was needed.
+
+The 0.8.0 cubic/line GraphPath crossing matrix passes 2/2 on main, with both operand orders matching the full ordered graph and clip parameters from the published Rust source. The archive SHA-256, embedded source commit, roots 0.0.8, and fixture hashes are recorded in the generator README. The full .NET 8 Release suite passes 1,667/1,667 on Windows with no skips. No production change was needed; overall parity remains approximately 83% and the broader audit is open.
