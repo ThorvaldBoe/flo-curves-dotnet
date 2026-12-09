@@ -35,4 +35,6 @@ No missing named public GraphPath symbol was found. Existing behavior coverage i
 
 The curved-collision differential matrix now also covers a cubic arch tangent to a straight boundary in both operand orders. These pinned 0.3.1 cases compare complete ordered graph and edge metadata; both pass in `GraphPathV031Tests`.
 
+The broader curved-collision source-to-test map is `GraphPathV031Tests.CurvedPathCollisionsMatchPinnedRust031Graph`: its 15 fixture-backed cases cover cubic/line crossings and tangency, two-crossing and single-crossing cubic pairs, cubic/cubic tangency, tangent and coincident circles, and reversed operand order. The shared oracle assertion checks point-slot order/coordinates and each ordered outgoing edge's endpoints, label, controls, and following-edge reference, then checks edge kinds and graph-link consistency. Exact generator inputs, per-fixture hashes, and roots 0.0.6 provenance are recorded in the matching 0.3.1 curved-collision section of `tests/FloCurves.Tests/Fixtures/Generators/README.md`; this audit found no additional non-duplicate case to add.
+
 Recheck this inventory against the exact tag whenever the target API changes. This bounded audit does not establish numerical or behavioral parity for every collision topology.
