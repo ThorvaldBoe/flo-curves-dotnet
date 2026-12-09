@@ -484,6 +484,7 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.8.0 path intersection and point API](API_AUDIT_V080_PATH_INTERSECTION.md)
 - [0.8.0 path bounds API](API_AUDIT_V080_PATH_BOUNDS.md)
 - [0.8.0 path-fill algorithms](API_AUDIT_V080_PATH_FILL.md)
+- [0.8.0 concave-fill source-test mapping](API_AUDIT_V080_CONCAVE_FILL_SOURCE_TESTS.md)
 - [0.3.1 convex path-fill API](API_AUDIT_V031_CONVEX_FILL.md)
 
 - [0.8.0 Space1D API](API_AUDIT_V080_SPACE1D.md)
