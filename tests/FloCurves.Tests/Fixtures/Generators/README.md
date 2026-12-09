@@ -139,6 +139,18 @@ Both randomized C# differential tests compare every returned control point and s
 | `path-crossbar-overlap-0.8.0-windows.csv` | `7F5A582DC8A6676BCC9ECE6E557D7F073B358908397B843F3DC6D852A0664676` |
 | `path-crossbar-overlap-0.8.0-linux.csv` | `3E78ED3F00F36C88EC0ECC8ECBA361EBDA543E9AD6E1C0612EF00578CF36FB0F` |
 
+## 0.8.0 path booleans with an exactly shared collinear boundary
+
+`path_shared_edge_boolean_oracle_080.rs` runs the published 0.8.0 `path_add`, `path_intersect`, and `path_sub` APIs on an outer rectangle `(0,0)`–`(4,4)` and a contained crossbar `(1,2)`–`(3,4)`. The crossbar's bottom edge lies exactly along a partial segment of the outer rectangle's bottom edge while their interiors overlap. The fixtures capture every ordered output path and all cubic start/control/end coordinates: union returns one six-segment path, intersection one four-segment path, and subtraction one eight-segment path. This exercises direct boolean output where the earlier crossbar cases covered interior-point cleanup and the rectangle cases used crossing or coincident boundaries.
+
+The fixtures were generated with Rust 1.100.1 from a disposable extraction of the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` source commit `59e235e20cf1d2de919d257a9eead53f49671128`), which pins `roots` 0.0.8. The temporary manifest only removes unused Criterion/Rand dev-dependencies and registers the generator binary; the archived library source is unchanged. The C# test compares ordered path counts, segment counts, start points, and every curve coordinate within `1e-6`. These are Windows/MSVC oracle outputs; Linux-native Rust output was not generated.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `path-shared-edge-add-0.8.0.csv` | `81969C7A54FCFA622E5FA37AA3ACB62D7EE7F82D006CEE3B7068D41DDFACC2F9` |
+| `path-shared-edge-intersect-0.8.0.csv` | `75C62D6DF66A352EBB0DE786CDB41D56612B56BAF5C6FB6CCFEEF53E7707D9AA` |
+| `path-shared-edge-subtract-0.8.0.csv` | `48A86DA52CAE9630EEDB4D71C3F8EAC465DA96BCE77DE975EF7C09F466D790C2` |
+
 
 ## Expanded random 2,048-case point-solver corpus
 

@@ -508,6 +508,20 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void SharedBoundaryCrossbarBooleansMatchPinnedRustGeometry()
+    {
+        IBezierPath<Coord2>[] outer = [Rectangle(0d, 0d, 4d, 4d)];
+        IBezierPath<Coord2>[] attachedBar = [Rectangle(1d, 2d, 3d, 4d)];
+
+        AssertPathsMatchPinnedOracle(PathBooleanOperations.PathAdd<Coord2>(outer, attachedBar, 0.01d),
+            "path-shared-edge-add-0.8.0.csv");
+        AssertPathsMatchPinnedOracle(PathBooleanOperations.PathIntersect<Coord2>(outer, attachedBar, 0.01d),
+            "path-shared-edge-intersect-0.8.0.csv");
+        AssertPathsMatchPinnedOracle(PathBooleanOperations.PathSubtract<Coord2>(outer, attachedBar, 0.01d),
+            "path-shared-edge-subtract-0.8.0.csv");
+    }
+
+    [Fact]
     public void PathFullIntersectReturnsOverlapAndBothRemainders()
     {
         IBezierPath<Coord2>[] first = [Rectangle(5d, 5d, 10d, 10d)];
