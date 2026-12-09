@@ -428,8 +428,10 @@ public class PathConcaveFillIrregularV080Tests
             new FillSettings(), MultiLoopRayCast(loops));
         Assert.NotNull(paths);
 
-        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-three-lobe-holes-0.8.0-windows.csv"));
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "concave-three-lobe-holes-0.8.0-windows.csv"
+            : "concave-three-lobe-holes-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var caseFields = Assert.Single(fixture.Where(line => line.StartsWith("case,", StringComparison.Ordinal)))
             .Split(',');
         Assert.Equal(paths!.Count, int.Parse(caseFields[2], System.Globalization.CultureInfo.InvariantCulture));
