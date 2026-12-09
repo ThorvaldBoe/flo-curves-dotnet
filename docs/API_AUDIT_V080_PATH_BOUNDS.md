@@ -13,7 +13,14 @@ Both return `Bounds::from_min_max(Point::origin(), Point::origin())` for an empt
 
 The published `BoundingBox: Geo + Sized` contract requires `from_min_max`, `min`, and `max`; it provides `bounds_for_points`, `empty`, `is_empty`, `union_bounds`, and componentwise inclusive `overlaps`. Empty bounds are origin-corner bounds. `is_empty` is defined by equal min/max, so any zero-area box has the empty marker semantics during unions. Public `Bounds<Point: Coordinate>` derives `Debug`, `Clone`, `Copy`, and `PartialEq`, and its two tuple fields are public in 0.8.0. It implements both `BoundingBox` and `HasBoundingBox`; `get_bounding_box` can produce any requested bounds type with the same point. The pair `(Point,Point)` also implements `BoundingBox` and normalizes its `min`/`max` accessors componentwise.
 
-At source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `tests/bezier/path/bounds.rs` contains the same two circle checks as the earlier baseline: the tight bounds of a radius-4 circle centered at `(5,5)` lie within 0.1 of `(1,1)` and `(9,9)`, while the fast bounds enclose those extrema.
+At source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `tests/bezier/path/bounds.rs` has two active tests, both building a radius-4 circle centered at `(5,5)`:
+
+| Rust source test | Asserted behavior | C# coverage |
+| --- | --- | --- |
+| `circle_path_bounds` | Exact bounds' minimum and maximum are each within 0.1 of `(1,1)` and `(9,9)`. | `BezierPathV080Tests.CirclePathBoundsMatchPinnedTightAndFastBounds` checks the same two distances. |
+| `circle_path_fast_bounds` | Fast bounds enclose each extremum using componentwise `Min <= 1` and `Max >= 9`. | The same C# test checks all four componentwise inequalities. |
+
+The source tests do not cover generic output selection, empty paths, or multi-segment reduction. Those additional contracts are covered by `PathBoundingBoxUnionDispatchTests.V080PathBoundsUseCallerSelectedUnionOperation`, `BezierPathV080Tests.EmptyPathBoundsAreAtTheCoordinateOrigin`, `BezierPathV080Tests.CalculatesExactAndFastBoundsAcrossAllPathSegments`, and the tuple-backed path tests below.
 
 ## C# mapping and coverage
 
@@ -21,6 +28,6 @@ At source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `tests/bezier/path/
 
 The shared `IBoundingBox<TSelf,TPoint>` maps `BoundingBox` required methods and defaults. `FloCurves.Geometry.Bounds<TPoint>` is the 0.8.0 public record struct and implements `IBoundingBox` plus `IHasBoundingBox<TPoint>`; its mutable `Min`/`Max` properties match the archive's public tuple fields at the data-access level. C# record equality and hashing are generated value behavior. `TupleBounds<TPoint>` adapts the Rust pair implementation because .NET tuples cannot implement the self-typed generic interface. C# has the additional `FromCorners` constructor helper.
 
-The path-bound implementations convert segments to curves, request exact or fast bounds using the selected `TBounds`, and union in order. Empty paths return the selected type's origin bounds. `BezierPathV080Tests` covers multi-segment exact/fast values, empty paths, and the circle assertions. `TupleBezierPathV080Tests` covers both bound methods on tuple-backed paths, including generic `Bounds<TPoint>` output. `PathBoundingBoxUnionDispatchTests` verifies the selected custom bounds type's union dispatch for concrete, tuple, and interface paths, and verifies empty-path output.
+The path-bound implementations convert segments to curves, request exact or fast bounds using the selected `TBounds`, and reduce in source order. Empty paths return the selected type's origin bounds. `BezierPathV080Tests` covers multi-segment exact/fast values, empty paths, and the circle assertions. `TupleBezierPathV080Tests.ConcretePathExposesTraitDefaultsAndGenericFactoryVariants` covers both bound methods on tuple-backed paths, including generic `Bounds<TPoint>` output. `PathBoundingBoxUnionDispatchTests` verifies the selected custom bounds type's union dispatch for concrete, tuple, and interface paths, and verifies empty-path output.
 
 No missing item or behavior gap was found. The exact/fast distinction, generic output factory, empty-path result, tuple-backed behavior, and published 0.8.0 `Bounds` shape are represented. No additional regression or production change was warranted.
