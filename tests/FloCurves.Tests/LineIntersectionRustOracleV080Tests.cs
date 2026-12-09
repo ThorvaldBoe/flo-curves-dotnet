@@ -24,6 +24,8 @@ public class LineIntersectionRustOracleV080Tests
             new(-1d, 0d), new(1d, 0d), new(0d, 1d), new(0d, 2d));
         AssertRayRay("ray-ray",
             new(10d, 20d), new(50d, 60d), new(10d, 45d), new(14d, 44d));
+        AssertRayRay("ray-ray-behind-both-origins",
+            new(0d, 0d), new(-1d, 0d), new(2d, 1d), new(2d, 2d));
         AssertRayRay("ray-ray-near-parallel",
             new(0d, 0d), new(1d, 0d), new(0d, 1e-12d), new(1d, 0d));
 

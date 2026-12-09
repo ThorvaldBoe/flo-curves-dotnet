@@ -1,0 +1,33 @@
+# flo_curves 0.8.0 line and ray API audit
+
+## Baseline and exports
+
+This audit uses the published `flo_curves-0.8.0.crate`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`. Its `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`; the archive depends on `roots` 0.0.8. `src/lib.rs` exports `line` and re-exports only the `Line` trait at crate root. `src/line/mod.rs` re-exports the public line, conversion, coefficient, intersection, and geometry declarations.
+
+## Rust public surface
+
+- `Line: Geo` requires `from_points(Point, Point)` and `points() -> (Point, Point)`. Defaults are `point_at_pos(f64)` and `pos_for_point(&Point) -> f64`. `(Point, Point)` implements `Geo` and `Line` for `Point: Coordinate + Clone`.
+- `Line2D` has associated `Point: Coordinate + Coordinate2D` and methods `coefficients() -> LineCoefficients`, `distance_to`, `which_side() -> i8`, `nearest_point`, `nearest_pos`, `angle_to(&impl Line<Point=Self::Point>)`, and `angle`. A blanket implementation covers `L: Line` where `L::Point: Coordinate + Coordinate2D + Clone`.
+- `LineCoefficients(pub f64, pub f64, pub f64)` derives `Clone`, `Copy`, `PartialEq`, and `Debug` (not `Eq` or `Hash`) and converts `Into<(f64,f64,f64)>`. Its public methods are `is_point`, `distance_to<Point: Coordinate2D>`, `to_perpendicular_line<Point: Coordinate2D>`, `nearest_point<Point: Coordinate + Coordinate2D>`, `x_for_y`, and `y_for_x`.
+- `line_coefficients_2d_unnormalized` and `line_coefficients_2d` accept `L: Line + ?Sized` with a 2D point and return `LineCoefficients`.
+- `line_intersects_line`, `line_intersects_ray`, and `ray_intersects_ray` each accept two `&L` values of the same `L: Line`, require `L::Point: Coordinate2D`, and return `Option<L::Point>`. `line_clip_to_bounds` has the same generic bounds and returns the clipped `L` in `Option`. `line_to_bezier` accepts any `Line` whose point type matches `Curve: BezierCurveFactory` and returns that caller-selected curve type. The traits and free functions add no derive contracts of their own.
+
+## C# mapping and behavior
+
+`FloCurves.V0_8_0.Line` maps the surface to `ILine<TSelf,TPoint>`, `Line2DExtensions`, `LineCoefficients`, and `LineOperations`. `ILine` uses a static abstract `FromPoints` factory and a self-type constraint for Rust's associated `Geo::Point`; general line methods require `TPoint : struct, ICoordinate<TPoint>`, while 2D operations require `IVectorCoordinate2D<TPoint>`. Static extension methods model the blanket `Line2D` trait. `LineOperations` maps `Option` to `bool` plus `out`, and supplies generic-line, endpoint, and tuple overloads. Its generic clipping overload reconstructs `TSelf` through `FromPoints`; its curve conversion overload selects `TCurve : IBezierCurveFactory<TCurve,TPoint>`.
+
+Rust's built-in line is the tuple `(Point,Point)`. C# uses `TupleLine<TPoint>` to adapt it to the self-typed interface and adds tuple extensions for direct calls. `Line<TPoint>` is a sealed C# convenience class, not a Rust named type. `LineCoefficients` is a mutable record struct with named `A/B/C` properties, tuple aliases `Item1/Item2/Item3`, `ToTuple`, and implicit tuple conversion. Its value-copy and explicit IEEE field equality represent Rust `Copy` and `PartialEq`; C# also adds hash, record formatting, and deconstruction behavior. Its `ToString` is not Rust `Debug` formatting. The C# wrappers keep the shared `Geo` interfaces under `FloCurves.Geometry`; the Rust line module also re-exports them from `line`.
+
+The ray functions preserve source semantics, including their direction checks and numeric cutoff:
+
+- `line_intersects_line` restricts both segment parameters to `[0,1]`.
+- `line_intersects_ray` restricts only the finite-line parameter, so it can return an intersection behind the ray origin.
+- `ray_intersects_ray` does not restrict either ray parameter. It returns the supporting-line intersection when the absolute divisor is strictly greater than `2e-12`, even when the point lies behind both origins.
+
+For zero-length lines, the unnormalized coefficient function returns `(0,0,0)`; the normalized function divides by a zero norm and returns NaNs, matching the implementation rather than its doc comment. In 0.8.0, `pos_for_point` chooses the first component where both line and point deltas exceed `1e-6`; this differs from the 0.3.1 rule and is covered by `LineVersionBehaviorDifferencesTests`.
+
+## Coverage and result
+
+`LineV080Tests`, `LineExtendedV0_8_0Tests`, `LineRustFixturesV080Tests`, `GenericLineApiParityTests`, and `TupleLineV080Tests` cover built-in, custom generic, and tuple lines, coefficients, clipping, curve conversion, and 2D operations. `LineIntersectionRustOracleV080Tests` compares line/ray results with the pinned Rust fixture; the added `ray-ray-behind-both-origins` row pins the source's lack of forward-parameter checks. `API_DIFFERENCES.md` contains the broader version comparison and links to this focused inventory.
+
+All public line and ray operations in the published archive have C# counterparts. No missing public member or implementation behavior mismatch was found; the extra ray-ray regression records a source behavior that was previously documented but not directly tested.

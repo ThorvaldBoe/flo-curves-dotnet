@@ -902,11 +902,11 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 
 ## flo_curves 0.8.0 line and ray intersections
 
-`line_intersection_oracle_080.rs` covers endpoint-touching and interior line-line intersections, disjoint finite segments, line-ray and ray-ray intersections, the baseline line-ray hit behind the ray origin, and the `2e-12` near-parallel ray cutoff. This pins Rust `tests/line/intersection.rs::intersection_at_0_0` alongside the existing public intersection behaviors. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. The Windows and Linux output files are byte-identical.
+`line_intersection_oracle_080.rs` covers endpoint-touching and interior line-line intersections, disjoint finite segments, line-ray and ray-ray intersections, the baseline line-ray hit behind the ray origin, a ray-ray hit behind both ray origins, and the `2e-12` near-parallel ray cutoff. The ray-ray case confirms the source computes the supporting-line intersection without checking either ray parameter. This pins Rust `tests/line/intersection.rs::intersection_at_0_0` alongside the other public intersection behaviors. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. The added row was generated on Windows/MSVC with Rust 1.100.1; its integer result is `(2,0)`. The prior Windows/Linux rows are byte-identical.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| `line-intersections-0.8.0.csv` | `2F3934804C48FF9C75229803C2E0DB68C2A5EC5580571A73287E8A2AB0FA0174` |
+| `line-intersections-0.8.0.csv` | `56505DE596F96E40EE01842CA9A7ADBA2863813A797F813A357409484524A803` |
 
 ## flo_curves 0.8.0 curved hairpin stroke cleanup
 

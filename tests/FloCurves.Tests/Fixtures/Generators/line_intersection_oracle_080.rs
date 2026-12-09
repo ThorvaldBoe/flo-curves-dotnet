@@ -22,6 +22,9 @@ fn main() {
     emit("ray-ray", ray_intersects_ray(
         &(Coord2(10.0, 20.0), Coord2(50.0, 60.0)),
         &(Coord2(10.0, 45.0), Coord2(14.0, 44.0))));
+    emit("ray-ray-behind-both-origins", ray_intersects_ray(
+        &(Coord2(0.0, 0.0), Coord2(-1.0, 0.0)),
+        &(Coord2(2.0, 1.0), Coord2(2.0, 2.0))));
     emit("line-line-disjoint", line_intersects_line(
         &(Coord2(12.0, 13.0), Coord2(24.0, 30.0)),
         &(Coord2(1.0, 1.0), Coord2(0.0, -1.0))));
