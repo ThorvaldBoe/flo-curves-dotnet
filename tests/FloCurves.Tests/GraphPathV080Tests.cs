@@ -2249,6 +2249,38 @@ public class GraphPathV080Tests
             Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
     }
 
+    [Theory]
+    [InlineData(false, "graphpath-cubic-cubic-tangent-0.8.0.csv")]
+    [InlineData(true, "graphpath-cubic-cubic-tangent-reversed-0.8.0.csv")]
+    public void CubicCubicApexTangencyMatchesPinnedRustGraph(bool reverse, string fixtureName)
+    {
+        var upper = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .CurveTo((new(0d, 10d), new(10d, 10d)), new(10d, 0d))
+            .LineTo(new(0d, 0d)).Build();
+        var lower = BezierPathBuilder<Coord2>.Start(new(0d, 15d))
+            .LineTo(new(10d, 15d))
+            .CurveTo((new(10d, 5d), new(0d, 5d)), new(0d, 15d)).Build();
+        var upperGraph = GraphPath<Coord2, int>.FromPath(upper, 1);
+        var lowerGraph = GraphPath<Coord2, int>.FromPath(lower, 2);
+        var graph = reverse
+            ? lowerGraph.Collide(upperGraph, 0.01d)
+            : upperGraph.Collide(lowerGraph, 0.01d);
+
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var graphWithoutKinds = fixture.Select(line => line.StartsWith("edge,", StringComparison.Ordinal)
+            ? string.Join(',', line.Split(',').Take(8))
+            : line).ToArray();
+        AssertGraphMatchesPinnedOracleLines(graph, graphWithoutKinds);
+        Assert.Equal((nuint)4, graph.NumPoints);
+        Assert.Equal(4, graph.AllEdgeRefs().Count);
+
+        var expectedKinds = fixture.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(line => line.Split(','))
+            .GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
+        foreach (var (pointIndex, kinds) in expectedKinds)
+            Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+    }
     private static void AssertPathStarts(BezierPath<Coord2> path, params Coord2[] expected)
     {
         var actual = path.ToCurves().Select(curve => curve.StartPoint).ToArray();
@@ -2313,6 +2345,7 @@ public class GraphPathV080Tests
             if (Math.Abs(actual.X - expected[0]) > coordinateTolerance) pointMismatches.Add($"Point {pointIndex} X: expected {expected[0]:R}, got {actual.X:R}.");
             if (Math.Abs(actual.Y - expected[1]) > coordinateTolerance) pointMismatches.Add($"Point {pointIndex} Y: expected {expected[1]:R}, got {actual.Y:R}.");
         }
+
 
         var outputMismatches = pointMismatches;
 

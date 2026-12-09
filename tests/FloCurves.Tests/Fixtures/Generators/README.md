@@ -815,6 +815,16 @@ Fixtures were generated with Rust 1.100.1 in offline release mode from the publi
 | `graphpath-cubic-line-tangent-0.8.0.csv` | `28290141708387FCBC74E1A044B6F21C1504BAB1CD2A726107F027602BE7BD29` | 7 | 8 |
 | `graphpath-cubic-line-tangent-reversed-0.8.0.csv` | `DD084A2AA28BFF5B1C8A74F03568326FD10058CD13320459E244E94F6204830B` | 7 | 8 |
 
+## flo_curves 0.8.0 cubic/cubic apex tangency
+
+`graphpath_cubic_cubic_tangent_oracle_080.rs` collides two closed paths whose cubic arcs meet at the exact shared apex `(5,7.5)` with equal horizontal tangents. Both operand orders leave the complete graph at its four original points and four edges; the published source does not add an intersection vertex for this exact tangent case. C# compares the entire ordered graph and edge kinds against each pinned result.
+
+Fixtures were generated with Rust 1.100.1 in offline release mode from the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. The archive was copied to a disposable directory and only benchmark-only Criterion was removed from that copy to satisfy the offline Windows build. The upstream checkout was not modified.
+
+| Fixture | SHA-256 | Points | Edges |
+| --- | --- | ---: | ---: |
+| `graphpath-cubic-cubic-tangent-0.8.0.csv` | `2DFBDCEC9F1D97C6FB5C4974ECF167A1365A8DAF69670F4C3AE21C048F907A0F` | 4 | 4 |
+| `graphpath-cubic-cubic-tangent-reversed-0.8.0.csv` | `08140D739BCA273B99CC0747E1A7A0ADCCA841318EF79884B13ED3966F5C1DA5` | 4 | 4 |
 ## flo_curves 0.8.0 seeded cubic-loop GraphPath collision matrix
 
 graphpath_cubic_matrix_oracle_080.rs runs 48 deterministic cubic-loop pair cases against the published flo_curves 0.8.0 crate archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841, source commit 59e235e20cf1d2de919d257a9eead53f49671128) with roots 0.0.8. The fixed StdRng seed [96..127] varies loop positions and dimensions across disjoint, containment, partial overlap, corner overlap, identical, and nested cases; either path can have reversed winding. The fixtures record inputs and the complete ordered GraphPath::collide point/edge output at accuracy 0.01. C# reconstructs each case and compares point slots, edge order, labels, controls, and edge kinds.
