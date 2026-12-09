@@ -24,3 +24,7 @@ The shared `IBoundingBox<TSelf,TPoint>` maps `BoundingBox` required methods and 
 The path-bound implementations convert segments to curves, request exact or fast bounds using the selected `TBounds`, and union in order. Empty paths return the selected type's origin bounds. `BezierPathV080Tests` covers multi-segment exact/fast values, empty paths, and the circle assertions. `TupleBezierPathV080Tests` covers both bound methods on tuple-backed paths, including generic `Bounds<TPoint>` output. `PathBoundingBoxUnionDispatchTests` verifies the selected custom bounds type's union dispatch for concrete, tuple, and interface paths, and verifies empty-path output.
 
 No missing item or behavior gap was found. The exact/fast distinction, generic output factory, empty-path result, tuple-backed behavior, and published 0.8.0 `Bounds` shape are represented. No additional regression or production change was warranted.
+
+## Additional edge-case differential
+
+PathBoundsOracleV080Tests compares exact and fast bounds for seven archive-generated cases: a large-control cubic, horizontal and zero-length cubics, an empty path whose stored start is non-origin, a two-segment path, a translated/scaled cubic near (1,000,000, -2,000,000), and the reverse of the first cubic. The source distinguishes the empty-path origin sentinel from the point bounds of a zero-length curve; both results are pinned. Fixture provenance and checksum are recorded in tests/FloCurves.Tests/Fixtures/Generators/README.md.
