@@ -1500,3 +1500,7 @@ Integrated the active characteristics.rs source-test map and direct extension ca
 ## 0.3.1 CurveSection source-test map — 2026-12-09
 
 Added the active source-test map for the six tests in tests/bezier/section.rs at exact tag commit fccd933942532562557be2a61a706ebc0a1f1888. Existing C# coverage mapped section parameters, nested subsections, and conversion through ToCurve, but did not call the public Curve<TPoint>.FromCurve(section) factory used by the Rust test. Added that direct call and sampled its output against the original interval. Focused .NET 8 Release CurveSectionV031 tests pass 4/4. No implementation mismatch was found. This is version-specific to the 0.3.1 baseline and does not collapse it with 0.8.0. The complete audit remains open and estimated parity is about 83%.
+
+## 0.8.0 generic deformation input coverage — 2026-12-09
+
+Integrated the 0.8.0 deformation source-test map into the maintained offset audit and added a custom-input-curve regression as local commit b8ccacd. The three active move_point assertions remain covered; the added test exercises the generic input-curve bound independently from the selected output factory. Focused .NET 8 Release deformation tests pass 6/6 after integration. No arithmetic mismatch or production change was found. The published archive identity remains SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841 at embedded source commit 59e235e20cf1d2de919d257a9eead53f49671128. Overall parity remains approximately 83%; the full API/behavior audit is incomplete.
