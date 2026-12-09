@@ -1584,3 +1584,5 @@ The 0.8.0 overlap audit in `docs/API_AUDIT_V080_OVERLAPS.md` maps all 22 active 
 ## 0.8.0 Arc API audit
 
 The item-by-item public surface, generic conversion call shapes, and active upstream test mapping for the published 0.8.0 Arc module are recorded in [API_AUDIT_V080_ARC.md](docs/API_AUDIT_V080_ARC.md).
+
+The 0.8.0 Arc API audit in `docs/API_AUDIT_V080_ARC.md` maps the published module exports and all three active Rust tests. A direct regression now covers caller-selected factories for circle curves, a circular-arc curve, and a path. It passes 1/1 on main; the full .NET 8 Release suite passes 1,664/1,664 on Windows with no skips. No production code changed; the overall API and behavior audit remains incomplete.
