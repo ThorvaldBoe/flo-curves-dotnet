@@ -360,12 +360,12 @@ graph_self_collide_removes_shared_point_oracle_080.rs translates self_collide_re
 | orientation 2 | `A528657F8A40C90BF88283AF1CD5E61B2291558EDEB741D37022C1EAD97EE9C6` | `827B480E43666924626860C7CFC135466E1EDE3856D4A708C3E0D37A899A63AD` |
 ## 0.3.1 overlapping-circle collision graph
 
-`graph_collide_circles_oracle_031.rs` translates `tests/bezier/path/graph_path.rs::collide_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It collides radius-4 circles centered at `(5,5)` and `(12.9,5)` with tolerance `0.01`, and records every ordered point and outgoing edge. Windows/MSVC and Linux outputs share the same topology with separate floating-point fixtures.
+`graph_collide_circles_oracle_031.rs` translates `tests/bezier/path/graph_path.rs::collide_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It collides radius-4 circles centered at `(5,5)` and `(12.9,5)` with tolerance `0.01`, and records every ordered point and outgoing edge. Each edge row's ninth field is its canonical successor slot: the generator enumerates `all_edge_refs()`, calls `following_edge_ref()`, then locates the returned reference in the canonical list. The published API returns the reference directly; no private fields are inspected. Independent Rust 1.100.1 Windows/MSVC and offline Linux runs reproduce the existing point and edge geometry exactly and append only this slot. `CollideSplitsPinnedOverlappingCircularPaths` requires the field on every edge; `AssertGraphMatchesPinnedOracle` compares each successor reference exactly. The host outputs share the mapping and topology, with separate floating-point fixtures.
 
 | Host fixture | SHA-256 |
 | --- | --- |
-| `graph-collide-circles-0.3.1-windows.csv` | `193242F2956D92CA601751D01B083D6A8BAEFA93BE6C48B41FFEF774E9C766A9` |
-| `graph-collide-circles-0.3.1-linux.csv` | `AEAE91CB3748244D2BEA07EE3448EA8B4CA38178AF4BFED0298EE22A90B2FE7C` |
+| `graph-collide-circles-0.3.1-windows.csv` | `58DC02BFACA96FABDE74432B4822A94B8BC8E7DE08DD8A6ECA907FF0259FBCAD` |
+| `graph-collide-circles-0.3.1-linux.csv` | `276C3180E0654E3F6A08AEB56AB33EE187F1FEA950A3097939B8E8D493233105` |
 ## 0.3.1 intersection of two doughnuts
 
 `path_intersect_doughnuts_oracle_031.rs` translates `tests/bezier/path/arithmetic_intersect.rs::intersect_two_doughnuts` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It intersects the radius-4/radius-3.9 circle pairs centered at `(5,5)` and `(9,5)` with tolerance `0.1`. The fixtures preserve both returned loops and every ordered segment coordinate.
