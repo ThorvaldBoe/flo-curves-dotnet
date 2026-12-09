@@ -1492,3 +1492,7 @@ Integrated the six-test source map for tests/bezier/section.rs and direct sectio
 ## 0.8.0 bounds and curve-extremity source-test map — 2026-12-09
 
 Integrated the pinned bounds test map and an ordered FindExtremities regression as local commit 4f68a89. The active bounds.rs source assertions map to existing straight and curved bound tests; the audit also records coverage for public bounding_box4, caller-selected bounds factories, and exact/fast curve bounds. The new symmetric-arch case verifies both BezierAlgorithms.FindExtremities and Curve.FindExtremities return [1.0, 0.5] in source order and produce the expected exact box. It supplements the existing three-candidate extremity check. The combined focused geometry, bounds-factory, and search tests pass 15/15 after integration. No mismatch was found; estimated parity is about 83% and the complete API/behavior audit remains open.
+
+## 0.8.0 curve-characteristic extension coverage — 2026-12-09
+
+Integrated the active characteristics.rs source-test map and direct extension calls as local commit 8c5c50a. The three pinned source assertions are mapped to direct Characteristics/Features extension and free-function checks; the existing 4,096-case Rust differential covers categories, feature kinds, parameters, and loop points. The new regression exercises the extension methods on the exact pinned loop curves. Focused .NET 8 Release characteristics tests pass 9/9 after integration; no behavior mismatch was found. Overall parity remains estimated at about 83%, and the API/behavior audit remains incomplete.
