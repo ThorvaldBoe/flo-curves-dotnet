@@ -105,7 +105,19 @@ Two small Rust generators are retained as `offset_oracle_031.rs` and `offset_ora
 
 To regenerate, copy the versioned generator to `src/bin/offset_oracle.rs` in a temporary export of that exact source, register a `[[bin]]` target named `offset_oracle` in the temporary Cargo manifest, then run `cargo run --offline --bin offset_oracle` on Windows. Do not edit the upstream checkout. C# compares output segment order and all eight coordinates per segment, using 1e-6 tolerance for finite values and explicit matching checks for NaN/infinity.
 
-The 0.3.1 fixture has 9 output rows; its closed-loop input produces matching NaN control coordinates in the first two output segments in Rust and C#. This source behavior is preserved. Its fixture SHA-256 is `F57E35068000FF9755F2DC02E6A47B6B91D32220ED8201AA9CD66343CE2AD8AD`. The 0.8.0 fixture has 128 output rows across four APIs and four inputs; its SHA-256 is `7ED6A01B76ABDD435E9E2D74747D5CBF5A79BF71A749239EE2FD8F0C31F77404`. Both C# oracle tests pass on Windows. Linux/macOS offset differential output has not been validated.
+The 0.3.1 fixture has 9 output rows; its closed-loop input produces matching NaN control coordinates in the first two output segments in Rust and C#. This source behavior is preserved. Its fixture SHA-256 is `F57E35068000FF9755F2DC02E6A47B6B91D32220ED8201AA9CD66343CE2AD8AD`. The 0.8.0 fixture has 128 output rows across four APIs and four inputs; its SHA-256 is `7ED6A01B76ABDD435E9E2D74747D5CBF5A79BF71A749239EE2FD8F0C31F77404`. Both C# oracle tests pass on Windows. Linux/macOS offset output for this original four-input corpus has not been validated; the transformed-variant matrix below has Windows and Linux coverage.
+
+## 0.8.0 scale/translation matrix for alternative offset variants
+
+`offset_variants_stress_oracle_080.rs` evaluates `offset_scaling`, `offset_lms_sampling`, and `offset_lms_subdivisions` on an asymmetric S-curve under two affine transforms: scale `1e-4` around the origin, and scale `1e5` translated to `(1e12,-1e12)`. The offset endpoints are scaled with the curve (`-2` to `3` times the scale). LMS sampling uses 16 subdivisions and maximum error `0.01 × scale`; adaptive subdivisions use initial count 3, minimum distance `0.1 × scale`, maximum distance `30 × scale`, and maximum error `scale`. All six calls return `Some`/a curve sequence: 13 scaling curves, 9 sampled curves, and 1 adaptive curve per transform. The C# differential compares every ordered segment and all eight coordinates with tolerance `max(16 ULPs at the expected coordinate, 1e-8 × transform scale)`.
+
+The oracle uses the published flo_curves 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`), embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. It was run with Rust 1.100.1 on Windows/MSVC and Linux from disposable archive extractions; the temporary manifests only register the generator and remove unused Criterion/Rand dev-dependencies to use cached dependencies. Upstream source and archive remain unchanged. All 52 output rows match exactly across hosts, so a shared fixture is used. Focused C# Release differential passes 1/1 on Windows and offline Linux.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `offset-variants-stress-inputs-0.8.0.csv` | `422C2501B5DBB9F5481AF4A187524303D61B1F344ECB6FB80CC949D3CCAF6B10` |
+| `offset-variants-stress-0.8.0.csv` | `E43C3B5BEB24F9A586F5748AE7C3966A276EDEBFA8396E957F404D2A796DBFE7` |
+| `offset_variants_stress_oracle_080.rs` | `9E7FEA6F7DC41099C6E7CE079E2596BCA7797E6155233D24569597FD45D536C1` |
 
 ## Seeded randomized offset differential
 

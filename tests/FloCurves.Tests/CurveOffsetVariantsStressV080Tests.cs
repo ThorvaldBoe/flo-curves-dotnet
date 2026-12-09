@@ -1,0 +1,109 @@
+using System.Globalization;
+using FloCurves.Geometry;
+using V080 = FloCurves.V0_8_0.Bezier;
+
+namespace FloCurves.Tests;
+
+public class CurveOffsetVariantsStressV080Tests
+{
+    [Fact]
+    public void ScalingAndLmsVariantsMatchPinnedRustOnTransformedSInterval()
+    {
+        var inputs = File.ReadLines(FixturePath("offset-variants-stress-inputs-0.8.0.csv"))
+            .Select(ParseInput).ToArray();
+        var expected = LoadExpected();
+        Assert.Equal(2, inputs.Length);
+        Assert.Equal(6, expected.Count);
+
+        foreach (var input in inputs)
+        {
+            var source = V080.Curve<Coord2>.FromPoints(
+                new(input.Points[0], input.Points[1]),
+                (new(input.Points[2], input.Points[3]), new(input.Points[4], input.Points[5])),
+                new(input.Points[6], input.Points[7]));
+            var context = input.Name;
+            var outputs = new Dictionary<string, IReadOnlyList<V080.Curve<Coord2>>?>
+            {
+                ["scaling"] = V080.CurveOffset.OffsetScaling(source, input.Initial, input.Final),
+                ["sampling"] = V080.CurveOffset.OffsetLmsSampling(source,
+                    t => (input.Final - input.Initial) * t + input.Initial,
+                    _ => 0d, 16, input.Scale * 0.01d),
+                ["subdivisions"] = V080.CurveOffset.OffsetLmsSubdivisions(source,
+                    t => (input.Final - input.Initial) * t + input.Initial,
+                    _ => 0d,
+                    new V080.SubdivisionOffsetOptions().WithInitialSubdivisions(3)
+                        .WithMinDistance(0.1d * input.Scale)
+                        .WithMaxDistance(30d * input.Scale)
+                        .WithMaxError(input.Scale))
+            };
+
+            foreach (var (method, actual) in outputs)
+            {
+                var oracle = expected[(input.Name, method)];
+                Assert.Equal(oracle.Status == "some", actual is not null);
+                if (actual is null) continue;
+                Assert.Equal(oracle.Count, actual.Count);
+                Assert.Equal(oracle.Count, oracle.Curves.Count);
+
+                for (var index = 0; index < actual.Count; index++)
+                {
+                    var (start, controls, end) = actual[index].AllPoints();
+                    var points = new[] { start.X, start.Y, controls.Control1.X, controls.Control1.Y,
+                        controls.Control2.X, controls.Control2.Y, end.X, end.Y };
+                    var expectedPoints = oracle.Curves[index];
+                    Assert.Equal(index, expectedPoints.Index);
+                    for (var coordinate = 0; coordinate < points.Length; coordinate++)
+                    {
+                        var rust = expectedPoints.Coordinates[coordinate];
+                        var ulp = Math.Abs(Math.BitIncrement(rust) - rust);
+                        var tolerance = Math.Max(16d * ulp, input.Scale * 1e-8d);
+                        Assert.True(Math.Abs(points[coordinate] - rust) <= tolerance,
+                            $"{context}/{method} curve {index}, coordinate {coordinate}: C# {points[coordinate]:R}, Rust {rust:R}, tolerance {tolerance:R}");
+                    }
+                }
+            }
+        }
+    }
+
+    private static Input ParseInput(string line)
+    {
+        var fields = line.Split(',');
+        if (fields.Length != 14) throw new FormatException($"Invalid offset stress input: {line}");
+        double Number(int index) => double.Parse(fields[index], CultureInfo.InvariantCulture);
+        return new Input(fields[0], Number(1), Number(4), Number(5),
+            fields.Skip(6).Select((_, index) => Number(index + 6)).ToArray());
+    }
+
+    private static Dictionary<(string Case, string Method), ExpectedOutput> LoadExpected()
+    {
+        var result = new Dictionary<(string Case, string Method), ExpectedOutput>();
+        foreach (var line in File.ReadLines(FixturePath("offset-variants-stress-0.8.0.csv")))
+        {
+            var fields = line.Split(',');
+            if (fields[0] == "result")
+            {
+                if (fields.Length != 5) throw new FormatException($"Invalid offset result row: {line}");
+                result.Add((fields[1], fields[2]), new ExpectedOutput(fields[3],
+                    int.Parse(fields[4], CultureInfo.InvariantCulture), []));
+            }
+            else if (fields[0] == "curve")
+            {
+                if (fields.Length != 12 || !result.TryGetValue((fields[1], fields[2]), out var output))
+                    throw new FormatException($"Invalid offset curve row: {line}");
+                output.Curves.Add(new OracleCurve(int.Parse(fields[3], CultureInfo.InvariantCulture),
+                    fields.Skip(4).Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray()));
+            }
+            else
+            {
+                throw new FormatException($"Unknown offset stress row: {line}");
+            }
+        }
+        return result;
+    }
+
+    private static string FixturePath(string name) => System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
+
+    private sealed record Input(string Name, double Scale, double Initial, double Final, double[] Points);
+    private sealed record OracleCurve(int Index, double[] Coordinates);
+    private sealed record ExpectedOutput(string Status, int Count, List<OracleCurve> Curves);
+}
