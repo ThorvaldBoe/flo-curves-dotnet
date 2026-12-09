@@ -146,6 +146,57 @@ public class PathConcaveFillIrregularV080Tests
     }
 
     [Fact]
+    public void OpposedNearContactNotchesFillMatchesPinnedRustOracle()
+    {
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(200d, 0d), new(200d, 38d), new(104d, 38d),
+            new(104d, 76d), new(200d, 76d), new(200d, 120d), new(0d, 120d),
+            new(0d, 80d), new(96d, 80d), new(96d, 44d), new(0d, 44d)
+        ];
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(new Coord2(100d, 20d),
+            new FillSettings(), PolygonRayCast(vertices));
+        Assert.NotNull(paths);
+        var path = Assert.Single(paths!);
+        var curves = path.ToCurves().ToArray();
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "concave-opposed-notches-0.8.0.csv"));
+        var pathRow = Assert.Single(fixture.Where(line => line.StartsWith("path,", StringComparison.Ordinal))).Split(',');
+        var expectedCurveCount = int.Parse(pathRow[2], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(expectedCurveCount, curves.Length);
+
+        var expectedCurves = fixture.Where(line => line.StartsWith("curve,", StringComparison.Ordinal))
+            .Select(line => line.Split(',').Skip(3).Select(value => double.Parse(value,
+                System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToArray();
+        Assert.Equal(curves.Length, expectedCurves.Length);
+        for (var curveIndex = 0; curveIndex < curves.Length; curveIndex++)
+        {
+            var curve = curves[curveIndex];
+            var actual = new[]
+            {
+                curve.StartPoint.X, curve.StartPoint.Y,
+                curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                curve.EndPoint.X, curve.EndPoint.Y
+            };
+            for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                Assert.InRange(Math.Abs(actual[coordinate] - expectedCurves[curveIndex][coordinate]), 0d, 1e-6d);
+        }
+
+        var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(201, 121));
+        var topology = fixture.Where(line => line.StartsWith("topology,", StringComparison.Ordinal));
+        Assert.Equal(6, topology.Count());
+        foreach (var line in topology)
+        {
+            var fields = line.Split(',');
+            var x = int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expectedInside = bool.Parse(fields[3]);
+            Assert.Equal(expectedInside, ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
+        }
+    }
+
+    [Fact]
     public void IrregularConcaveFillCurvesMatchPinnedRustOracle()
     {
         var isWindows = OperatingSystem.IsWindows();

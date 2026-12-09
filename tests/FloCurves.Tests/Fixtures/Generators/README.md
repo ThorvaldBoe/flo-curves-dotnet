@@ -584,6 +584,12 @@ The two new polygons also expose a pinned-source fill behavior difference from t
 | `concave-irregular-0.8.0-linux.csv` | `91F799E45D29155D97BB203B45D8E38844CD3C205A43E900C712FC47262C26D3` |
 | `concave-irregular-addendum-0.8.0-windows.csv` | `3DCCDE194A8631FB79798BB1E02EE96C9BD5BCCDA3C377F0A6A57EA2B0356A87` |
 
+## 0.8.0 opposing near-contact concave notches
+
+`concave_opposed_notches_oracle_080.rs` fills a rectangle with two deep opposing side notches. Their tips stop at x=96 and x=104, leaving an eight-unit neck of interior between them. This probes a near-contact neck rather than another one-sided, U-shaped, or multi-turn channel. The fixture stores the single traced contour's full ordered 37 cubic segments and six pinned `PathContour` inside/outside queries, including the point at the center of the neck. C# agrees with all fitted coordinates and all six point-query results.
+
+Generated with Rust 1.100.1 from the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded VCS source commit `59e235e20cf1d2de919d257a9eead53f49671128`) using `roots` 0.0.8. The verified archive was extracted to a disposable temp directory; only the temporary extracted copy had its manifest adjusted to register this generator and omit unused dev-dependencies for offline resolution. No upstream checkout or archive was modified. Fixture SHA-256: `071989FEF70B29D56AB938F320240C788B18967DAA3D4FA75A19E6E1F773BB62`.
+
 ## 0.8.0 narrow-channel concave-fill GraphPath oracle
 
 `concave_narrow_channel_graphpath_oracle_080.rs` flood-fills a new orthogonal U-shaped polygon whose re-entrant channel is 10 units wide, then converts the returned contour to a labeled `GraphPath`. The fixture records fill contour count, all ordered graph point coordinates, and each ordered edge's endpoints, kind, label, and controls. The result has one contour, 14 graph points, and 14 edges. Generated from published archive commit `59e235e20cf1d2de919d257a9eead53f49671128` (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8 under Rust 1.100.1 on Windows/MSVC. Fixture SHA-256: `2953A75FDF81DEF3EAF4DE956BAAFC31CFA7CC51B575B61A53BBD92AF60E0CCA`.
