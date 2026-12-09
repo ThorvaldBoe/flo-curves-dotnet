@@ -1302,3 +1302,7 @@ Added a five-case Rust differential around the 5-unit `FillSettings::min_gap` bo
 ## 0.3.1 coordinate edge oracle — 2026-12-09
 
 Added a source-output differential for NaN/infinity classification, signed-zero and tie rounding with exceptional accuracies, near-distance boundary/non-finite cases, smoothing weight windows of lengths 0/1/2/4/7, and invalid component indexes. The exact 0.3.1 Rust output is byte-identical between Windows/MSVC and offline Linux Rust 1.100.1; C# maps invalid-index panics to `ArgumentOutOfRangeException`. The focused comparison passes on both hosts, and the complete .NET 8 suites pass 1,555/1,555 on Windows and offline Linux with no skips. No production code changed. Overall rough parity remains approximately 83%.
+
+## 0.8.0 reversed-winding concave-fill topology — 2026-12-09
+
+Extended existing diagonal-notch cases 2 and 10, which already test the same polygon under opposite winding and compare full fitted curves, with pinned `PathContour` queries for an interior and exterior point. Windows/MSVC and offline Linux Rust 1.100.1 agree on all four topology rows. The full .NET 8 suites pass 1,555/1,555 on Windows and offline Linux with no skips. No production code changed; overall rough parity remains approximately 83%.
