@@ -1578,3 +1578,5 @@ The 0.3.1 overlap audit maps all ten active Rust overlap assertions to existing 
 ## 0.8.0 Bezier overlap API audit
 
 The exact archive overlap API signatures, source-to-test mapping, and differences from 0.3.1 are recorded in [API_AUDIT_V080_OVERLAPS.md](docs/API_AUDIT_V080_OVERLAPS.md).
+
+The 0.8.0 overlap audit in `docs/API_AUDIT_V080_OVERLAPS.md` maps all 22 active Rust overlap tests and records the archive SHA, embedded source commit, and roots 0.0.8. It adds the endpoint-wrapped collinear case in both operand orders and strengthens parameter-range assertions for three line cases; no production mismatch was found. The focused overlap suite passes 12/12 on main, and the full .NET 8 Release suite passes 1,663/1,663 on Windows with no skips.
