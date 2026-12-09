@@ -8,12 +8,22 @@ public class CurveOffsetVariantsStressV080Tests
 {
     [Fact]
     public void ScalingAndLmsVariantsMatchPinnedRustOnTransformedSInterval()
+        => AssertOracleMatrix("offset-variants-stress-inputs-0.8.0.csv",
+            "offset-variants-stress-0.8.0.csv", 2, 6);
+
+    [Fact]
+    public void ScalingAndLmsVariantsMatchPinnedRustOnZeroAndSignedOffsetBoundaries()
+        => AssertOracleMatrix("offset-variant-boundary-inputs-0.8.0.csv",
+            "offset-variant-boundary-0.8.0.csv", 4, 12);
+
+    private static void AssertOracleMatrix(string inputFile, string outputFile, int expectedInputCount,
+        int expectedOutputCount)
     {
-        var inputs = File.ReadLines(FixturePath("offset-variants-stress-inputs-0.8.0.csv"))
+        var inputs = File.ReadLines(FixturePath(inputFile))
             .Select(ParseInput).ToArray();
-        var expected = LoadExpected();
-        Assert.Equal(2, inputs.Length);
-        Assert.Equal(6, expected.Count);
+        var expected = LoadExpected(outputFile);
+        Assert.Equal(expectedInputCount, inputs.Length);
+        Assert.Equal(expectedOutputCount, expected.Count);
 
         foreach (var input in inputs)
         {
@@ -55,6 +65,14 @@ public class CurveOffsetVariantsStressV080Tests
                     for (var coordinate = 0; coordinate < points.Length; coordinate++)
                     {
                         var rust = expectedPoints.Coordinates[coordinate];
+                        if (double.IsNaN(rust))
+                        {
+                            Assert.True(double.IsNaN(points[coordinate]),
+                                $"{context}/{method} curve {index}, coordinate {coordinate}: expected NaN, C# {points[coordinate]:R}");
+                            continue;
+                        }
+                        Assert.True(double.IsFinite(points[coordinate]),
+                            $"{context}/{method} curve {index}, coordinate {coordinate}: C# returned non-finite {points[coordinate]:R}");
                         var ulp = Math.Abs(Math.BitIncrement(rust) - rust);
                         var tolerance = Math.Max(16d * ulp, input.Scale * 1e-8d);
                         Assert.True(Math.Abs(points[coordinate] - rust) <= tolerance,
@@ -74,10 +92,10 @@ public class CurveOffsetVariantsStressV080Tests
             fields.Skip(6).Select((_, index) => Number(index + 6)).ToArray());
     }
 
-    private static Dictionary<(string Case, string Method), ExpectedOutput> LoadExpected()
+    private static Dictionary<(string Case, string Method), ExpectedOutput> LoadExpected(string filename)
     {
         var result = new Dictionary<(string Case, string Method), ExpectedOutput>();
-        foreach (var line in File.ReadLines(FixturePath("offset-variants-stress-0.8.0.csv")))
+        foreach (var line in File.ReadLines(FixturePath(filename)))
         {
             var fields = line.Split(',');
             if (fields[0] == "result")
