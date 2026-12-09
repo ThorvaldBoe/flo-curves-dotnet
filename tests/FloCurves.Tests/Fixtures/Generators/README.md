@@ -937,6 +937,16 @@ Windows/MSVC and offline Linux Rust 1.100.1 output is byte-identical.
 
 To regenerate, copy this file to `src/bin/length_oracle.rs` in a temporary copy of the published 0.8.0 archive, register the `length_oracle` binary in its manifest (the crate archive disables automatic binary discovery), and run `cargo run --offline --release --bin length_oracle` on each host. Do not modify the upstream checkout or baseline archive.
 
+## flo_curves 0.8.0 adaptive curve-length error boundaries
+
+`curve_length_boundaries_oracle_080.rs` queries the published archive's adaptive `curve_length` for a cubic arch with negative and zero error, the adjacent representable values below/at/above the source's `1e-12` minimum-error cutoff, and positive infinity. Rust returns the coarse chord/control-polygon average `2` for negative, zero, below/at cutoff, and positive infinity; the next representable value above the cutoff subdivides and returns the refined value in the fixture. NaN is excluded because the source's `< max_error` and `max_error <= MIN_ERROR` checks both fail for NaN, so the stack keeps subdividing without reaching the acceptance branch.
+
+The source is the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. Rust 1.100.1 generated the fixture on Windows/MSVC and also ran the same cases in network-disabled Linux; focused C# tests pass on both hosts. The generator is compiled from a disposable extraction; unused dev dependencies are removed and the external binary is registered in that copy only. Fixture SHA-256: `BD9C9ADCB820DE29619A8096FB03192A37F7065601DDCEDBC7B1BDDADA3E6326`.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `curve-length-boundaries-0.8.0.csv` | `BD9C9ADCB820DE29619A8096FB03192A37F7065601DDCEDBC7B1BDDADA3E6326` |
+
 ## 0.3.1 `search_bounds4` output-order oracle
 
 `search_bounds_oracle_031.rs` evaluates `search_bounds4(0.01, 1, -2, 3, 4, ...)` for eleven scalar target coordinates against the exact flo_curves 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and roots 0.0.6. It records the complete ordered vector for each target. The `0.5` target straddles the search's left/right subdivision branches and returns two results in source stack-processing order (`0.4052734375`, then `0.06689453125`); the test pins that ordering. The output values are byte-identical on Windows/MSVC and offline Linux Rust 1.100.1.
