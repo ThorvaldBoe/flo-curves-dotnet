@@ -1476,3 +1476,7 @@ Integrated the pinned search-test map and direct interface-default regression as
 ## 0.8.0 normal and tangent source-test coverage — 2026-12-09
 
 Integrated the pinned `normal.rs` and `tangent.rs` source-test map as local commit 6ba09e2. It maps the active normal assertions to existing versioned tests and adds the missing tangent component checks at t = 0, 0.5, 0.7, and 1, plus a generic non-built-in curve regression for the public normal/tangent helpers and Tangent factory. Focused .NET 8 Release tests pass 18/18 after integration; no production discrepancy was found. The exact source commit is 59e235e20cf1d2de919d257a9eead53f49671128 (published archive SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841). The wider API/behavior audit remains incomplete; estimated parity is about 83%.
+
+## Full-suite checkpoint after search and normal/tangent audits — 2026-12-09
+
+After integrating the 0.8.0 search-default and normal/tangent source-test coverage, the full Windows .NET 8 Release suite passes 1,637/1,637 with no skips (28 seconds). This is the current Windows suite count; the last full offline Linux checkpoint remains 1,631/1,631 before these test-only additions. No production code changed in these three audit integrations. Overall flo_curves parity is still estimated at about 83%, and the API/behavior audit remains incomplete.
