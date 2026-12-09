@@ -34,6 +34,30 @@ public class ArbitraryDegreeBezierV080Tests
     }
 
     [Fact]
+    public void ArbitraryDegreeEvaluationMatchesPinnedRust080Oracle()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "de-casteljau-n-0.8.0.csv");
+        foreach (var row in File.ReadAllLines(fixturePath).Skip(1))
+        {
+            var fields = row.Split(',');
+            var testCase = int.Parse(fields[0], System.Globalization.CultureInfo.InvariantCulture);
+            var count = int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var t = Parse(fields[2]);
+            var expected = new Coord2(Parse(fields[3]), Parse(fields[4]));
+            var points = Enumerable.Range(0, count).Select(index =>
+            {
+                var i = (double)index;
+                var ySign = index % 2 == 0 ? 1d : -1d;
+                return new Coord2(0.75d * (i * i - 2d * i + 1.5d), ySign * 0.5d * (i + 1d) + 0.13d * i);
+            }).ToArray();
+            var actual = BezierAlgorithms.DeCasteljauN(t, points);
+
+            Assert.True(expected.DistanceTo(actual) <= 1e-12d,
+                $"case {testCase}, count {count}, t {t:R}: expected {expected}, actual {actual}");
+        }
+    }
+
+    [Fact]
     public void PolynomialConversionMatchesPowerBasisAcrossUnitInterval()
     {
         var coefficients = new[] { -0.0012d, 0.0274d, -0.225d, 0.85d, -1.5d, 1d };

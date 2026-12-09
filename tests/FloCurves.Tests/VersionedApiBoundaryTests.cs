@@ -5,6 +5,13 @@ namespace FloCurves.Tests;
 public class VersionedApiBoundaryTests
 {
     [Fact]
+    public void ArbitraryDegreeBezierOperationsStayWithinThe080Baseline()
+    {
+        Assert.Null(typeof(FloCurves.V0_3_1.Bezier.BezierAlgorithms).GetMethod("DeCasteljauN"));
+        Assert.NotNull(typeof(FloCurves.V0_8_0.Bezier.BezierAlgorithms).GetMethod("DeCasteljauN"));
+    }
+
+    [Fact]
     public void DistanceFieldAndScaledWrappersKeepPrivateSourceStorageOffPublicApi()
     {
         var types = new[]
