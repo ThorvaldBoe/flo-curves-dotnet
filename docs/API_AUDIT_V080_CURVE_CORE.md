@@ -63,4 +63,19 @@ The published crate artifact contains the implementation source but does not pac
 
 `BezierV080Tests` covers curve equality including NaN, evaluation, subdivision, reversal, generic factory conversion, and full-curve length estimates. `CurveGeometryV080Tests` covers bounds, tangent, and normal operations; `CurveSectionV080Tests` covers section mapping and custom self-typed curves. `CurveCharacteristicsV080Tests` and `CurveCharacteristicsRustOracleTests` exercise the 2D extension methods. `AllPointsDispatchV080Tests` covers the 0.8.0 all-points override behavior.
 
+## Normal and tangent source-test map
+
+The active source tests were read at embedded commit `59e235e20cf1d2de919d257a9eead53f49671128`: `tests/bezier/normal.rs` (Git blob SHA `358526a6096b69a1371fc9a23efdeafd2094aa60`) and `tests/bezier/tangent.rs` (blob SHA `e810e64cb9cf0d010e3aa19e0947ade6b19dabf7`). `NormalCurve` is blanket-implemented for `BezierCurve` when its point implements `Normalize`; C# maps `normal_at_pos` to concrete/generic `CurveGeometryExtensions.NormalAtPos`, while `ICoordinate2D` vector points provide the customization hook through `IVectorCoordinate2D<TPoint>.ToNormal`. Rust `Tangent<Curve>` maps to C# `Tangent<TPoint>` with built-in and generic `From<TCurve>` overloads; `tangent()` maps to `At`, and the separate `tangent_at_pos` default maps to `CurveGeometryExtensions.TangentAtPos` / `Curve<TPoint>.TangentAtPos`. The endpoint epsilon is applied by `normal_at_pos`/`tangent_at_pos`, not by the standalone `Tangent::tangent` calculation.
+
+| Pinned Rust assertion | Existing or added C# coverage |
+| --- | --- |
+| `normal_for_line_is_straight_up` | `CurveGeometryV080Tests.NormalIsTheUnnormalizedCounterclockwisePerpendicular` checks the raw normal direction. |
+| `normal_for_short_line_is_straight_up_1`, `_2`, `_2_t_0` | `CurveNormalV080Tests.ShortLineAtOriginHasUpwardNormal`, `ShortLineAwayFromOriginHasUpwardNormalAtMidpoint`, and `ShortLineAwayFromOriginHasUpwardNormalAtStart`. |
+| `normal_for_short_line_is_straight_up_overlapping_control_points_inside_line`, `_t_0`, `_t_1` | `ShortLineWithOverlappingControlPointsKeepsUpwardNormalThroughoutInterior`, `...AtStart`, and `...AtEnd`. |
+| `normal_for_short_diagonal_line_is_diagonal`, `normal_for_short_diagonal_line_is_diagonal_overlapping_points` | `ShortDiagonalLineHasNorthwestNormalAcrossTheParameterRange` and `ShortDiagonalLineWithOverlappingControlPointsHasNorthwestNormalAcrossTheParameterRange`. |
+| `normal_for_point`, `normal_at_start_of_curve_matches_control_points` | `PointCurveHasZeroNormal` and `NormalAtStartFollowsTheFirstControlPoint`. |
+| `calculate_tangent_for_straight_line` | `CurveGeometryV080Tests.DerivativesAndTangentMatchTheRustFixtures` already checked `At(0.5)` and the `TangentAtPos` convenience. It now also checks equal x/y components at `t = 0, 0.5, 0.7, 1`, matching every active assertion. |
+
+Before this map, normal tests covered all twelve Rust normal tests, but the tangent fixture's endpoint and `t = 0.7` component assertions were missing, and the generic C# normal/tangent extension overloads had no direct custom-curve test. The focused regression `CurveNormalV080Tests.GenericCurveNormalAndTangentHelpersAcceptNonBuiltInCurves` now invokes those generic overloads and `Tangent<TPoint>.From<TCurve>` on a non-built-in `IBezierCurve` implementation. This verifies the public generic call shapes; no production behavior discrepancy was found.
+
 The pinned archive's public methods, generic bounds, and concrete `Curve` traits map to the versioned C# surface. The version-only additions and the field/property, lifetime, value-copy, equality, and `Debug` adaptations are recorded above. No missing public core symbol or confirmed behavior gap was found.
