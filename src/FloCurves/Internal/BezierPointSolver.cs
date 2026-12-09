@@ -140,11 +140,21 @@ internal static class RealPolynomialRoots
         {
             var radius = Math.Sqrt(-four * a1 / three);
             var angle = Math.Acos(-four * a0 / (radius * radius * radius)) / three;
-            return Normalize([
+            var roots = new[]
+            {
                 radius * Math.Cos(angle),
                 radius * Math.Cos(angle + TwoThirdsPi),
                 radius * Math.Cos(angle - TwoThirdsPi)
-            ]);
+            };
+            if (!useRoots006) return Normalize(roots);
+
+            // The 0.3.1 roots 0.0.6 path uses a different platform trig implementation than .NET.
+            // Refine once so endpoint intersections do not move just beyond the finite line by a few ULPs.
+            return Normalize(roots.Select(root =>
+            {
+                var derivative = three * root * root + a1;
+                return root - (root * root * root + a1 * root + a0) / derivative;
+            }));
         }
         var sqrt = Math.Sqrt(discriminant);
         var halfA0 = a0 / two;

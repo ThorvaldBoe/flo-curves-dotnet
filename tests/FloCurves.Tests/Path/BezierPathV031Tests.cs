@@ -224,6 +224,11 @@ public class BezierPathV031Tests
                     $"C# hits=[{string.Join("; ", hits.Select(hit => $"segment={hit.SegmentIndex},curveT={hit.CurveT:R},lineT={hit.LineT:R}"))}]");
             }
         }
+        var boundaryRayHit = Assert.Single(Path031.PathAlgorithms.IntersectsRay(square,
+            new Coord2(9.01d, 8.01d), new Coord2(5d, 8d)));
+        Assert.Equal((nuint)2, boundaryRayHit.SegmentIndex);
+        Assert.InRange(Math.Abs(boundaryRayHit.CurveT - 0.4549040912235224d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(boundaryRayHit.LineT - 0.9999999999999978d), 0d, 1e-12d);
         Assert.Empty(mismatches);
     }
 
