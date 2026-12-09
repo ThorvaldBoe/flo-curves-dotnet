@@ -9,6 +9,7 @@ public class PointSolverV080Tests
     public void SolvesMonotonicAndNonMonotonicScalarFixtures()
     {
         Assert.InRange(Math.Abs(BezierAlgorithms.SolveBasisForT(0d, 0.33d, 0.66d, 1d, 0.5d)[0] - 0.5d), 0d, 0.01d);
+        Assert.InRange(Math.Abs(BezierAlgorithms.SolveBasisForT(0d, 1d, 2d, 3d, 1.5d)[0] - 0.5d), 0d, 0.01d);
         var fixtures = new[] { (0d, 0.33d, 0.66d, 1d), (2d, 3d, 4d, 5d), (2d, -1d, 5d, 3d) };
         foreach (var (w1, w2, w3, w4) in fixtures)
         for (var index = 0; index <= 16; index++)

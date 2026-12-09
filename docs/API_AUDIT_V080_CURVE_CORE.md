@@ -115,3 +115,16 @@ The separate `CurveCharacteristicsRustOracleTests.RandomizedClassifierCorpusMatc
 At embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `src/bezier/derivative.rs` exports `derivative4<Point: Coordinate>(w1, w2, w3, w4) -> (Point, Point, Point)`, `derivative3<Point: Coordinate>(wn1, wn2, wn3) -> (Point, Point)`, and `derivative2<Point: Coordinate>(wnn1, wnn2) -> Point`. They return adjacent control-point differences scaled by three, scaled by two, or unscaled, respectively. C# maps these to scalar overloads and generic `TPoint : struct, ICoordinate<TPoint>` overloads on `BezierAlgorithms`.
 
 The only active upstream assertion in `tests/bezier/derivative.rs::take_first_derivative` checks the scalar `derivative4(1, 2, 3, 4) == (3, 3, 3)`. `CurveGeometryV080Tests.DerivativesAndTangentMatchTheRustFixtures` already checks generic `Derivative4<Coord2>`, and `CurveCharacteristicsV080Tests.AssertInflection` calls generic `Derivative4` and `Derivative3` as part of its curvature calculation. No existing 0.8.0 test called the scalar `Derivative3`/`Derivative2` overloads or generic `Derivative2`; the focused `ScalarAndGenericDerivativeHelpersMatchTheirControlPointDifferences` test now checks all three scalar and all three generic overloads with distinct component values. These additions cover public overload shapes and difference ordering; no production mismatch was found.
+
+## 0.8.0 point-to-parameter source-test map
+
+The active assertions in `tests/bezier/solve.rs` at embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128` map to `PointSolverV080Tests` as follows:
+
+| Rust source test/assertion | C# coverage |
+| --- | --- |
+| `basis_solve_middle`: two scalar middle-root inputs | `SolvesMonotonicAndNonMonotonicScalarFixtures`; the second input `(0,1,2,3; 1.5)` was missing and is now asserted directly. |
+| `basis_solve_many`: every returned root evaluates to the requested point for three control profiles and 17 endpoint-inclusive samples | The same test runs those three profiles over `0..=16` and evaluates every returned root with `BezierAlgorithms.Basis`. |
+| `solve_t_for_pos` and `solve_t_for_many_positions` | `FindsParametersForCurvePointsAndRejectsDistantPoints` checks `t=0.3333` and the full `0.0` through `0.9` source grid. |
+| `solve_t_for_start`, `solve_t_for_end`, and `solve_t_for_out_of_bounds` | The same test checks exact endpoint parameters and a null result for the distant point. |
+
+The C# generic default-interface call shape is also exercised by `PointSolverV080Tests.GenericSolverUsesCustomCurvePointEvaluation`: it stores a non-built-in curve as `IBezierCurve<AlternateEvaluationCurve, Coord2>` and invokes `TForPoint` on that interface, whose default uses the curve's custom `PointAtPos`. The 2,048-query host-specific oracle and monotone/adversarial corpora provide additional coverage beyond the seven active solve tests. No production difference was found; the missing second scalar middle-root assertion is now covered.
