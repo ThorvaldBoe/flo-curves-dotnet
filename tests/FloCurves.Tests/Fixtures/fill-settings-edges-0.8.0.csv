@@ -1,0 +1,16 @@
+step,negative,BFE8000000000000,4
+step,near_below,3FE6A09E667F3BCC,8
+step,near_equal,3FE6A09E667F3BCD,4
+step,near_above,3FE6A09E667F3BCE,4
+step,positive_infinity,+inf,4
+step,negative_infinity,-inf,4
+step,zero_no_hits,0000000000000000,0
+step,nan_no_hits,nan,0
+fit,zero,0000000000000000,3
+fit,negative,BFD0000000000000,3
+fit,below_default,3FDFFFFFFFFFFFFF,2
+fit,default,3FE0000000000000,2
+fit,above_default,3FE0000000000001,2
+fit,nan,nan,3
+fit,positive_infinity,+inf,1
+fit,negative_infinity,-inf,3
