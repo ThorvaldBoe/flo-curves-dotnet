@@ -1,0 +1,29 @@
+# flo_curves 0.8.0 nearest-point API audit
+
+## Baseline and source
+
+This review uses the published `flo_curves` 0.8.0 crate archive, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`. The public APIs are in `src/bezier/nearest_point.rs` and `src/bezier/roots/nearest_point_bezier_root_finder.rs`. `bezier/mod.rs` re-exports `nearest_point::*` and `roots::*`, so the root-finder helper is exposed from the Bézier module as well.
+
+## Responsibilities and public API mapping
+
+The APIs return the curve parameter `t` for a point on a cubic Bézier curve. The root-finder path builds the fifth-degree Bernstein polynomial for perpendicular candidates, considers both endpoints, and selects the candidate with minimum squared distance. The Newton APIs refine one or more estimates; the feature-seeded convenience function uses endpoint, midpoint, inflection, or loop-derived starting points.
+
+| Rust 0.8.0 public function | C# mapping | Notes |
+| --- | --- | --- |
+| `nearest_point_on_curve<C>(&C, &C::Point) -> f64` | `BezierAlgorithms.NearestPointOnCurve<TCurve,TPoint>(...)` | Uses the Bézier root finder. |
+| `nearest_point_on_curve_newton_raphson<C>(...) -> f64` | `BezierAlgorithms.NearestPointOnCurveNewtonRaphson<TCurve,TPoint>(...)` | Seeds from `curve.features(0.01)` and refines each seed for 12 iterations. |
+| `nearest_point_on_curve_newton_raphson_with_estimate<C>(..., estimated_t, num_iterations: usize) -> f64` | `BezierAlgorithms.NearestPointOnCurveNewtonRaphsonWithEstimate<TCurve,TPoint>(..., nuint)` | Refines one estimate, exits on the source epsilon/singularity checks, and clamps the result to `[0,1]`. C# also provides an `int` convenience overload. |
+| `nearest_point_on_curve_bezier_root_finder<C>(...) -> f64` | `BezierAlgorithms.NearestPointOnCurveBezierRootFinder<TCurve,TPoint>(...)` | Public through `pub use roots::*`; evaluates interior perpendicular roots and both endpoints. |
+
+The C# APIs use `IBezierCurve<TCurve,TPoint>` and coordinate interfaces instead of Rust associated types and trait bounds. `Curve2DExtensions.NearestT`, `NearestPoint`, and `DistanceTo` are additional C# conveniences; they do not replace any source operation. The built-in `Curve<TPoint>` overloads similarly supplement the generic forms.
+
+## Behavioral QA
+
+The source commit's `tests/bezier/nearest_point_tests.rs` has 18 active #[test] functions covering straight and curved cases, Newton estimates, and two-dimensional point-grid/far-away sweeps. C# coverage is in `tests/FloCurves.Tests/NearestPointV080Tests.cs`; it exercises line projection, endpoint clamping, pinned fixtures, point grids, far-away queries, loop-derived Newton seeds, and multiple interior-minimum basins. The root-finder API audit is also linked from `API_AUDIT_V080_BEZIER_ROOTS.md`.
+
+The source Newton test `nearest_point_on_curve_newton_raphson_7` is commented out upstream as a known failure; it should not be treated as a passing parity oracle. The existing audit also records the root-finder fixture coverage and host-specific comparisons. This review confirms all four public functions have C# mappings, but does not claim a one-to-one audit of every assertion in the 19 upstream tests.
+
+## Version boundary and remaining scope
+
+The exact flo_curves 0.3.1 tag `fccd933942532562557be2a61a706ebc0a1f1888` contains no `bezier/nearest_point.rs` or nearest-point root-finder module. Nearest-point operations therefore belong only to the 0.8.0 baseline; exposing them under `FloCurves.V0_3_1` would add APIs absent from that source version. This bounded audit does not establish full nearest-point edge-case parity or complete crate API coverage.
+
