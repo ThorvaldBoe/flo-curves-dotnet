@@ -240,8 +240,7 @@ Both Rust baselines make `fit_curve` and `fit_curve_cubic` generic over the outp
 
 Direct probes of the published 0.8.0 archive pin `fit_curve` to 15 segments for `fit_basic_curve`, 13 for `fit_basic_curve_degenerate`, one for `fit_straight_line`, and 25 for `fit_square`; the sampled curve-distance and square-boundary assertions also pass. The current 0.8.2 upstream checkout's similarly named tests expect different counts for the first, second, and fourth cases, so those assertions are not treated as 0.8.0 archive evidence. The C# 0.8.0 suite now checks the archive counts and geometric bounds directly.
 
-The pinned `offset` function returns the same generic curve type it accepts, and `move_point` accepts a curve implementation while selecting its output factory. Both C# baselines provide generic adapters alongside their built-in `Curve<TPoint>` convenience methods. Generic offset paths retain the source curve through feature classification, section subdivision, and midpoint correction or sampling instead of converting it to a built-in curve. The 0.8.0 scaling, LMS sampling, and LMS subdivision overloads also retain their source curves and return curves through the caller's factory. Failed optional fits remain
-ull`. Version-specific offset algorithms remain distinct.
+The pinned `offset` function returns the same generic curve type it accepts, and `move_point` accepts a curve implementation while selecting its output factory. Both C# baselines provide generic adapters alongside their built-in `Curve<TPoint>` convenience methods. Generic offset paths retain the source curve through feature classification, section subdivision, and midpoint correction or sampling instead of converting it to a built-in curve. The 0.8.0 scaling, LMS sampling, and LMS subdivision overloads also retain their source curves and return curves through the caller's factory. Failed optional fits remain `null`. Version-specific offset algorithms remain distinct. See the [bounded 0.3.1 offset and deformation API audit](API_AUDIT_V031_OFFSET.md) for exact tagged signatures and mapping.
 
 ## Curve walking and distortion
 
@@ -460,6 +459,7 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.3.1 GraphPath arithmetic](API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md)
 - [0.3.1 GraphPath API](API_AUDIT_V031_GRAPH_PATH.md)
 - [0.3.1 line API](API_AUDIT_V031_LINE_API.md)
+- [0.3.1 offset and deformation API](API_AUDIT_V031_OFFSET.md)
 - [0.3.1 curve characteristics](API_AUDIT_V031_CURVE_CHARACTERISTICS.md)
 - [0.3.1 core Bézier curve API](API_AUDIT_V031_CURVE_CORE.md)
 - [0.8.0 curve characteristics](API_AUDIT_V080_CURVE_CHARACTERISTICS.md)
