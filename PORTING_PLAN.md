@@ -1306,3 +1306,7 @@ Added a source-output differential for NaN/infinity classification, signed-zero 
 ## 0.8.0 reversed-winding concave-fill topology — 2026-12-09
 
 Extended existing diagonal-notch cases 2 and 10, which already test the same polygon under opposite winding and compare full fitted curves, with pinned `PathContour` queries for an interior and exterior point. Windows/MSVC and offline Linux Rust 1.100.1 agree on all four topology rows. The full .NET 8 suites pass 1,555/1,555 on Windows and offline Linux with no skips. No production code changed; overall rough parity remains approximately 83%.
+
+## 0.3.1 generic coordinate defaults — 2026-12-09
+
+Added a second exact-source oracle using a custom three-component coordinate that leaves Rust's default dot, magnitude, distance, normalization, NaN classification, rounding, proximity, and smoothing methods in control. The C# test uses a corresponding custom `ICoordinate<T>` without `Dot`/`DistanceTo` overrides, protecting the generic interface path separately from optimized `Coord2`. Windows/MSVC and offline Linux Rust 1.100.1 fixtures are byte-identical; the focused Windows differential passes. Full-suite verification is in progress. No production code changed; rough parity remains approximately 83%.
