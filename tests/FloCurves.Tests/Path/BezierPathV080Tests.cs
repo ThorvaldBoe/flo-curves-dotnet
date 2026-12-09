@@ -260,6 +260,20 @@ public class BezierPathV080Tests
     }
 
     [Fact]
+    public void ContainsBothArmsOfAnIrregularConcavePathButExcludesItsNotch()
+    {
+        var concave = Path080.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(6d, 0d)).LineTo(new(5d, 2d)).LineTo(new(2d, 2d))
+            .LineTo(new(1d, 6d)).LineTo(new(0d, 5d)).LineTo(new(0d, 0d)).Build();
+
+        Assert.True(Path080.PathAlgorithms.ContainsPoint(concave, new(4d, 1d)));
+        Assert.True(Path080.PathAlgorithms.ContainsPoint(concave, new(0.5d, 4d)));
+        Assert.True(Path080.PathAlgorithms.ContainsPoint(concave, new(0.5d, 0.5d)));
+        Assert.False(Path080.PathAlgorithms.ContainsPoint(concave, new(4d, 4d)));
+        Assert.False(Path080.PathAlgorithms.ContainsPoint(concave, new(5d, 5d)));
+    }
+
+    [Fact]
     public void FindsClosestPointAcrossPathSectionsAndPreservesEmptyPathResult()
     {
         var path = Path080.BezierPathBuilder<Coord2>.Start(new(0d, 0d))

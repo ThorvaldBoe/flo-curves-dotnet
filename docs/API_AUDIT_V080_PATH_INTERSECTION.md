@@ -22,7 +22,9 @@ The ray behavior is intentionally pinned to code rather than the broader functio
 
 ## Existing behavioral QA and audit result
 
-Rust references are `tests/bezier/path/intersection.rs` and `tests/bezier/path/point.rs` at the pinned archive source. C# `Path/BezierPathV080Tests` covers path/line and path/path hit parameters, square and cubic-circle containment including near-edge points, a self-crossing figure eight, a ray collinear with a path edge, and closest-point selection plus the empty-path sentinel. `PathCircleIntersectionFixturesTests.Pinned080PathRayWrapperPreservesFiniteLineImplementation` pins the wrapper cutoff; `TupleLineV080Tests` and related tuple-path tests cover generic line and tuple adapters. Existing tests cover these public operations and their key ordering/endpoint behaviors; no new fixture was required for this bounded inventory.
+Rust references are `tests/bezier/path/intersection.rs` and `tests/bezier/path/point.rs` at the pinned archive source. C# `Path/BezierPathV080Tests` covers path/line and path/path hit parameters, square and cubic-circle containment including near-edge points, a self-crossing figure eight, a ray collinear with a path edge, and closest-point selection plus the empty-path sentinel. `PathCircleIntersectionFixturesTests.Pinned080PathRayWrapperPreservesFiniteLineImplementation` pins the wrapper cutoff; `TupleLineV080Tests` and related tuple-path tests cover generic line and tuple adapters. Existing tests cover these public operations and their key ordering/endpoint behaviors.
+
+A separate oracle run compiled from the exact published-source commit `59e235e20cf1d2de919d257a9eead53f49671128` uses the Rust `BezierPathBuilder` on an irregular concave outline. It classifies three points in both occupied arms as contained and two points in the notch/outside as not contained; `BezierPathV080Tests.ContainsBothArmsOfAnIrregularConcavePathButExcludesItsNotch` pins those five results.
 
 No missing named path intersection, containment, or closest-point API was found. The iterator-to-read-only-list shape and the source ray-doc mismatch are the notable documented adaptations.
 
