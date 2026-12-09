@@ -522,6 +522,30 @@ public class PathBooleanV080Tests
     }
 
     [Fact]
+    public void SharedBoundaryCrossbarBooleansMatchAcrossOperandAndWindingPermutations()
+    {
+        foreach (var swapOperands in new[] { false, true })
+        foreach (var reverseOuter in new[] { false, true })
+        foreach (var reverseBar in new[] { false, true })
+        {
+            var outerPath = Rectangle(0d, 0d, 4d, 4d);
+            var barPath = Rectangle(1d, 2d, 3d, 4d);
+            if (reverseOuter) outerPath = outerPath.Reversed();
+            if (reverseBar) barPath = barPath.Reversed();
+
+            IBezierPath<Coord2>[] first = [swapOperands ? barPath : outerPath];
+            IBezierPath<Coord2>[] second = [swapOperands ? outerPath : barPath];
+
+            AssertPathsMatchPinnedOracle(PathBooleanOperations.PathAdd<Coord2>(first, second, 0.01d),
+                swapOperands ? "path-shared-edge-add-reversed-order-0.8.0.csv" : "path-shared-edge-add-0.8.0.csv");
+            AssertPathsMatchPinnedOracle(PathBooleanOperations.PathIntersect<Coord2>(first, second, 0.01d),
+                swapOperands ? "path-shared-edge-intersect-reversed-order-0.8.0.csv" : "path-shared-edge-intersect-0.8.0.csv");
+            AssertPathsMatchPinnedOracle(PathBooleanOperations.PathSubtract<Coord2>(first, second, 0.01d),
+                swapOperands ? "path-shared-edge-subtract-reversed-order-0.8.0.csv" : "path-shared-edge-subtract-0.8.0.csv");
+        }
+    }
+
+    [Fact]
     public void PathFullIntersectReturnsOverlapAndBothRemainders()
     {
         IBezierPath<Coord2>[] first = [Rectangle(5d, 5d, 10d, 10d)];

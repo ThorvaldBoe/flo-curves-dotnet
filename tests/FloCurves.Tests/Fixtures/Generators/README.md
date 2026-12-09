@@ -143,13 +143,16 @@ Both randomized C# differential tests compare every returned control point and s
 
 `path_shared_edge_boolean_oracle_080.rs` runs the published 0.8.0 `path_add`, `path_intersect`, and `path_sub` APIs on an outer rectangle `(0,0)`–`(4,4)` and a contained crossbar `(1,2)`–`(3,4)`. The crossbar's bottom edge lies exactly along a partial segment of the outer rectangle's bottom edge while their interiors overlap. The fixtures capture every ordered output path and all cubic start/control/end coordinates: union returns one six-segment path, intersection one four-segment path, and subtraction one eight-segment path. This exercises direct boolean output where the earlier crossbar cases covered interior-point cleanup and the rectangle cases used crossing or coincident boundaries.
 
-The fixtures were generated with Rust 1.100.1 from a disposable extraction of the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` source commit `59e235e20cf1d2de919d257a9eead53f49671128`), which pins `roots` 0.0.8. The temporary manifest only removes unused Criterion/Rand dev-dependencies and registers the generator binary; the archived library source is unchanged. The C# test compares ordered path counts, segment counts, start points, and every curve coordinate within `1e-6`. These are Windows/MSVC oracle outputs; Linux-native Rust output was not generated.
+The fixtures were generated with Rust 1.100.1 from a disposable extraction of the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` source commit `59e235e20cf1d2de919d257a9eead53f49671128`), which pins `roots` 0.0.8. The temporary manifest only removes unused Criterion/Rand dev-dependencies and registers the generator binary; the archived library source is unchanged. Invoke the generator with an operation (`add`, `intersect`, or `subtract`) and optional `swap_operands`, `reverse_outer`, and `reverse_bar` flags (`0` or `1`). The C# matrix exercises all 24 combinations (three operations, both operand orders, and all four winding pairs) and compares ordered path counts, segment counts, start points, and every curve coordinate within `1e-6`. Rust produced byte-identical outputs for the four winding pairs in each operation/order group, so the matrix uses six canonical fixtures. Reversing operand order changes the ordered union/intersection fixtures; reversed subtraction is empty. These are Windows/MSVC oracle outputs; Linux-native Rust output was not generated.
 
 | Fixture | SHA-256 |
 | --- | --- |
 | `path-shared-edge-add-0.8.0.csv` | `81969C7A54FCFA622E5FA37AA3ACB62D7EE7F82D006CEE3B7068D41DDFACC2F9` |
 | `path-shared-edge-intersect-0.8.0.csv` | `75C62D6DF66A352EBB0DE786CDB41D56612B56BAF5C6FB6CCFEEF53E7707D9AA` |
 | `path-shared-edge-subtract-0.8.0.csv` | `48A86DA52CAE9630EEDB4D71C3F8EAC465DA96BCE77DE975EF7C09F466D790C2` |
+| `path-shared-edge-add-reversed-order-0.8.0.csv` | `4AD7C7EAA3DC52A2037C0DD5C408C42F07BDA49EFD9DFAB45F934C75300E9EE1` |
+| `path-shared-edge-intersect-reversed-order-0.8.0.csv` | `A563386EDD1FBD15E3967EB1633CFC4F5911575B33CC4A7A43679601AEED3EBF` |
+| `path-shared-edge-subtract-reversed-order-0.8.0.csv` | `08877431C5968BA42E947678142068239ECCF1F2828CA2727B9813AF8F3C2867` |
 
 
 ## Expanded random 2,048-case point-solver corpus

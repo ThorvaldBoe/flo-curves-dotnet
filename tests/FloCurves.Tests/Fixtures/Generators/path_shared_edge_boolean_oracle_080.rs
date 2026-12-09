@@ -24,12 +24,21 @@ fn dump(paths: &[SimpleBezierPath]) {
 }
 
 fn main() {
-    let operation = std::env::args().nth(1).expect("operation: add, intersect, or subtract");
-    let outer = rectangle(0.0, 0.0, 4.0, 4.0);
+    let args: Vec<String> = std::env::args().collect();
+    let operation = args.get(1).expect("operation: add, intersect, or subtract");
+    let swap_operands = args.get(2).map(|value| value == "1").unwrap_or(false);
+    let reverse_outer = args.get(3).map(|value| value == "1").unwrap_or(false);
+    let reverse_bar = args.get(4).map(|value| value == "1").unwrap_or(false);
+    let mut outer = rectangle(0.0, 0.0, 4.0, 4.0);
     // This contained bar shares its entire bottom edge with part of the outer rectangle's bottom edge.
-    let attached_bar = rectangle(1.0, 2.0, 3.0, 4.0);
-    let first = vec![outer];
-    let second = vec![attached_bar];
+    let mut attached_bar = rectangle(1.0, 2.0, 3.0, 4.0);
+    if reverse_outer { outer = outer.reversed::<SimpleBezierPath>(); }
+    if reverse_bar { attached_bar = attached_bar.reversed::<SimpleBezierPath>(); }
+    let (first, second) = if swap_operands {
+        (vec![attached_bar], vec![outer])
+    } else {
+        (vec![outer], vec![attached_bar])
+    };
     let result = match operation.as_str() {
         "add" => path_add::<SimpleBezierPath>(&first, &second, 0.01),
         "intersect" => path_intersect::<SimpleBezierPath>(&first, &second, 0.01),
