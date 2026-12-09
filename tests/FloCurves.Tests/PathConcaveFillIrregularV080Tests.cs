@@ -655,6 +655,133 @@ public class PathConcaveFillIrregularV080Tests
         }
     }
 
+    [Theory]
+    [InlineData("gap-1e-1", "ab")]
+    [InlineData("gap-1e-1", "ba")]
+    [InlineData("gap-1e-3", "ab")]
+    [InlineData("gap-1e-3", "ba")]
+    [InlineData("gap-1e-5", "ab")]
+    [InlineData("gap-1e-5", "ba")]
+    public void NearEqualConcaveHolesMatchPinnedRustOutput(string variant, string order)
+    {
+        var gap = variant switch
+        {
+            "gap-1e-1" => 0.1d,
+            "gap-1e-3" => 0.001d,
+            "gap-1e-5" => 0.00001d,
+            _ => throw new ArgumentOutOfRangeException(nameof(variant))
+        };
+        Coord2[] outer =
+        [
+            new(0d, 0d), new(190d, 0d), new(190d, 145d), new(155d, 142d),
+            new(152d, 90d), new(129d, 88d), new(126d, 143d), new(82d, 146d),
+            new(79d, 78d), new(52d, 75d), new(49d, 147d), new(0d, 150d)
+        ];
+        Coord2[] holeA =
+        [new(89d, 23d), new(104d, 25d), new(108d, 35d), new(99d, 42d), new(88d, 37d)];
+        var holeB = holeA.Select(point => new Coord2(point.X + 20d + gap, point.Y)).ToArray();
+        Coord2[][] loops = order == "ab" ? [outer, holeA, holeB] : [outer, holeB, holeA];
+        var caseKey = $"{variant}-{order}";
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(new Coord2(25d, 50d),
+            new FillSettings(), MultiLoopRayCast(loops));
+        Assert.NotNull(paths);
+
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "concave-near-equal-holes-0.8.0-windows.csv"));
+        AssertFillMatchesPinnedRustOutput(caseKey, paths!, fixture, new ContourSize(191, 151), 6);
+    }
+
+    private static void AssertFillMatchesPinnedRustOutput(string caseKey,
+        IReadOnlyList<BezierPath<Coord2>> paths, string[] fixture, ContourSize contourSize, int topologyCount)
+    {
+        var caseRow = Assert.Single(fixture.Where(line => line.StartsWith($"case,{caseKey},", StringComparison.Ordinal)))
+            .Split(',');
+        Assert.Equal(int.Parse(caseRow[2], System.Globalization.CultureInfo.InvariantCulture), paths.Count);
+        var pathRows = fixture.Where(line => line.StartsWith($"path,{caseKey},", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(paths.Count, pathRows.Length);
+        for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+        {
+            var expectedCount = int.Parse(pathRows[pathIndex][3], System.Globalization.CultureInfo.InvariantCulture);
+            var curves = paths[pathIndex].ToCurves().ToArray();
+            Assert.Equal(expectedCount, curves.Length);
+            for (var curveIndex = 0; curveIndex < curves.Length; curveIndex++)
+            {
+                var fields = Assert.Single(fixture.Where(line =>
+                    line.StartsWith($"curve,{caseKey},{pathIndex},{curveIndex},", StringComparison.Ordinal))).Split(',');
+                var expected = fields.Skip(4).Select(value => double.Parse(value,
+                    System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                var curve = curves[curveIndex];
+                var control = curve.ControlPoints;
+                var actual = new[]
+                {
+                    curve.StartPoint.X, curve.StartPoint.Y,
+                    control.Control1.X, control.Control1.Y,
+                    control.Control2.X, control.Control2.Y,
+                    curve.EndPoint.X, curve.EndPoint.Y
+                };
+                Assert.Equal(expected.Length, actual.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
+            }
+        }
+
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths.Select((path, index) =>
+            (Path: (IBezierPath<Coord2>)path, Label: index)));
+        var counts = Assert.Single(fixture.Where(line => line.StartsWith($"graph_counts,{caseKey},", StringComparison.Ordinal)))
+            .Split(',');
+        var pointCount = int.Parse(counts[2], System.Globalization.CultureInfo.InvariantCulture);
+        var edgeCount = int.Parse(counts[3], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(pointCount, (int)graph.NumPoints);
+        Assert.Equal(edgeCount, graph.AllEdgeRefs().Count());
+        var points = fixture.Where(line => line.StartsWith($"graph_point,{caseKey},", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(pointCount, points.Length);
+        for (var pointIndex = 0; pointIndex < pointCount; pointIndex++)
+        {
+            var fields = points[pointIndex];
+            Assert.Equal(pointIndex, int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture));
+            var point = graph.PointPosition((nuint)pointIndex);
+            Assert.InRange(Math.Abs(point.X - double.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+            Assert.InRange(Math.Abs(point.Y - double.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+        }
+
+        var expectedEdges = fixture.Where(line => line.StartsWith($"graph_edge,{caseKey},", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).GroupBy(fields => int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(group => group.Key, group => group.ToArray());
+        for (var pointIndex = 0; pointIndex < pointCount; pointIndex++)
+        {
+            var actualEdges = graph.EdgesForPoint((nuint)pointIndex).ToArray();
+            var expected = expectedEdges.TryGetValue(pointIndex, out var rows) ? rows : [];
+            Assert.Equal(expected.Length, actualEdges.Length);
+            for (var edgeIndex = 0; edgeIndex < actualEdges.Length; edgeIndex++)
+            {
+                var fields = expected[edgeIndex];
+                var edge = actualEdges[edgeIndex];
+                Assert.Equal((nuint)int.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture), edge.StartPointIndex);
+                Assert.Equal((nuint)int.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture), edge.EndPointIndex);
+                Assert.Equal(int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture), edge.Label);
+                Assert.Equal(fields[10], edge.Kind.ToString());
+                var control = edge.ControlPoints;
+                var actual = new[] { control.Control1.X, control.Control1.Y, control.Control2.X, control.Control2.Y };
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - double.Parse(fields[coordinate + 6],
+                        System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+            }
+        }
+
+        var contour = PathContour<Coord2>.FromPath(paths, contourSize);
+        var topologyRows = fixture.Where(line => line.StartsWith($"topology,{caseKey},", StringComparison.Ordinal));
+        Assert.Equal(topologyCount, topologyRows.Count());
+        foreach (var line in topologyRows)
+        {
+            var fields = line.Split(',');
+            Assert.Equal(bool.Parse(fields[4]), ContourQueries.PointIsInside(contour,
+                new ContourPosition(int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture),
+                    int.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture))));
+        }
+    }
+
     private static void AssertInputPolygonTopology(int caseIndex, Coord2[] vertices,
         IReadOnlyList<BezierPath<Coord2>> paths)
     {
