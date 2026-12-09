@@ -364,7 +364,7 @@ public class PathConcaveFillIrregularV080Tests
         Assert.NotNull(paths);
 
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-multi-hole-0.8.0-windows.csv"));
+            OperatingSystem.IsWindows() ? "concave-multi-hole-0.8.0-windows.csv" : "concave-multi-hole-0.8.0-linux.csv"));
         var caseRow = Assert.Single(fixture.Where(line => line.StartsWith("case,", StringComparison.Ordinal))).Split(',');
         var expectedPathCount = int.Parse(caseRow[2], System.Globalization.CultureInfo.InvariantCulture);
         Assert.True(expectedPathCount == paths!.Count,

@@ -1280,3 +1280,8 @@ Regenerated the opposing near-contact notch case from the published archive on o
 ## 0.8.0 two-hole concave-fill regression recheck — 2026-12-09
 
 Re-ran the pinned two-hole concave-fill differential on Windows and offline Linux after adding platform-specific fill fixtures. Both focused runs pass 1/1 and confirm the previously reported seven-path discrepancy remains fixed: C# matches the Rust four-path result and ordered curve geometry. No new implementation changes were needed. Overall rough progress remains approximately 83%.
+
+
+## 0.8.0 two-hole classifier Linux oracle — 2026-12-09
+
+Generated the two-hole classifier case from the published 0.8.0 archive on offline Linux Rust 1.100.1. Windows and Linux have identical four-path topology and all eight contour queries; 22 coordinate records differ by at most 2.842170943040401e-13, so the C# regression now selects host-specific fixtures. Linux fixture SHA-256: A32B8F60AF0B361B4BC425791AF55A4BDED1C7290F0D35265378807950F38D2E. The focused comparison passes 1/1 on Windows and offline Linux; complete Windows and offline Linux .NET 8 suites both pass 1,551/1,551 with no skips. Overall rough progress remains approximately 83%.

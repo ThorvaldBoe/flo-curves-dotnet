@@ -615,13 +615,14 @@ The two new polygons also expose a pinned-source fill behavior difference from t
 
 ## 0.8.0 irregular concave fill with two polygon holes
 
-`concave_multi_hole_oracle_080.rs` applies the pinned `flood_fill_concave` to an uneven, deeply notched outer polygon with two separate irregular polygon holes. It records all ordered fitted curves and eight `PathContour` point queries. The published crate archive SHA-256 is `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` is 0.0.8. Rust 1.100.1 generated the Windows fixture from a disposable archive extraction using offline cached semver-compatible non-`roots` dependencies. The archive and upstream checkout were not modified.
+`concave_multi_hole_oracle_080.rs` applies the pinned `flood_fill_concave` to an uneven, deeply notched outer polygon with two separate irregular polygon holes. It records all ordered fitted curves and eight `PathContour` point queries. The published crate archive SHA-256 is `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` is 0.0.8. Rust 1.100.1 generated the Windows fixture from a disposable archive extraction using offline cached semver-compatible non-`roots` dependencies. The matching Linux oracle was regenerated in the network-disabled `rust:1.100.1` container from the same published archive and local Cargo cache. The archive and upstream checkout were not modified.
 
-The pinned Rust output has four paths with 65, 12, 2, and 16 curves. The original C# port emitted seven paths; commit `96b369a` corrected the classifier and now matches all four paths and their ordered fitted curves. The focused pinned-oracle test passes on Windows and offline Linux.
+The pinned Rust output has four paths with 65, 12, 2, and 16 curves. The original C# port emitted seven paths; commit `96b369a` corrected the classifier and now matches all four paths and their ordered fitted curves. The focused pinned-oracle test passes on Windows and offline Linux. Both Rust outputs have four paths and the same eight point-query results; 22 coordinate records differ by at most `2.842170943040401e-13`, so the test selects host-specific fixtures.
 
 | Fixture | SHA-256 |
 | --- | --- |
 | `concave-multi-hole-0.8.0-windows.csv` | `DE7AC59873E27D1B47C7773CFC130C8357521F5B8619ABB8B98ECCBFC4D78FE9` |
+| `concave-multi-hole-0.8.0-linux.csv` | `A32B8F60AF0B361B4BC425791AF55A4BDED1C7290F0D35265378807950F38D2E` |
 
 ## 0.8.0 opposing near-contact concave notches
 
