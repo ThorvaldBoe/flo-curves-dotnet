@@ -27,6 +27,20 @@ Rust's payload-bearing `CurveFeatures` enum is represented as `CurveFeatureKind`
 
 Rust's pinned unit cases cover loops and self-intersection parameters, single and double inflections, cusps, arches, parabolic cases, reversed curves, and degenerate controls. The C# suite covers those categories and degenerate/reversal cases in `CurveCharacteristicsV080Tests`; `BezierV080Tests.DirectCubicCharacterizationMatchesCurveOverloads` exercises both direct cubic entry points. `CurveCharacteristicsRustOracleTests` compares category, feature kind, and feature parameters for 1,024 deterministic curves from the pinned Rust source, with documented parameter tolerances for clipping drift. Keep the Rust tests and generated oracle corpus as behavioral QA when changing this module.
 
+## Active source-test mapping
+
+The published 0.8.0 `characteristics.rs` test module has 26 active `#[test]` cases. Its direct assertion groups map to the C# suite as follows:
+
+| Rust 0.8.0 source assertions | C# coverage |
+| --- | --- |
+| `canonical_curve_coeffs_are_valid_1` | The canonical transform is private. The C# suite does not assert intermediate canonical coordinates; observable classifier/features are compared by `CurveCharacteristicsRustOracleTests`. |
+| `detect_loop_1`, `detect_loop_2`, `detect_loop_3`; `detect_loop_1_feature` | `DetectsPinnedLoopAndReturnsMatchingIntersectionParameters`, `FindsPinnedLoopFeatureForTheFirstSourceFixture`, and `ClassifiesRemainingPinnedLoopNonLoopAndDegenerateFixtures` cover all three loop cases and verify the feature parameters meet on the curve. |
+| `not_loop_1` through `not_loop_5`; `arch_1`, `arch_2` | `ClassifiesPinnedLoopCuspArchAndParabolicCases`, `PreservesPinnedNonLoopAndReversalClassifications`, and `ClassifiesRemainingPinnedLoopNonLoopAndDegenerateFixtures` pin the expected categories, including reversed controls. |
+| `cusp_1`; `single_inflection_1`, `single_inflection_1_feature` | `ClassifiesPinnedLoopCuspArchAndParabolicCases` pins the cusp; `FindsPinnedSingleInflectionFeature` pins and geometrically validates the single-inflection parameter. |
+| `double_inflection_1`, `double_inflection_1_feature` | `FindsPinnedDoubleInflectionFeatures` pins and validates both feature parameters. |
+| `degenerate_single_point`, `degenerate_horizontal_line`, `degenerate_horizontal_line_overlapping_control_points`, `degenerate_line_only_two_control_points`, `degenerate_line_overlapping_all_control_points`, `features_for_degenerate_line_overlapping_all_control_points`, `degenerate_cubic_curve`, `degenerate_cubic_curve_feature`, `degenerate_needs_reversal` | `ClassifiesPinnedPointLinearAndDegenerateCurves`, `PreservesPinnedNonLoopAndReversalClassifications`, and `ClassifiesRemainingPinnedLoopNonLoopAndDegenerateFixtures` cover the point/line/cubic categories, the all-control-points-overlapping linear feature result, and reversal-sensitive classification. |
+
+The direct cubic entry points are also compared to curve overloads in `BezierV080Tests.DirectCubicCharacterizationMatchesCurveOverloads`. The 1,024-row deterministic oracle differentially checks categories, feature kinds, and parameters. The internal canonical-coordinate assertion is indirectly covered through public results, but the intermediate coordinates are not independently pinned in C#.
 ## Audit result
 
-This is a source/API review with no implementation changes. No missing public symbol or confirmed behavior gap was found in this bounded module audit. Recheck against the pinned archive if the baseline or C# API changes.
+This source/API review found no missing public symbol or uncovered active behavioral assertion in the bounded module audit. The canonical-transform intermediate coordinates remain an internal Rust-only assertion, with observable behavior covered by the differential corpus. Recheck against the pinned archive if the baseline or C# API changes.
