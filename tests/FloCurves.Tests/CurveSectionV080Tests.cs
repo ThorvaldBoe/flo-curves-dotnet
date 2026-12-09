@@ -39,6 +39,22 @@ public class CurveSectionV080Tests
     }
 
     [Fact]
+    public void CurveFactoryConvertsASectionThroughItsFromCurveDefault()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(2d, 3d),
+            (new Coord2(4d, 5d), new Coord2(5d, 0d)), new Coord2(6d, 2d));
+        var section = curve.Section(0.2d, 0.6d);
+
+        var converted = Curve<Coord2>.FromCurve(section);
+
+        for (var index = 0; index <= 10; index++)
+        {
+            var t = index / 10d;
+            Assert.True(converted.PointAtPos(t).DistanceTo(curve.PointAtPos(t * 0.4d + 0.2d)) < 0.0001d);
+        }
+    }
+
+    [Fact]
     public void GenericSectionRetainsCustomCurveImplementation()
     {
         var reference = Curve<Coord2>.FromPoints(new Coord2(2d, 3d),
