@@ -61,4 +61,20 @@ fn main() {
     interior_point_graph.self_collide(0.01);
     emit("interior_point_branch", &interior_point_graph,
         (Coord2(0.0, 3.0), Coord2(1.0, 3.0)));
+
+    let rectangle = path(&[
+        Coord2(1.0, 1.0), Coord2(5.0, 1.0), Coord2(5.0, 5.0),
+        Coord2(1.0, 5.0), Coord2(1.0, 1.0),
+    ]);
+    let rectangle_graph = GraphPath::from_path(&rectangle, 0);
+    emit("convex_collinear_boundary", &rectangle_graph,
+        (Coord2(5.0, 0.0), Coord2(5.0, 5.0)));
+
+    let concave = path(&[
+        Coord2(1.0, 1.0), Coord2(5.0, 1.0), Coord2(5.0, 5.0),
+        Coord2(6.0, 7.0), Coord2(3.0, 7.0), Coord2(1.0, 5.0), Coord2(1.0, 1.0),
+    ]);
+    let concave_graph = GraphPath::from_path(&concave, 0);
+    emit("concave_collinear_run", &concave_graph,
+        (Coord2(5.0, 0.0), Coord2(5.0, 5.0)));
 }

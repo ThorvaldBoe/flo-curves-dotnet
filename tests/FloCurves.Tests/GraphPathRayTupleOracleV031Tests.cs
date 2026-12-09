@@ -24,6 +24,11 @@ public sealed class GraphPathRayTupleOracleV031Tests
             new(4d, 2d), new(1d, 5d), new(1d, 1d));
         var interiorPointGraph = GraphPath<Coord2, int>.FromPath(interiorPoint, 0);
         interiorPointGraph.SelfCollide(0.01d);
+        var convexCollinear = GraphPath<Coord2, int>.FromPath(
+            Path(new(1d, 1d), new(5d, 1d), new(5d, 5d), new(1d, 5d), new(1d, 1d)), 0);
+        var concaveCollinear = GraphPath<Coord2, int>.FromPath(
+            Path(new(1d, 1d), new(5d, 1d), new(5d, 5d), new(6d, 7d), new(3d, 7d),
+                new(1d, 5d), new(1d, 1d)), 0);
 
         var cases = new (string Id, GraphPath<Coord2, int> Graph, Coord2 Start, Coord2 End)[]
         {
@@ -33,7 +38,9 @@ public sealed class GraphPathRayTupleOracleV031Tests
             ("cubic_tangent", GraphPath<Coord2, int>.FromPath(arch, 0), new(-1d, 6d), new(1d, 6d)),
             ("figure_eight_branch", GraphPath<Coord2, int>.FromPath(left, 0)
                 .Collide(GraphPath<Coord2, int>.FromPath(right, 0), 0.01d), new(8d, 2d), new(7d, 2d)),
-            ("interior_point_branch", interiorPointGraph, new(0d, 3d), new(1d, 3d))
+            ("interior_point_branch", interiorPointGraph, new(0d, 3d), new(1d, 3d)),
+            ("convex_collinear_boundary", convexCollinear, new(5d, 0d), new(5d, 5d)),
+            ("concave_collinear_run", concaveCollinear, new(5d, 0d), new(5d, 5d))
         };
 
         foreach (var testCase in cases)
