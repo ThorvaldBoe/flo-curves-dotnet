@@ -18,6 +18,22 @@ public class CurveCharacteristicsV080Tests
     }
 
     [Fact]
+    public void PublicCharacteristicsAndFeaturesExtensionsMatchPinnedLoopCases()
+    {
+        var first = Curve<Coord2>.FromPoints(new(110d, 150d),
+            (new(287d, 227d), new(70d, 205d)), new(205d, 159d));
+        var second = Curve<Coord2>.FromPoints(new(549.2899780273438d, 889.4202270507813d),
+            (new(553.4288330078125d, 893.8638305664063d), new(542.5203247070313d, 889.04931640625d)),
+            new(548.051025390625d, 891.1853637695313d));
+
+        Assert.Equal(CurveCategory.Loop, first.Characteristics());
+
+        var features = second.Features(0.01d);
+        Assert.Equal(CurveFeatureKind.Loop, features.Kind);
+        Assert.InRange(second.PointAtPos(features.FirstT).DistanceTo(second.PointAtPos(features.SecondT)), 0d, 0.01d);
+    }
+
+    [Fact]
     public void FindsPinnedSingleInflectionFeature()
     {
         var curve = Curve<Coord2>.FromPoints(new(278d, 260d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d));

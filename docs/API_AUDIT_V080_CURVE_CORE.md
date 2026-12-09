@@ -98,6 +98,18 @@ The active assertions in `tests/bezier/section.rs` at the pinned source commit m
 
 The source has six active tests. Before this mapping, conversion geometry was covered through `ToCurve`, and the generic factory default was tested on a full curve, but no test passed a `CurveSection` to `Curve<TPoint>.FromCurve`. The added direct call closes that overload gap; no implementation discrepancy was found.
 
+## Curve-characteristics source-test map
+
+The active `tests/bezier/characteristics.rs` assertions at embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128` map to the versioned C# surface as follows:
+
+| Rust source assertion | C# coverage |
+| --- | --- |
+| `detect_loop_1`: blanket `curve.characteristics()` classifies the first loop as `Loop` | `CurveCharacteristicsV080Tests.PublicCharacteristicsAndFeaturesExtensionsMatchPinnedLoopCases` directly calls the C# `Characteristics()` extension on that exact curve. |
+| `detect_loop_2`: free `characterize_curve(&curve)` classifies the translated loop | `CurveCharacteristicsV080Tests.DetectsPinnedLoopAndReturnsMatchingIntersectionParameters` checks `BezierAlgorithms.CharacterizeCurve` for the exact controls. |
+| `detect_loop_2_features`: `features_for_curve(&curve, 0.01)` returns a loop whose evaluated points meet within tolerance | The same C# test checks `BezierAlgorithms.FeaturesForCurve`; the new extension test additionally exercises `Features(0.01)` on the exact translated source curve. |
+
+The separate `CurveCharacteristicsRustOracleTests.RandomizedClassifierCorpusMatchesPinned080Rust` compares categories, feature kinds, and parameters/loop points for 4,096 generated inputs against the Windows/Linux fixtures from the published 0.8.0 archive. The active upstream file contains only the three loop assertions above; the C# suite additionally covers inflection, cusp/arch, linear/point, reversal, and degenerate cases. No source assertion is unmapped and no algorithm mismatch was found; the added calls close direct extension-method coverage.
+
 ## Derivative helper source-test map
 
 At embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `src/bezier/derivative.rs` exports `derivative4<Point: Coordinate>(w1, w2, w3, w4) -> (Point, Point, Point)`, `derivative3<Point: Coordinate>(wn1, wn2, wn3) -> (Point, Point)`, and `derivative2<Point: Coordinate>(wnn1, wnn2) -> Point`. They return adjacent control-point differences scaled by three, scaled by two, or unscaled, respectively. C# maps these to scalar overloads and generic `TPoint : struct, ICoordinate<TPoint>` overloads on `BezierAlgorithms`.
