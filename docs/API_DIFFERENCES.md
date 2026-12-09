@@ -459,6 +459,7 @@ These module-level inventories use the pinned tags or crate archive and compleme
 
 - [0.3.1 GraphPath arithmetic](API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md)
 - [0.3.1 GraphPath API](API_AUDIT_V031_GRAPH_PATH.md)
+- [0.3.1 line API](API_AUDIT_V031_LINE_API.md)
 - [0.3.1 curve characteristics](API_AUDIT_V031_CURVE_CHARACTERISTICS.md)
 - [0.3.1 core Bézier curve API](API_AUDIT_V031_CURVE_CORE.md)
 - [0.8.0 curve characteristics](API_AUDIT_V080_CURVE_CHARACTERISTICS.md)
