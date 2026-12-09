@@ -56,7 +56,7 @@ public static class BezierAlgorithms
     public static IReadOnlyList<double> SolveBasisForT(double w1, double w2, double w3, double w4, double point)
     {
         var roots = BezierPointSolver.SolveBasisForT(w1, w2, w3, w4, point);
-        roots.RemoveAll(root => root <= 0d || root >= 1d);
+        roots.RemoveAll(root => !(root > 0d && root < 1d));
         const double tinyT = 1e-6d;
         if (w1 == point)
         {

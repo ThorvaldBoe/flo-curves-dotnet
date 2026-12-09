@@ -282,6 +282,8 @@ earest_point.rs` and `roots/nearest_point_bezier_root_finder.rs` functions accep
 
 The shared polynomial root helper also preserves signed zero from Rust's `cbrt` in the depressed cubic's `a1 == 0` branch. The root-bit regression checks the `-0.0` coefficient case against the roots 0.0.6 and 0.0.8 dependency behavior.
 
+The 0.3.1 and 0.8.0 baselines pin roots 0.0.6 and 0.0.8 respectively. Their quadratic/cubic backend outputs match across the existing 2,048-row random and stress corpus; a separate non-finite input exposed a 0.8.0 wrapper-filter mismatch, now covered by an exact published-archive oracle. See [the cross-version roots audit](API_AUDIT_ROOT_DEPENDENCY_VERSIONS.md).
+
 ## Generic FatLine curve inputs and factories
 
 Both Rust baselines keep `FatLine` inside the private `intersection::fat_line` module and do not re-export the type; it is an implementation helper rather than a public baseline API. The pinned helper supports construction and parameter clipping from any Bézier curve, while `distance_curve` accepts an input curve and caller-selected output curve factory. C# wrappers preserving those operations live under `FloCurves.Supplemental.V0_3_1.Bezier` and `FloCurves.Supplemental.V0_8_0.Bezier`; they are used for source-derived helper checks, not counted as baseline API.
@@ -491,3 +493,4 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.8.0 nearest-point API](API_AUDIT_V080_NEAREST_POINT.md)
 
 - [0.8.0 coordinate extension API](API_AUDIT_V080_COORDINATE_EXT.md)
+- [roots dependency versions and exposed solver behavior](API_AUDIT_ROOT_DEPENDENCY_VERSIONS.md)
