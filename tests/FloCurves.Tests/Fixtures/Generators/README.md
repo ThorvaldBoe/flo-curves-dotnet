@@ -318,12 +318,12 @@ graph_self_collide_removes_shared_point_oracle_080.rs translates self_collide_re
 | self_collide_removes_shared_point_2 | 41F94C16B24B82E478FED54557F2C4F2486023979C028128999E248172E64A55 |
 ## 0.8.0 overlapping-circle graph collision
 
-graph_collide_circles_oracle_080.rs translates graph_path_tests.rs::collide_circles from the published flo_curves 0.8.0 crate archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841) with roots 0.0.8. It collides circles centered at (5, 5) and (12.9, 5), both radius 4, at tolerance 0.01 and serializes all point slots and outgoing cubic edges. Native outputs have the same topology; small host-specific floating-point differences are retained in separate fixtures.
+`graph_collide_circles_oracle_080.rs` translates `graph_path_tests.rs::collide_circles` from the published flo_curves 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. It collides circles centered at `(5, 5)` and `(12.9, 5)`, both radius 4, at tolerance 0.01 and serializes all point slots and outgoing cubic edges. It also emits one `following,<edge_index>,<successor_index|none>` row for every forward edge, using the public `all_edge_refs()` ordering and locating each `following_edge_ref()` result by `GraphEdgeRef` equality. This compares the exact successor mapping without accessing crate-private fields. Separate Rust 1.100.1 Windows/MSVC and network-disabled Linux container runs produce identical topology, edge order, and all 12 successor indices; small host-specific floating-point differences remain in separate fixtures. The C# `CollidingCirclesPreservesOriginalSlotsAndLinksBothIntersectionPoints` test compares every successor index exactly.
 
 | Host | SHA-256 |
 | --- | --- |
-| Windows/MSVC | 193242F2956D92CA601751D01B083D6A8BAEFA93BE6C48B41FFEF774E9C766A9 |
-| Linux | 837EFD4103BE046B67FF9FBFB3994551100A2EFAB959192255642808AA880889 |
+| Windows/MSVC | `963A0624500E678207C32E6868CFA472BAB5DCE3753E91DAE2CC6CD3A03DDB6F` |
+| Linux | `4227D3CF4CAB45A6639F90081AF4F421357133E2012F50481785EB8DF6C61E68` |
 ## 0.8.0 multiple collisions on one edge
 
 `graph_multiple_collisions_oracle_080.rs` translates `graph_path_tests.rs::multiple_collisions_on_one_edge` and `multiple_collisions_on_one_edge_opposite_direction` from the published flo_curves 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Both cases collide a rectangle with a narrow rectangle crossing two of its edges. The fixtures record all point slots and outgoing edge data at tolerance `0.1`. Native Windows/MSVC and Linux outputs match byte-for-byte for both orientations.

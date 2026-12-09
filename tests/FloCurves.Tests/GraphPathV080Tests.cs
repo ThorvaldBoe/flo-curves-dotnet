@@ -225,6 +225,25 @@ public class GraphPathV080Tests
         AssertGraphMatchesPinnedOracle(graph,
             "graph-collide-circles-0.8.0-windows.csv",
             "graph-collide-circles-0.8.0-linux.csv");
+
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graph-collide-circles-0.8.0-windows.csv"
+            : "graph-collide-circles-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var edgeRefs = graph.AllEdgeRefs().ToArray();
+        var followingRows = fixture.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, followingRows.Length);
+        for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+        {
+            Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][1], System.Globalization.CultureInfo.InvariantCulture));
+            var following = graph.FollowingEdgeRef(edgeRefs[edgeIndex]);
+            var actualIndex = Array.IndexOf(edgeRefs, following);
+            if (followingRows[edgeIndex][2] == "none")
+                Assert.Equal(-1, actualIndex);
+            else
+                Assert.Equal(int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture), actualIndex);
+        }
     }
 
     [Theory]
