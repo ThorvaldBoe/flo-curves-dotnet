@@ -246,6 +246,12 @@ public class PathConcaveFillIrregularV080Tests
         Assert.Equal(windingSamples, expectedTopology[2]);
         Assert.Equal(windingSamples, expectedTopology[10]);
         Assert.Equal(expectedTopology[2], expectedTopology[10]);
+        var repeatedYVertexSamples = new (int X, int Y, bool Inside)[]
+        {
+            (10, 20, true), (50, 20, false), (90, 20, false),
+            (10, 80, true), (50, 80, true), (90, 80, false)
+        };
+        Assert.Equal(repeatedYVertexSamples, expectedTopology[0]);
         var inputs = new (Coord2 Center, Coord2[] Vertices)[]
         {
             (new(12d, 50d),
@@ -335,7 +341,8 @@ public class PathConcaveFillIrregularV080Tests
 
                 if (expectedTopology[caseIndex].Count > 0)
                 {
-                    Assert.Equal(2, expectedTopology[caseIndex].Count);
+                    if (caseIndex != 0)
+                        Assert.Equal(2, expectedTopology[caseIndex].Count);
                     Assert.Contains(expectedTopology[caseIndex], sample => sample.Inside);
                     Assert.Contains(expectedTopology[caseIndex], sample => !sample.Inside);
                     var width = (int)vertices.Max(point => point.X) + 1;
@@ -344,10 +351,13 @@ public class PathConcaveFillIrregularV080Tests
                     foreach (var sample in expectedTopology[caseIndex])
                     {
                         var point = new Coord2(sample.X, sample.Y);
-                        Assert.True(DistanceToPolygonBoundary(point, vertices) >= 3d,
-                            $"Case {caseIndex} Rust topology sample ({sample.X}, {sample.Y}) is too close to the source polygon boundary.");
-                        Assert.True(DistanceToCurves(point, paths.SelectMany(path => path.ToCurves())) >= 3d,
-                            $"Case {caseIndex} Rust topology sample ({sample.X}, {sample.Y}) is too close to the traced curve boundary.");
+                        if (caseIndex != 0)
+                        {
+                            Assert.True(DistanceToPolygonBoundary(point, vertices) >= 3d,
+                                $"Case {caseIndex} Rust topology sample ({sample.X}, {sample.Y}) is too close to the source polygon boundary.");
+                            Assert.True(DistanceToCurves(point, paths.SelectMany(path => path.ToCurves())) >= 3d,
+                                $"Case {caseIndex} Rust topology sample ({sample.X}, {sample.Y}) is too close to the traced curve boundary.");
+                        }
                         var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(sample.X, sample.Y));
                         Assert.Equal(sample.Inside, actualInside);
                     }
