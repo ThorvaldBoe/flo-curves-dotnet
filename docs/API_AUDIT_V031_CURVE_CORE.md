@@ -59,6 +59,20 @@ The upstream tests do not call `BezierCurve::search_with_bounds` or `find_extrem
 
 C# `Curve<TPoint>` is a mutable value-type struct with public settable properties instead of Rust's public fields. It constrains `TPoint : struct, ICoordinate<TPoint>`, implements the same self-typed factory/curve contracts and `IGeo<TPoint>` through that interface, and explicitly provides `Clone`. Its `IEquatable`, `==`, `!=`, and `GetHashCode` members adapt Rust's derived `PartialEq` and add .NET hash/equality conveniences; coordinate floating-point equality preserves NaN inequality. C# `default(Curve<TPoint>)` constructs a zero-valued struct, while the Rust type has no `Default` implementation. Rust `Debug` has no directly equivalent C# trait implementation.
 
+## Curve-section active source-test map
+
+The six active assertions in `tests/bezier/section.rs` at exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` map to `CurveSectionV031Tests` as follows:
+
+| Rust source test | C# coverage |
+| --- | --- |
+| `section_points_match` | `SectionParametersAndPointsMapToTheOriginalCurve` checks the original parameter interval over eleven points. |
+| `generate_curve_from_section` | `CurveFactoryConvertsASectionThroughItsFromCurveDefault` directly calls `Curve<Coord2>.FromCurve(section)` and checks the same interval and tolerance. Existing coverage also checks the `ToCurve()` convenience. |
+| `section_of_section` | `SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` verifies the composed interval and mapped points. |
+| `recover_original_t_values` and `recover_original_t_values_from_subsection` | `SectionParametersAndPointsMapToTheOriginalCurve` and `SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange`. |
+| `map_t_values_back_to_section` | `SectionParametersAndPointsMapToTheOriginalCurve` checks the start, midpoint, and end mappings. |
+
+Before this addition, the conversion assertion used only the C# `ToCurve()` helper, while the source test calls the public `Curve::from_curve` factory. The direct factory call closes that call-shape gap without changing the implementation. No source behavior mismatch was found.
+
 ## Existing core coverage and result
 
 `BezierV031Tests` covers value equality including NaN, point evaluation, subdivision, reversal, factory conversion, and the fixed 0.3.1 length sampling. `CurveLengthV031Tests` differentially pins `max_t` equal to zero, a partial positive value, one, a value above one, a negative value, and a degenerate point curve against the exact tag. `CurveGeometryV031Tests` exercises bounds and tangent behavior. `CurveSectionV031Tests` covers section mapping and custom generic curves. `CurveCharacteristicsV031Tests` and `CurveCharacteristicsRustOracleTests` exercise the two 2D blanket extension methods; their classifier and feature algorithm evidence remains in `API_AUDIT_V031_CURVE_CHARACTERISTICS.md`.
