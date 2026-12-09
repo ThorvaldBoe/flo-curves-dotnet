@@ -1338,3 +1338,7 @@ Added nine Rust-oracle rows for line-line, line-ray, and ray-ray intersections w
 ## 0.8.0 inflection-tangent curve clipping — 2026-12-09
 
 Added one exact cubic/line-like-cubic third-order contact at the interior inflection of `y=(2t-1)^3`, checked in both operand orders against the published archive. Rust returns one ordered parameter pair per direction; forward reports `t=0.501006882061596936` while reverse returns `t=0.5`. C# matches both pinned lists within `1e-6`, and evaluated points remain within the source `0.01` accuracy. The focused Release test passes 1/1. Oracle provenance is the 0.8.0 archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8); fixture SHA-256 `3E54F55860ABBA48E6D69609A5D8F94FA016719B12B1417C043FB24E40702EB7`. No production code changed.
+
+## 0.3.1 endpoint-tangent curve clipping — 2026-12-09
+
+Added a two-direction exact-tag oracle for a shared endpoint where a linear cubic and a cubic parabola have the same horizontal tangent. Rust returns `(1,0)` for first-end/second-start and `(0,1)` reversed. This is distinct from the existing endpoint crossings, which use non-tangent lines. The focused Release differential passes 1/1 and compares ordered parameters plus evaluated-point accuracy. Generated from tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 and Rust 1.100.1; fixture SHA-256 `C6190758093605CD4AA5669802E8CD6CA8EBC505AF3A98FC940EF86020DA3044`. No production code changed.
