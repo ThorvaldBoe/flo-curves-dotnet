@@ -1260,3 +1260,8 @@ Reviewed the fifteen-case C# curved-collision matrix against the exact 0.3.1 tag
 ## 0.3.1 coordinate and Coord2 API inventory — 2026-12-09
 
 Compared the exact tag's `Coordinate`, `Coordinate2D`, `Coordinate3D`, `Coord2`, and `f64` implementations with the shared C# geometry contracts and existing tests. No named coordinate operation was missing. The inventory records the language-level scalar mapping (`f64` to supplemental `Coord1` because C# `double` cannot implement the self-typed interface), and separates 0.8.0 `Coord2.FromCoordinate` convenience members from the 0.3.1 API. Existing coordinate tests cover the core formulas and generic scalar/3D adaptations; exhaustive non-finite and rounding-edge differential cases remain open. See `docs/API_AUDIT_V031_COORDINATES.md`. The broader API/behavior review remains incomplete; estimated progress stays approximately 83%.
+
+
+## 0.3.1 coordinate edge behavior regressions — 2026-12-09
+
+Added targeted tests for negative midpoint ties and negative round accuracy, a negative IsNearTo threshold (the source squares its threshold), NaN versus infinity detection, smoothing with endpoint extension, and empty smoothing weights. The focused test passes; full .NET 8 suites pass 1,551/1,551 on Windows and offline Linux with no skips. The targeted checks follow the pinned source formulas and are not a complete Rust-output differential. Broader non-finite, invalid-index, and smoothing-window coverage remains open. Overall rough progress stays approximately 83%.
