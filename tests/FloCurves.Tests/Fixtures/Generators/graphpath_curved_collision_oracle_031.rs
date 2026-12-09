@@ -33,6 +33,19 @@ fn cubic_line(reverse: bool) -> GraphPath<Coord2, i32> {
     else { cubic_graph.collide(line_graph, 0.01) }
 }
 
+fn cubic_cubic_crossing(reverse: bool) -> GraphPath<Coord2, i32> {
+    let first = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, 0.0))
+        .curve_to((Coord2(0.0, 4.0), Coord2(4.0, 4.0)), Coord2(4.0, 0.0))
+        .build();
+    let second = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, 2.0))
+        .curve_to((Coord2(0.0, -2.0), Coord2(4.0, -2.0)), Coord2(4.0, 2.0))
+        .build();
+    let first_graph = GraphPath::from_path(&first, 1);
+    let second_graph = GraphPath::from_path(&second, 2);
+    if reverse { second_graph.collide(first_graph, 0.01) }
+    else { first_graph.collide(second_graph, 0.01) }
+}
+
 fn tangent_circles(reverse: bool) -> GraphPath<Coord2, i32> {
     let first = Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
     let second = Circle::new(Coord2(13.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
@@ -65,6 +78,8 @@ fn main() {
     let graph = match case.as_str() {
         "cubic-line" => cubic_line(false),
         "cubic-line-reversed" => cubic_line(true),
+        "cubic-cubic-crossing" => cubic_cubic_crossing(false),
+        "cubic-cubic-crossing-reversed" => cubic_cubic_crossing(true),
         "tangent-circles" => tangent_circles(false),
         "tangent-circles-reversed" => tangent_circles(true),
         "coincident-circles" => coincident_circles(false),

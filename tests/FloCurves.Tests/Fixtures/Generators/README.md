@@ -962,3 +962,14 @@ The generator uses the checksum-pinned published `flo_curves` 0.8.0 archive (sou
 `graph_four_triangle_tie_oracle_080.rs` adds a fourth closed triangle, with base directions at 0°, 45°, 90°, and 135°. All four bases cross at the origin, producing a higher-valence tie cluster than the existing three-triangle matrix. The C# test runs all 24 path insertion permutations and compares the complete ordered point slots and edges (endpoints, labels, and controls) to the per-order Rust fixture. Rust outputs range from 25 to 27 point slots and 43 to 44 edges.
 
 The fixtures were generated on Windows/MSVC with roots 0.0.8 from the pinned published `flo_curves` 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`). The generator runs against a disposable Cargo wrapper and does not modify the archive. The current Windows C# differential passes all 24 insertion permutations against the complete ordered Rust graphs; earlier differences in six permutations no longer reproduce. Linux oracle output and a native Linux C# run remain unverified: the test currently selects the Windows fixture on other hosts.
+
+## flo_curves 0.3.1 cubic-cubic GraphPath crossings
+
+`graphpath_curved_collision_oracle_031.rs` now includes two cubic-cubic crossing inputs in addition to the earlier cubic-line and circle cases. The first cubic runs from `(0,0)` through controls `(0,4),(4,4)` to `(4,0)`; the second runs from `(0,2)` through `(0,-2),(4,-2)` to `(4,2)`. Their paths cross twice. Both operand orders are serialized as complete ordered GraphPath point slots and directed edges, including labels and controls.
+
+The fixtures were generated from the exact 0.3.1 tag source, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with `roots` 0.0.6. The source was exported to a disposable directory and built with Rust 1.100.1; the upstream checkout was not modified. Run the generator as `cargo run --offline --release --manifest-path <temporary-export>/Cargo.toml --bin graphpath_curved_collision_oracle_031 -- cubic-cubic-crossing` (or `cubic-cubic-crossing-reversed`) after registering the generator bin in the temporary manifest. The exact command used the tag archive, and the generated C# tests compare the whole graph, not just intersection points.
+
+| Fixture | SHA-256 | Points | Edges |
+| --- | --- | ---: | ---: |
+| `graphpath-cubic-cubic-crossing-0.3.1.csv` | `F5439FAEC6DA6B6714CB096575A5385692385390D9802E7C91DD5F9F3E1E342E` | 10 | 16 |
+| `graphpath-cubic-cubic-crossing-reversed-0.3.1.csv` | `8B05695A716DF80BD4D071E2F1367BC4475E7C103BA8CA8F58F3218C6EB57F3A` | 10 | 16 |

@@ -511,6 +511,8 @@ public class GraphPathV031Tests
     [Theory]
     [InlineData("cubic-line")]
     [InlineData("cubic-line-reversed")]
+    [InlineData("cubic-cubic-crossing")]
+    [InlineData("cubic-cubic-crossing-reversed")]
     [InlineData("tangent-circles")]
     [InlineData("tangent-circles-reversed")]
     [InlineData("coincident-circles")]
@@ -533,6 +535,20 @@ public class GraphPathV031Tests
                 graph = caseName == "cubic-line-reversed"
                     ? lineGraph.Collide(cubicGraph, 0.01d)
                     : cubicGraph.Collide(lineGraph, 0.01d);
+                break;
+            }
+            case "cubic-cubic-crossing":
+            case "cubic-cubic-crossing-reversed":
+            {
+                var first = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+                    .CurveTo((new Coord2(0d, 4d), new Coord2(4d, 4d)), new Coord2(4d, 0d)).Build();
+                var second = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 2d))
+                    .CurveTo((new Coord2(0d, -2d), new Coord2(4d, -2d)), new Coord2(4d, 2d)).Build();
+                var firstGraph = GraphPath<Coord2, int>.FromPath(first, 1);
+                var secondGraph = GraphPath<Coord2, int>.FromPath(second, 2);
+                graph = caseName.EndsWith("reversed", StringComparison.Ordinal)
+                    ? secondGraph.Collide(firstGraph, 0.01d)
+                    : firstGraph.Collide(secondGraph, 0.01d);
                 break;
             }
             case "tangent-circles":
