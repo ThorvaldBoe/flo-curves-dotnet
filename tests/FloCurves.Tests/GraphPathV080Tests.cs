@@ -1682,6 +1682,62 @@ public class GraphPathV080Tests
             Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
     }
 
+    [Theory]
+    [InlineData("012345")]
+    [InlineData("543210")]
+    [InlineData("024531")]
+    public void SixClosedTrianglePathsWithConcurrentTiedCrossingsMatchPinnedRustGraph(string order)
+    {
+        static (Coord2 V, Coord2 N) Direction(int index) => index switch
+        {
+            0 => (new Coord2(1d, 0d), new Coord2(0d, 1d)),
+            1 => (new Coord2(0.8660254037844387d, 0.5d),
+                new Coord2(-0.5d, 0.8660254037844387d)),
+            2 => (new Coord2(0.5d, 0.8660254037844386d),
+                new Coord2(-0.8660254037844386d, 0.5d)),
+            3 => (new Coord2(0d, 1d), new Coord2(-1d, 0d)),
+            4 => (new Coord2(-0.5d, 0.8660254037844387d),
+                new Coord2(-0.8660254037844387d, -0.5d)),
+            5 => (new Coord2(-0.8660254037844386d, 0.5d),
+                new Coord2(-0.5d, -0.8660254037844386d)),
+            _ => throw new ArgumentOutOfRangeException(nameof(index)),
+        };
+
+        static BezierPath<Coord2> Triangle(int index)
+        {
+            var (v, n) = Direction(index);
+            var start = new Coord2(-4d * v.X, -4d * v.Y);
+            return BezierPathBuilder<Coord2>.Start(start)
+                .LineTo(new Coord2(4d * v.X, 4d * v.Y))
+                .LineTo(new Coord2(4d * n.X, 4d * n.Y))
+                .LineTo(start)
+                .Build();
+        }
+
+        var pathOrder = order.Select(value => value - '0').ToArray();
+        Assert.Equal(6, pathOrder.Length);
+        Assert.Equal(6, pathOrder.Distinct().Count());
+        var paths = Enumerable.Range(0, 6).Select(Triangle).ToArray();
+        var labels = new[] { 11, 22, 33, 44, 55, 66 };
+        var graph = GraphPath<Coord2, int>.FromPath(paths[pathOrder[0]], labels[pathOrder[0]]);
+        foreach (var index in pathOrder.Skip(1))
+            graph = graph.Collide(GraphPath<Coord2, int>.FromPath(paths[index], labels[index]), 0.01d);
+
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            $"graph-six-triangle-tie-{order}-0.8.0.csv"));
+        var graphWithoutKinds = fixture.Select(line => line.StartsWith("edge,", StringComparison.Ordinal)
+            ? string.Join(',', line.Split(',').Take(8))
+            : line).ToArray();
+        AssertGraphMatchesPinnedOracleLines(graph, graphWithoutKinds);
+
+        var expectedKinds = fixture.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(line => line.Split(','))
+            .GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
+        foreach (var (pointIndex, kinds) in expectedKinds)
+            Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+    }
+
     [Fact]
     public void ThreeDistinctPathsMeetingAtOneInteriorPointMatchPinnedRustGraph()
     {

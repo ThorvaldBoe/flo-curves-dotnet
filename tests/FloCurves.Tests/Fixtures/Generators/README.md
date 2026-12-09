@@ -1067,3 +1067,9 @@ The fixtures were generated with Rust 1.100.1 in offline release mode from a dis
 | `graphpath-cubic-cubic-tangent-reversed-0.3.1.csv` | `27D32EF493AA0334AB48870135B3B91B237BC48EE279F68FD6B1CC121EB20051` | 4 | 4 |
 
 The 0.3.1 curved-collision differential theory now contains fifteen named cases: cubic/line crossing and tangency, two-crossing and single-crossing cubic/cubic pairs, cubic/cubic tangency, tangent and coincident circles in both operand orders, and reversed overlapping circles. The existing forward overlapping-circle fixture remains covered by its separate test.
+
+## flo_curves 0.8.0 six-path concurrent crossing tie matrix
+
+`graph_six_triangle_tie_oracle_080.rs` adds a sixth closed triangle to the concurrent-base arrangement. Its six base directions are 0°, 30°, 60°, 90°, 120°, and 150°, so all six cross at the origin. The C# theory checks forward `012345`, reverse `543210`, and mixed `024531` insertion orders. For each order it compares all ordered graph points and directed edge data, including endpoints, labels, controls, and edge kinds. The Rust graphs contain 36 points and 78 edges for the forward/reverse orders, and 38 points and 78 edges for the mixed order.
+
+Fixtures were generated on Windows with Rust 1.100.1 from the published `flo_curves` 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` source commit `59e235e20cf1d2de919d257a9eead53f49671128`), whose manifest pins `roots` 0.0.8. The generator ran from a disposable wrapper depending on an extracted copy of the archive; neither the archive nor an upstream checkout was modified. The three focused C# differential cases pass. Fixture SHA-256 values: `012345` `38B33A5E93F867467720C62D38CC0373A422F56477401894BF917275C8FE6FC9`; `543210` `EE094A4A2E7EA07C66F95AF31CF58CF6879A93B244AAAF25A3A8073028E61DF1`; `024531` `E9CF6CA343996F564AEB2230C9943A38326FA2672E850D4E4C70EF0DAFA42D78`.
