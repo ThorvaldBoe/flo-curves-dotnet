@@ -51,7 +51,7 @@ public class PathContourV080Tests
             Assert.InRange(Math.Abs(new Coord2(span.End, y).DistanceTo(center) - radius), 0d, 2d);
         }
 
-        Assert.InRange(interceptCount, 599, 602);
+        Assert.InRange(interceptCount, 600, 602);
     }
 
     [Fact]

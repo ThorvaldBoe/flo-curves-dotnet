@@ -46,4 +46,20 @@ Rust `contour_point_is_inside` maps to `ContourQueries.PointIsInside(ISampledCon
 
 The path-contour fixtures and scan behavior are covered by `PathContourV080Tests`, `PathContourChiselParityV080Tests`, `PathContourIntercepts1V080Tests`, `ContourTracingV080Tests`, `InterceptContourTracingV080Tests`, and `PathConcaveFillIrregularV080Tests`. Trait defaults, contour edge/cell values, and edge iteration are covered by `RangeContourV080Tests`, `EdgeCellIteratorV080Tests`, `InterceptScanEdgeIteratorV080Tests`, and `RayCastContourV080Tests`. The signed-distance adapter and point-query mapping are covered by `ContourFromDistanceFieldV080Tests`, `PathDistanceFieldV080Tests`, `SampledValueEqualityV080Tests`, and `CenteredPathUsizeV080Tests`.
 
+The active upstream `tests/bezier/rasterize/path_contour_tests.rs` assertions map item by item as follows:
+
+| Rust source test | Asserted behavior | C# coverage |
+| --- | --- | --- |
+| `basic_circle` | Every row span endpoint lies within 2 units of radius 300; total row-span count is 600–602. | `CircleRowsStayNearTheCircleAndMatchThePinnedInterceptCount` checks the endpoint tolerance and now uses the same inclusive 600–602 bound. |
+| `basic_circle_columns` | Raster pixels reconstructed from rounded row and column spans agree at every cell. | `CircleRowsAndColumnsProduceIdenticalRasterPixels` checks every cell in the 1000×1000 raster. |
+| `trace_circle` | Sampling-based trace is one path with fewer than 40 curves; 100 samples per curve satisfy the source's radius check. | `PathContourCircleTracingFitsOneFinitePathNearItsSourceCircle` checks the path and curve-count constraints and samples every curve at 100 parameters. |
+| `doughnut` | Row spans alternate between the outer and inner circle boundaries; the combined span count is 997–1003. | `ConcentricPathsUseEvenOddFillForDoughnutRowsAndColumns` checks one/two-span radius order, row/column span counts, and the same total range. |
+| `trace_chisel_contours_using_intercepts` | Intercept-traced contour points map back within 0.01 of the source chisel. | `CenteredChiselInterceptTracingStaysOnItsSourcePath` checks all traced points against the source curves with a 0.01 maximum. |
+| `chisel_no_very_close_points_samples` | Sample-based chisel contour steps are strictly between 0.1 and 2.0. | `ChiselMarchingSquaresEdgesStayWithinPinnedPointSpacing` checks the same spacing interval. |
+| `chisel_no_very_close_points_intercepts` | Intercept-based chisel contour steps are strictly between 0.1 and 2.0. | `ChiselInterceptContoursStayWithinPinnedPointSpacing` checks the same spacing interval. |
+| `trace_chisel_paths_using_intercepts` | Fitted intercept path stays within 0.4 away from corners, within 1.0 near corners, and uses fewer than 32 curves. | `ChiselInterceptFittedPathMeetsPinnedCurveAndCornerErrorLimits` checks the same bounds using nearest-curve distance. |
+| `intercepts_1` | For every intercept at the 20-curve input's vertex y-coordinates, its midpoint maps back to a filled column interval. | `InterceptsAtEveryCurveVertexStayInsideTheirSourcePath` uses the same fixture and checks the same row-to-column containment. |
+
+The source file's `chisel_columns` check is commented out, so it is not an active source-test requirement. C# additionally checks doughnut columns, explicit row/column edge cases, centered empty input, cloning, and source-specific tangent behavior. The current Windows C# circle contour produces 601 row spans. Apart from tightening the circle span lower bound from 599 to the source's 600, this comparison found no missing `PathContour` API or behavior case and did not warrant a new Rust oracle fixture.
+
 No missing public path-contour/query symbol or confirmed API behavior gap was found. C# adds the documented `U8SampledContour.PointIsInside` convenience and null validation; the remaining differences are language and value-type adaptations described above. Existing behavior notes, including even-odd filling, center offsets, scan root handling, and source edge cases, remain in `API_DIFFERENCES.md`.
