@@ -2,6 +2,8 @@ use flo_curves::*;
 use flo_curves::bezier::*;
 use flo_curves::bezier::path::*;
 use flo_curves::bezier::path::algorithms::*;
+use flo_curves::bezier::rasterize::*;
+use flo_curves::bezier::vectorize::*;
 
 fn polygon_ray_cast(vertices: Vec<Coord2>) -> impl Fn(Coord2, Coord2) -> Vec<RayCollision<Coord2, usize>> {
     move |from: Coord2, to: Coord2| {
@@ -39,6 +41,19 @@ fn emit(case_id: usize, center: Coord2, vertices: Vec<Coord2>) {
                 curve.control_points().0.0, curve.control_points().0.1,
                 curve.control_points().1.0, curve.control_points().1.1,
                 curve.end_point().0, curve.end_point().1);
+        }
+    }
+
+    if case_id == 11 || case_id == 12 {
+        let (size, samples): (ContourSize, &[(usize, usize)]) = if case_id == 11 {
+            (ContourSize(176, 105), &[(15, 55), (170, 50)])
+        } else {
+            (ContourSize(191, 117), &[(15, 55), (185, 55)])
+        };
+        let contour = PathContour::from_path(paths.clone(), size);
+        for &(x, y) in samples {
+            let inside = contour_point_is_inside(&contour, ContourPosition(x, y));
+            println!("topology,{x},{y},{inside}");
         }
     }
 }
@@ -98,5 +113,16 @@ fn main() {
     emit(10, Coord2(20.0, 60.0), vec![
         Coord2(0.0, 0.0), Coord2(0.0, 100.0), Coord2(100.0, 100.0),
         Coord2(100.0, 48.0), Coord2(45.0, 38.0), Coord2(100.0, 30.0), Coord2(100.0, 0.0),
+    ]);
+    emit(11, Coord2(12.0, 52.0), vec![
+        Coord2(0.0, 0.0), Coord2(175.0, 0.0), Coord2(175.0, 14.0), Coord2(52.0, 21.0),
+        Coord2(153.0, 29.0), Coord2(151.0, 35.0), Coord2(37.0, 32.0), Coord2(34.0, 68.0),
+        Coord2(164.0, 76.0), Coord2(162.0, 89.0), Coord2(0.0, 104.0),
+    ]);
+    emit(12, Coord2(12.0, 55.0), vec![
+        Coord2(0.0, 0.0), Coord2(190.0, 0.0), Coord2(190.0, 16.0), Coord2(43.0, 22.0),
+        Coord2(164.0, 28.0), Coord2(161.0, 36.0), Coord2(31.0, 33.0), Coord2(29.0, 61.0),
+        Coord2(154.0, 66.0), Coord2(151.0, 73.0), Coord2(45.0, 70.0), Coord2(41.0, 90.0),
+        Coord2(190.0, 100.0), Coord2(188.0, 116.0), Coord2(0.0, 108.0),
     ]);
 }

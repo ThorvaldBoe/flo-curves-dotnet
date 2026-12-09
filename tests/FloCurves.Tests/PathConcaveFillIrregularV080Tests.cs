@@ -1,4 +1,5 @@
 using FloCurves;
+using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using FloCurves.V0_8_0.Geometry;
 using FloCurves.V0_8_0.Rasterize;
@@ -147,12 +148,16 @@ public class PathConcaveFillIrregularV080Tests
     [Fact]
     public void IrregularConcaveFillCurvesMatchPinnedRustOracle()
     {
-        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            OperatingSystem.IsWindows()
-                ? "concave-irregular-0.8.0-windows.csv"
-                : "concave-irregular-0.8.0-linux.csv"));
+        var isWindows = OperatingSystem.IsWindows();
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures");
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(fixturePath,
+            isWindows ? "concave-irregular-0.8.0-windows.csv" : "concave-irregular-0.8.0-linux.csv")).ToList();
+        if (!isWindows)
+            fixture.AddRange(File.ReadAllLines(System.IO.Path.Combine(fixturePath,
+                "concave-irregular-addendum-0.8.0-windows.csv")));
         var expectedPaths = new List<List<int>>();
         var expectedCurves = new List<List<(int PathIndex, int CurveIndex, double[] Values)>>();
+        var expectedTopology = new List<List<(int X, int Y, bool Inside)>>();
         foreach (var line in fixture)
         {
             var fields = line.Split(',');
@@ -160,6 +165,7 @@ public class PathConcaveFillIrregularV080Tests
             {
                 expectedPaths.Add([]);
                 expectedCurves.Add([]);
+                expectedTopology.Add([]);
             }
             else
             {
@@ -171,10 +177,14 @@ public class PathConcaveFillIrregularV080Tests
                         int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture),
                         fields.Skip(3).Select(value => double.Parse(value,
                             System.Globalization.CultureInfo.InvariantCulture)).ToArray()));
+                else if (fields[0] == "topology")
+                    expectedTopology[^1].Add((int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture),
+                        int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture),
+                        bool.Parse(fields[3])));
             }
         }
 
-        Assert.Equal(11, expectedPaths.Count);
+        Assert.Equal(13, expectedPaths.Count);
         var inputs = new (Coord2 Center, Coord2[] Vertices)[]
         {
             (new(12d, 50d),
@@ -219,7 +229,16 @@ public class PathConcaveFillIrregularV080Tests
              new(25d, 60d), new(0d, 60d)]),
             (new(20d, 60d),
             [new(0d, 0d), new(0d, 100d), new(100d, 100d), new(100d, 48d),
-             new(45d, 38d), new(100d, 30d), new(100d, 0d)])
+             new(45d, 38d), new(100d, 30d), new(100d, 0d)]),
+            (new(12d, 52d),
+            [new(0d, 0d), new(175d, 0d), new(175d, 14d), new(52d, 21d),
+             new(153d, 29d), new(151d, 35d), new(37d, 32d), new(34d, 68d),
+             new(164d, 76d), new(162d, 89d), new(0d, 104d)]),
+            (new(12d, 55d),
+            [new(0d, 0d), new(190d, 0d), new(190d, 16d), new(43d, 22d),
+             new(164d, 28d), new(161d, 36d), new(31d, 33d), new(29d, 61d),
+             new(154d, 66d), new(151d, 73d), new(45d, 70d), new(41d, 90d),
+             new(190d, 100d), new(188d, 116d), new(0d, 108d)])
         };
 
         for (var caseIndex = 0; caseIndex < inputs.Length; caseIndex++)
@@ -250,41 +269,64 @@ public class PathConcaveFillIrregularV080Tests
                         Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
                 }
 
-                if (caseIndex == 6)
-            {
-                var contour = PathContour<Coord2>.FromPath(paths!, new ContourSize(500, 350));
-                for (var y = 178; y < 275; y += 4)
-                for (var x = 252; x < 390; x += 4)
-                {
-                    var point = new Coord2(x, y);
-                    if (DistanceToPolygonBoundary(point, vertices) < 3d) continue;
+                if (caseIndex == 6 || caseIndex == 8)
+                    AssertInputPolygonTopology(caseIndex, vertices, paths);
 
-                    var expectedInside = PointIsInsidePolygon(point, vertices);
-                    var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
-                    Assert.True(expectedInside == actualInside,
-                        $"Interior mismatch at ({x}, {y}); expected {expectedInside}, got {actualInside}.");
-                }
-            }
-            else if (caseIndex == 8)
-            {
-                var width = (int)vertices.Max(point => point.X) + 1;
-                var height = (int)vertices.Max(point => point.Y) + 1;
-                var contour = PathContour<Coord2>.FromPath(paths!, new ContourSize(width, height));
-                for (var y = 2; y < height; y += 3)
-                for (var x = 2; x < width; x += 3)
+                if (expectedTopology[caseIndex].Count > 0)
                 {
-                    var point = new Coord2(x, y);
-                    if (DistanceToPolygonBoundary(point, vertices) < 3d) continue;
-
-                    var expectedInside = PointIsInsidePolygon(point, vertices);
-                    var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
-                    Assert.True(expectedInside == actualInside,
-                        $"Case {caseIndex} interior mismatch at ({x}, {y}); expected {expectedInside}, got {actualInside}.");
+                    Assert.Equal(2, expectedTopology[caseIndex].Count);
+                    Assert.Contains(expectedTopology[caseIndex], sample => sample.Inside);
+                    Assert.Contains(expectedTopology[caseIndex], sample => !sample.Inside);
+                    var width = (int)vertices.Max(point => point.X) + 1;
+                    var height = (int)vertices.Max(point => point.Y) + 1;
+                    var contour = PathContour<Coord2>.FromPath(paths!, new ContourSize(width, height));
+                    foreach (var sample in expectedTopology[caseIndex])
+                    {
+                        var point = new Coord2(sample.X, sample.Y);
+                        Assert.True(DistanceToPolygonBoundary(point, vertices) >= 3d,
+                            $"Case {caseIndex} Rust topology sample ({sample.X}, {sample.Y}) is too close to the source polygon boundary.");
+                        Assert.True(DistanceToCurves(point, paths.SelectMany(path => path.ToCurves())) >= 3d,
+                            $"Case {caseIndex} Rust topology sample ({sample.X}, {sample.Y}) is too close to the traced curve boundary.");
+                        var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(sample.X, sample.Y));
+                        Assert.Equal(sample.Inside, actualInside);
+                    }
                 }
-            }
             expectedPathIndex++;
             }
         }
+    }
+
+    private static void AssertInputPolygonTopology(int caseIndex, Coord2[] vertices,
+        IReadOnlyList<BezierPath<Coord2>> paths)
+    {
+        var width = (int)vertices.Max(point => point.X) + 1;
+        var height = (int)vertices.Max(point => point.Y) + 1;
+        var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(width, height));
+        var samples = caseIndex == 6
+            ? from y in Enumerable.Range(178, 97).Where(y => (y - 178) % 4 == 0)
+              from x in Enumerable.Range(252, 138).Where(x => (x - 252) % 4 == 0)
+              select (X: x, Y: y)
+            : from y in Enumerable.Range(2, height - 2).Where(y => (y - 2) % 3 == 0)
+              from x in Enumerable.Range(2, width - 2).Where(x => (x - 2) % 3 == 0)
+              select (X: x, Y: y);
+
+        foreach (var (x, y) in samples)
+        {
+            var point = new Coord2(x, y);
+            if (DistanceToPolygonBoundary(point, vertices) < 3d) continue;
+            var expectedInside = PointIsInsidePolygon(point, vertices);
+            var actualInside = ContourQueries.PointIsInside(contour, new ContourPosition(x, y));
+            Assert.Equal(expectedInside, actualInside);
+        }
+    }
+
+    private static double DistanceToCurves(Coord2 point, IEnumerable<Curve<Coord2>> curves)
+    {
+        var minimum = double.PositiveInfinity;
+        foreach (var curve in curves)
+        for (var sample = 0; sample <= 2000; sample++)
+            minimum = Math.Min(minimum, point.DistanceTo(curve.PointAtPos(sample / 2000d)));
+        return minimum;
     }
     private static bool PointIsInsidePolygon(Coord2 point, IReadOnlyList<Coord2> vertices)
     {
