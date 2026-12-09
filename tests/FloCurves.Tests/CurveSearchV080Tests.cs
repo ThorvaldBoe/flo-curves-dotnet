@@ -36,4 +36,21 @@ public class CurveSearchV080Tests
 
         Assert.Equal(new[] { 0.849609375d, 0.568359375d, 0.0830078125d }, values);
     }
+
+    [Fact]
+    public void CurveSearchAndExtremityDefaultsMatchPinned080Results()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
+            (new Coord2(2d, 0d), new Coord2(-1d, 0d)), new Coord2(1d, 0d));
+        IBezierCurve<Curve<Coord2>, Coord2> sourceCurve = curve;
+
+        var matches = sourceCurve.SearchWithBounds(0.01d, (min, max) => min.X < 0.4d && max.X > 0.4d);
+        Assert.Equal([0.849609375d, 0.568359375d, 0.0830078125d], matches);
+
+        var extremities = sourceCurve.FindExtremities();
+        Assert.Equal(3, extremities.Count);
+        Assert.Equal(1d, extremities[0]);
+        Assert.Equal((30d + Math.Sqrt(180d)) / 60d, extremities[1], precision: 15);
+        Assert.Equal((30d - Math.Sqrt(180d)) / 60d, extremities[2], precision: 15);
+    }
 }
