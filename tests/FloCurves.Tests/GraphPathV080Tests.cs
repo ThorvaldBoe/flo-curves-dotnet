@@ -7,6 +7,15 @@ namespace FloCurves.Tests;
 public class GraphPathV080Tests
 {
     [Fact]
+    public void GraphPathImplementsGeoForItsCoordinateType()
+    {
+        var graph = new GraphPath<Coord2, int>();
+        IGeo<Coord2> geo = graph;
+
+        Assert.Same(graph, geo);
+    }
+
+    [Fact]
     public void PublicGraphPathIndicesAndCollisionCountsMatchNativeRustWidths()
     {
         var graphType = typeof(GraphPath<Coord2, int>);

@@ -29,7 +29,7 @@ public readonly record struct GraphEdgeRef
 /// A directed graph of cubic Bézier edges, including the 0.8.0 construction, traversal,
 /// collision, merge, exterior extraction, and edge-classification operations.
 /// </summary>
-public sealed partial class GraphPath<TPoint, TLabel>
+public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
     where TPoint : struct, IVectorCoordinate2D<TPoint>
 {
     private const double CloseDistance = 0.01d;
