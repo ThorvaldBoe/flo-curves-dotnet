@@ -1,0 +1,84 @@
+use flo_curves::*;
+use flo_curves::bezier::*;
+use flo_curves::bezier::path::*;
+use flo_curves::bezier::path::algorithms::*;
+use flo_curves::bezier::rasterize::*;
+use flo_curves::bezier::vectorize::*;
+
+fn ray_cast(loops: &[Vec<Coord2>], from: Coord2, to: Coord2) -> Vec<RayCollision<Coord2, usize>> {
+    let ray = to - from;
+    let mut collisions = Vec::new();
+    let mut edge_id = 0;
+    for vertices in loops {
+        for index in 0..vertices.len() {
+            let start = vertices[index];
+            let edge = vertices[(index + 1) % vertices.len()] - start;
+            let delta = start - from;
+            let determinant = ray.0 * edge.1 - ray.1 * edge.0;
+            if determinant.abs() >= 1.0e-12 {
+                let ray_position = (delta.0 * edge.1 - delta.1 * edge.0) / determinant;
+                let edge_position = (delta.0 * ray.1 - delta.1 * ray.0) / determinant;
+                if edge_position >= -1.0e-12 && edge_position <= 1.0 + 1.0e-12 {
+                    collisions.push((ray_position, RayCollision::new(from + ray * ray_position, edge_id)));
+                }
+            }
+            edge_id += 1;
+        }
+    }
+    collisions.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+    collisions.into_iter().map(|(_, hit)| hit).collect()
+}
+
+fn emit(order: &str, paths: &[SimpleBezierPath]) {
+    println!("case,{order},{}", paths.len());
+    for (path_index, path) in paths.iter().enumerate() {
+        let curves = path.to_curves::<Curve<Coord2>>();
+        println!("path,{order},{path_index},{}", curves.len());
+        for (curve_index, curve) in curves.iter().enumerate() {
+            let (control1, control2) = curve.control_points();
+            println!("curve,{order},{path_index},{curve_index},{:.17},{:.17},{:.17},{:.17},{:.17},{:.17},{:.17},{:.17}",
+                curve.start_point().0, curve.start_point().1, control1.0, control1.1,
+                control2.0, control2.1, curve.end_point().0, curve.end_point().1);
+        }
+    }
+
+    let graph = GraphPath::from_merged_paths(paths.iter().enumerate().map(|(index, path)| (path, index as i32)));
+    println!("graph_counts,{order},{},{}", graph.num_points(), graph.all_edges().count());
+    for point_index in 0..graph.num_points() {
+        let point = graph.point_position(point_index);
+        println!("graph_point,{order},{point_index},{:.17},{:.17}", point.0, point.1);
+        for edge in graph.edges_for_point(point_index) {
+            let (control1, control2) = edge.control_points();
+            println!("graph_edge,{order},{},{},{},{},{:.17},{:.17},{:.17},{:.17},{:?}",
+                point_index, edge.start_point_index(), edge.end_point_index(), edge.label(),
+                control1.0, control1.1, control2.0, control2.1, edge.kind());
+        }
+    }
+
+    let contour = PathContour::from_path(paths.to_vec(), ContourSize(191, 151));
+    for &(x, y) in &[(25,50),(95,30),(100,32),(120,40),(60,120),(180,70),(10,140)] {
+        println!("topology,{order},{x},{y},{}", contour_point_is_inside(&contour, ContourPosition(x, y)));
+    }
+}
+
+fn main() {
+    let order = std::env::args().nth(1).expect("path order: ab or ba");
+    assert!(order == "ab" || order == "ba");
+
+    let outer = vec![
+        Coord2(0.0,0.0), Coord2(190.0,0.0), Coord2(190.0,145.0), Coord2(155.0,142.0),
+        Coord2(152.0,90.0), Coord2(129.0,88.0), Coord2(126.0,143.0), Coord2(82.0,146.0),
+        Coord2(79.0,78.0), Coord2(52.0,75.0), Coord2(49.0,147.0), Coord2(0.0,150.0),
+    ];
+    let hole_a = vec![Coord2(89.0,23.0), Coord2(104.0,25.0), Coord2(108.0,35.0), Coord2(99.0,42.0), Coord2(88.0,37.0)];
+    let hole_b = hole_a.clone();
+    let loops = if order == "ab" {
+        vec![outer, hole_a, hole_b]
+    } else {
+        vec![outer, hole_b, hole_a]
+    };
+
+    let paths = flood_fill_concave::<SimpleBezierPath, _, _, _, _>(
+        Coord2(25.0,50.0), &FillSettings::default(), |from, to| ray_cast(&loops, from, to)).expect("fill result");
+    emit(&order, &paths);
+}
