@@ -20,6 +20,10 @@ public sealed class GraphPathRayTupleOracleV031Tests
             .LineTo(new(0d, 0d)).Build();
         var left = Path(new(1d, 1d), new(1d, 3d), new(3d, 2d), new(1d, 1d));
         var right = Path(new(6d, 1d), new(6d, 3d), new(3d, 2d), new(6d, 1d));
+        var interiorPoint = Path(new(1d, 1d), new(5d, 1d), new(5d, 5d), new(2d, 2d),
+            new(4d, 2d), new(1d, 5d), new(1d, 1d));
+        var interiorPointGraph = GraphPath<Coord2, int>.FromPath(interiorPoint, 0);
+        interiorPointGraph.SelfCollide(0.01d);
 
         var cases = new (string Id, GraphPath<Coord2, int> Graph, Coord2 Start, Coord2 End)[]
         {
@@ -28,7 +32,8 @@ public sealed class GraphPathRayTupleOracleV031Tests
             ("cubic_two_crossings", GraphPath<Coord2, int>.FromPath(arch, 0), new(-1d, 3d), new(1d, 3d)),
             ("cubic_tangent", GraphPath<Coord2, int>.FromPath(arch, 0), new(-1d, 6d), new(1d, 6d)),
             ("figure_eight_branch", GraphPath<Coord2, int>.FromPath(left, 0)
-                .Collide(GraphPath<Coord2, int>.FromPath(right, 0), 0.01d), new(8d, 2d), new(7d, 2d))
+                .Collide(GraphPath<Coord2, int>.FromPath(right, 0), 0.01d), new(8d, 2d), new(7d, 2d)),
+            ("interior_point_branch", interiorPointGraph, new(0d, 3d), new(1d, 3d))
         };
 
         foreach (var testCase in cases)
