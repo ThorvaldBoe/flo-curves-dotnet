@@ -45,6 +45,24 @@ public sealed class GenericCoordinateOracleV031Tests
                 AddPoint(actual, $"smooth,{id},{index}", smoothed[index]);
         }
 
+        var fiveA = new Probe5(1d, 2d, 3d, 4d, 5d);
+        var fiveB = new Probe5(6d, 4d, 3d, 2d, 1d);
+        actual.Add($"five,dot,{Encode(CoordinateOperations.Dot(fiveA, fiveB))}");
+        actual.Add($"five,magnitude,{Encode(CoordinateOperations.Magnitude(fiveA))}");
+        actual.Add($"five,distance,{Encode(CoordinateOperations.DistanceTo(fiveA, fiveB))}");
+        AddPoint(actual, "five,unit", CoordinateOperations.ToUnitVector(fiveA));
+        AddPoint(actual, "five,unit_zero", CoordinateOperations.ToUnitVector(Probe5.Origin));
+        actual.Add($"five,is_nan_last,{Bool(CoordinateOperations.IsNaN(new Probe5(1d, 2d, 3d, 4d, double.NaN)))}");
+        actual.Add($"five,is_nan_infinity,{Bool(CoordinateOperations.IsNaN(new Probe5(1d, 2d, 3d, 4d, double.PositiveInfinity)))}");
+        AddPoint(actual, "five,round", CoordinateOperations.Round(new Probe5(0.5d, -0.5d, 1.5d, -1.5d, 2.5d), 1d));
+        actual.Add($"five,near,boundary,{Bool(CoordinateOperations.IsNearTo(fiveA, fiveB, 7d))}");
+        actual.Add($"five,near,below,{Bool(CoordinateOperations.IsNearTo(fiveA, fiveB, Math.BitDecrement(7d)))}");
+
+        Probe5[] fivePoints = [new(1d, 10d, 100d, -1d, -10d), new(2d, 20d, 200d, -2d, -20d), new(3d, 30d, 300d, -3d, -30d)];
+        var fiveSmoothed = CoordinateOperations.Smooth(fivePoints, [0.1d, 0.2d, 0.3d, 0.4d]);
+        for (var index = 0; index < fiveSmoothed.Count; index++)
+            AddPoint(actual, $"five,smooth,{index}", fiveSmoothed[index]);
+
         var expected = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
             "generic-coordinate-0.3.1.csv"));
         Assert.Equal(expected, actual);
@@ -52,6 +70,9 @@ public sealed class GenericCoordinateOracleV031Tests
 
     private static void AddPoint(List<string> rows, string prefix, Probe3 point)
         => rows.Add($"{prefix},{Encode(point.X)},{Encode(point.Y)},{Encode(point.Z)}");
+
+    private static void AddPoint(List<string> rows, string prefix, Probe5 point)
+        => rows.Add($"{prefix},{Encode(point.A)},{Encode(point.B)},{Encode(point.C)},{Encode(point.D)},{Encode(point.E)}");
 
     private static string Bool(bool value) => value ? "true" : "false";
 
@@ -90,5 +111,40 @@ public sealed class GenericCoordinateOracleV031Tests
             => new(first.X - second.X, first.Y - second.Y, first.Z - second.Z);
         public static Probe3 operator *(Probe3 point, double scale)
             => new(point.X * scale, point.Y * scale, point.Z * scale);
+    }
+
+    private readonly record struct Probe5(double A, double B, double C, double D, double E) : ICoordinate<Probe5>
+    {
+        public static nuint ComponentCount => 5;
+        public static Probe5 Origin => new(0d, 0d, 0d, 0d, 0d);
+        public static Probe5 FromComponents(ReadOnlySpan<double> components)
+            => new(components[0], components[1], components[2], components[3], components[4]);
+        public double GetComponent(nuint index) => index switch
+        {
+            0 => A,
+            1 => B,
+            2 => C,
+            3 => D,
+            4 => E,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+        public static Probe5 FromBiggestComponents(Probe5 first, Probe5 second)
+            => new(first.A > second.A ? first.A : second.A,
+                first.B > second.B ? first.B : second.B,
+                first.C > second.C ? first.C : second.C,
+                first.D > second.D ? first.D : second.D,
+                first.E > second.E ? first.E : second.E);
+        public static Probe5 FromSmallestComponents(Probe5 first, Probe5 second)
+            => new(first.A < second.A ? first.A : second.A,
+                first.B < second.B ? first.B : second.B,
+                first.C < second.C ? first.C : second.C,
+                first.D < second.D ? first.D : second.D,
+                first.E < second.E ? first.E : second.E);
+        public static Probe5 operator +(Probe5 first, Probe5 second)
+            => new(first.A + second.A, first.B + second.B, first.C + second.C, first.D + second.D, first.E + second.E);
+        public static Probe5 operator -(Probe5 first, Probe5 second)
+            => new(first.A - second.A, first.B - second.B, first.C - second.C, first.D - second.D, first.E - second.E);
+        public static Probe5 operator *(Probe5 point, double scale)
+            => new(point.A * scale, point.B * scale, point.C * scale, point.D * scale, point.E * scale);
     }
 }
