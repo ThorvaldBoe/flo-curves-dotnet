@@ -1496,3 +1496,7 @@ Integrated the pinned bounds test map and an ordered FindExtremities regression 
 ## 0.8.0 curve-characteristic extension coverage — 2026-12-09
 
 Integrated the active characteristics.rs source-test map and direct extension calls as local commit 8c5c50a. The three pinned source assertions are mapped to direct Characteristics/Features extension and free-function checks; the existing 4,096-case Rust differential covers categories, feature kinds, parameters, and loop points. The new regression exercises the extension methods on the exact pinned loop curves. Focused .NET 8 Release characteristics tests pass 9/9 after integration; no behavior mismatch was found. Overall parity remains estimated at about 83%, and the API/behavior audit remains incomplete.
+
+## 0.3.1 CurveSection source-test map — 2026-12-09
+
+Added the active source-test map for the six tests in tests/bezier/section.rs at exact tag commit fccd933942532562557be2a61a706ebc0a1f1888. Existing C# coverage mapped section parameters, nested subsections, and conversion through ToCurve, but did not call the public Curve<TPoint>.FromCurve(section) factory used by the Rust test. Added that direct call and sampled its output against the original interval. Focused .NET 8 Release CurveSectionV031 tests pass 4/4. No implementation mismatch was found. This is version-specific to the 0.3.1 baseline and does not collapse it with 0.8.0. The complete audit remains open and estimated parity is about 83%.
