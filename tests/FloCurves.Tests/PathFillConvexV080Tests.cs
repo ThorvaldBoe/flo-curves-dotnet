@@ -43,6 +43,31 @@ public class PathFillConvexV080Tests
     }
 
     [Fact]
+    public void ConvexOutlineKeepsTheFirstRayHitWhenDistancesTie()
+    {
+        var center = new Coord2(10d, 10d);
+        IEnumerable<RayCollision<Coord2, int>> TiedHits(Coord2 from, Coord2 to, int firstLabel)
+        {
+            var position = center + (to - from).ToUnitVector() * 10d;
+            return
+            [
+                new RayCollision<Coord2, int>(position, firstLabel),
+                new RayCollision<Coord2, int>(position, firstLabel + 1)
+            ];
+        }
+
+        var forward = PathFillAlgorithms.TraceOutlineConvex(center, new FillSettings(),
+            (from, to) => TiedHits(from, to, 17));
+        var reversed = PathFillAlgorithms.TraceOutlineConvex(center, new FillSettings(),
+            (from, to) => TiedHits(from, to, 23));
+
+        Assert.NotEmpty(forward);
+        Assert.NotEmpty(reversed);
+        Assert.All(forward, hit => Assert.Equal(17, hit.What));
+        Assert.All(reversed, hit => Assert.Equal(23, hit.What));
+    }
+
+    [Fact]
     public void ConvexCircleFloodFillFitsACurvePathNearTheSourceRadius()
     {
         var center = new Coord2(10d, 10d);
