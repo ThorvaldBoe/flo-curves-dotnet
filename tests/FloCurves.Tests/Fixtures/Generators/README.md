@@ -1010,6 +1010,19 @@ The generator uses the checksum-pinned published `flo_curves` 0.8.0 archive (sou
 
 The fixtures were generated on Windows/MSVC with roots 0.0.8 from the pinned published `flo_curves` 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`). The generator runs against a disposable Cargo wrapper and does not modify the archive. The current Windows C# differential passes all 24 insertion permutations against the complete ordered Rust graphs; earlier differences in six permutations no longer reproduce. Linux oracle output and a native Linux C# run remain unverified: the test currently selects the Windows fixture on other hosts.
 
+## flo_curves 0.8.0 five-path concurrent crossing tie matrix
+
+`graph_five_triangle_tie_oracle_080.rs` extends the concurrent-base arrangement with five closed triangles whose base directions are 0°, 36°, 72°, 108°, and 144°. All five bases meet at the origin, forming a tie cluster distinct from the existing three- and four-path matrices. The C# theory checks four selected insertion orders: forward `01234`, reverse `43210`, alternating `02413`, and its reverse `31420`. It compares every ordered point slot and edge (endpoints, labels, cubic controls, and edge kinds). Each output has 48 point slots; edge counts are 89 or 90 depending on insertion order.
+
+Fixtures were generated with Rust 1.100.1 from the published `flo_curves` 0.8.0 crate archive, whose SHA-256 is `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` and whose `.cargo_vcs_info.json` identifies commit `59e235e20cf1d2de919d257a9eead53f49671128`; the manifest pins `roots` 0.0.8. The archive was extracted to a disposable directory; only benchmark-only Criterion was removed from the temporary manifest to satisfy the offline Windows dependency cache. Neither the official archive nor upstream checkout was modified. The focused four-order C# differential passes against the complete ordered Rust outputs. Linux outputs have not been generated.
+
+| Order | Fixture SHA-256 | Points | Edges |
+| --- | --- | ---: | ---: |
+| `01234` | `5CE87705C73EF21AEE0477E60BEF16E131E0B9D9A559F08996A6CCCBC53752F0` | 48 | 90 |
+| `43210` | `F4F4D6484A0285BA0A4A085A357EBBF3861E80B334D51ECB6C669C3F7DEAF8E5` | 48 | 90 |
+| `02413` | `24917EF1B8A1C70CB9E747026F267AC6C6EFC1CA6DD58E0910D0365F7CBB7C97` | 48 | 90 |
+| `31420` | `E0DD01A97DDC6EB6F87B5949F70DAA93BCA516B29FB0C5331042A210FB27DBBD` | 48 | 89 |
+
 ## flo_curves 0.3.1 cubic-cubic GraphPath crossings
 
 `graphpath_curved_collision_oracle_031.rs` now includes two cubic-cubic crossing inputs in addition to the earlier cubic-line and circle cases. The first cubic runs from `(0,0)` through controls `(0,4),(4,4)` to `(4,0)`; the second runs from `(0,2)` through `(0,-2),(4,-2)` to `(4,2)`. Their paths cross twice. Both operand orders are serialized as complete ordered GraphPath point slots and directed edges, including labels and controls.
