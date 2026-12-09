@@ -19,9 +19,17 @@ The C# APIs use `IBezierCurve<TCurve,TPoint>` and coordinate interfaces instead 
 
 ## Behavioral QA
 
-The source commit's `tests/bezier/nearest_point_tests.rs` has 18 active #[test] functions covering straight and curved cases, Newton estimates, and two-dimensional point-grid/far-away sweeps. C# coverage is in `tests/FloCurves.Tests/NearestPointV080Tests.cs`; it exercises line projection, endpoint clamping, pinned fixtures, point grids, far-away queries, loop-derived Newton seeds, and multiple interior-minimum basins. The root-finder API audit is also linked from `API_AUDIT_V080_BEZIER_ROOTS.md`.
+The source commit's `tests/bezier/nearest_point_tests.rs` has 19 active `#[test]` functions covering straight and curved cases, Newton estimates, and two-dimensional point-grid/far-away sweeps. C# coverage is in `tests/FloCurves.Tests/NearestPointV080Tests.cs`; it exercises line projection, endpoint clamping, pinned fixtures, point grids, far-away queries, loop-derived Newton seeds, and multiple interior-minimum basins. The root-finder API audit is also linked from `API_AUDIT_V080_BEZIER_ROOTS.md`.
 
-The source Newton test `nearest_point_on_curve_newton_raphson_7` is commented out upstream as a known failure; it should not be treated as a passing parity oracle. The existing audit also records the root-finder fixture coverage and host-specific comparisons. This review confirms all four public functions have C# mappings, but does not claim a one-to-one audit of every assertion in the 19 upstream tests.
+The following active convenience-Newton assertions were missing direct translations and are now covered:
+
+| Rust source test | Assertion | C# regression |
+| --- | --- | --- |
+| `nearest_point_on_straight_line_newton_raphson` | For the line from `(0,0)` to `(10,7)` and query `(1,5)`, the Newton result is within `0.1` of both the walked curve sample and the line's nearest point. | `NearestPointV080Tests.NewtonRaphsonMatchesPinnedStraightLineSourceAssertion`. |
+| `nearest_point_on_curve_newton_raphson_1` | For the standard cubic and query `(100,130)`, the returned point is within `0.1` of the walked reference. | `NearestPointV080Tests.NewtonRaphsonMatchesPinnedInteriorCurveSourceAssertion`. |
+| `nearest_point_on_curve_newton_raphson_2` | For the same cubic and query `(-10,100)`, the returned point is within `0.1` of the walked start-endpoint reference. | `NearestPointV080Tests.NewtonRaphsonMatchesPinnedStartEndpointSourceAssertion`. |
+
+The corresponding source checks are against the embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`; the published archive itself does not package `tests/`. The source Newton test `nearest_point_on_curve_newton_raphson_7` remains commented out as a known failure and is intentionally not used as an expected result. This review confirms all four public functions have C# mappings, but does not claim a one-to-one audit of every assertion in the 19 active upstream tests; the existing audit also records root-finder fixture coverage and host-specific comparisons.
 
 ## Version boundary and remaining scope
 

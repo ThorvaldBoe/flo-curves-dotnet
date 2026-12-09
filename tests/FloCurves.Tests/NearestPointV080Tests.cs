@@ -128,6 +128,41 @@ public class NearestPointV080Tests
     }
 
     [Fact]
+    public void NewtonRaphsonMatchesPinnedStraightLineSourceAssertion()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(0d, 0d), (new(10d / 3d, 7d / 3d), new(20d / 3d, 14d / 3d)), new(10d, 7d));
+        var query = new Coord2(1d, 5d);
+        var nearest = curve.PointAtPos(BezierAlgorithms.NearestPointOnCurveNewtonRaphson(curve, query));
+        var walked = FindNearestPointByWalking(curve, query);
+        var projected = new Coord2(450d / 149d, 315d / 149d);
+
+        Assert.True(walked.DistanceTo(nearest) < 0.1d);
+        Assert.True(projected.DistanceTo(nearest) < 0.1d);
+    }
+
+    [Fact]
+    public void NewtonRaphsonMatchesPinnedInteriorCurveSourceAssertion()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(10d, 100d), (new(90d, 30d), new(40d, 140d)), new(220d, 220d));
+        var query = new Coord2(100d, 130d);
+        var nearest = curve.PointAtPos(BezierAlgorithms.NearestPointOnCurveNewtonRaphson(curve, query));
+        var walked = FindNearestPointByWalking(curve, query);
+
+        Assert.True(walked.DistanceTo(nearest) < 0.1d);
+    }
+
+    [Fact]
+    public void NewtonRaphsonMatchesPinnedStartEndpointSourceAssertion()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(10d, 100d), (new(90d, 30d), new(40d, 140d)), new(220d, 220d));
+        var query = new Coord2(-10d, 100d);
+        var nearest = curve.PointAtPos(BezierAlgorithms.NearestPointOnCurveNewtonRaphson(curve, query));
+        var walked = FindNearestPointByWalking(curve, query);
+
+        Assert.True(walked.DistanceTo(nearest) < 0.1d);
+    }
+
+    [Fact]
     public void RootFinderMatchesPinnedOffCurveFixtureNine()
     {
         var curve = Curve<Coord2>.FromPoints(new(269.1d, 317.7d), (new(280.1d, 332.7d), new(316.4d, 414.1d)), new(322.4d, 415d));
