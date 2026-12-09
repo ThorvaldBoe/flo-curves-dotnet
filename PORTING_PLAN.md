@@ -1512,3 +1512,7 @@ Added direct generic overlap coverage as local commit 1b1dfbf and documented it 
 ## 0.8.0 point-to-parameter source-test map — 2026-12-09
 
 Integrated the active solve.rs source-test map and the missing second scalar middle-root assertion as local commit c57ebf5. The map records coverage for the seven source tests, including scalar basis solving, curve point-to-parameter defaults, endpoint and out-of-range behavior, the custom curve evaluation interface, and the randomized/adversarial corpora. Focused .NET 8 Release PointSolverV080 tests pass 15/15 after integration. No production discrepancy was found; overall parity remains estimated at about 83%, and the full audit is still open.
+
+## Full Windows suite checkpoint — 2026-12-09
+
+After integrating recent test-only audits for 0.3.1 CurveSection conversion and 0.8.0 characteristics, deformation, overlap, and point solving, the full Windows .NET 8 Release suite passes 1,644/1,644 with no skips (25 seconds). No production code changed in these integrations. The most recent full offline Linux result remains 1,631/1,631 before these additions. The complete API/behavior audit remains open; estimated parity stays at approximately 83%.
