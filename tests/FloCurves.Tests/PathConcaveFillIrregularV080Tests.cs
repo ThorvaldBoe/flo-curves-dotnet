@@ -205,7 +205,7 @@ public class PathConcaveFillIrregularV080Tests
             isWindows ? "concave-irregular-0.8.0-windows.csv" : "concave-irregular-0.8.0-linux.csv")).ToList();
         if (!isWindows)
             fixture.AddRange(File.ReadAllLines(System.IO.Path.Combine(fixturePath,
-                "concave-irregular-addendum-0.8.0-windows.csv")));
+                isWindows ? "concave-irregular-addendum-0.8.0-windows.csv" : "concave-irregular-addendum-0.8.0-linux.csv")));
         var expectedPaths = new List<List<int>>();
         var expectedCurves = new List<List<(int PathIndex, int CurveIndex, double[] Values)>>();
         var expectedTopology = new List<List<(int X, int Y, bool Inside)>>();

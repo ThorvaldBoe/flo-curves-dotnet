@@ -1265,3 +1265,8 @@ Compared the exact tag's `Coordinate`, `Coordinate2D`, `Coordinate3D`, `Coord2`,
 ## 0.3.1 coordinate edge behavior regressions — 2026-12-09
 
 Added targeted tests for negative midpoint ties and negative round accuracy, a negative IsNearTo threshold (the source squares its threshold), NaN versus infinity detection, smoothing with endpoint extension, and empty smoothing weights. The focused test passes; full .NET 8 suites pass 1,551/1,551 on Windows and offline Linux with no skips. The targeted checks follow the pinned source formulas and are not a complete Rust-output differential. Broader non-finite, invalid-index, and smoothing-window coverage remains open. Overall rough progress stays approximately 83%.
+
+
+## 0.8.0 irregular acute-notch Linux oracle — 2026-12-09
+
+Regenerated cases 11 and 12 from the published 0.8.0 archive on Rust 1.100.1 in a network-disabled Linux container using the offline local Cargo cache. Their 88-row Linux oracle is byte-identical to the Windows fixture (same one-path topology, fitted curves, and four contour queries); both platforms now select host-specific fixture files. The Linux fixture SHA-256 is 3DCCDE194A8631FB79798BB1E02EE96C9BD5BCCDA3C377F0A6A57EA2B0356A87. The opposed-near-contact notch oracle remains Windows-only. Overall rough parity remains approximately 83%; no quarter milestone crossed.
