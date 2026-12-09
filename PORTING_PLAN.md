@@ -1362,3 +1362,7 @@ The exact-tag `overlapping_region` signature, paired parameter ordering, overlap
 ## 0.8.0 Bézier overlap API audit
 
 The published archive's overlap signature and 22 active source tests are mapped in [API_AUDIT_V080_OVERLAPS.md](docs/API_AUDIT_V080_OVERLAPS.md). Added parameter-range assertions for three source line cases and a two-order endpoint-wrapped collinear overlap differential generated from the archive. No production changes.
+
+## 0.8.0 Arc API audit
+
+The published archive's Arc exports, factory contracts, radius/sweep behavior, and three active source tests are mapped in [API_AUDIT_V080_ARC.md](docs/API_AUDIT_V080_ARC.md). Added coverage for the three caller-selected curve/path factory overloads in the V0_8_0 namespace; no production changes.
