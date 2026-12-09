@@ -458,6 +458,7 @@ Behavior review also found that Rust's generic `ray_collisions<L: Line>` uses `r
 These module-level inventories use the pinned tags or crate archive and complement the cross-version notes above:
 
 - [0.3.1 GraphPath arithmetic](API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md)
+- [0.3.1 GraphPath API](API_AUDIT_V031_GRAPH_PATH.md)
 - [0.3.1 curve characteristics](API_AUDIT_V031_CURVE_CHARACTERISTICS.md)
 - [0.3.1 core Bézier curve API](API_AUDIT_V031_CURVE_CORE.md)
 - [0.8.0 curve characteristics](API_AUDIT_V080_CURVE_CHARACTERISTICS.md)

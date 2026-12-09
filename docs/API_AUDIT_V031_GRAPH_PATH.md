@@ -1,0 +1,36 @@
+# flo_curves 0.3.1 GraphPath API Audit
+
+## Baseline
+
+This audit uses the exact `0.3.1` tag commit `fccd933942532562557be2a61a706ebc0a1f1888`. `src/bezier/path/mod.rs` re-exports the public `graph_path` module, which in turn re-exports `edge`, `edge_ref`, `ray_collision`, and `path_collision`. Arithmetic operations are reviewed separately in [the 0.3.1 GraphPath arithmetic audit](API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md).
+
+## Rust public surface
+
+The module exports `GraphPathEdgeKind`, `GraphEdgeRef`, `GraphPath<Point, Label>`, `CollidedGraphPath<Point, Label>`, `GraphEdge<'a, Point, Label>`, and `GraphRayCollision`.
+
+`GraphPathEdgeKind` has `Uncategorised`, `Visited`, `Exterior`, and `Interior` variants, with `Clone`, `Copy`, `Debug`, and `PartialEq`. `GraphEdgeRef` also derives `Clone`, `Copy`, `Debug`, `PartialEq`, `Eq`, and `Hash`; its three indices/direction fields are crate-private, and its only public inherent method is `reversed(self)`.
+
+For `Point: Coordinate + Coordinate2D` and `Label: Copy`, `GraphPath` exposes:
+
+- Construction: `new()`, `from_path(path, label)`, and `from_merged_paths(paths)`.
+- Traversal and inspection: `num_points()`, `all_edges()`, `all_edge_refs()`, `edges_for_point(point)`, `edge_refs_for_point(point)`, `reverse_edges_for_point(point)`, `point_position(point)`, `get_edge(edge_ref)`, and `following_edge_ref(edge_ref)`.
+- Composition and collision: `merge(graph)`, `collide_or_merge(graph, accuracy)`, `collide(graph, accuracy)`, `round(accuracy)`, and `self_collide(accuracy)`.
+- Edge metadata and topology: `set_edge_kind`, `set_edge_label`, `edge_kind`, `edge_label`, `set_edge_kind_connected`, `combine_overlapping_points(accuracy)`, `heal_exterior_gaps()`, `exterior_paths<Factory>()`, and `ray_collisions(line)`.
+
+`CollidedGraphPath` is a cloneable enum with `Collided(GraphPath)` and `Merged(GraphPath)`. `GraphEdge` is a borrowed directed view with public `is_reversed()`, `kind()`, `start_point_index()`, `end_point_index()`, and `label()` methods. It implements `Geo` for `Point: Coordinate` and `BezierCurve` for `Point: Coordinate` and `Label: Copy`. `GraphRayCollision` has `SingleEdge(edge_ref)` and `Intersection(edge_ref)` variants and exposes `is_intersection()` and `edge()`.
+
+The `RayPath` trait and its `GraphPath` implementation are crate-private, so they are not part of the public API inventory.
+
+## C# mapping and adaptations
+
+The versioned C# surface is in `FloCurves.V0_3_1.Bezier.Path`. It includes the four edge-kind values, an opaque `GraphEdgeRef` with public `Reversed()` and an explicit conversion from `GraphEdge`, `GraphPath<TPoint,TLabel>`, `GraphEdge<TPoint,TLabel>`, `GraphPathCollisionResult<TPoint,TLabel>`, and `GraphRayCollision`. `CollidedGraphPath`'s two Rust variants map to `GraphPathCollisionResult.Graph` plus `HadCollisions`; the two alternatives remain distinguishable without changing their owned graph value.
+
+Every public operation listed above has a C# counterpart. Rust `num_points()` is `NumPoints`; generic source path and output-path factory parameters map to `FromPath<TPath>` and `ExteriorPaths<TPath>`. Rust borrowed iterators map to `IEnumerable<T>` or materialized `IReadOnlyList<T>` results. Rust `usize` indices map to `nuint`, with checked conversion at managed-list indexing boundaries. Rust `GraphEdge` is an ephemeral view; C# holds a graph reference in a class-based view and exposes `IGeo<TPoint>`/`IBezierCurve<...>` assignability.
+
+Rust `GraphPath` implements `Geo` with the weaker `Point: Coordinate` bound, while its main inherent API needs 2D coordinates and copyable labels. C# applies `TPoint: struct, IVectorCoordinate2D<TPoint>` at class level and does not impose `Copy` on `TLabel`; it provides label-copy callbacks for cloning graphs containing reference-type labels. `GraphRayCollision`'s enum case is represented by `Edge` plus `IsIntersection`, preserving the source query results while adapting the value shape. Additional debug-formatting methods and graph clone conveniences are C# adapters, not Rust API omissions.
+
+## Audit result and behavioral QA
+
+No missing named public GraphPath symbol was found. Existing behavior coverage is in `GraphPathV031Tests`, `GraphPathRay*V031Tests`, `ExteriorPathOrderV031Tests`, `GraphPathDebugFormattingTests`, and `GraphPathReferenceLabelsV031Tests`; arithmetic behavior is tracked separately. The complete flo_curves suite passed 1,517 tests on Windows after the latest 0.3.1 cubic-cubic collision oracle was added. Linux-native GraphPath output for that new fixture set has not been generated.
+
+Recheck this inventory against the exact tag whenever the target API changes. This bounded audit does not establish numerical or behavioral parity for every collision topology.
