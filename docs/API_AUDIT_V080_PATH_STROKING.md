@@ -1,0 +1,44 @@
+# flo_curves 0.8.0 Path Stroking API Audit
+
+## Baseline and exports
+
+This audit uses the published `flo_curves-0.8.0.crate`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`. Its `.cargo_vcs_info.json` records source commit `59e235e20cf1d2de919d257a9eead53f49671128`; the archive uses `roots` 0.0.8. `bezier/path/mod.rs` declares `stroke` private and re-exports it with `pub use self::stroke::*`, making the public items available from the path module.
+
+The complete public stroke surface in `src/bezier/path/stroke.rs` is `LineJoin`, `LineCap`, `StrokeOptions`, and `stroke_path`. The join helper, cap rendering, offset helpers, and internal geometry functions are private. No public option fields or getters are exported.
+
+## Rust items and behavior
+
+`LineJoin` has `Miter`, `Round`, and `Bevel` variants. `LineCap` has `Butt`, `Round`, and `Square`. Both derive `Clone`, `Copy`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Hash`, and `Debug`.
+
+`StrokeOptions` has private fields `accuracy: f64`, `min_sample_distance: f64`, `join: LineJoin`, `start_cap: LineCap`, `end_cap: LineCap`, and `remove_interior_points: bool`. It derives `Clone`, `Copy`, `PartialEq`, `PartialOrd`, and `Debug`; it does not implement `Eq` or `Hash`. `Default` sets accuracy and minimum sample distance to `0.1`, bevel join, butt start/end caps, and cleanup off. Its public builder methods consume and return `Self`: `with_accuracy(f64)`, `with_min_sample_distance(f64)`, `with_join(LineJoin)`, `with_start_cap(LineCap)`, `with_end_cap(LineCap)`, and `with_remove_interior_points()` (which sets the flag to true). Rust's derived partial comparison follows field declaration order and becomes unordered when a compared float is NaN.
+
+The only public operation is:
+
+```rust
+pub fn stroke_path<TPathFactory, TCoord>(
+    path: &impl BezierPath<Point = TCoord>,
+    width: f64,
+    options: &StrokeOptions,
+) -> Vec<TPathFactory>
+where
+    TPathFactory: BezierPathFactory<Point = TCoord>,
+    TCoord: Coordinate + Coordinate2D,
+```
+
+It offsets the path's curves forward and in reverse at half-width, joins adjacent offset sections using the selected join rule, and closes the outline with a straight segment. Subdivision uses `min_sample_distance`, `accuracy`, and a maximum distance of `width * 20`. With cleanup disabled the generated outline is returned as one path; with `remove_interior_points`, it is passed to `path_remove_interior_points` and may produce multiple paths. If no curve/offset points are generated, the result is empty.
+
+The cap options are presently stored but unused. The source marks non-butt cap support as a TODO and always closes the stroke with a straight line, so `start_cap` and `end_cap` do not affect output in this release. This is pinned source behavior, not a C# divergence.
+
+## C# mapping
+
+The matching implementation is `FloCurves.V0_8_0.Bezier.Path.PathStroking`, with public `LineJoin`, `LineCap`, and `StrokeOptions` types. `StrokePath<TPoint>(IBezierPath<TPoint>, double, StrokeOptions?)` returns built-in `BezierPath<TPoint>` results. `StrokePath<TPath,TPoint>` in `PathStrokingFactories` adapts those paths through `TPath.FromPath`; it constrains `TPath : IBezierPathFactory<TPath,TPoint>` and `TPoint : struct, IVectorCoordinate2D<TPoint>`. The Rust operation has one output-factory generic entry point; the built-in overload and nullable optional options are C# conveniences. The C# point constraint combines the coordinate and 2D requirements at the type boundary.
+
+The C# `StrokeOptions` fields are private and the public API uses corresponding `WithAccuracy`, `WithMinSampleDistance`, `WithJoin`, `WithStartCap`, `WithEndCap`, and `WithRemoveInteriorPoints` value-returning builders. `new StrokeOptions()` and `default(StrokeOptions)` both resolve to the Rust defaults, including through the internal initialized-state fallback. Its read-only record struct supplies value equality and hashing; `PartialCompareTo` reproduces Rust's field order and unordered-NaN result. C# record formatting/operators are language conveniences, and its value type provides copy behavior without a named `Clone` method. The enums preserve the Rust variant names and ordinal values, with normal C# enum value behavior.
+
+The algorithm uses the join option and cleanup flag. The cap properties are intentionally not consulted by stroke generation, matching the pinned Rust TODO. The internal C# join delegate and geometry helpers do not add public Rust API equivalents.
+
+## Existing coverage and result
+
+`PathStrokingV080Tests` covers default/zero-value options, partial ordering and NaN, all join styles, cap no-op behavior, closed paths, pinned Rust stroke outputs for curved, circular, multi-cubic, self-crossing, and hairpin paths, and optional interior cleanup. `PathStrokingFactoryV080Tests.StrokePathReturnsCallerSelectedFactory` covers the caller-selected output type. `VersionedApiBoundaryTests.FillAndStrokeOptionsRetainRustCopyValueSemanticsIn080Baseline` checks that option fields stay non-public and that default value semantics and NaN equality match the source.
+
+No missing public symbol or confirmed behavior gap was found. C# adds built-in-path and caller-selected factory overloads and exposes value-type/record conveniences; the option names, defaults, join choices, cap no-op behavior, cleanup result behavior, and generic constraints map to the published 0.8.0 API.
