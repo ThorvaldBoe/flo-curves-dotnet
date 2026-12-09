@@ -1,0 +1,25 @@
+# flo_curves 0.8.0 Curve Walking and Distortion API Audit
+
+## Baseline
+
+This audit uses the published `flo_curves-0.8.0.crate` archive, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`. The inspected modules are `src/bezier/{mod.rs,walk.rs,distort.rs}` and `tests/bezier/{walk.rs,distort.rs}` at that commit. `bezier/mod.rs` re-exports both modules.
+
+## Rust public surface
+
+Curve walking exports `walk_curve_unevenly(curve, num_subdivisions)`, `walk_curve_evenly(curve, distance, max_error)`, the public `EvenWalkIterator::vary_by(distance_iterator)`, and `walk_curve_evenly_map(curve, distance, max_error, map_fn)`. The iterator yields curve sections and retains the final variable step size after the supplied distance iterator ends.
+
+Distortion exports `distort_curve(curve, distort_fn, step_len, max_error) -> Option<Vec<CurveOut>>` and `distort_path(path, distort_fn, step_len, max_error) -> Option<PathOut>`. The curve form is generic over a source `BezierCurve` and a caller-selected `BezierCurveFactory` output. The path form is generic over a source path and output `BezierPathFactory`; its callback receives each point, the built-in cubic currently being processed, and its original parameter.
+
+## C# mapping and behavior review
+
+The C# mapping is in versioned `CurveWalking`, `EvenWalkIterator`, and `CurveDistortion` types. Built-in and generic curve overloads cover the walk functions, mapped walk, and variable steps. `CurveDistortion.DistortCurve` has built-in and generic source/output factory forms. `DistortPath` has built-in and generic path-factory forms. Rust's `Option<Vec<CurveOut>>` maps to a nullable read-only curve list; `Option<PathOut>` maps to nullable built-in paths or `OptionalValue<TPathOut>` for a generic output that may itself be a value type. The path distortion callback receives the same built-in cubic representation used by the Rust source path implementation.
+
+The iterator's Rust `Iterator` and lending `CurveSection` are adapted to C# `IEnumerable` and versioned section values. Rust returns iterator abstractions for uneven and mapped walks; C# likewise returns lazy enumerable sequences. No public named function or iterator operation was found missing in this bounded audit.
+
+## Existing behavioral QA
+
+The Rust integration suite has nine walk cases: uneven subdivision, six even-walk inputs, a point curve, and changing step sizes. `CurveWalkingV080Tests` covers those behaviors and adds pinned adaptive/subdivision length checks. Rust distortion has one line-to-sine integration case; `CurveDistortionV080Tests` ports it and checks path-start mapping and the empty-path result. The added `GenericDistortionOverloadsHonorCurveAndPathFactories` test compares generic and built-in curve outputs, verifies a caller-selected tuple-backed path factory, and checks the generic empty-path result. These Rust cases remain the behavioral oracle for algorithm changes.
+
+## Audit result
+
+This is a source/API review plus focused generic-factory QA; it makes no production implementation changes. No missing public API symbol or confirmed behavior gap was found in this bounded audit. Recheck against the pinned archive when changing these versioned APIs.
