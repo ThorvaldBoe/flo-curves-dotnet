@@ -33,4 +33,6 @@ Rust `GraphPath` implements `Geo` with the weaker `Point: Coordinate` bound, whi
 
 No missing named public GraphPath symbol was found. Existing behavior coverage is in `GraphPathV031Tests`, `GraphPathRay*V031Tests`, `ExteriorPathOrderV031Tests`, `GraphPathDebugFormattingTests`, and `GraphPathReferenceLabelsV031Tests`; arithmetic behavior is tracked separately. The complete flo_curves suite passed 1,517 tests on Windows after the latest 0.3.1 cubic-cubic collision oracle was added. Linux-native GraphPath output for that new fixture set has not been generated.
 
+The curved-collision differential matrix now also covers a cubic arch tangent to a straight boundary in both operand orders. These pinned 0.3.1 cases compare complete ordered graph and edge metadata; both pass in `GraphPathV031Tests`.
+
 Recheck this inventory against the exact tag whenever the target API changes. This bounded audit does not establish numerical or behavioral parity for every collision topology.
