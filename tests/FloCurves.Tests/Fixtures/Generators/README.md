@@ -982,6 +982,14 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 | --- | --- |
 | `line-intersections-0.8.0.csv` | `56505DE596F96E40EE01842CA9A7ADBA2863813A797F813A357409484524A803` |
 
+## flo_curves 0.8.0 GraphPath ray-hit tuples
+
+`graphpath_ray_hits_oracle_080.rs` records every ray hit's order, identity in the ordered forward-edge list, reversed-reference flag, collision kind, curve parameter, ray parameter, and coordinate. The four cases cover a two-hit cubic arch crossing, an exact rectangle-corner hit, the curved triangle-apex tangent (no hits), and a four-hit self-intersection graph after `self_collide(0.01)`. The pinned published archive has SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. The generator was built with Rust 1.100.1 in offline release mode from a disposable archive extraction, with dev dependencies omitted and the generator explicitly registered because the archive disables autobins; the archive was not modified. Windows/MSVC Rust output and C# output match bit-for-bit for all nine fixture rows. No Linux run was made, so host-specific variation is not established.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-ray-hits-0.8.0.csv` | `6EFD39FEF2248841A94B5C80662D55AE8119ED0761D5FFF8CD094D1EF0DFD61B` |
+
 ## flo_curves 0.8.0 curved hairpin stroke cleanup
 
 `path_stroke_hairpin_cleanup_oracle_080.rs` strokes an open three-cubic hairpin with two-unit leg spacing. The 24-case matrix covers widths `1.0`, `1.9`, `2.1`, and `3.5`, bevel/round/miter joins, and cleanup disabled/enabled. Each fixture row records output path count, ordered path starts, segment counts, and every cubic coordinate. At width `2.1`, cleanup produces two loops for all three joins. The differential exposed that Rust's short-edge removal incrementally updates reverse connections and can retain a self-reference; C# previously rebuilt those connections, changing ray-classification propagation. Generated from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Windows and Linux Rust outputs are byte-identical.
