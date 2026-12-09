@@ -36,6 +36,27 @@ public class CurveOverlapV080Tests
     }
 
     [Fact]
+    public void GenericOverlapAcceptsASectionAsADistinctCurveTypeInEitherOrder()
+    {
+        var curve = Fixture();
+        var section = curve.Section(0.3333d, 0.6666d);
+
+        var curveFirst = BezierAlgorithms.OverlappingRegion<Curve<Coord2>, CurveSection<Coord2>, Coord2>(curve, section);
+        Assert.NotNull(curveFirst);
+        Assert.InRange(Math.Abs(curveFirst.Value.First.Start - 0.3333d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(curveFirst.Value.First.End - 0.6666d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(curveFirst.Value.Second.Start), 0d, 0.001d);
+        Assert.InRange(Math.Abs(curveFirst.Value.Second.End - 1d), 0d, 0.001d);
+
+        var sectionFirst = BezierAlgorithms.OverlappingRegion<CurveSection<Coord2>, Curve<Coord2>, Coord2>(section, curve);
+        Assert.NotNull(sectionFirst);
+        Assert.InRange(Math.Abs(sectionFirst.Value.First.Start), 0d, 0.001d);
+        Assert.InRange(Math.Abs(sectionFirst.Value.First.End - 1d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(sectionFirst.Value.Second.Start - 0.3333d), 0d, 0.001d);
+        Assert.InRange(Math.Abs(sectionFirst.Value.Second.End - 0.6666d), 0d, 0.001d);
+    }
+
+    [Fact]
     public void MatchesPinnedSubsetAndSameCurveParameterRanges()
     {
         var curve = Fixture();
