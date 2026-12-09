@@ -29,4 +29,6 @@ No public line/ray intersection function exists in the pinned 0.3.1 module. Such
 
 `GenericLineApiParityTests`, `LineV031Tests`, and the 0.3.1 intersection/clipping cases cover built-in and custom lines, generic coefficients, component-wise parameter lookup, finite-segment intersection, clipping, and factory-selected curve conversion. The pinned API operations and generic contracts all have C# counterparts; no missing public line symbol was found. This bounded API audit does not replace the existing edge-case differential tests.
 
+`LineIntersectionRustOracleV031Tests` additionally pins a disjoint parallel-segment miss and finite crossings whose determinant is the representable `f64` immediately below, exactly equal to, and immediately above `2e-12`. The tag's `line_intersects_line` divides directly by the determinant and applies only `[0,1]` checks to the resulting segment parameters; there is no near-parallel cutoff. All three shallow crossings return `(0.5, 0)`. The 0.3.1 line module has no ray-intersection functions, so the 0.8.0 ray-ray cutoff has no 0.3.1 counterpart.
+
 Recheck the inventory against the exact tag whenever the target line API changes.

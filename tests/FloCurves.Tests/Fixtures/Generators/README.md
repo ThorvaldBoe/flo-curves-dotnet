@@ -990,6 +990,14 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 | --- | --- |
 | `line-intersections-0.8.0.csv` | `6DA1F5C6338D41403CBAC0F1B191F513FAA81E9DA317D28179CDB86A7CE1A107` |
 
+## flo_curves 0.3.1 finite line intersection boundary
+
+`line_intersection_oracle_031.rs` emits a disjoint parallel-segment miss plus finite crossings with determinant one representable `f64` below, exactly at, and one value above `2e-12`. All three shallow crossings return `(0.5,0)`: the exact 0.3.1 implementation divides directly by the determinant and has no near-parallel cutoff. The 0.3.1 public line module has no ray-intersection API. The generator was run in offline release mode from a disposable `git archive` of tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with `roots` 0.0.6; the upstream checkout was not modified. Rust 1.100.1 generated the fixture, SHA-256 `168593D6BF6878A75E8571459BCCA3F1F48C1CC6566F984CA35791DFCB28E97F`.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `line-intersections-0.3.1.csv` | `168593D6BF6878A75E8571459BCCA3F1F48C1CC6566F984CA35791DFCB28E97F` |
+
 ## flo_curves 0.8.0 GraphPath ray-hit tuples
 
 `graphpath_ray_hits_oracle_080.rs` records every ray hit's order, identity in the ordered forward-edge list, reversed-reference flag, collision kind, curve parameter, ray parameter, and coordinate. The four cases cover a two-hit cubic arch crossing, an exact rectangle-corner hit, the curved triangle-apex tangent (no hits), and a four-hit self-intersection graph after `self_collide(0.01)`. The pinned published archive has SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. The generator was built with Rust 1.100.1 in offline release mode from a disposable archive extraction, with dev dependencies omitted and the generator explicitly registered because the archive disables autobins; the archive was not modified. Windows/MSVC and network-disabled Linux Rust outputs are byte-identical, and C# output matches them bit-for-bit for all nine fixture rows.
