@@ -16,8 +16,15 @@ public class CurveGeometryV080Tests
         Assert.Equal(new[] { new Coord2(2d, 2d), new Coord2(2d, 2d) }, derivativeN);
 
         var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(0.5d, 1.5d), new Coord2(1.5d, 2.5d)), new Coord2(2d, 3d));
-        Assert.Equal(new Coord2(2.25d, 2.25d), Tangent<Coord2>.From(curve).At(0.5d));
+        var tangent = Tangent<Coord2>.From(curve);
+        Assert.Equal(new Coord2(2.25d, 2.25d), tangent.At(0.5d));
         Assert.Equal(new Coord2(2.25d, 2.25d), curve.TangentAtPos(0.5d));
+
+        foreach (var t in new[] { 0d, 0.5d, 0.7d, 1d })
+        {
+            var value = tangent.At(t);
+            Assert.Equal(value.X, value.Y);
+        }
     }
 
     [Fact]
