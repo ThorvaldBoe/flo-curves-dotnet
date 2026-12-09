@@ -29,3 +29,7 @@ The C# 0.8.0 surface maps every public Rust member listed above. Review found no
 ## Non-goals for this audit
 
 This is a bounded `Space1D` API and test-coverage review. It does not establish full `flo_curves` API completeness, prove all floating-point edge cases, or audit the distinct 0.3.1 implementation.
+
+## 0.3.1 version boundary
+
+The exact 0.3.1 tag (`fccd933942532562557be2a61a706ebc0a1f1888`) has no `Space1D` module or public type: `src/geo/mod.rs` exports only the geo, coordinate, and bounding-box modules. The C# helper is therefore placed under `FloCurves.Supplemental.V0_3_1.Geometry`, outside the pinned 0.3.1 baseline namespace. `VersionedApiBoundaryTests.GeometryHelpersAbsentFrom031BaselineRemainSupplemental` checks this boundary. This is a deliberate supplemental helper, not a missing 0.3.1 port API.
