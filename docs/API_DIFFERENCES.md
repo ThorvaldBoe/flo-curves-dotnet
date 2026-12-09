@@ -84,7 +84,7 @@ The pinned 0.3.1 source preserves the original start point when reversing an ope
 
 ## 0.8.0 custom GraphPath ray parameterization
 
-The generic `GraphPath.RayCollisions<TLine>` overload now forwards the supplied line's `PosForPoint` operation for collision points discovered at the ends of collinear edge runs, matching Rust's `ray_collisions` implementation. Ordinary curve-ray intersections continue to derive `LineT` from the endpoint pair, as the Rust `curve_intersects_ray` helper does. A custom `ILine` regression verifies the collinear-exit path uses its override.
+The generic `GraphPath.RayCollisions<TLine>` overload now forwards the supplied line's `PosForPoint` operation for collision points discovered at the ends of collinear edge runs, matching Rust's `ray_collisions` implementation. Ordinary curve-ray intersections continue to derive `LineT` from the endpoint pair, as the Rust `curve_intersects_ray` helper does. A custom `ILine` regression verifies the collinear-exit path uses its override. See the [focused 0.8.0 GraphPath ray-collision audit](API_AUDIT_V080_GRAPH_RAY_COLLISIONS.md) for the public result type, generic bounds, ordering rules, and API boundary.
 
 ## 0.8.0 circular distance-field dimensions
 
