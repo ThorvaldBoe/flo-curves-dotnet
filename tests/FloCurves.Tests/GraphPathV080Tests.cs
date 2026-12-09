@@ -2218,6 +2218,37 @@ public class GraphPathV080Tests
         }
     }
 
+    [Theory]
+    [InlineData(false, "graphpath-cubic-line-tangent-0.8.0.csv")]
+    [InlineData(true, "graphpath-cubic-line-tangent-reversed-0.8.0.csv")]
+    public void CubicLineApexTangencyMatchesPinnedRustGraph(bool reverse, string fixtureName)
+    {
+        var arch = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .CurveTo((new(0d, 10d), new(10d, 10d)), new(10d, 0d))
+            .LineTo(new(0d, 0d)).Build();
+        var rectangle = BezierPathBuilder<Coord2>.Start(new(4d, 7.5d))
+            .LineTo(new(6d, 7.5d)).LineTo(new(6d, 8.5d))
+            .LineTo(new(4d, 8.5d)).LineTo(new(4d, 7.5d)).Build();
+        var archGraph = GraphPath<Coord2, int>.FromPath(arch, 1);
+        var rectangleGraph = GraphPath<Coord2, int>.FromPath(rectangle, 2);
+        var graph = reverse
+            ? rectangleGraph.Collide(archGraph, 0.01d)
+            : archGraph.Collide(rectangleGraph, 0.01d);
+
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var graphWithoutKinds = fixture.Select(line => line.StartsWith("edge,", StringComparison.Ordinal)
+            ? string.Join(',', line.Split(',').Take(8))
+            : line).ToArray();
+        AssertGraphMatchesPinnedOracleLines(graph, graphWithoutKinds);
+
+        var expectedKinds = fixture.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(line => line.Split(','))
+            .GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
+        foreach (var (pointIndex, kinds) in expectedKinds)
+            Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+    }
+
     private static void AssertPathStarts(BezierPath<Coord2> path, params Coord2[] expected)
     {
         var actual = path.ToCurves().Select(curve => curve.StartPoint).ToArray();

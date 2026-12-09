@@ -804,6 +804,17 @@ Windows and Linux Rust 1.100.1 fixtures have identical inputs and graph counts, 
 | `graphpath-circle-matrix-0.8.0-windows.csv` | `A346B8CBFBE38D0D019147C3B7C2FD4891E0F663D50928956AC36CF5010D37E0` |
 | `graphpath-circle-matrix-0.8.0-linux.csv` | `E16F2BF59EFBEA4EF6A8E54B40A1A5A853621A0A68E8125CE4C9661B561950D9` |
 
+## flo_curves 0.8.0 cubic/line apex tangency
+
+The seeded circle matrix above covers near external tangency (the centers are separated by `7.5 × unit` for two `4 × unit` radii, so the contours overlap); it does not cover exact curve/line tangency. `graphpath_cubic_line_tangent_oracle_080.rs` adds the cubic arch from `(0,0)` through controls `(0,10),(10,10)` to `(10,0)`, closed along the baseline, against a rectangle spanning `x=4..6`, `y=7.5..8.5`. The rectangle's lower edge touches the arch at its apex `(5,7.5)`. Both operand orders produce a complete graph with 7 point slots and 8 edges. C# compares ordered point slots, endpoints, labels, controls, and edge kinds.
+
+Fixtures were generated with Rust 1.100.1 in offline release mode from the published `flo_curves` 0.8.0 crate archive, verified SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and the manifest pins `roots` 0.0.8. The archive was extracted to a disposable directory; only benchmark-only Criterion was removed from that temporary manifest to avoid an uncached offline Windows-target dependency. The published archive and upstream checkout were not modified. Run `graphpath_cubic_line_tangent_oracle_080.rs` as a temporary registered binary with no argument for forward order or `reversed` for the opposite order.
+
+| Fixture | SHA-256 | Points | Edges |
+| --- | --- | ---: | ---: |
+| `graphpath-cubic-line-tangent-0.8.0.csv` | `28290141708387FCBC74E1A044B6F21C1504BAB1CD2A726107F027602BE7BD29` | 7 | 8 |
+| `graphpath-cubic-line-tangent-reversed-0.8.0.csv` | `DD084A2AA28BFF5B1C8A74F03568326FD10058CD13320459E244E94F6204830B` | 7 | 8 |
+
 ## flo_curves 0.8.0 seeded cubic-loop GraphPath collision matrix
 
 graphpath_cubic_matrix_oracle_080.rs runs 48 deterministic cubic-loop pair cases against the published flo_curves 0.8.0 crate archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841, source commit 59e235e20cf1d2de919d257a9eead53f49671128) with roots 0.0.8. The fixed StdRng seed [96..127] varies loop positions and dimensions across disjoint, containment, partial overlap, corner overlap, identical, and nested cases; either path can have reversed winding. The fixtures record inputs and the complete ordered GraphPath::collide point/edge output at accuracy 0.01. C# reconstructs each case and compares point slots, edge order, labels, controls, and edge kinds.
