@@ -957,14 +957,14 @@ Fixtures were generated with Rust 1.100.1 in offline release mode from the publi
 | `graphpath-cubic-cubic-tangent-reversed-0.8.0.csv` | `2A33DDD8C7DB6CE350E867240E07B910970634DC9EEF52E982F7958723548E9C` | 4 | 4 |
 ## flo_curves 0.8.0 seeded cubic-loop GraphPath collision matrix
 
-graphpath_cubic_matrix_oracle_080.rs runs 48 deterministic cubic-loop pair cases against the published flo_curves 0.8.0 crate archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841, source commit 59e235e20cf1d2de919d257a9eead53f49671128) with roots 0.0.8. The fixed StdRng seed [96..127] varies loop positions and dimensions across disjoint, containment, partial overlap, corner overlap, identical, and nested cases; either path can have reversed winding. The fixtures record inputs and the complete ordered GraphPath::collide point/edge output at accuracy 0.01. C# reconstructs each case and compares point slots, edge order, labels, controls, and edge kinds.
+graphpath_cubic_matrix_oracle_080.rs runs 48 deterministic cubic-loop pair cases against the published flo_curves 0.8.0 crate archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841, source commit 59e235e20cf1d2de919d257a9eead53f49671128) with roots 0.0.8. The fixed StdRng seed [96..127] varies loop positions and dimensions across disjoint, containment, partial overlap, corner overlap, identical, and nested cases; either path can have reversed winding. The fixtures record inputs and the complete ordered GraphPath::collide point/edge output at accuracy 0.01. Each case also records `following,<case_id>,<edge_index>,<successor_index|none>` for every forward edge using canonical `all_edge_refs()` order and equality lookup of `following_edge_ref()`. This generator uses the archive's `rand` 0.8 dependency, resolved to 0.8.8 in the offline build. C# reconstructs each case and compares point slots, edge order, labels, controls, edge kinds, and every successor index.
 
-Windows/MSVC and offline Linux Rust 1.100.1 output is byte-identical.
+Windows/MSVC and offline Linux Rust 1.100.1 produce identical normalized rows, including all successor indices. The Windows fixture uses CRLF and the Linux fixture uses LF line endings.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| graphpath-cubic-matrix-0.8.0-windows.csv | 9C2B59A7311D744D84167C13774956C28319A70B56935CE6726EF4DE789F5DD4 |
-| graphpath-cubic-matrix-0.8.0-linux.csv | 9C2B59A7311D744D84167C13774956C28319A70B56935CE6726EF4DE789F5DD4 |
+| graphpath-cubic-matrix-0.8.0-windows.csv | 9D5D9614966B6C3819729053EA79E906985D80D1F92ABFA0785C4896736EDF2E |
+| graphpath-cubic-matrix-0.8.0-linux.csv | 5B9BE60F70B89900A67BB1D869B727AEB44DCF16E088875A865FF25A63F56356 |
 ## 0.8.0 adaptive curve length oracle
 
 `curve_length_oracle_080.rs` evaluates the five cubic-length inputs from the upstream `tests/bezier/length.rs` test family against the published `flo_curves` 0.8.0 crate source archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8. It records both `curve_length(curve, 0.5)` and the source's 1,000-subdivision chord sum. The archive excludes the upstream test tree; the input vectors match `tests/bezier/length.rs` in the full upstream checkout. The Windows/MSVC and offline Linux Rust 1.100.1 outputs are byte-identical and are stored in `curve-length-rust-0.8.0.csv`.
