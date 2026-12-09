@@ -16,6 +16,11 @@ public class CurveOffsetVariantsStressV080Tests
         => AssertOracleMatrix("offset-variant-boundary-inputs-0.8.0.csv",
             "offset-variant-boundary-0.8.0.csv", 4, 12);
 
+    [Fact]
+    public void ScalingAndLmsVariantsMatchPinnedRustOnNonfiniteOffsetsAndDegenerateCurves()
+        => AssertOracleMatrix("offset-variant-nonfinite-inputs-0.8.0.csv",
+            "offset-variant-nonfinite-0.8.0.csv", 6, 18);
+
     private static void AssertOracleMatrix(string inputFile, string outputFile, int expectedInputCount,
         int expectedOutputCount)
     {
@@ -71,6 +76,11 @@ public class CurveOffsetVariantsStressV080Tests
                                 $"{context}/{method} curve {index}, coordinate {coordinate}: expected NaN, C# {points[coordinate]:R}");
                             continue;
                         }
+                        if (double.IsInfinity(rust))
+                        {
+                            Assert.Equal(rust, points[coordinate]);
+                            continue;
+                        }
                         Assert.True(double.IsFinite(points[coordinate]),
                             $"{context}/{method} curve {index}, coordinate {coordinate}: C# returned non-finite {points[coordinate]:R}");
                         var ulp = Math.Abs(Math.BitIncrement(rust) - rust);
@@ -109,7 +119,7 @@ public class CurveOffsetVariantsStressV080Tests
                 if (fields.Length != 12 || !result.TryGetValue((fields[1], fields[2]), out var output))
                     throw new FormatException($"Invalid offset curve row: {line}");
                 output.Curves.Add(new OracleCurve(int.Parse(fields[3], CultureInfo.InvariantCulture),
-                    fields.Skip(4).Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray()));
+                    fields.Skip(4).Select(ParseRustNumber).ToArray()));
             }
             else
             {
@@ -120,6 +130,14 @@ public class CurveOffsetVariantsStressV080Tests
     }
 
     private static string FixturePath(string name) => System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
+
+    private static double ParseRustNumber(string value) => value switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        "NaN" => double.NaN,
+        _ => double.Parse(value, CultureInfo.InvariantCulture)
+    };
 
     private sealed record Input(string Name, double Scale, double Initial, double Final, double[] Points);
     private sealed record OracleCurve(int Index, double[] Coordinates);
