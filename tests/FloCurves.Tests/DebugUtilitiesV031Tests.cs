@@ -38,4 +38,18 @@ public class DebugUtilitiesV031Tests
         var otherOutput = BezierDebugUtilities.BezierPathToRustDefinition(otherSpecials);
         Assert.StartsWith("BezierPathBuilder::<SimpleBezierPath>::start(Coord2(inf, NaN))", otherOutput);
     }
+
+    [Fact]
+    public void GraphSvgDiagnosticEscapesTheEdgeArrowInText()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .LineTo(new(0d, 2d)).LineTo(new(2d, 2d)).LineTo(new(2d, 0d)).LineTo(new(0d, 0d)).Build();
+        var graph = GraphPath<Coord2, PathLabel>.FromPath(path,
+            new PathLabel(7, PathDirection.Clockwise));
+
+        var output = BezierDebugUtilities.GraphPathSvgString(graph, []);
+
+        Assert.Contains("&lt;-", output, StringComparison.Ordinal);
+        Assert.DoesNotContain(" <- ", output, StringComparison.Ordinal);
+    }
 }

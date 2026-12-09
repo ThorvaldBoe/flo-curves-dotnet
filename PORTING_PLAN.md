@@ -1350,3 +1350,7 @@ Added an exact-tag `path_contains_point` differential for six points on repeated
 ## 0.3.1 Arc API audit
 
 The item-by-item public surface and active upstream unit-test mapping for the exact 0.3.1 Arc module is recorded in [API_AUDIT_V031_ARC.md](docs/API_AUDIT_V031_ARC.md).
+
+## 0.3.1 debug API audit
+
+The exact public debug exports, formatter behavior, and absence of active upstream Rust assertions are mapped in [API_AUDIT_V031_DEBUG.md](docs/API_AUDIT_V031_DEBUG.md).
