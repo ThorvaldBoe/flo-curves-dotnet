@@ -1,0 +1,41 @@
+# flo_curves 0.8.0 Curve Fitting API Audit
+
+## Baseline and exports
+
+This audit uses the published `flo_curves-0.8.0.crate`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`. Its `.cargo_vcs_info.json` records source commit `59e235e20cf1d2de919d257a9eead53f49671128`; the archive uses `roots` 0.0.8. `src/bezier/mod.rs` declares `fit` private and re-exports it with `pub use fit::*`, so its public functions are exported through `bezier`.
+
+`src/bezier/fit.rs` exports exactly three functions and no public result structs, enums, options, or traits:
+
+| Rust function | Signature and bounds |
+| --- | --- |
+| `fit_curve<Curve>` | `(&[Curve::Point], f64) -> Option<Vec<Curve>>`, where `Curve: BezierCurveFactory + BezierCurve`. |
+| `fit_curve_loop<Curve>` | Same signature and bounds as `fit_curve`; treats the samples as a loop when estimating endpoint tangents. |
+| `fit_curve_cubic<Curve>` | `(&[Curve::Point], &Curve::Point, &Curve::Point, f64) -> Vec<Curve>`, where `Curve: BezierCurveFactory + BezierCurve`. The two point references are start and end tangent vectors. |
+
+The coordinate requirement comes through the `BezierCurve` / `BezierCurveFactory` associated point traits. The caller chooses the output curve type through `Curve`; `BezierCurveFactory` constructs the fitted results. There are no default error values. These functions take a maximum fitting error in coordinate units.
+
+## Numerical and degenerate behavior
+
+`fit_curve` and `fit_curve_loop` return `None` for fewer than two samples. For at least two points they return `Some(Vec<Curve>)`; automatic fitting divides long inputs into blocks with a nominal maximum of 200 points and adjusts the block size to avoid a final block with fewer than 50 points. The loop variant wraps its tangent samples across the sequence boundary. Both estimate endpoint tangents from the samples and invoke `fit_curve_cubic` per block.
+
+For two points, `fit_curve_cubic` returns a straight cubic with controls at 0.33 and 0.66 of the segment and does not use the tangent arguments. Its source indexes both endpoints in this branch, so fewer than two points are invalid and panic in Rust. For larger inputs it chord-length parameterizes the samples, solves for cubic controls, reparameterizes once, regenerates the fit, then may try up to three more refinement passes when the error is above the requested maximum but below four times that maximum. If the fit still exceeds the threshold, it splits at the largest-error sample and recursively fits the two sides with a shared tangent.
+
+The fitter's numerical corner cases include a near-singular least-squares determinant fallback, a denominator-zero guard in Newton-Raphson parameter updates, and recursive splitting based on the maximum sample error. Repeated samples, scale changes, translations, and non-finite results are covered by the checked Rust oracle corpora described below; their coordinates and curve order are compared, not just the requested error bound.
+
+## C# mapping
+
+`FloCurves.V0_8_0.Bezier.CurveFitting` exposes matching methods:
+
+- `FitCurve<TPoint>(IReadOnlyList<TPoint>, double)` and `FitCurveLoop<TPoint>(...)` return nullable `IReadOnlyList<Curve<TPoint>>`.
+- `FitCurveCubic<TPoint>(IReadOnlyList<TPoint>, TPoint startTangent, TPoint endTangent, double)` returns `IReadOnlyList<Curve<TPoint>>`.
+- `FitCurve<TCurve,TPoint>`, `FitCurveLoop<TCurve,TPoint>`, and `FitCurveCubic<TCurve,TPoint>` select output through `IBezierCurveFactory<TCurve,TPoint>`.
+
+Each C# overload constrains `TPoint : struct, ICoordinate<TPoint>`. This expresses the source coordinate requirements while making the point a value type; the factory constraint supplies the output curve construction operation. `IReadOnlyList<TPoint>` and nullable result lists adapt Rust slices and `Option<Vec<Curve>>`. The built-in `Curve<TPoint>` overloads and caller-selected factory overloads map the same three Rust functions. The .NET surface also has a `FitFromPoints` static interface convenience; it delegates to `FitCurve` and is not a separate export from `fit.rs`.
+
+For automatic fitting, fewer than two points maps to `null`, matching `None`. For `FitCurveCubic`, the C# fitter throws `ArgumentException` for fewer than two points where Rust indexes the endpoint slice and panics; both reject the invalid input rather than returning a fit. For two-point inputs, both use the 0.33/0.66 straight-cubic controls. The 0.8.0 C# fitter performs the same initial reparameterization/regeneration and at most three additional refinement passes as the pinned source.
+
+## Existing coverage and result
+
+`CurveFittingV0_8_0Tests` covers basic, degenerate-control, straight-line, and 101-sample fits; insufficient input; two-point line output; explicit cubic fitting; automatic tangent selection; and wrapped loop tangents. `CurveFittingRustOracleTests.V080CurveFittingMatchesPinnedWindowsRustOutputs` compares ordered controls/endpoints for four pinned input cases, including a 201-sample block-boundary input. `CurveFittingRandomRustOracleTests` checks 48 deterministic difficult cases and 60 adversarial scale/translation cases against pinned 0.8.0 output, including repeated samples and non-finite results. The fixture provenance and hashes are recorded in `tests/FloCurves.Tests/Fixtures/Generators/README.md`; these fixtures were generated from the pinned source without modifying the upstream checkout.
+
+No missing public function or confirmed fitting behavior gap was found. The C# nullable lists, caller-selected factory overloads, and `FitFromPoints` convenience adapt the Rust `Option<Vec<Curve>>` and generic factory surface. The cubic fitter's invalid short-input failure is represented as a .NET argument exception rather than a Rust panic.
