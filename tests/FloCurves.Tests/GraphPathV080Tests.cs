@@ -1891,6 +1891,52 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void NonCollinearParabolaOverlapParameterMatrixMatchesPinnedRustGraphs()
+    {
+        var fixture = "graph-cubic-parabola-overlap-0.8.0.csv";
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture)))
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(8, records.Count);
+        var basePath = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .CurveTo((new(1d / 3d, 0d), new(2d / 3d, 1d / 3d)), new(1d, 1d))
+            .LineTo(new(0d, 1d)).LineTo(new(0d, 0d)).Build();
+
+        static double CurveY(double t) => t * t;
+        static double CurveDerivativeY(double t) => 2d * t;
+
+        foreach (var record in records)
+        {
+            Assert.Equal(6, record.Header.Length);
+            var startT = double.Parse(record.Header[2], System.Globalization.CultureInfo.InvariantCulture);
+            var endT = double.Parse(record.Header[3], System.Globalization.CultureInfo.InvariantCulture);
+            var delta = endT - startT;
+            var startY = CurveY(startT);
+            var endY = CurveY(endT);
+            var control1Y = startY + delta / 3d * CurveDerivativeY(startT);
+            var control2Y = endY - delta / 3d * CurveDerivativeY(endT);
+            var extension = BezierPathBuilder<Coord2>.Start(new(startT, startY))
+                .CurveTo((new(startT + delta / 3d, control1Y),
+                    new(startT + 2d * delta / 3d, control2Y)), new(endT, endY))
+                .LineTo(new(2d, 5d)).LineTo(new(-2d, 5d)).LineTo(new(startT, startY)).Build();
+            var graph = GraphPath<Coord2, int>.FromPath(basePath, 0)
+                .Collide(GraphPath<Coord2, int>.FromPath(extension, 1), 0.01d);
+
+            var graphLines = new[] { $"counts,{record.Header[4]},{record.Header[5]}" }
+                .Concat(record.Body).ToArray();
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines);
+        }
+    }
+    [Fact]
     public void NonCollinearInflectionCubicOverlapParameterMatrixMatchesPinnedRustGraphs()
     {
         var fixture = "graph-cubic-inflection-overlap-0.8.0.csv";

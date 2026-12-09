@@ -33,3 +33,7 @@ Neither Rust nor C# exposes public setters for graph point positions, stored con
 ## Coverage and finding
 
 The pinned `graph_path_tests.rs` directly covers simple graph creation/readback, reverse traversal, setting edge kinds, and collision output; the file also contains broader collision/ray cases excluded from this slice. C# `GraphPathV080Tests` covers normalized and empty `FromPath`, reverse traversal and continuation, point/edge access, merge input preservation and insertion order, edge metadata, reset, and connected-run kind propagation. `GraphPathReferenceLabelsV080Tests` verifies reference labels and caller-controlled label copying; `VersionedApiBoundaryTests` checks opaque handle storage and unbounded label parameters. No missing named constructor/accessor/traversal or metadata mutation API was found. The language-shape differences—owned Rust values/borrowed iterators versus C# graph-backed classes and enumerable/read-only-list results, plus the label `Copy` constraint adaptation—are documented above.
+
+## Separate 0.8.0 collision behavior differential
+
+GraphPathV080Tests.NonCollinearParabolaOverlapParameterMatrixMatchesPinnedRustGraphs adds an eight-case A(t) = (t, t^2) overlap family against the published 0.8.0 Rust oracle. The cases include forward and reversed affine parameter ranges and compare the complete ordered graph: point slots, coordinates, edge endpoints, labels, and control points. The fixture provenance and archive checksum are recorded in tests/FloCurves.Tests/Fixtures/Generators/README.md.
