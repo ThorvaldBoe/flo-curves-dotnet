@@ -53,4 +53,20 @@ public class CurveSearchV080Tests
         Assert.Equal((30d + Math.Sqrt(180d)) / 60d, extremities[1], precision: 15);
         Assert.Equal((30d - Math.Sqrt(180d)) / 60d, extremities[2], precision: 15);
     }
+
+    [Fact]
+    public void CurveDefaultSearchWithBoundsForwardsItsControlPointsAndPredicate()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(1d, 0d),
+            (new Coord2(-2d, 0d), new Coord2(3d, 0d)), new Coord2(4d, 0d));
+        IBezierCurve<Curve<Coord2>, Coord2> curveApi = curve;
+        bool Match(Coord2 min, Coord2 max) => min.X < 1.5d && max.X > 1.5d;
+
+        var viaCurveDefault = curveApi.SearchWithBounds(0.01d, Match);
+        var viaFreeFunction = BezierAlgorithms.SearchBounds4(0.01d, curve.StartPoint,
+            curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint, Match);
+
+        Assert.Equal(viaFreeFunction, viaCurveDefault);
+        Assert.Single(viaCurveDefault);
+    }
 }
