@@ -1,0 +1,64 @@
+# flo_curves 0.8.0 GraphPath Arithmetic API Audit
+
+## Baseline and exports
+
+This audit uses the published `flo_curves-0.8.0.crate`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`. Its `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`; the archive uses `roots` 0.0.8.
+
+The archive does not contain a `bezier/path/graph_path/arithmetic` submodule. Arithmetic lives in private `bezier/path/arithmetic`; `bezier/path/mod.rs` publicly re-exports `self::arithmetic::*`. The arithmetic module in turn re-exports `ray_cast`, `intersect`, `add`, `sub`, `chain`, `chain_add`, `cut`, and `full_intersect`. This is the public surface compared below. Core GraphPath construction, traversal, collision, and exterior-path extraction are covered by the separate 0.8.0 GraphPath audit.
+
+## Rust free functions and results
+
+The path-to-path free functions return output-factory paths and take borrowed `Vec` inputs; their result vectors own `POut` values. `path_combine` instead consumes its `PathCombine<P>` expression. The 0.8.0 signatures and constraints are:
+
+| Export | Signature and constraints |
+| --- | --- |
+| `path_add<POut>` | Two vectors of paths whose `Point = POut::Point`, plus accuracy; returns `Vec<POut>`. `POut: BezierPathFactory`, `POut::Point: Coordinate + Coordinate2D`. |
+| `path_intersect<POut>` | Same input/output bounds and return type as `path_add`. |
+| `path_sub<POut>` | Same input/output bounds and return type as `path_add`. |
+| `path_add_chain<POut>` | A vector of path sets, each containing paths whose point type is `POut::Point`; returns `Vec<POut>`. Same output bounds as `path_add`. |
+| `path_remove_interior_points<P1,POut>` | `&Vec<P1>` plus accuracy; returns `Vec<POut>`. `P1: BezierPath`, `P1::Point: Coordinate + Coordinate2D`, and `POut: BezierPathFactory<Point=P1::Point>`. |
+| `path_remove_overlapped_points<P1,POut>` | Same source and output bounds as `path_remove_interior_points`. |
+| `path_combine<P>` | `PathCombine<P>` plus accuracy; returns `Vec<P>`. `P: BezierPathFactory`, `P::Point: Coordinate + Coordinate2D`. |
+| `path_cut<POut>` | Two path vectors whose points match `POut::Point`, plus accuracy; returns `PathCut<POut>`. `POut: BezierPathFactory`, `POut::Point: Coordinate + Coordinate2D`. |
+| `path_full_intersect<POut>` | Same input/output bounds as `path_cut`; returns `PathIntersection<POut>`. |
+
+`PathCut<P: BezierPathFactory>` has public `interior_path: Vec<P>` and `exterior_path: Vec<P>` fields and no derives. `PathIntersection<P: BezierPathFactory>` has public `intersecting_path: Vec<P>` and `exterior_paths: [Vec<P>; 2]`, and derives `Clone` and `Debug` only. The C# form splits the exterior array into `ExteriorPath1` and `ExteriorPath2` properties.
+
+`PathCombine<P: BezierPath>` requires `P::Point: Coordinate + Coordinate2D`; it derives `Clone` and `Debug` only. Its variants are `Path(Vec<P>)`, `RemoveInteriorPoints(Vec<P>)`, `Add(Vec<PathCombine<P>>)`, `Subtract(Vec<PathCombine<P>>)`, and `Intersect(Vec<PathCombine<P>>)`. `path_combine` returns an input path unchanged for `Path`, removes non-zero-winding interior points for `RemoveInteriorPoints`, performs all adds in one `path_add_chain`, and evaluates `Subtract`/`Intersect` sequentially from the first child. Empty subtract/intersect lists evaluate to an empty path set.
+
+The source's empty-input short circuits are preserved: `path_add`, `path_intersect`, and `path_sub` each return the non-empty operand converted to `POut` when either operand is empty. Thus an empty operand makes intersection and subtraction return the other operand, rather than an empty result. Existing C# tests pin this behavior.
+
+## GraphPath edge classification API
+
+`ray_cast.rs` exports `PathDirection::{Clockwise, Anticlockwise}` and `PathLabel(pub u32)`. `PathDirection` derives `Copy`, `Clone`, `PartialEq`, and `Debug` and implements `From<&P>` for `P: BezierPath` with `P::Point: Coordinate2D`. `PathLabel` derives `Clone`, `Copy`, and `Debug` only; it carries the source path number and has no direction field in 0.8.0.
+
+The specialized `impl<Point: Coordinate + Coordinate2D> GraphPath<Point, PathLabel>` provides these public methods:
+
+| Rust method | Classification rule or result |
+| --- | --- |
+| `set_edge_kinds_by_ray_casting(FnIsInside)` | Predicate receives `&SmallVec<[i32; 8]>` signed crossing counts, initially two entries and extended for larger path labels. Processes uncategorised edges only; crossing groups at intersections or near endpoints do not mark those hits. |
+| `set_exterior_by_adding()` | Even-odd union of the first two path sets. |
+| `set_exterior_by_removing_interior_points()` | Non-zero signed winding across the path labels; keeps the outer boundary of a self-intersecting source. |
+| `set_exterior_by_intersecting()` | Even-odd interior of both first path sets. |
+| `set_exterior_by_subtracting()` | Even-odd interior of path 0 and exterior of path 1. |
+| `edge_collision_count(GraphEdgeRef, f64) -> Option<i64>` | Signed crossings on the edge normal ray up to the requested edge parameter; returns `None` if the target parameter is at an intersection or is not found. Coincident-edge order can be ambiguous. |
+
+Ray casting marks its target edge `Visited`, skips already classified edges, groups overlapping collisions, and uses the inside predicate to order those groups consistently when entering or leaving. A transition in the predicate result marks one eligible crossed edge and connected edges `Exterior`; other eligible hits become `Interior`. The four exterior helpers are thin predicates over `set_edge_kinds_by_ray_casting`.
+
+## C# mapping
+
+`PathBooleanOperations` maps `path_add`, `path_intersect`, `path_sub`, `path_add_chain`, both cleanup functions, `path_cut`, and `path_full_intersect`. Its built-in forms use `IEnumerable<IBezierPath<TPoint>>` and return `BezierPath<TPoint>` collections. `PathFactoryOperations` supplies caller-selected `TPath` forms constrained by `IBezierPathFactory<TPath,TPoint>` for every operation, including both cut result types. The C# point bound `struct, IVectorCoordinate2D<TPoint>` models the Rust coordinate/copy and 2D requirements. `IEnumerable`/`IReadOnlyList` replace Rust's borrowed `Vec` inputs/outputs without transferring or consuming the caller's collection.
+
+`PathCombination.CombinePaths` maps `path_combine`. Rust's generic enum is represented as an abstract `PathCombine<TPoint>` with the five concrete `PathCombinePaths`, `PathCombineRemoveInterior`, `PathCombineAdd`, `PathCombineSubtract`, and `PathCombineIntersect` variants. Evaluation has both built-in path and caller-selected factory overloads. These C# classes use explicit `Clone` operations and do not add record equality or deconstruction; Rust's enum derives `Clone` and `Debug` but no equality.
+
+The C# results are `PathCutResult<TPoint>` / `PathCutResult<TPath,TPoint>` and `PathFullIntersectionResult<TPoint>` / `PathFullIntersectionResult<TPath,TPoint>`. They expose mutable result properties backed by read-only path lists, rather than Rust's public fields. The cut result has no clone/equality/debug surface, matching the absence of Rust derives. The full-intersection result exposes `Clone`, matching Rust's `Clone`; it does not implement value equality or Rust-style debug formatting. The C# API adds generic `PathCutResult`/`PathFullIntersectionResult` type names to preserve caller-selected factories.
+
+`GraphPathRayCasting` maps all six specialized GraphPath methods as extension methods. Its `SetEdgeKindsByRayCasting` predicate takes `Func<IReadOnlyList<int>, bool>`; `IReadOnlyList<int>` adapts Rust's borrowed small vector. `EdgeCollisionCount` maps `Option<i64>` to nullable `long`. `PathLabel` is a mutable C# struct with a `Number` property. There is no C# 0.8.0 `PathDirection`, matching the archive's direction-free label; direction is specific to the 0.3.1 baseline.
+
+## Version distinctions, coverage, and result
+
+`edge_collision_count` is present in the published 0.8.0 arithmetic module and absent from the pinned 0.3.1 arithmetic source; `VersionedApiBoundaryTests.EdgeCollisionCountIsOnlyExposedByThe080Baseline` pins that boundary. `path_full_intersect` / `PathIntersection` is the 0.8.0 API for returning the overlap plus both exterior remainders. The 0.3.1 GraphPath arithmetic audit covers its own five classifiers and does not claim this 0.8.0 full-intersection result.
+
+Existing coverage includes `PathBooleanV080Tests` for boolean operations, empty-input short circuits, combination expressions, full intersection, and path cleanup; `PathChainAddV080Tests` for multi-set addition; `PathComplicatedArithmeticV080Tests` for self-intersection cleanup; and `PathCutCornersV080Tests` for a cut boundary. `GraphPathV080Tests` and the ray/overlap tests cover graph classification inputs and collision ordering. `VersionedApiBoundaryTests` checks the `PathLabel`, `PathCombine`, `PathCutResult`, `PathFullIntersectionResult`, and `EdgeCollisionCount` copy/equality/version surfaces.
+
+No missing public arithmetic function, result type, output-factory overload, or confirmed classification behavior gap was found. The C# differences are the documented extension-method, enum-to-class-hierarchy, result-property, collection, and factory-overload adaptations. The 0.8.0 tests cover the pinned empty-input short circuits and arithmetic outputs. Recheck this inventory against the published archive before changing these versioned APIs.
