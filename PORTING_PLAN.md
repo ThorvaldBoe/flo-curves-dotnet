@@ -1568,3 +1568,7 @@ The 0.3.1 Arc API audit at `docs/API_AUDIT_V031_ARC.md` maps all public items an
 The item-by-item public surface, source-defined formatting behavior, and active upstream test status for the exact 0.3.1 Debug module are recorded in [API_AUDIT_V031_DEBUG.md](docs/API_AUDIT_V031_DEBUG.md).
 
 The 0.3.1 Debug inventory in `docs/API_AUDIT_V031_DEBUG.md` maps its two public functions and finds no active upstream debug-module unit tests or missing C# symbol. A new regression pins SVG escaping of the edge-index arrow. It passes 1/1 on main; the full .NET 8 Release suite passes 1,662/1,662 on Windows with no skips. The side-worktree VSTest stall did not reproduce here. No production code changed; overall parity remains approximately 83% and the full audit remains open.
+
+## 0.3.1 Bezier overlap API audit
+
+The exact-tag overlap API signatures, source-to-test mapping, and distinction from curve intersection clipping are recorded in [API_AUDIT_V031_OVERLAPS.md](docs/API_AUDIT_V031_OVERLAPS.md).
