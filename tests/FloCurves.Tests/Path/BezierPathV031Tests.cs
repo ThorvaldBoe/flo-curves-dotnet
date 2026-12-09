@@ -27,6 +27,28 @@ public class BezierPathV031Tests
     }
 
     [Fact]
+    public void GenericPathToCurvesUsesRequestedFactoryAndIsLazy()
+    {
+        var path = new CountingPath(new(10d, 11d), new[]
+        {
+            new Path031.PathSegment<Coord2>(new(15d, 16d), new(17d, 18d), new(19d, 20d)),
+            new Path031.PathSegment<Coord2>(new(21d, 22d), new(23d, 24d), new(25d, 26d))
+        });
+
+        var curves = Path031.BezierPathConversions.ToCurves<Coord2, PathFactoryCurve>(path);
+        Assert.Equal(0, path.EnumerationCount);
+
+        var output = curves.ToArray();
+        Assert.Equal(1, path.EnumerationCount);
+        Assert.Equal(2, output.Length);
+        Assert.Equal(new Coord2(10d, 11d), output[0].StartPoint);
+        Assert.Equal((new Coord2(15d, 16d), new Coord2(17d, 18d)), output[0].ControlPoints);
+        Assert.Equal(new Coord2(19d, 20d), output[0].EndPoint);
+        Assert.Equal(new Coord2(19d, 20d), output[1].StartPoint);
+        Assert.Equal(new Coord2(25d, 26d), output[1].EndPoint);
+    }
+
+    [Fact]
     public void V031PathTypesDoNotExposeLaterBaselineOperations()
     {
         var pathType = typeof(Path031.BezierPath<Coord2>);
@@ -216,6 +238,40 @@ public class BezierPathV031Tests
             .LineTo(new(2d, 2d)).LineTo(new(4d, 4d)).LineTo(new(0d, 4d)).LineTo(new(0d, 0d)).Build();
         Assert.True(Path031.PathAlgorithms.ContainsPoint(triangle, new(1d, 3d)));
         Assert.False(Path031.PathAlgorithms.ContainsPoint(triangle, new(2d, 2d)));
+    }
+
+    private readonly struct PathFactoryCurve : Bezier031.IBezierCurveFactory<PathFactoryCurve, Coord2>
+    {
+        public PathFactoryCurve(
+            Coord2 startPoint,
+            (Coord2 Control1, Coord2 Control2) controlPoints,
+            Coord2 endPoint)
+            => (StartPoint, ControlPoints, EndPoint) = (startPoint, controlPoints, endPoint);
+
+        public Coord2 StartPoint { get; }
+        public (Coord2 Control1, Coord2 Control2) ControlPoints { get; }
+        public Coord2 EndPoint { get; }
+
+        public PathFactoryCurve Clone() => this;
+
+        public static PathFactoryCurve FromPoints(
+            Coord2 startPoint,
+            (Coord2 Control1, Coord2 Control2) controlPoints,
+            Coord2 endPoint) => new(startPoint, controlPoints, endPoint);
+    }
+
+    private sealed class CountingPath(Coord2 startPoint, IReadOnlyList<Path031.PathSegment<Coord2>> segments)
+        : Path031.IBezierPath<Coord2>
+    {
+        public Coord2 StartPoint { get; } = startPoint;
+        public int EnumerationCount { get; private set; }
+
+        public IEnumerable<Path031.PathSegment<Coord2>> GetSegments()
+        {
+            EnumerationCount++;
+            foreach (var segment in segments)
+                yield return segment;
+        }
     }
 
 }
