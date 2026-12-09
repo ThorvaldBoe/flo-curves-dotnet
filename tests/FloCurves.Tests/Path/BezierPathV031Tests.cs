@@ -254,6 +254,36 @@ public class BezierPathV031Tests
     }
 
     [Fact]
+    public void CubicCircleBoundaryAndNormalOffsetsMatchPinned031RustOracle()
+    {
+        const double handle = 2.2091389993231738d;
+        var circle = Path031.BezierPath<Coord2>.FromPoints(new(9d, 5d), new[]
+        {
+            new Path031.PathSegment<Coord2>(new(9d, 5d + handle), new(5d + handle, 9d), new(5d, 9d)),
+            new Path031.PathSegment<Coord2>(new(5d - handle, 9d), new(1d, 5d + handle), new(1d, 5d)),
+            new Path031.PathSegment<Coord2>(new(1d, 5d - handle), new(5d - handle, 1d), new(5d, 1d)),
+            new Path031.PathSegment<Coord2>(new(5d + handle, 1d), new(9d, 5d - handle), new(9d, 5d))
+        });
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-contains-point-cubic-circle-boundary-0.3.1.csv"));
+
+        Assert.Equal(24, fixture.Length);
+        var mismatches = new List<string>();
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            Assert.Equal("point", fields[0]);
+            var x = double.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expected = bool.Parse(fields[3]);
+            var actual = Path031.PathAlgorithms.ContainsPoint(circle, new Coord2(x, y));
+            if (expected != actual)
+                mismatches.Add($"({x:R},{y:R}): Rust={expected}, C#={actual}");
+        }
+        Assert.Empty(mismatches);
+    }
+
+    [Fact]
     public void HandlesBothLobesOfASelfCrossingFigureEight()
     {
         var figureEight = Path031.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
