@@ -1006,6 +1006,12 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 | --- | --- |
 | `path-stroke-hairpin-cleanup-0.8.0.csv` | `4B425D89E1364F38F810558BE983D5E033DBA09827F19D0AF6025101E587F94E` |
 
+## flo_curves 0.8.0 curved figure-eight stroke cleanup
+
+`path_stroke_curved_figure_eight_oracle_080.rs` strokes a closed four-cubic figure-eight whose left and right lobes meet at the origin. At width 2, accuracy `0.002`, minimum sample distance `0.001`, and interior cleanup enabled, it records the complete ordered output geometry for bevel, round, and miter joins. Rust returns three closed paths for each join: bevel and round have 32 total segments, while miter has 35. C# compares output path/segment counts, path order, every start/control/end coordinate, and loop closure.
+
+The generator uses the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) and `roots` 0.0.8. Rust 1.100.1 generated the Windows/MSVC fixture from a disposable archive extraction; the generator was registered in the temporary manifest and the benchmark-only Criterion dev dependency was removed only there for offline compilation. The published archive and upstream checkout were not modified. Focused Windows Release tests pass 3/3. Fixture SHA-256: `A15D957A64603B2C3DB80E4FDD1DEBB56E19B691EBB58387BE30FB0BCCE36B12`.
+
 ## flo_curves 0.8.0 direct concave-outline trace
 
 `concave_trace_oracle_080.rs` records every ordered `TraceOutlineConcave` point and `What` tag for the asymmetric C polygon with center `(12,50)`, using `FillSettings::default()`. The complete ray caster produces 194 source hits. A second deterministic ray caster drops all hits for normalized ray angles in `[0,0.3)`; concave gap filling then produces 206 hits, including synthetic `None` values at indexes 116 and 117. Generated from the published 0.8.0 archive (commit `59e235e20cf1d2de919d257a9eead53f49671128`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Linux and Windows Rust output has identical row content; fixture hashes differ due to line endings.
