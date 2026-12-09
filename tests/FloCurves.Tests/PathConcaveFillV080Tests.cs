@@ -195,6 +195,79 @@ public class PathConcaveFillV080Tests
     }
 
     [Fact]
+    public void FillCircleWithoutEscapingGapsMatchesPinnedSourceCallback()
+    {
+        var center = new Coord2(10d, 10d);
+        var enclosing = CircleRayCast(center, 200d);
+        var outer = CircleRayCast(center, 100d);
+        IEnumerable<RayCollision<Coord2, int>> LeaveVerticalGaps(Coord2 from, Coord2 to)
+        {
+            var enclosingHits = enclosing(from, to);
+            var outerHits = outer(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.01d
+                ? enclosingHits
+                : enclosingHits.Concat(outerHits);
+        }
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center,
+            new FillSettings(), LeaveVerticalGaps);
+
+        var path = Assert.Single(paths!);
+        AssertCurveRadius(path, center, 100d, 5d);
+    }
+
+    [Fact]
+    public void FillCircleWithoutEscapingGapsOffsetMatchesPinnedSourceCallback()
+    {
+        var center = new Coord2(10d, 10d);
+        var enclosing = CircleRayCast(center, 200d);
+        var outer = CircleRayCast(center, 100d);
+        IEnumerable<RayCollision<Coord2, int>> LeaveVerticalGaps(Coord2 from, Coord2 to)
+        {
+            var enclosingHits = enclosing(from, to);
+            var outerHits = outer(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.01d
+                ? enclosingHits
+                : enclosingHits.Concat(outerHits);
+        }
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center + new Coord2(50d, 70d),
+            new FillSettings(), LeaveVerticalGaps);
+
+        var path = Assert.Single(paths!);
+        AssertCurveRadius(path, center, 100d, 5d);
+    }
+
+    [Fact]
+    public void FillDoughnutWithoutEscapingGapsMatchesPinnedSourceCallback()
+    {
+        var center = new Coord2(10d, 10d);
+        var enclosing = CircleRayCast(center, 200d);
+        var outer = CircleRayCast(center, 100d);
+        var inner = CircleRayCast(center, 50d);
+        IEnumerable<RayCollision<Coord2, int>> LeaveVerticalGaps(Coord2 from, Coord2 to)
+        {
+            var enclosingHits = enclosing(from, to);
+            var outerHits = outer(from, to);
+            var innerHits = inner(from, to);
+            var ray = to - from;
+            return Math.Abs(ray.X / ray.Y) < 0.01d
+                ? innerHits.Concat(enclosingHits)
+                : innerHits.Concat(enclosingHits).Concat(outerHits);
+        }
+
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center + new Coord2(60d, 0d),
+            new FillSettings(), LeaveVerticalGaps);
+
+        Assert.NotNull(paths);
+        Assert.Equal(2, paths!.Count);
+        AssertCurveRadius(paths[0], center, 100d, 5d);
+        AssertCurveRadius(paths[1], center, 50d, 2d);
+    }
+
+    [Fact]
     public void ConcaveDoughnutWithUnreachableOuterRaysKeepsInnerAndOuterLoops()
     {
         var center = new Coord2(10d, 10d);
