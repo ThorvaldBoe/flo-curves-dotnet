@@ -617,7 +617,7 @@ The two new polygons also expose a pinned-source fill behavior difference from t
 
 `concave_multi_hole_oracle_080.rs` applies the pinned `flood_fill_concave` to an uneven, deeply notched outer polygon with two separate irregular polygon holes. It records all ordered fitted curves and eight `PathContour` point queries. The published crate archive SHA-256 is `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` identifies source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` is 0.0.8. Rust 1.100.1 generated the Windows fixture from a disposable archive extraction using offline cached semver-compatible non-`roots` dependencies. The archive and upstream checkout were not modified.
 
-The pinned Rust output has four paths with 65, 12, 2, and 16 curves. C# returns seven paths with 4, 65, 4, 4, 12, 2, and 16 curves, so the focused differential test preserves a confirmed mismatch for integration; no production code was changed.
+The pinned Rust output has four paths with 65, 12, 2, and 16 curves. The original C# port emitted seven paths; commit `96b369a` corrected the classifier and now matches all four paths and their ordered fitted curves. The focused pinned-oracle test passes on Windows and offline Linux.
 
 | Fixture | SHA-256 |
 | --- | --- |

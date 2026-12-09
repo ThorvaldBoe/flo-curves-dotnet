@@ -1275,3 +1275,8 @@ Regenerated cases 11 and 12 from the published 0.8.0 archive on Rust 1.100.1 in 
 ## 0.8.0 opposing-notch Linux oracle — 2026-12-09
 
 Regenerated the opposing near-contact notch case from the published archive on offline Linux Rust 1.100.1. Windows and Linux match on one-path topology and all six PathContour queries; three fitted coordinate values differ by at most 4.263256414560601e-14, so C# now selects host-specific fixtures. The Linux fixture SHA-256 is 257D6B438BEB369EA8C5F12A362FEADAE6B4CC698170EA8F3B6515B2283AAC73. The focused Windows and offline Linux C# tests each pass 1/1. Overall rough parity remains approximately 83%.
+
+
+## 0.8.0 two-hole concave-fill regression recheck — 2026-12-09
+
+Re-ran the pinned two-hole concave-fill differential on Windows and offline Linux after adding platform-specific fill fixtures. Both focused runs pass 1/1 and confirm the previously reported seven-path discrepancy remains fixed: C# matches the Rust four-path result and ordered curve geometry. No new implementation changes were needed. Overall rough progress remains approximately 83%.
