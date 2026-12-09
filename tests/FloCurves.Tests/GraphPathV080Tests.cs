@@ -1,4 +1,5 @@
 using FloCurves.Geometry;
+using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using System.Reflection;
 
@@ -2355,6 +2356,48 @@ public class GraphPathV080Tests
 
         var expectedKinds = fixture.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
             .Select(line => line.Split(','))
+            .GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
+        foreach (var (pointIndex, kinds) in expectedKinds)
+            Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+    }
+
+    [Theory]
+    [InlineData(false, "graphpath-cubic-line-crossing-0.8.0.csv")]
+    [InlineData(true, "graphpath-cubic-line-crossing-reversed-0.8.0.csv")]
+    public void CubicLineCrossingMatchesPinnedRustGraphAndClipParameters(bool reverse, string fixtureName)
+    {
+        var arch = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .CurveTo((new(0d, 10d), new(10d, 10d)), new(10d, 0d)).Build();
+        var line = BezierPathBuilder<Coord2>.Start(new(-1d, 5d)).LineTo(new(11d, 5d)).Build();
+        var archCurve = arch.ToCurves().Single();
+        var lineCurve = line.ToCurves().Single();
+        var clips = reverse
+            ? BezierAlgorithms.CurveIntersectsCurveClip(lineCurve, archCurve, 0.01d)
+            : BezierAlgorithms.CurveIntersectsCurveClip(archCurve, lineCurve, 0.01d);
+        var archGraph = GraphPath<Coord2, int>.FromPath(arch, 1);
+        var lineGraph = GraphPath<Coord2, int>.FromPath(line, 2);
+        var graph = reverse ? lineGraph.Collide(archGraph, 0.01d) : archGraph.Collide(lineGraph, 0.01d);
+
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var expectedHits = lines.Where(row => row.StartsWith("hit,", StringComparison.Ordinal))
+            .Select(row => row.Split(',')).ToArray();
+        Assert.Equal(expectedHits.Length, clips.Count);
+        for (var index = 0; index < clips.Count; index++)
+        {
+            var expected = expectedHits[index];
+            Assert.Equal(index, int.Parse(expected[1], System.Globalization.CultureInfo.InvariantCulture));
+            Assert.InRange(Math.Abs(clips[index].FirstT - double.Parse(expected[2], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+            Assert.InRange(Math.Abs(clips[index].SecondT - double.Parse(expected[3], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+        }
+
+        var graphWithoutKinds = lines.Where(row => !row.StartsWith("hit,", StringComparison.Ordinal))
+            .Select(row => row.StartsWith("edge,", StringComparison.Ordinal)
+                ? string.Join(',', row.Split(',').Take(8))
+                : row).ToArray();
+        AssertGraphMatchesPinnedOracleLines(graph, graphWithoutKinds);
+        var expectedKinds = lines.Where(row => row.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(row => row.Split(','))
             .GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
             .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
         foreach (var (pointIndex, kinds) in expectedKinds)

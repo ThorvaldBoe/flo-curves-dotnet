@@ -1221,6 +1221,17 @@ The fixtures were generated with Rust 1.100.1 in offline release mode from a dis
 
 `graphpath_curved_collision_oracle_031.rs` also covers two closed paths whose cubic arcs meet at the exact shared apex `(5,7.5)` with a common horizontal tangent. The upper cubic runs from `(0,0)` through `(0,10),(10,10)` to `(10,0)`; the lower cubic returns from `(10,15)` through `(10,5),(0,5)` to `(0,15)`, with each path closed by a straight segment. In both operand orders the pinned Rust result retains four original point slots and four directed edges without creating an intersection vertex. The C# differential compares the complete ordered graph, including edge labels, controls, following-edge references, and uncategorised edge kinds.
 
+## flo_curves 0.8.0 transverse cubic/line GraphPath crossing
+
+`graphpath_cubic_line_crossing_oracle_080.rs` collides a single arch cubic from `(0,0)` through `(0,10),(10,10)` to `(10,0)` with an open horizontal line path from `(-1,5)` to `(11,5)`. The line crosses the arch twice. Forward and reversed operand order each produce 8 graph point slots and 10 directed edges; the fixture records ordered points, edge endpoints/labels/controls/kinds, and the two curve-clip parameter pairs. The C# differential checks the complete graph and ordered intersection parameters.
+
+The oracle was built offline with Rust 1.100.1 against the published archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. A disposable extraction and consumer project were used; the archive and upstream checkout were not modified. Fixtures are Windows/MSVC outputs.
+
+| Fixture | SHA-256 | Points | Edges |
+| --- | --- | ---: | ---: |
+| `graphpath-cubic-line-crossing-0.8.0.csv` | `1E1B24D05BFDDA3DBF4A8319A1DF0BFF612F185367626CB65089813CB15E19A4` | 8 | 10 |
+| `graphpath-cubic-line-crossing-reversed-0.8.0.csv` | `B9D541B328321C6EEDF092BC920DEF17493EA33F5668ACB88736F96C8A7CB4BE` | 8 | 10 |
+
 The fixtures were generated with Rust 1.100.1 in offline release mode from a disposable `git archive` export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, whose manifest pins `roots` 0.0.6. The upstream checkout was not modified. Run the existing generator with `cubic-cubic-tangent` or `cubic-cubic-tangent-reversed` after placing it in `src/bin` in a temporary tag export. Both operand orders pass against their full Rust graphs; no parity mismatch was found.
 
 | Fixture | SHA-256 | Points | Edges |

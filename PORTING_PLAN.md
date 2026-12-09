@@ -1370,3 +1370,7 @@ The published archive's Arc exports, factory contracts, radius/sweep behavior, a
 ## 0.8.0 ring-crossbar boolean arithmetic — 2026-12-09
 
 The pinned `arithmetic_add.rs` crossbar tests exercise cleanup and overlapped-point extraction, while direct boolean coverage previously used a rectangle/bar pair without an inner ring. Added a four-variant ring-plus-crossbar oracle for add, intersect, subtract, and full-intersect, comparing ordered path geometry and all full-intersection groups. The published archive generator and 394-row Windows fixture are documented in `tests/FloCurves.Tests/Fixtures/Generators/README.md`; the focused test passes. No production change was needed.
+
+## 0.8.0 cubic/line GraphPath crossing — 2026-12-09
+
+Existing fixtures already cover cubic/line apex tangency in both operand orders, cubic/cubic tangency, identical curved circles, curved subcurve coincidence, and near-coincident curved ends. The exact 0.8.0 `graph_path_tests.rs` has a circle collision case but no transverse cubic/line GraphPath crossing. Added a pinned arch-versus-horizontal-line crossing in both operand orders; each result records 8 point slots, 10 directed edges, edge kinds, and both direct curve-clip parameter pairs. The focused test passes 2/2. Rust provenance and fixture hashes are recorded in the generator README; no production change was needed.
