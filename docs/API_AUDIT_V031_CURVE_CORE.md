@@ -18,6 +18,14 @@ This audit uses the upstream `0.3.1` tag at commit `fccd933942532562557be2a61a70
 
 `BezierCurveFactory: BezierCurve` requires `from_points(start, controls, end) -> Self`. Its default methods are `from_curve<Curve: BezierCurve<Point=Self::Point>>(&Curve) -> Self` and `fit_from_points(&[Point], max_error) -> Option<Vec<Self>>`. The associated-point equality on `from_curve` and the output factory's `Self` type keep construction generic. `BezierCurve2D: BezierCurve` adds only `characteristics() -> CurveCategory` and `features(accuracy) -> CurveFeatures`; its blanket implementation applies when `Self::Point: Coordinate + Coordinate2D`.
 
+## Public `subdivide4` function
+
+The exact tag's `src/bezier/mod.rs` keeps `subdivide` private and re-exports its public function `subdivide4<Point: Coordinate>(t: f64, w1: Point, w2: Point, w3: Point, w4: Point) -> ((Point, Point, Point, Point), (Point, Point, Point, Point))`. The first returned tuple is the left section, the second the right; the shared join is the final point of the left and the initial point of the right. The control points are the successive de Casteljau interpolants. There is no parameter clamping or validation: `t=0` and `t=1` produce a degenerate endpoint section plus the original curve, and other finite values are evaluated by the same formula.
+
+`FloCurves.V0_3_1.Bezier.BezierAlgorithms.Subdivide4<TPoint>` has the same generic coordinate contract and named `(Left, Right)` tuple structure. The scalar `double` overload is an additional C# convenience; Rust's generic `Coordinate` covers scalar `f64` itself. `IBezierCurve.Subdivide` also dispatches through this helper and retains the caller-selected output factory.
+
+The tag tests `tests/bezier/subdivide.rs::subdivide_1` and `::subdivide_2` split scalar controls `(1,2,3,4)` at `t=0.33` and compare 100 samples of the left and right result against the matching source parameter intervals. Their shared `approx_equal` helper accepts absolute error below `1e-4`. `BezierV031Tests.DirectSubdivide4MatchesBothPinnedParameterRangesAndEndpointSplits` now calls the public scalar and generic C# overloads directly, pins the returned control ordering, mirrors both sample loops/tolerance, and checks endpoint splits. The existing `CurveEvaluationAndSubdivisionsMatchTheOriginalParameterRanges` separately covers the curve-interface generic point path.
+
 ## Concrete `Curve` type
 
 `Curve<Coord: Coordinate>` is a public struct with public fields `start_point`, `end_point`, and `control_points: (Coord, Coord)`. It derives `Clone`, `Copy`, `Debug`, and `PartialEq`; it has no `Default`, `Eq`, or `Hash` implementation. It implements `Geo`, `BezierCurveFactory`, and `BezierCurve`. The factory's `from_points` initializes the three fields, and the trait accessors return their stored values. Trait-provided methods supply the rest of the core curve operations; there are no additional constructor arguments or public builder settings.
