@@ -1056,12 +1056,12 @@ To regenerate, place the oracle at `src/bin/graphpath_multi_group_merge_oracle_0
 
 `graphpath_irregular_cubic_matrix_oracle_080.rs` generates 24 deterministic pairs of closed, six-cubic concave loops from the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with `roots` 0.0.8 and cached `rand` 0.9.5. The six angular anchors alternate outer/inner radii; each cubic gets independent handle lengths and small normal offsets. The 24 cases cover four disjoint pairs, four contained pairs, and sixteen partial overlaps; paths are independently perturbed and some input windings are reversed. Every path start, control, and endpoint is serialized in the case header so C# reconstructs the exact Rust input for each host.
 
-C# compares the complete ordered GraphPath output: point slots, edge order, labels, controls, and edge kinds. Rust Windows/MSVC and offline Linux Rust 1.100.1 keep matching counts/topology but have host-specific floating coordinates, so the matching host fixture is selected.
+C# compares the complete ordered GraphPath output: point slots, edge order, labels, controls, and edge kinds. It also compares a separate `following,<case_id>,<edge_index>,<successor_index|none>` row for every forward edge in each case. Successor indices use canonical `all_edge_refs()` order and equality lookup of public `following_edge_ref()` results; no private reference fields are read. Rust Windows/MSVC and offline Linux Rust 1.100.1 keep matching counts/topology and successor maps but have host-specific floating coordinates, so the matching host fixture is selected.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| `graphpath-irregular-cubic-matrix-0.8.0-windows.csv` | `4B799932AA4470F0C3C34B51C29FCB0D7664A940960103BD342CF9DA066E6383` |
-| `graphpath-irregular-cubic-matrix-0.8.0-linux.csv` | `C4E4BFA52FF13E3878F2647D4ED4530A759EC477AD0E3746710FAF91F1D81536` |
+| `graphpath-irregular-cubic-matrix-0.8.0-windows.csv` | `86965A4C51125AB22D550DFD5EC5082FAA2B85D7402F223EB7B2AF5A762209B8` |
+| `graphpath-irregular-cubic-matrix-0.8.0-linux.csv` | `3391E3433A4BC88C655376F7F4B0A1080DE4CFD3C83F0DEF85FFDE780609A0AB` |
 
 To regenerate, copy this generator into a temporary copy of the published 0.8.0 crate as `src/bin/graphpath_irregular_cubic_matrix_oracle.rs`, register the bin in the temporary manifest (the archive disables autobins), and run `cargo run --offline --release --bin graphpath_irregular_cubic_matrix_oracle` on Windows and Linux. No upstream checkout or crate archive was modified.
 

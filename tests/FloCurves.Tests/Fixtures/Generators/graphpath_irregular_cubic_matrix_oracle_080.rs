@@ -137,5 +137,17 @@ fn main() {
                     control1.0, control1.1, control2.0, control2.1, edge.kind());
             }
         }
+
+        // Canonical edge indices follow all_edge_refs() order. Resolve
+        // successors by equality without depending on GraphEdgeRef internals.
+        let edge_refs = graph.all_edge_refs().collect::<Vec<_>>();
+        for (edge_index, edge_ref) in edge_refs.iter().enumerate() {
+            let following_ref = graph.following_edge_ref(*edge_ref);
+            let following_index = edge_refs.iter().position(|candidate| *candidate == following_ref);
+            match following_index {
+                Some(index) => println!("following,{case_id},{edge_index},{index}"),
+                None => println!("following,{case_id},{edge_index},none"),
+            }
+        }
     }
 }
