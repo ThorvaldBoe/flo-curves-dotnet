@@ -1066,6 +1066,9 @@ The separate `cusp_offset_subdiv_timeout_080.rs` probes adaptive LMS subdivision
 | --- | --- |
 | `cusp-offset-0.3.1.csv` | `C04DC53B7417FDBF049262F83FA4DA3ADE78340A48A0E0AD39C7C6955D54FBA7` |
 | `cusp-offset-0.8.0.csv` | `15D9173AD73EE18483D9622042A8300B979C7D0E495F8AF35176C345792729BA` |
+
+`offset_repeated_cusp_scales_oracle_031.rs` reuses the same finite repeated-control cusp as `cusp_offset_oracle_031.rs`, with proportional endpoint offsets, across four cases: scale `1e-6`, scale `1e6`, scale 10 translated to `(1e9,-1e9)`, and scale `1e6` translated to `(1e12,-1e12)`. The exact 0.3.1 tag returns 1, 2, 1, and 2 ordered cubic segments. The C# test compares every start/control/end coordinate within `1e-6`, with no mismatch. The oracle was built with Rust 1.100.1 in offline release mode from a disposable archive of tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6); no upstream checkout was modified. Fixture SHA-256: `09A50231B366C87697B1B50F0D3B70CADBC959B71A2E3509765E3FAFBA6F221A`.
+
 ## flo_curves 0.8.0 affine irregular cubic GraphPath collisions
 
 `graphpath_affine_irregular_cubic_oracle_080.rs` collides one fixed irregular six-cubic partial-overlap pair generated with `StdRng` seed `[208..239]`. The first loop uses center `(0,0)` and radii `(30,25)`; the second uses center `(18,3)` and radii `(25,21)`. The 84-field case header contains the transform, collision accuracy, winding flags, and all 76 original path coordinates so C# can reconstruct the untransformed pair and apply the same transform. Four cases cover the baseline, uniform scale 10, uniform scale 0.001, and translation to `(1e8,-1e8)`.
