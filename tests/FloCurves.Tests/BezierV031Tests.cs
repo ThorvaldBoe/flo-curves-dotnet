@@ -68,6 +68,47 @@ public class BezierV031Tests
     }
 
     [Fact]
+    public void DirectSubdivide4MatchesBothPinnedParameterRangesAndEndpointSplits()
+    {
+        const double split = 0.33d;
+        const double w1 = 1d, w2 = 2d, w3 = 3d, w4 = 4d;
+        var (left, right) = BezierAlgorithms.Subdivide4(split, w1, w2, w3, w4);
+
+        Assert.Equal(w1, left.Start);
+        Assert.InRange(Math.Abs(left.Control1 - 1.33d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(left.Control2 - 1.66d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(left.End - 1.99d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(right.Start - left.End), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(right.Control1 - 2.66d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(right.Control2 - 3.33d), 0d, 1e-12d);
+        Assert.Equal(w4, right.End);
+
+        for (var index = 0; index < 100; index++)
+        {
+            var t = index / 100d;
+            var originalLeft = BezierAlgorithms.Basis(t * split, w1, w2, w3, w4);
+            var subdividedLeft = BezierAlgorithms.Basis(t, left.Start, left.Control1, left.Control2, left.End);
+            var originalRight = BezierAlgorithms.Basis(split + t * (1d - split), w1, w2, w3, w4);
+            var subdividedRight = BezierAlgorithms.Basis(t, right.Start, right.Control1, right.Control2, right.End);
+
+            Assert.True(Math.Abs(originalLeft - subdividedLeft) < 1e-4d);
+            Assert.True(Math.Abs(originalRight - subdividedRight) < 1e-4d);
+        }
+
+        var generic = BezierAlgorithms.Subdivide4(split,
+            new Coord2(w1, 0d), new Coord2(w2, 0d), new Coord2(w3, 0d), new Coord2(w4, 0d));
+        Assert.InRange(generic.Left.Control1.DistanceTo(new Coord2(left.Control1, 0d)), 0d, 1e-12d);
+        Assert.InRange(generic.Right.Control2.DistanceTo(new Coord2(right.Control2, 0d)), 0d, 1e-12d);
+
+        var atStart = BezierAlgorithms.Subdivide4(0d, w1, w2, w3, w4);
+        var atEnd = BezierAlgorithms.Subdivide4(1d, w1, w2, w3, w4);
+        Assert.Equal((w1, w1, w1, w1), atStart.Left);
+        Assert.Equal((w1, w2, w3, w4), atStart.Right);
+        Assert.Equal((w1, w2, w3, w4), atEnd.Left);
+        Assert.Equal((w4, w4, w4, w4), atEnd.Right);
+    }
+
+    [Fact]
     public void ReverseSwapsEndpointsAndControlPoints()
     {
         var curve = Curve<Coord2>.FromPoints(new Coord2(1d, 2d), (new Coord2(3d, 4d), new Coord2(5d, 6d)), new Coord2(7d, 8d));
