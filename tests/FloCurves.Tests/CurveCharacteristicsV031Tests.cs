@@ -105,8 +105,8 @@ public class CurveCharacteristicsV031Tests
         var arch1 = Curve<Coord2>.FromPoints(new(65d, 146d),
             (new(95d, 213d), new(249d, 218d)), new(256d, 181d));
 
-        Assert.NotEqual(CurveCategory.Loop, BezierAlgorithms.CharacterizeCurve(notLoop1));
-        Assert.NotEqual(CurveCategory.Loop, BezierAlgorithms.CharacterizeCurve(notLoop3));
+        Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(notLoop1));
+        Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(notLoop3));
         Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(arch1));
     }
     [Fact]
