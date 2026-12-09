@@ -65,6 +65,34 @@ public class PathFillConvexV031Tests
     }
 
     [Fact]
+    public void ConvexOutlineUsesThePinnedCloseHitStepThreshold()
+    {
+        var center = new Coord2(0d, 0d);
+
+        foreach (var (radius, expectedSamples) in new[]
+        {
+            (0.0999999999d, 63),
+            (0.1d, 5),
+            (0.1000000001d, 5)
+        })
+        {
+            var rayCount = 0;
+            IEnumerable<Coord2> CastRay(Coord2 from, Coord2 to)
+            {
+                rayCount++;
+                var direction = (to - from).ToUnitVector();
+                return [center + direction * radius];
+            }
+
+            var outline = PathFillAlgorithms.TraceOutlineConvex(center, new FillOptions(), CastRay);
+
+            Assert.Equal(expectedSamples, rayCount);
+            Assert.Equal(expectedSamples, outline.Count);
+            Assert.All(outline, point => Assert.InRange(Math.Abs(point.DistanceTo(center) - radius), 0d, 1e-15));
+        }
+    }
+
+    [Fact]
     public void ConvexFloodFillSupportsCallerPathFactoriesAndOptionalFailure()
     {
         var center = new Coord2(10d, 10d);
