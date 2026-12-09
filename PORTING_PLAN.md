@@ -1354,3 +1354,7 @@ The item-by-item public surface and active upstream unit-test mapping for the ex
 ## 0.3.1 debug API audit
 
 The exact public debug exports, formatter behavior, and absence of active upstream Rust assertions are mapped in [API_AUDIT_V031_DEBUG.md](docs/API_AUDIT_V031_DEBUG.md).
+
+## 0.3.1 Bézier overlap API audit
+
+The exact-tag `overlapping_region` signature, paired parameter ordering, overlap-versus-clipping distinction, and mapping for all ten active Rust overlap tests are recorded in [API_AUDIT_V031_OVERLAPS.md](docs/API_AUDIT_V031_OVERLAPS.md). Existing C# coverage maps the source assertions and custom generic-curve dispatch; no duplicate oracle case was needed.
