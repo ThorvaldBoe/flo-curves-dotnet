@@ -69,6 +69,21 @@ public class DeformV0_8_0Tests
         Assert.InRange(changed.EndPoint.DistanceTo(curve.EndPoint), 0d, 0.01d);
     }
 
+    [Fact]
+    public void GenericMovePointAcceptsANonBuiltInInputCurve()
+    {
+        const double t = 0.32d;
+        var source = FactoryCurve080.FromPoints(new(10d, 20d),
+            (new Coord2(0d, 15d), new Coord2(16d, 30d)), new(20d, 15d));
+        var sourceCurve = (FloCurves.V0_8_0.Bezier.IBezierCurve<FactoryCurve080, Coord2>)source;
+
+        var changed = Deformation.MovePoint<FactoryCurve080, Curve, Coord2>(source, t, new Coord2(3d, 4d));
+
+        Assert.InRange((changed.PointAtPos(t) - sourceCurve.PointAtPos(t)).DistanceTo(new Coord2(3d, 4d)), 0d, 0.01d);
+        Assert.InRange(changed.StartPoint.DistanceTo(source.StartPoint), 0d, 0.01d);
+        Assert.InRange(changed.EndPoint.DistanceTo(source.EndPoint), 0d, 0.01d);
+    }
+
     private readonly struct FactoryCurve080 : FloCurves.V0_8_0.Bezier.IBezierCurveFactory<FactoryCurve080, Coord2>
     {
         public Coord2 StartPoint { get; }
