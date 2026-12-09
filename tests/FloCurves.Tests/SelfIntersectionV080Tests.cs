@@ -4,6 +4,17 @@ namespace FloCurves.Tests;
 
 public class SelfIntersectionV080Tests
 {
+    private readonly struct CustomCurve : IBezierCurve<CustomCurve, Coord2>
+    {
+        private readonly Curve<Coord2> curve;
+
+        public CustomCurve(Curve<Coord2> curve) => this.curve = curve;
+        public Coord2 StartPoint => curve.StartPoint;
+        public Coord2 EndPoint => curve.EndPoint;
+        public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
+        public CustomCurve Clone() => this;
+    }
+
     [Fact]
     public void FindsSimplePinnedSelfIntersection()
     {
@@ -35,6 +46,21 @@ public class SelfIntersectionV080Tests
     {
         var curve = Curve<Coord2>.FromPoints(new(65d, 146d), (new(95d, 213d), new(249d, 218d)), new(256d, 181d));
         Assert.Null(BezierAlgorithms.FindSelfIntersectionPoint(curve, 0.01d));
+    }
+
+    [Fact]
+    public void GenericSelfIntersectionSearchAcceptsACustomCurveImplementation()
+    {
+        var builtIn = Curve<Coord2>.FromPoints(new(148d, 151d),
+            (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
+        var custom = new CustomCurve(builtIn);
+        var curve = (IBezierCurve<CustomCurve, Coord2>)custom;
+
+        var intersection = BezierAlgorithms.FindSelfIntersectionPoint<CustomCurve, Coord2>(custom, 0.01d);
+
+        Assert.NotNull(intersection);
+        Assert.InRange(curve.PointAtPos(intersection.Value.FirstT).DistanceTo(
+            curve.PointAtPos(intersection.Value.SecondT)), 0d, 0.01d);
     }
 
     private static (double FirstT, double SecondT) AssertIntersectionIsNear(Curve<Coord2> curve, double accuracy)
