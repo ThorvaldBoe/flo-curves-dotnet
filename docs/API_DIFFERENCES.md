@@ -460,6 +460,7 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.3.1 GraphPath API](API_AUDIT_V031_GRAPH_PATH.md)
 - [0.3.1 line API](API_AUDIT_V031_LINE_API.md)
 - [0.3.1 offset and deformation API](API_AUDIT_V031_OFFSET.md)
+- [0.3.1 curve walking and distortion API](API_AUDIT_V031_CURVE_WALKING_DISTORTION.md)
 - [0.3.1 path intersection and containment API](API_AUDIT_V031_PATH_INTERSECTION.md)
 - [0.3.1 path bounds API](API_AUDIT_V031_PATH_BOUNDS.md)
 - [0.3.1 curve characteristics](API_AUDIT_V031_CURVE_CHARACTERISTICS.md)
