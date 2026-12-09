@@ -1508,3 +1508,7 @@ Integrated the 0.8.0 deformation source-test map into the maintained offset audi
 ## 0.8.0 heterogeneous curve-overlap call shape — 2026-12-09
 
 Added direct generic overlap coverage as local commit 1b1dfbf and documented it in API_DIFFERENCES.md (commit 852369d). CurveSection<Coord2> is passed directly to OverlappingRegion beside Curve<Coord2> in both operand orders; the returned parameter intervals are checked against the pinned section range. Existing source-derived tests converted the section to a built-in Curve and therefore did not exercise heterogeneous curve type arguments. Focused .NET 8 Release overlap tests pass 11/11 after integration. No mismatch was found; overall parity remains about 83% and the API/behavior audit remains incomplete.
+
+## 0.8.0 point-to-parameter source-test map — 2026-12-09
+
+Integrated the active solve.rs source-test map and the missing second scalar middle-root assertion as local commit c57ebf5. The map records coverage for the seven source tests, including scalar basis solving, curve point-to-parameter defaults, endpoint and out-of-range behavior, the custom curve evaluation interface, and the randomized/adversarial corpora. Focused .NET 8 Release PointSolverV080 tests pass 15/15 after integration. No production discrepancy was found; overall parity remains estimated at about 83%, and the full audit is still open.
