@@ -1574,3 +1574,7 @@ The 0.3.1 Debug inventory in `docs/API_AUDIT_V031_DEBUG.md` maps its two public 
 The exact-tag overlap API signatures, source-to-test mapping, and distinction from curve intersection clipping are recorded in [API_AUDIT_V031_OVERLAPS.md](docs/API_AUDIT_V031_OVERLAPS.md).
 
 The 0.3.1 overlap audit maps all ten active Rust overlap assertions to existing C# coverage, including the generic custom-curve dispatch. No duplicate fixture or production change was needed. The six `CurveOverlapV031Tests` pass on main (6/6). This inventory is distinct from curve-intersection clipping and reports no missing API symbol or confirmed mismatch.
+
+## 0.8.0 Bezier overlap API audit
+
+The exact archive overlap API signatures, source-to-test mapping, and differences from 0.3.1 are recorded in [API_AUDIT_V080_OVERLAPS.md](docs/API_AUDIT_V080_OVERLAPS.md).
