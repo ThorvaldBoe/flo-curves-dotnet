@@ -26,6 +26,8 @@ Rust references are `tests/bezier/path/intersection.rs` and `tests/bezier/path/p
 
 A separate oracle run compiled from the exact published-source commit `59e235e20cf1d2de919d257a9eead53f49671128` uses the Rust `BezierPathBuilder` on an irregular concave outline. It classifies three points in both occupied arms as contained and two points in the notch/outside as not contained; `BezierPathV080Tests.ContainsBothArmsOfAnIrregularConcavePathButExcludesItsNotch` pins those five results.
 
+A second oracle run from the same published-source commit uses two polylines that meet at two vertices shared by adjacent sections. Rust returns four section/parameter pairs (each geometric vertex appears once for each incident section). `BezierPathV080Tests.PathPathIntersectionsRetainBothSidesOfSharedVertexTies` verifies the same multiplicity and parameters within 1e-8 and confirms each reported pair is within the requested 0.01 spatial accuracy. The results are sorted for comparison because the Rust API documents path/path intersections as unordered.
+
 No missing named path intersection, containment, or closest-point API was found. The iterator-to-read-only-list shape and the source ray-doc mismatch are the notable documented adaptations.
 
 Recheck these signatures against the published archive if the versioned path API changes.

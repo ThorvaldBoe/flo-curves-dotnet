@@ -197,6 +197,40 @@ public class BezierPathV080Tests
     }
 
     [Fact]
+    public void PathPathIntersectionsRetainBothSidesOfSharedVertexTies()
+    {
+        var first = Path080.BezierPathBuilder<Coord2>.Start(new(-2d, 1d))
+            .LineTo(new(2d, 1d)).LineTo(new(2d, 3d)).LineTo(new(-2d, 3d)).Build();
+        var second = Path080.BezierPathBuilder<Coord2>.Start(new(2d, 0d))
+            .LineTo(new(2d, 4d)).Build();
+
+        var hits = Path080.PathAlgorithms.IntersectsPath(first, second, 0.01d)
+            .OrderBy(hit => hit.First.SegmentIndex)
+            .ThenBy(hit => hit.First.CurveT)
+            .ToArray();
+
+        var expected = new[]
+        {
+            ((nuint)0, 1d, (nuint)0, 0.24996718975594123d),
+            ((nuint)1, 0d, (nuint)0, 0.24996718975592971d),
+            ((nuint)1, 1d, (nuint)0, 0.74997656059556639d),
+            ((nuint)2, 0d, (nuint)0, 0.74997656059557793d)
+        };
+
+        Assert.Equal(expected.Length, hits.Length);
+        for (var index = 0; index < expected.Length; index++)
+        {
+            Assert.Equal(expected[index].Item1, hits[index].First.SegmentIndex);
+            Assert.InRange(Math.Abs(expected[index].Item2 - hits[index].First.CurveT), 0d, 1e-8d);
+            Assert.Equal(expected[index].Item3, hits[index].Second.SegmentIndex);
+            Assert.InRange(Math.Abs(expected[index].Item4 - hits[index].Second.CurveT), 0d, 1e-8d);
+            var firstPoint = first.ToCurves()[checked((int)hits[index].First.SegmentIndex)].PointAtPos(hits[index].First.CurveT);
+            var secondPoint = second.ToCurves()[checked((int)hits[index].Second.SegmentIndex)].PointAtPos(hits[index].Second.CurveT);
+            Assert.InRange(firstPoint.DistanceTo(secondPoint), 0d, 0.01d);
+        }
+    }
+
+    [Fact]
     public void ContainsInteriorPointsButExcludesSquareEdgesAndOutsidePoints()
     {
         var square = Path080.BezierPathBuilder<Coord2>.Start(new(1d, 2d))
