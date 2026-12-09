@@ -119,6 +119,17 @@ The oracle uses the published flo_curves 0.8.0 archive (SHA-256 `09185b48758f5ae
 | `offset-variants-stress-0.8.0.csv` | `E43C3B5BEB24F9A586F5748AE7C3966A276EDEBFA8396E957F404D2A796DBFE7` |
 | `offset_variants_stress_oracle_080.rs` | `9E7FEA6F7DC41099C6E7CE079E2596BCA7797E6155233D24569597FD45D536C1` |
 
+## 0.8.0 zero and signed offset boundaries
+
+The same `offset_variants_stress_oracle_080.rs` pins `offset_scaling`, `offset_lms_sampling`, and `offset_lms_subdivisions` for a straight cubic with zero offsets, the same line with a constant negative offset, a line whose offset changes from `-5` to `5`, and a point cubic with that signed crossing. The first three cases return 1, 1, and (for scaling/sampling/subdivisions) 1/4/1 curves respectively. The point case returns 32 scaling curves, one sampled curve with NaN control coordinates, and one adaptive curve. The C# differential checks complete ordered curve outputs and explicitly matches NaN coordinates; it passes on offline Linux. These outputs preserve the published source behavior and showed no Linux parity mismatch.
+
+This uses the same published 0.8.0 archive and temporary generator setup described above, with roots 0.0.8; the four-input boundary outputs are byte-identical on Windows/MSVC and Linux Rust 1.100.1 (58 rows). The upstream checkout/archive were not modified. Windows C# build succeeded, but the focused VSTest run aborted after 90 seconds because it could not connect to the testhost, so Windows runtime verification remains pending.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `offset-variant-boundary-inputs-0.8.0.csv` | `1231971EF6C9DA052F82FA75BCC5B87E0C9D6B7AF2054AF53A58EE57E670BA00` |
+| `offset-variant-boundary-0.8.0.csv` | `69044E7026BF28B5D23854BC8D24A66E4630CA1700D627F0EA6B2BBC972C9412` |
+
 ## Seeded randomized offset differential
 
 `curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seed `260612`; regenerating the file yields the same SHA-256. The 48 inputs are split evenly into independently random cubic controls, broad arches, and S-curves, with endpoint offsets chosen independently in [-10, 10].
