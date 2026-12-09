@@ -240,6 +240,38 @@ public class BezierPathV031Tests
         Assert.False(Path031.PathAlgorithms.ContainsPoint(triangle, new(2d, 2d)));
     }
 
+    [Fact]
+    public void CShapeRepeatedYLedgedContainmentMatchesPinned031RustOracle()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-contains-point-cshape-0.3.1.csv"));
+        var vertices = new[]
+        {
+            new Coord2(0d, 0d), new(100d, 0d), new(100d, 20d), new(25d, 20d),
+            new(25d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        };
+        var segments = Enumerable.Range(0, vertices.Length).Select(index =>
+        {
+            var start = vertices[index];
+            var end = vertices[(index + 1) % vertices.Length];
+            var delta = end - start;
+            return new Path031.PathSegment<Coord2>(
+                start + delta * (1d / 3d), start + delta * (2d / 3d), end);
+        });
+        var path = Path031.BezierPath<Coord2>.FromPoints(vertices[0], segments);
+
+        Assert.Equal(6, fixture.Length);
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            Assert.Equal("point", fields[0]);
+            var x = double.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expected = bool.Parse(fields[3]);
+            Assert.Equal(expected, Path031.PathAlgorithms.ContainsPoint(path, new Coord2(x, y)));
+        }
+    }
+
     private readonly struct PathFactoryCurve : Bezier031.IBezierCurveFactory<PathFactoryCurve, Coord2>
     {
         public PathFactoryCurve(
