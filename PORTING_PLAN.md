@@ -1561,6 +1561,8 @@ Integrated side audit commit `3bb82c7`. The fixture checks both insertion orders
 
 Integrated side audit commit `328976c`. Three gaps between non-identical irregular holes (`0.1`, `0.001`, `0.00001`) were tested in both insertion orders. All six Rust calls terminate, and C# matches the ordered fitted paths, graph points and edges, metadata, and six topology samples; output changes with insertion order, with no parity mismatch. The oracle used the published 0.8.0 archive (SHA-256 `09185B48758F5AE32E6927210F428DFA9BA5810E389562A8C7D653BC94337841`), embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. Fixture and generator hashes are in `tests/FloCurves.Tests/Fixtures/Generators/README.md`. The focused matrix passes 6/6 and the full .NET 8 Release suite passes 1,660/1,660 on Windows with no skips. The overall API and behavior audit remains incomplete; estimated parity is approximately 83%.
 
+The item-by-item public signature, ray-crossing behavior, active source assertions, boundary classification, and generic C# interface mapping for 0.3.1 `path_contains_point` are recorded in [API_AUDIT_V031_PATH_CONTAINS_POINT.md](docs/API_AUDIT_V031_PATH_CONTAINS_POINT.md). A reversed-winding square oracle adds the missing orientation case: only the exact top-edge midpoint changes classification between windings, and C# matches the reversed result. The side branch initially exposed a forward-winding mismatch at `(5,8)` on its older base; after integrating here, the combined forward and reversed containment slice passes 21/21 on main.
+
 ## 0.3.1 Arc API audit
 
 The item-by-item public surface and active upstream unit-test mapping for the exact 0.3.1 Arc module is recorded in [API_AUDIT_V031_ARC.md](docs/API_AUDIT_V031_ARC.md).

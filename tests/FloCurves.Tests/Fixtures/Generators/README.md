@@ -1339,6 +1339,7 @@ graph_cubic_parabola_overlap_oracle_080.rs parameterizes the curve A(t) = (t, t^
 ## 0.8.0 exact and fast path-bounds edge matrix
 
 path_bounds_edge_oracle_080.rs records exact and control-hull bounds for seven paths, including empty and zero-length inputs, multiple connected curves, reversal, and a translated/scaled cubic. Generate with Rust 1.100.1 from the published flo_curves 0.8.0 archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841, source commit 59e235e20cf1d2de919d257a9eead53f49671128, roots 0.0.8) after removing only dev-dependency sections and registering the generator in the disposable archive manifest. No upstream checkout was modified. Fixture SHA-256: 3A8D8BCAD7329C04EFF5E52A85A055E46E7F0DC449FE57CE56077090EB6CD764.
+`path_contains_point_reverse_winding_oracle_031.rs` reverses the exact four cubic square edges from the tag's active `tests/bezier/path/point.rs` and runs the same 14 vertex, edge, and `1e-9` adjacent-boundary queries as the forward-winding oracle. Only `(5,8)` changes classification: forward is inside and reversed is outside. Generated with Rust 1.100.1 from a disposable export of tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the manifest pins roots 0.0.6. The upstream checkout was not modified. The C# test passes through an `IBezierPath<Coord2>` interface reference and matches all 14 reversed results. Fixture SHA-256: `99F007E100B2DF666FAF95992D973D2E7B2E922FE204E80F3031EBF091549E21`.
 
 ## flo_curves 0.3.1 exact and fast path bounds matrix
 
