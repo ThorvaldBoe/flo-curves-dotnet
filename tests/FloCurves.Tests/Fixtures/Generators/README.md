@@ -28,6 +28,19 @@ Both Linux and Windows fixtures contain identical 234 inputs for each baseline. 
 
 - 0.3.1 and 0.8.0: `6D247D38AC0B3FF4E9CA1F85A0EDCDA316E8F771944D53382FF7F9D1BC4E2F4B`
 
+## Adversarial monotone-x endpoint/plateau corpus
+
+`point_solver_adversarial_oracle.rs` evaluates eight monotone-x cubic profiles: exactly flat endpoint controls, near-flat endpoint controls, narrow endpoint transitions, a midpoint plateau, and a near-midpoint plateau. Each profile is sampled at 16 parameters, including exact endpoints and values from `1e-9` through `1 - 1e-9`, for 128 queries per baseline. The curve's y controls are fixed to `(0, 1, -1, 0.25)` so the corpus also exercises a non-linear, reversing secondary coordinate.
+
+The 0.3.1 oracle was compiled from tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6; the 0.8.0 oracle was compiled from the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. Both Windows/MSVC and offline Linux Rust 1.100.1 runs returned identical `rust_t` values for all 128 rows in each baseline, so one shared fixture per baseline is sufficient. The C# tests compare each returned parameter against the matching release oracle within `1e-10`.
+
+To regenerate, copy the generator into a disposable exact-source export as `src/bin/point_solver_adversarial_oracle.rs` and run it with `cargo run --offline --release --bin point_solver_adversarial_oracle`. Register a `[[bin]]` entry in the 0.8.0 archive export because its manifest disables automatic binary discovery. No upstream checkout or source archive was modified.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `point-solver-adversarial-0.3.1.csv` | `E37A207C38257E409C57BFB9CAD2ED8C738436F91AC97794BFE425AAAAD0B0CC` |
+| `point-solver-adversarial-0.8.0.csv` | `DA03D29E60D55AA938638FBF77DA7BC519AB29A60FA94EC970A911BEAC00A3C6` |
+
 ## Native Windows run provenance
 
 Windows runs used the exact flo_curves 0.3.1 tag source and exact published 0.8.0 crate source, with exact roots 0.0.6 and 0.0.8 dependencies. crates.io DNS was unavailable, so the temporary runs resolved other semver-compatible dependencies from the local Cargo cache; for 0.8.0 the temporary manifest also omitted the Criterion benchmark dev-dependency. No pinned source checkout or archive was modified. These results isolate host-dependent Rust math output for the tested corpora, not exhaustive floating-point equivalence.
