@@ -4,7 +4,7 @@
 
 This audit uses the published `flo_curves-0.8.0.crate`, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`. Its `.cargo_vcs_info.json` records source commit `59e235e20cf1d2de919d257a9eead53f49671128`; the archive uses `roots` 0.0.8.
 
-`bezier/mod.rs` publicly exposes `roots`; `roots/mod.rs` re-exports the items from `polynomial_to_bezier`, `find_roots`, and `nearest_point_bezier_root_finder`. The root solver is a 0.8.0 API: the 0.3.1 source has no corresponding roots module.
+`bezier/mod.rs` publicly exposes `roots`; `roots/mod.rs` re-exports the items from `polynomial_to_bezier`, `find_roots`, and `nearest_point_bezier_root_finder`. The public `bezier::roots` API is 0.8.0-only: 0.3.1 has no corresponding module, though its separate `bezier::solve` module privately uses `roots` 0.0.6; see [the 0.3.1 solver audit](API_AUDIT_V031_CURVE_SOLVING.md).
 
 ## Public Rust API
 
