@@ -52,4 +52,65 @@ public class BezierPathIntersectionV031Tests
         var beyondSegment = Path031.PathAlgorithms.IntersectsRay(path, new(0d, 0d), new(1d, 0d));
         Assert.Empty(beyondSegment);
     }
+
+    [Fact]
+    public void PathLineAndRayIntersectionsIncludeExactSegmentEndpoints()
+    {
+        var path = Path031.BezierPath<Coord2>.FromPoints(new(2d, -1d), new[]
+        {
+            new Path031.PathSegment<Coord2>(new(2d, -0.3332d), new(2d, 0.3334d), new(2d, 1d))
+        });
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-intersection-endpoints-0.3.1.csv"));
+        var expectedCounts = new Dictionary<(string Api, string Name), int>();
+        var expectedHits = new Dictionary<(string Api, string Name), List<(nuint Segment, double CurveT, double LineT)>>();
+
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            var key = (fields[1], fields[2]);
+            if (fields[0] == "case")
+            {
+                expectedCounts.Add(key, int.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture));
+                expectedHits.Add(key, []);
+            }
+            else
+            {
+                Assert.Equal("hit", fields[0]);
+                expectedHits[key].Add((
+                    nuint.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture),
+                    double.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture),
+                    double.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture)));
+            }
+        }
+
+        var epsilon = 1e-9d;
+        var cases = new (string Name, Coord2 Start, Coord2 End)[]
+        {
+            ("start_forward", new(2d, 0d), new(3d, 0d)),
+            ("end_forward", new(1d, 0d), new(2d, 0d)),
+            ("start_reverse", new(2d, 0d), new(1d, 0d)),
+            ("end_reverse", new(3d, 0d), new(2d, 0d)),
+            ("before_crossing", new(1d, 0d), new(2d - epsilon, 0d)),
+            ("after_crossing", new(2d + epsilon, 0d), new(3d, 0d))
+        };
+
+        foreach (var (name, start, end) in cases)
+        foreach (var api in new[]
+        {
+            (Name: "line", Hits: Path031.PathAlgorithms.IntersectsLine(path, start, end)),
+            (Name: "ray", Hits: Path031.PathAlgorithms.IntersectsRay(path, start, end))
+        })
+        {
+            var key = (api.Name, name);
+            Assert.Equal(expectedCounts[key], api.Hits.Count);
+            var expected = expectedHits[key];
+            for (var hitIndex = 0; hitIndex < expected.Count; hitIndex++)
+            {
+                Assert.Equal(expected[hitIndex].Segment, api.Hits[hitIndex].SegmentIndex);
+                Assert.InRange(Math.Abs(expected[hitIndex].CurveT - api.Hits[hitIndex].CurveT), 0d, 1e-10d);
+                Assert.InRange(Math.Abs(expected[hitIndex].LineT - api.Hits[hitIndex].LineT), 0d, 1e-12d);
+            }
+        }
+    }
 }
