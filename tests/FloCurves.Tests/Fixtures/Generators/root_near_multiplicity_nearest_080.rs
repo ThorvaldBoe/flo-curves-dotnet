@@ -155,6 +155,22 @@ fn emit_exact_twentyfourth_root_case() {
         roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
 }
 
+fn off_center_root_controls<const N: usize>() -> [Coord2; N] {
+    let degree = N - 1;
+    std::array::from_fn(|k| Coord2(
+        k as f64 / degree as f64,
+        (-3.0f64 / 8.0).powi((degree - k) as i32) * (5.0f64 / 8.0).powi(k as i32),
+    ))
+}
+
+fn emit_off_center_root_case<const N: usize>(name: &str) {
+    // Bernstein controls for (t - 3/8)^(N-1). The root is off-center, and
+    // degree 24 is even while degree 25 is an odd crossing.
+    let controls = off_center_root_controls::<N>();
+    let roots = find_bezier_roots(controls);
+    println!("root,{name},0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
 fn emit_nearest_case(name: &str, query_y: f64) {
     // A symmetric arch whose squared-distance stationarity polynomial develops
     // a triple root at the central query y=7/12. Probe only nearby finite inputs.
@@ -191,6 +207,8 @@ fn main() {
         "nineteenth_exact" => emit_exact_nineteenth_root_case(),
         "twentysecond_exact" => emit_exact_twentysecond_root_case(),
         "twentyfourth_exact" => emit_exact_twentyfourth_root_case(),
+        "twentyfourth_off_center" => emit_off_center_root_case::<25>("twentyfourth_off_center"),
+        "twentyfifth_off_center" => emit_off_center_root_case::<26>("twentyfifth_off_center"),
         "nearest_below_1e4" => emit_nearest_case("nearest_below_1e4", 7.0 / 12.0 - 1.0e-4),
         "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
         "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),

@@ -9,7 +9,7 @@ public sealed class BezierRootNearMultiplicityV080Tests
     public void NearAndExactMultiplicityCasesMatchPinnedRustRootFinder()
     {
         var rows = ReadRows().Where(row => row[0] == "root").ToArray();
-        Assert.Equal(19, rows.Length);
+        Assert.Equal(21, rows.Length);
         foreach (var row in rows)
         {
             var epsilon = Parse(row[2]);
@@ -46,6 +46,8 @@ public sealed class BezierRootNearMultiplicityV080Tests
                 "nineteenth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(19)),
                 "twentysecond_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(22)),
                 "twentyfourth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(24)),
+                "twentyfourth_off_center" => OffCenterRootControls(24),
+                "twentyfifth_off_center" => OffCenterRootControls(25),
                 _ => BezierAlgorithms.PolynomialToBezier<Coord2>([
                     row[1] == "no_roots_1e8" ? 0.25d + epsilon : 0.25d - epsilon, -1d, 1d])
             };
@@ -84,6 +86,14 @@ public sealed class BezierRootNearMultiplicityV080Tests
     {
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "bezier-roots-near-multiplicity-0.8.0.csv");
         return File.ReadAllLines(path).Skip(1).Select(line => line.Split(','));
+    }
+
+    private static Coord2[] OffCenterRootControls(int degree)
+    {
+        return Enumerable.Range(0, degree + 1)
+            .Select(k => new Coord2(k / (double)degree,
+                Math.Pow(-3d / 8d, degree - k) * Math.Pow(5d / 8d, k)))
+            .ToArray();
     }
 
     private static double[] CenteredRootPolynomial(int degree)
