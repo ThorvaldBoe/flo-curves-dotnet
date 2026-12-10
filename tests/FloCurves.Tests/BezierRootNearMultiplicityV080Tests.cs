@@ -9,7 +9,7 @@ public sealed class BezierRootNearMultiplicityV080Tests
     public void NearAndExactMultiplicityCasesMatchPinnedRustRootFinder()
     {
         var rows = ReadRows().Where(row => row[0] == "root").ToArray();
-        Assert.Equal(13, rows.Length);
+        Assert.Equal(15, rows.Length);
         foreach (var row in rows)
         {
             var epsilon = Parse(row[2]);
@@ -40,6 +40,8 @@ public sealed class BezierRootNearMultiplicityV080Tests
                     0.0000152587890625d, -0.00048828125d, 0.00732421875d, -0.068359375d,
                     0.4443359375d, -2.1328125d, 7.8203125d, -22.34375d, 50.2734375d,
                     -89.375d, 125.125d, -136.5d, 113.75d, -70d, 30d, -8d, 1d]),
+                "eighteenth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(18)),
+                "twentieth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(20)),
                 _ => BezierAlgorithms.PolynomialToBezier<Coord2>([
                     row[1] == "no_roots_1e8" ? 0.25d + epsilon : 0.25d - epsilon, -1d, 1d])
             };
@@ -78,6 +80,23 @@ public sealed class BezierRootNearMultiplicityV080Tests
     {
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "bezier-roots-near-multiplicity-0.8.0.csv");
         return File.ReadAllLines(path).Skip(1).Select(line => line.Split(','));
+    }
+
+    private static double[] CenteredRootPolynomial(int degree)
+    {
+        var coefficients = new double[degree + 1];
+        for (var power = 0; power <= degree; power++)
+            coefficients[power] = Binomial(degree, power) * Math.Pow(-0.5d, degree - power);
+        return coefficients;
+    }
+
+    private static double Binomial(int degree, int power)
+    {
+        power = Math.Min(power, degree - power);
+        long value = 1;
+        for (var index = 1; index <= power; index++)
+            value = value * (degree + 1 - index) / index;
+        return value;
     }
 
     private static double Parse(string value) => double.Parse(value, CultureInfo.InvariantCulture);

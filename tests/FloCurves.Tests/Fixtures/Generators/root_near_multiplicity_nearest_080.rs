@@ -1,6 +1,7 @@
 use flo_curves::bezier::roots::{find_bezier_roots, polynomial_to_bezier, nearest_point_on_curve_bezier_root_finder};
 use flo_curves::bezier::{BezierCurve, BezierCurveFactory, Curve};
 use flo_curves::geo::Coord2;
+use std::convert::TryInto;
 
 fn emit_root_case(name: &str, epsilon: f64, has_crossing_pair: bool) {
     // f(t) = (t - 0.5)^2 +/- epsilon, converted through the public API.
@@ -97,6 +98,31 @@ fn emit_exact_sixteenth_root_case() {
         roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
 }
 
+fn binomial(n: usize, k: usize) -> f64 {
+    let k = k.min(n - k);
+    (1..=k).fold(1u64, |value, index| value * (n + 1 - index) as u64 / index as u64) as f64
+}
+
+fn centered_root_polynomial(degree: usize) -> Vec<f64> {
+    (0..=degree).map(|power| binomial(degree, power) * (-0.5f64).powi((degree - power) as i32)).collect()
+}
+
+fn emit_exact_eighteenth_root_case() {
+    let coefficients: [f64; 19] = centered_root_polynomial(18).try_into().unwrap();
+    let controls = polynomial_to_bezier::<Coord2, 19>(coefficients);
+    let roots = find_bezier_roots(controls);
+    println!("root,eighteenth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_exact_twentieth_root_case() {
+    let coefficients: [f64; 21] = centered_root_polynomial(20).try_into().unwrap();
+    let controls = polynomial_to_bezier::<Coord2, 21>(coefficients);
+    let roots = find_bezier_roots(controls);
+    println!("root,twentieth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
 fn emit_nearest_case(name: &str, query_y: f64) {
     // A symmetric arch whose squared-distance stationarity polynomial develops
     // a triple root at the central query y=7/12. Probe only nearby finite inputs.
@@ -127,6 +153,8 @@ fn main() {
         "thirteenth_exact" => emit_exact_thirteenth_root_case(),
         "fifteenth_exact" => emit_exact_fifteenth_root_case(),
         "sixteenth_exact" => emit_exact_sixteenth_root_case(),
+        "eighteenth_exact" => emit_exact_eighteenth_root_case(),
+        "twentieth_exact" => emit_exact_twentieth_root_case(),
         "nearest_below_1e4" => emit_nearest_case("nearest_below_1e4", 7.0 / 12.0 - 1.0e-4),
         "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
         "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),
