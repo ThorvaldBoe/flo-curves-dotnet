@@ -50,6 +50,8 @@ Completed slice: all 22 active tests in exact-tag tests/bezier/path/rays.rs (0.3
 
 Completed slice: all four active tests in exact-tag tests/bezier/path/intersection.rs (0.3.1) are explicitly mapped to the curve/path intersection fixture tests in the [path-intersection audit](../API_AUDIT_V031_PATH_INTERSECTION.md). No uncovered material assertion or new behavior gap was found in this module.
 
+Completed slice: the five active tests across exact-tag path.rs, to_curves.rs, and is_clockwise.rs plus both bounds.rs tests (0.3.1) are individually mapped to C# path reversal, conversion, orientation, exact/fast bounds, and generic-union tests in the [path-foundation audit](../API_AUDIT_V031_PATH_FOUNDATION.md) and [path-bounds audit](../API_AUDIT_V031_PATH_BOUNDS.md). No untriaged source assertion remains in these modules.
+
 The 0.8.0 count uses the source tree paired with the published archive, whose manifest reports version 0.8.0 and `roots` 0.0.8. Its external `tests/` tree is from the embedded source commit because the `.crate` archive omits tests. The Cargo output also records seven doctests separately; do not mix doc-test totals with the supplied source-snapshot metric or with the active integration-test inventory.
 
 These counts are a reconciliation checkpoint, not a claim that the currently ported C# suite contains only the Cargo test count or that every assertion has been mapped. Continue with test-function-level extraction and compare each active test's assertion intent with the focused audits and differential fixtures.
