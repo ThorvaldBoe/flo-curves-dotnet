@@ -82,6 +82,18 @@ The additional ring-plus-crossbar arithmetic differential in `PathBooleanV080Tes
 
 The pinned `arithmetic_add.rs` contains 31 active tests and `arithmetic_sub.rs` contains 27 (the `#[test]` declarations in the exact source files are the test-count basis). The add suite is mapped at suite level; the subtraction module is crosswalked function by function below. `PathBooleanV080Tests.RemoveInteriorPointsFillsTheCenterOfNestedLoops` now checks the returned outer circle against the input segments in cyclic or reversed order, including both controls and endpoints within the Rust assertion tolerance of `0.01`.
 
+## Source-test crosswalk: arithmetic_cut.rs
+
+The exact-source 0.8.0 test root declares `arithmetic_cut`; its file contains four active tests and no ignored tests. All four use `path_cut` on square paths and map to existing C# path-cut assertions:
+
+| Active Rust test | Pinned input/assertion intent | C# counterpart and evidence |
+| --- | --- | --- |
+| `cut_square` | Overlapping squares `(5,5)-(10,10)` and `(7.5,7.5)-(15,15)`; one interior and one exterior result, with four points in the interior. | `PathBooleanV080Tests.PathCutOverlappingSquaresMatchesPinnedRustGeometry` uses the exact inputs and compares both result sets to pinned Rust fixtures; `PathCutSplitsOverlappingRectanglesIntoInteriorAndExteriorLoops` checks the same result counts and segment totals. |
+| `cut_square_entirely_interior` | Subject square `(5,5)-(10,10)` lies inside cutter `(2,2)-(15,15)`; no exterior result and one four-point interior path. | `PathBooleanV080Tests.PathCutContainingDisjointAndCenteredSquaresMatchPinnedRustGeometry` uses these exact inputs and compares the interior output and empty exterior output to fixtures. |
+| `cut_square_entirely_exterior` | Disjoint square cutter `(20,20)-(15,15)` leaves one four-point exterior subject and no interior result. | The same C# method uses the same disjoint square coordinates and compares both output sets to fixtures. |
+| `cut_square_center` | Centered cutter `(6,6)-(9,9)` returns one four-point interior path and two four-point exterior loops. | The same C# method uses the exact centered input and compares both output sets to pinned fixtures; `PathBooleanV080Tests.CenteredCutProducesAnInteriorLoopAndTwoExteriorLoops` adds direct count checks. |
+
+No uncovered assertion or new parity issue was found in this module. `path_cut` and the result's interior/exterior split are 0.8.0-specific; the pinned 0.3.1 API has no path-cut export.
 ## Source-test crosswalk: arithmetic_sub.rs
 
 All 27 active test functions in the declared 0.8.0 `tests/bezier/path/arithmetic_sub.rs` module map to existing C# behavioral coverage. Rows cite the assertion behavior, not a claim of identical test-framework mechanics:
