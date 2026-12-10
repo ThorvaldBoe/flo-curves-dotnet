@@ -783,12 +783,12 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/path/to_curves.rs,24,no_points_means_no_curve,active,
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,59,circular_path_outside_1,active,API_AUDIT_V080_RASTERIZATION.md:33
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,112,circular_path_inside_1,active,API_AUDIT_V080_RASTERIZATION.md:33
-0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,171,rectangle_path_1,active,
-0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,195,rectangle_path_2,active,
+0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,171,rectangle_path_1,active,API_AUDIT_V080_RASTERIZATION.md:33
+0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,195,rectangle_path_2,active,API_AUDIT_V080_RASTERIZATION.md:33
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,221,multiple_intercepts_in_one_pixel_1,active,API_AUDIT_V080_RASTERIZATION.md:33
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,245,trace_circle,active,API_AUDIT_V080_CURVE_FITTING.md:46 | API_AUDIT_V080_PATH_CONTOUR.md:55 | API_AUDIT_V080_RASTERIZATION.md:31
-0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,293,trace_chisel_contours,active,
-0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,334,chisel_no_very_close_points,active,
+0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,293,trace_chisel_contours,active,API_AUDIT_V080_RASTERIZATION.md:33
+0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,334,chisel_no_very_close_points,active,API_AUDIT_V080_RASTERIZATION.md:33
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,357,trace_chisel_paths,active,API_AUDIT_V080_CURVE_FITTING.md:49
 0.8.0,tests/bezier/rasterize/path_contour_tests.rs,67,basic_circle,active,API_AUDIT_V080_PATH_CONTOUR.md:53 | API_AUDIT_V080_RASTERIZATION.md:31
 0.8.0,tests/bezier/rasterize/path_contour_tests.rs,96,basic_circle_columns,active,API_AUDIT_V080_PATH_CONTOUR.md:54 | API_AUDIT_V080_RASTERIZATION.md:31

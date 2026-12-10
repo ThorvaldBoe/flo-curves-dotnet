@@ -239,3 +239,6 @@ Completed inventory-link slice: all 12 active source-commit 0.8.0 `ray_cast_cont
 
 
 Completed source-test link slice: all 46 active exact-tag 0.3.1 `graph_path.rs` integration tests now have inventory pointers to the focused [GraphPath crosswalk](../API_AUDIT_V031_GRAPH_PATH_TEST_CROSSWALK.md). This filled the four remaining tiny-ray row links; the audit finds corresponding C# families and no distinct confirmed mismatch in this source file. Broader FLO-003 and FLO-012 review remain open. Active blank pointers are now 20 for 0.3.1 and 49 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
+
+
+Completed inventory-link slice: all nine active source-commit 0.8.0 `marching_parabolas_tests.rs` rows now link to their grouped source-to-C# map in the [rasterization audit](../API_AUDIT_V080_RASTERIZATION.md). The crosswalk covers analytic circle/rectangle distance samples, thin intercepts, and circle/chisel contours and paths; no unmatched active assertion was identified in this module. Active blank pointers are now 20 for 0.3.1 and 45 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
