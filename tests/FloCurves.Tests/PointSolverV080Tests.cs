@@ -193,6 +193,7 @@ public class PointSolverV080Tests
             (new(544.3945922851563, 609.47509765625), new(565.159912109375, 598.8888549804688)),
             new(582.0244140625, 582.0244140625));
 
+        Assert.Equal(CurveCategory.Linear, BezierAlgorithms.CharacterizeCurve(fragment));
         var parameter = fragment.TForPoint(remaining.StartPoint);
         Assert.NotNull(parameter);
         Assert.True(fragment.PointAtPos(parameter!.Value).DistanceTo(remaining.StartPoint) < 0.02d);
