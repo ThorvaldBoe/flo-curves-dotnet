@@ -7,6 +7,37 @@ namespace FloCurves.Tests;
 public class PathChainAddV080Tests
 {
     [Fact]
+    public void OverlappingCircleChainAddPreservesPinnedBoundaryClassificationCounts()
+    {
+        // Port of the pinned 0.8.0 arithmetic_chain_add.rs::add_two_overlapping_circles case.
+        IBezierPath<Coord2>[] first = [new Circle<Coord2>(new Coord2(5d, 5d), 4d).ToPath()];
+        IBezierPath<Coord2>[] second = [new Circle<Coord2>(new Coord2(7d, 5d), 4d).ToPath()];
+        IEnumerable<IBezierPath<Coord2>>[] pathSets = [first, second];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        var union = Assert.Single(result);
+        var pointsOnFirst = 0;
+        var pointsOnSecond = 0;
+        var pointsOnBoth = 0;
+        foreach (var point in union.Segments.Select(segment => segment.EndPoint))
+        {
+            var onFirst = Math.Abs(point.DistanceTo(new Coord2(5d, 5d)) - 4d) < 0.01d;
+            var onSecond = Math.Abs(point.DistanceTo(new Coord2(7d, 5d)) - 4d) < 0.01d;
+            Assert.True(onFirst || onSecond,
+                $"Unexpected overlapping-circle chain-add endpoint {point}.");
+
+            if (onFirst && onSecond) pointsOnBoth++;
+            else if (onFirst) pointsOnFirst++;
+            else pointsOnSecond++;
+        }
+
+        Assert.Equal(2, pointsOnFirst);
+        Assert.Equal(2, pointsOnSecond);
+        Assert.Equal(2, pointsOnBoth);
+    }
+
+    [Fact]
     public void RectangleAddChainPreservesThePinnedBoundaryOrder()
     {
         // Port of the pinned 0.8.0 arithmetic_chain_add.rs::rectangle_add case.
