@@ -152,17 +152,17 @@ The C# differential maps Rust's `NaN`, `inf`, and `-inf` output spellings to IEE
 
 ## Seeded randomized offset differential
 
-`curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seed `260612`; regenerating the file yields the same SHA-256. The 48 inputs are split evenly into independently random cubic controls, broad arches, and S-curves, with endpoint offsets chosen independently in [-10, 10].
+`curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seed `260612`; regenerating the file yields the same SHA-256. The 64 inputs preserve the original 48-case corpus (16 each of independently random cubic controls, broad arches, and S-curves, with endpoint offsets in [-10, 10]) and append 16 deterministic scale/translation cases generated with seed `260613`. The added cases cover scales 0.125, 1, 8, and 64; translated coordinates at 0, 10,000, -10,000, and 100,000; random, arch, S-curve, and near-linear control patterns; and endpoint offsets scaled to each curve.
 
-`offset_random_oracle_031.rs` generates 173 segment rows for the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6). `offset_random_oracle_080.rs` generates 2,177 segment rows for default `offset`, `offset_scaling`, explicit LMS sampling, and adaptive LMS subdivisions from the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (roots 0.0.8). Each Rust oracle accepts the input CSV path as its first argument. Run them only from temporary exports of the pinned sources; do not modify upstream checkouts. The 0.8.0 crate archive checksum is recorded above.
+`offset_random_oracle_031.rs` generates 204 segment rows for the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6). `offset_random_oracle_080.rs` generates 2,584 segment rows for default `offset`, `offset_scaling`, explicit LMS sampling, and adaptive LMS subdivisions from the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (roots 0.0.8). Each Rust oracle accepts the input CSV path as its first argument. Run them only from temporary exports of the pinned sources; do not modify upstream checkouts. The 0.8.0 crate archive checksum is recorded above.
 
 Fixture SHA-256:
 
-- Inputs: `2C45D9AEC134E8F4AB8857B2119DD052F89357C1CF996966C174976F5C615B22`
-- 0.3.1 Windows outputs: `BDA7DC573F70D8390713C64055F1DB1C29A2E67AA8BFB94EADC816A61311C01B`
-- 0.8.0 Windows outputs: `EEEF6022FE3AB966DCB73000162E6306D4EC95053CBFAB74DB09509DD4F200C8`
+- Inputs: `43200B9577E70295E3B95BC085426F63306FFCC966A0A321EB815A339CA8BDDC`
+- 0.3.1 Windows outputs: `5623881991634977C176F9E3566ADA7857FFF94F6DB218B13BB82D8F5662D8E6`
+- 0.8.0 Windows outputs: `6B9837FBCF4356B87AC0C7FB02B6A2A0400ED8499F04ACBB32F42156EF4531D`
 
-Both randomized C# differential tests compare every returned control point and segment order. The Linux Rust 1.100.1 oracles were generated offline from the exact 0.3.1 and 0.8.0 sources. Their outputs are byte-identical to the Windows fixture files: SHA-256 `BDA7DC573F70D8390713C64055F1DB1C29A2E67AA8BFB94EADC816A61311C01B` for 0.3.1 and `EEEF6022FE3AB966DCB73000162E6306D4EC95053CBFAB74DB09509DD4F200C8` for 0.8.0. The complete C# suite, including these randomized offset comparisons, passes on Windows and Linux. macOS remains unvalidated.
+Both randomized C# differential tests compare every returned control point and segment order. For the original 48-case corpus, Linux Rust 1.100.1 outputs were byte-identical to the former Windows fixture hashes. The expanded 64-case fixture has currently been regenerated from the pinned Rust sources on Windows; cross-platform Rust output for the 16 added cases remains to be checked. macOS remains unvalidated.
 
 ## 0.8.0 boundary-touching crossbar path output
 
