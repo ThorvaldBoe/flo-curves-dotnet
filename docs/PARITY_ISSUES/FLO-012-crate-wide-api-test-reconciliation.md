@@ -48,6 +48,8 @@ Completed slice: all six active tests in exact-tag tests/bezier/path/arithmetic_
 
 Completed slice: all four active tests in exact-tag tests/bezier/path/arithmetic_sub.rs (0.3.1) map to existing subtraction, doughnut/erase, and corner-cut C# cases in the [GraphPath arithmetic audit](../API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md). No distinct behavior gap was established.
 
+Completed slice: all 27 active test functions in exact-source `tests/bezier/path/arithmetic_sub.rs` (0.8.0) are crosswalked by input and assertion intent to existing versioned C# subtraction and graph tests in [the arithmetic audit](../API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md). This corrects the prior count sentence, which incorrectly said both arithmetic add and subtract files contained 31 active tests; `arithmetic_add.rs` has 31 and `arithmetic_sub.rs` has 27. No distinct parity gap was established by this slice.
+
 Completed slice: all 20 active tests in the 0.8.0 arithmetic_chain_add.rs and arithmetic_complicated_paths.rs modules now have function-level C# mappings in the [0.8.0 GraphPath arithmetic audit](../API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md). This resolves a documentation crosswalk gap within FLO-012; no new behavior issue was identified.
 
 Completed slice: all 22 active tests in exact-tag tests/bezier/path/rays.rs (0.3.1) map by assertion intent to the C# apex, branch, endpoint, and glancing ray suites in the [ray-collision audit](../API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md). No distinct behavior gap was established by this file-level crosswalk.
