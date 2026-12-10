@@ -43,4 +43,16 @@ At the exact tag, `tests/line/intersection.rs` is declared by the test root and 
 
 All active assertions in this file have C# coverage; the extra near-parallel `LineIntersectionRustOracleV031Tests` are supplemental differential cases, not replacements for these source inputs.
 
+## Coefficient source-test map
+
+At the exact tag, `tests/line/coefficients.rs` is declared by the line test module and contains **8 active tests and 0 ignored tests**.
+
+| Rust test function(s) | C# counterpart |
+| --- | --- |
+| `points_on_line_are_on_line_1` through `_4` | `LineV031Tests.CoefficientsContainEveryPinnedLineSampleAndPreserveSignedDistance` samples the same forward/reversed diagonal, horizontal, and vertical segments at the same 17 parameter values. |
+| `points_on_line_are_on_line_5` | The same C# sample test checks normalized coefficients for the same vertical line. |
+| `distance_from_horizontal_line`, `distance_from_vertical_line`, `distance_from_diagonal_line` | `LineV031Tests.CoefficientsProjectPointsAndReportDistance` and `CoefficientsContainEveryPinnedLineSampleAndPreserveSignedDistance` check the same zero, positive, and negative signed-distance inputs and tolerances. |
+
+The source module's direct coefficient and signed-distance assertions are all represented. Degenerate normalized coefficients and additional signed-distance cases are supplemental C# regressions.
+
 Recheck the inventory against the exact tag whenever the target line API changes.

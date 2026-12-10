@@ -85,6 +85,8 @@ Completed slice: all 11 active tests in exact-source `tests/bezier/normal.rs` (0
 
 Completed slice: the 11 active tests in exact-tag `tests/line/intersection.rs` (0.3.1) are crosswalked to finite line intersections and rectangle-clipping fixtures in the [line API audit](../API_AUDIT_V031_LINE_API.md). The source module is reachable, has no ignored tests, and all active assertions are mapped; supplemental near-parallel oracle cases remain separately classified.
 
+Completed slice: all eight active tests in exact-tag `tests/line/coefficients.rs` (0.3.1) map to the pinned line-sample and signed-distance cases in the [line API audit](../API_AUDIT_V031_LINE_API.md). The source module is declared, has no ignored tests, and no assertion remains unmapped.
+
 Completed slice: all 13 active tests in source-commit `tests/line/intersection.rs` (0.8.0) are crosswalked by assertion intent to line/ray oracle cases and clipping tests in the [0.8.0 line/ray audit](../API_AUDIT_V080_LINE_RAY.md). The path is declared from the pinned `tests/line/mod.rs`, has no ignored tests, and no active assertion or behavior mismatch remains untriaged. The module is `tests/line/intersection.rs`, not `tests/bezier/line/intersection.rs`.
 
 Completed slice: the two active tests in exact-source `tests/bezier/flatness_tests.rs` (0.8.0) are mapped to the versioned C# line and collinear-control flatness tests in the [flatness test crosswalk](../API_AUDIT_V080_FLATNESS_TEST_CROSSWALK.md). The module is declared and has no ignored tests. No distinct behavior gap was found.
