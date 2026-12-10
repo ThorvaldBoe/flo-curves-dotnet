@@ -209,3 +209,6 @@ Completed inventory-link slice: all 10 active source-commit 0.8.0 `daub_brush_di
 
 
 Completed inventory-link slice: all 11 active source-commit 0.8.0 `path_distance_field_tests.rs` rows now link to the exact grouped entry in the [rasterization audit](../API_AUDIT_V080_RASTERIZATION.md), alongside existing focused links. The crosswalk maps signed radial samples, near-boundary checks, circle tracing with and without a distance field, and chisel contour/path behavior; no unmatched active assertion was identified. Active blank pointers are now 40 for 0.3.1 and 103 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
+
+
+Completed source-test link slice: all seven exact-tag 0.3.1 and all seven source-commit 0.8.0 `tests/bounds.rs` functions now link to their shared source-test disposition under FLO-012. This fills 12 previously blank pointers. The separate 0.8.0 tuple-bounds adapter call-shape gaps remain documented as such; no new issue ID was added. Active blank pointers are now 34 for 0.3.1 and 97 for 0.8.0; Phase 1 remains roughly 98% complete with 13 issue notes.
