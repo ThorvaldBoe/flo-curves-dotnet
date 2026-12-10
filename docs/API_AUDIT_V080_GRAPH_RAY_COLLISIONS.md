@@ -19,4 +19,25 @@ Rust documents the returned list as ordered by position along the ray. Its priva
 
 Pinned Rust coverage in `graph_path_tests.rs` and inline `ray.rs` tests exercises rectangle corners and edges, exact vertex hits, crossings, no-hit rays, forward/backward order, convex/concave collinear seams, seams at intersections, branching points, doughnut intersections, tangent/grazing filtering, tiny edges, and coincident rectangles. C# coverage is distributed across `GraphPathV080Tests`, `GraphPathRayApexV080Tests`, `GraphPathRayBranchesV080Tests`, `GraphPathRayEndpointV080Tests`, `GraphPathRayGlancingV080Tests`, `GraphPathRayNaNV080Tests`, `GraphPathRectangleRaysV080Tests`, and `GraphPathTrickyRayV080Tests`. These check hit tags, parameters and order, branches, endpoint/seam filtering, coincident-edge ordering, NaN comparison behavior, and custom `ILine` parameterization for collinear exits. `GraphPathRayOracleV080Tests` compares bit-encoded output tuples for the original four geometries plus 16 rays through the two intersection vertices of overlapping curved circles, covering four directions from both sides. The Windows and Linux oracle files are separate because the pinned implementation yields host-specific edge ordinals and floating-point bits.
 
+The separately declared integration file `tests/bezier/path/rays.rs` at source commit `59e235e20cf1d2de919d257a9eead53f49671128` adds 22 active tests (no ignored tests). Their assertion intent maps as follows:
+
+| Rust test(s) | C# counterpart |
+| --- | --- |
+| `crossing_figure_of_8_intersection_from_inside` | `GraphPathRayBranchesV080Tests.FigureEightBranchProducesFourHitsForRaysFromInsideInEitherDirection` |
+| `crossing_figure_of_8_intersection_from_inside_reversed` | `FigureEightBranchHitCountIsStableWhenTheRightTriangleStartsAtAnotherVertex` |
+| `crossing_figure_of_8_intersection_from_inside_nearby` | `FigureEightBranchKeepsEvenHitCountsAcrossNearbyRayOffsets` |
+| `crossing_figure_of_8_intersection_collinear` | `CollinearRayAlongFigureEightDiagonalHasNoHits` |
+| `crossing_figure_of_8_intersection_from_outside` | `RayThroughFigureEightJoinFromOutsideHasEvenHitCount` |
+| `crossing_intersection_with_collinear_edge` | `CollinearRayAcrossIntersectingTriangleEdgeKeepsEvenHitCount` |
+| `ray_entering_triangle_through_apex_1`, `_2`, `_3` | `GraphPathRayApexV080Tests.RayEnteringTriangleThroughApexFromRightProducesTwoHits`, `RayEnteringTriangleThroughApexFromLeftProducesTwoHits`, and `RaysNearTriangleApexKeepTwoHits` |
+| `ray_hitting_tangent_at_point` | `VerticalRayTangentToCurvedTriangleTipProducesNoHits` |
+| `ray_hitting_intersection_bad` | `PinnedNearCoincidentCurveRayReportsOneHitForSecondAndThirdEdges` checks the three `CurveIntersectsRay` counts `2`, `1`, and `1` |
+| `ray_hitting_start_and_end_of_line_1` through `_4` | `GraphPathRayEndpointV080Tests.RayAtLineStartAndEndVerticesKeepsTwoHits` with variations 0 through 3 |
+| `ray_hitting_start_and_end_of_curve_1`, `_2` | `RayAtEndpointOfOutwardBowingCurveKeepsTwoHits` and `RayAtEndpointOfInwardBowingCurveKeepsTwoHits` |
+| `ray_crossing_and_glancing` | `GraphPathRayGlancingV080Tests.CrossingThenNearCollinearGlanceHasEvenHitCount` |
+| `ray_glancing_1`, `ray_glancing_1_reversed` | `FirstGlancingFixtureKeepsEvenHitCountForEitherPathDirection` with both `reverse` values |
+| `ray_glancing_2`, `ray_glancing_2_reversed` | `SecondGlancingFixtureKeepsEvenHitsWithoutDuplicateHitsPerEdge` with both `reverse` values |
+
+No active assertion in this file exposed an additional behavior gap. Its omission from this focused audit is a source-test documentation gap tracked by FLO-012, not a new parity issue.
+
 The C# enum-to-record mapping, overload conveniences, generic bounds, and observed ordering match the pinned surface. No missing public ray-collision member or confirmed parity gap was found. Ray-classification extensions and broader GraphPath storage/collision APIs remain covered by their separate audits.
