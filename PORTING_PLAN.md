@@ -1858,3 +1858,7 @@ The pinned 0.8.0 `curve_intersection_clip_tests.rs::find_intersection_on_line_en
 
 Independent exact-source reviews found no additional active behavior gaps in the 0.3.1 curved GraphPath collision suite or the 0.8.0 multi-collision tie cases and irregular concave-fill coverage. The existing 0.3.1 circle collision case compares full ordered graph fixtures and its 15-case matrix extends beyond the source case. The 0.8.0 multiple-edge and pre-divided-vertex cases compare complete ordered graphs to Rust fixtures. Corrected a stale statement in `docs/API_AUDIT_V080_CONCAVE_FILL_SOURCE_TESTS.md`: the extra-holes C# test already matches the source's sparse-ray callback, seed, step, and outer/inner error bounds. These were audit/documentation checks only; no new test run was needed. Rough parity remains about 83%; the wider API/behavior audit remains open.
 
+# 0.3.1 recursive path-combination circle cases — 2026-12-10
+
+An exact-tag review found that `arithmetic_add.rs::add_two_overlapping_circles_via_combination_chain` and `add_series_of_circles_via_combination_chain` exercised recursive `PathCombine::Add`, while equivalent C# geometry had only been exercised through `PathAddChain`. Added direct `PathCombination.CombinePaths` regressions for both the two-circle endpoint classification (2 points on each circle alone and 2 shared) and the four-circle single-loop result. Focused tests pass 2/2; the full Windows .NET 8 Release suite passes 1,742/1,742 with no skips. Linux verification is pending. No production or upstream source changed.
+

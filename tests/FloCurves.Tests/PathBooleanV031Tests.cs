@@ -235,6 +235,50 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void RecursiveCombinationAddsThePinnedOverlappingCircles()
+    {
+        var firstCenter = new Coord2(5d, 5d);
+        var secondCenter = new Coord2(7d, 5d);
+        var first = new PathCombinePaths<Coord2>([Circle(firstCenter.X, firstCenter.Y, 4d)]);
+        var second = new PathCombinePaths<Coord2>([Circle(secondCenter.X, secondCenter.Y, 4d)]);
+        var expression = new PathCombineAdd<Coord2>([first, second]);
+
+        var combined = PathCombination.CombinePaths(expression, 0.01d);
+
+        var path = Assert.Single(combined);
+        var firstOnly = 0;
+        var secondOnly = 0;
+        var shared = 0;
+        foreach (var point in path.Segments.Select(segment => segment.EndPoint))
+        {
+            var onFirst = Math.Abs(firstCenter.DistanceTo(point) - 4d) < 0.01d;
+            var onSecond = Math.Abs(secondCenter.DistanceTo(point) - 4d) < 0.01d;
+            Assert.True(onFirst || onSecond);
+            if (onFirst && onSecond) shared++;
+            else if (onFirst) firstOnly++;
+            else secondOnly++;
+        }
+
+        Assert.Equal(2, firstOnly);
+        Assert.Equal(2, secondOnly);
+        Assert.Equal(2, shared);
+    }
+
+    [Fact]
+    public void RecursiveCombinationAddsThePinnedFourCircleSeries()
+    {
+        var operations = Enumerable.Range(0, 4)
+            .Select(index => (PathCombine<Coord2>)new PathCombinePaths<Coord2>([
+                Circle(5d + index * 2d, 4d, 4d)]))
+            .ToArray();
+        var expression = new PathCombineAdd<Coord2>(operations);
+
+        var combined = PathCombination.CombinePaths(expression, 0.01d);
+
+        Assert.Single(combined);
+    }
+
+    [Fact]
     public void RecursiveCombinationEvaluatesSequentialIntersection()
     {
         var first = new PathCombinePaths<Coord2>([Rectangle(0d, 0d, 10d, 10d)]);
