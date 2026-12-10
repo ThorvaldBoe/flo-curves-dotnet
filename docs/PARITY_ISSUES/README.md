@@ -146,3 +146,6 @@ Completed inventory-link slice: all 14 active source-commit 0.8.0 `marching_squa
 
 
 Completed inventory-link slice: all 51 active source-commit 0.8.0 `graph_path_tests.rs` functions now have crosswalk pointers. The four remaining tiny-ray cases link to their grouped C# mappings for ordered hits, nearby offsets, endpoints, zigzag, and long-path behavior. The graph-path audit identifies no distinct confirmed mismatch in this file-level sweep; broader FLO-003 and crate-wide FLO-012 review remain open. Active blank pointers are now 30 for 0.3.1 and 60 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
+
+
+Completed inline-test inventory links: all six private `src/bezier/path/graph_path/test.rs` helper tests in each baseline now link to their shared assertion disposition under FLO-012. The helper ray parity, post-self-collision rectangle, and gap checks map to versioned C# public-result tests; private intermediate behavior remains a bounded internal-helper QA limitation. This fills 12 pointers without adding a new issue ID. Active blank pointers are now 24 for 0.3.1 and 54 for 0.8.0. Phase 1 remains roughly 98% complete with 13 issue notes.
