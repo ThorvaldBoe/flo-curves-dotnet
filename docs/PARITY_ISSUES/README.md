@@ -86,3 +86,7 @@ The exact-source inline unit-test name scan found 58 `#[test]` attributes in 0.3
 The 0.8.0 `Coord2` and `Coord3` declaration audit compared their Rust float/double tuple `From`/`Into` implementations with the C# adapters. The members exist, but the four tuple call shapes on each type lack direct tests; these bounded API-call-shape gaps are recorded under FLO-012. `Coord3` and the `Coord2` tuple conversions are not upstream 0.3.1 APIs. Issue count remains 13.
 
 An independent final delta pass over both pinned public API inventories found no new uncovered export or untracked call-shape gap; all focused audit links resolve. The assertion-level pass found one additional 0.3.1 `CurveSection` tuple assertion gap, now grouped with the two 0.8.0 cases under FLO-013. The Phase 1 estimate remains about 98%, with 13 issue notes; assertion-level source-test reconciliation is still open.
+
+## Phase 1 checkpoint — 2026-12-11
+
+The Windows/MSVC rerun against the exact 0.8.0 source commit passed 686 active Rust tests and seven doctests; one upstream integration test is marked ignored. The run used offline-compatible dependency resolution because this source commit has no checked-in lockfile, and it did not modify the upstream checkout. The 27 active functions in `tests/bezier/intersection.rs` are now crosswalked in `API_AUDIT_V080_LINE_RAY.md`. The full declaration/assertion audit remains open; the rough estimate is still about 98%, and the issue-note count remains 13.

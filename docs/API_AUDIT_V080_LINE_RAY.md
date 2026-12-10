@@ -39,3 +39,23 @@ The endpoint-based public static `LineOperations.Coefficients<TPoint>(start,end)
 The 0.8.0 `LineCoefficients` value shape has direct constructor coverage in `VersionedApiBoundaryTests` and both `ToTuple()` and implicit conversion to `(double,double,double)` are exercised in `LineV080Tests.CoefficientsProjectPointsAndReportDistance`. Its tuple field aliases are also read and assigned there. This closes the `LineCoefficients` representation/conversion call-shape slice; no additional gap was identified for that type.
 
 All public line and ray operations in the published archive have C# counterparts. The exact active source-test review found no production behavior mismatch; the direct coefficient samples and clipping cases close test-coverage gaps without production changes.
+
+## Active curve-line/ray intersection tests
+
+The pinned source commit has 27 active functions in `tests/bezier/intersection.rs`. Their assertion intent maps to these versioned C# checks:
+
+| Rust source tests | C# evidence and disposition |
+| --- | --- |
+| `find_intersection_on_straight_line` | `CurveLineIntersectionV080Tests.FindsCrossingOfTwoLineCurves` checks one crossing and the pinned `(5,5)` point. |
+| `find_intersection_with_vertical_ray`, `find_intersection_with_horizontal_ray` | `CurveLineIntersectionFixturesV080Tests.VerticalLineIntersectsPinnedStraightCurveAtCenter` and `.HorizontalLineIntersectsPinnedStraightCurveAtCenter` check one `(5,5)` hit for each orientation. |
+| `no_intersection_if_line_does_not_cross_curve`, `find_intersection_on_straight_line_against_ray`, `dot_intersects_nothing` | `CurveLineIntersectionV080Tests.RayCanHitOutsideTheFiniteLineAndRejectsADegenerateLine` checks the finite miss, supporting-ray hit, and zero-length line misses for both APIs. |
+| `find_intersection_on_curve`, `find_intersection_on_curve_short_line` | `CurveLineIntersectionV080Tests.FindsThreeIntersectionsAndCollinearEndpoints` checks the three ordered points; `CurveLineIntersectionFixturesV080Tests.ShortFiniteLineReturnsTheTwoPinnedCurveCrossings` checks the two points retained by the short finite segment. |
+| `lines_intersect_at_start`, `lines_intersect_at_end`, `lines_intersect_start_to_end` | `CurveRayIntersectionFixturesV080Tests.LineCurvesIntersectAtThePinnedStartAndEndParameters` checks one hit, the source's start/end parameter side, and the shared `(4,4)` point for all three orientations. |
+| `ray_intersects_collinear_line_1`, `_2`, `_3` | `CurveRayIntersectionFixturesV080Tests.CollinearRayReturnsBothEndpointsWithBacktrackingControlsAndReversedDirection` checks two ordered endpoint positions and strict `<0.001` parameter bounds for forward, backtracking-control, and reversed curves. |
+| `ray_intersects_curve_1`, `_1a`, `_1b`, `_1c`, `_1d` | The five source inputs map to the five rows in `CurveRayIntersectionFixturesV080Tests.PinnedNearVerticalAndHorizontalRaysFindOneCurveHit`, each requiring exactly one hit. |
+| `ray_intersects_curve_1e` | `CurveRayIntersectionFixturesV080Tests.ClippingRayVersionFindsTheSamePinnedSensitiveCurveHit` checks the clipping-based call returns one hit. |
+| `roots_library_does_not_have_missing_root_bug`, `ray_missing_root_2`, `ray_missing_root_3` | `IntersectionRootRetentionV080Tests.BernsteinSolverRetainsPinnedNearRootForSmallCubicCoefficient` checks all three exact coefficient sets, the `<0.001` polynomial residual, and a returned root within `<0.01`. |
+| `collide_close_to_circle_1`, `collide_close_to_circle_2` | `CurveLineIntersectionFixturesV080Tests.CloseToCircleIntersectionCountsStayWithinPinnedPerSegmentBounds` checks the at-most-one counts for case 1 and the zero clip results in both orders for case 2. In source case 2 the ray output is printed, but its proposed at-most-one assertion is commented out; the C# ray bound is supplemental. |
+| `collinear_lines_1`, `collinear_lines_2` | `CurveLineIntersectionFixturesV080Tests.PinnedLargeCollinearCurvesIntersectAtMatchingRayPositionsInBothOrders` checks both source argument orders, two hits, and the `<0.01` distance between the returned curve point and ray-position point. |
+
+The inventory contains all 27 source functions; the three rows already linked through the overlap/curve-clip audits remain linked there as well. This crosswalk classifies active assertions by their inputs and outputs; it does not claim every C# test is one-to-one with a Rust test. No additional unmatched active assertion or confirmed runtime mismatch was found in this module. Continue the remaining crate-wide declaration and assertion reconciliation under [FLO-012](PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md).
