@@ -143,3 +143,6 @@ Completed inventory link slice: all 22 active source-commit 0.8.0 `tests/bezier/
 
 
 Completed inventory-link slice: all 14 active source-commit 0.8.0 `marching_squares_tests.rs` rows now point to the grouped [vectorization crosswalk](../API_AUDIT_V080_VECTORIZE.md), with one existing detailed path-contour link retained. The audit maps loop topology, filled and perimeter variants, and circle/chisel edge and path tracing to C# test families; no unmatched active assertion was identified for this module. Active blank pointers are now 30 for 0.3.1 and 64 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
+
+
+Completed inventory-link slice: all 51 active source-commit 0.8.0 `graph_path_tests.rs` functions now have crosswalk pointers. The four remaining tiny-ray cases link to their grouped C# mappings for ordered hits, nearby offsets, endpoints, zigzag, and long-path behavior. The graph-path audit identifies no distinct confirmed mismatch in this file-level sweep; broader FLO-003 and crate-wide FLO-012 review remain open. Active blank pointers are now 30 for 0.3.1 and 60 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
