@@ -736,6 +736,43 @@ public class GraphPathV031Tests
         AssertFollowingEdgesAreConsistent(graph);
     }
 
+    [Theory]
+    [InlineData("mid-crossing", 1d, 8d, false)]
+    [InlineData("mid-crossing-reversed", 1d, 8d, true)]
+    [InlineData("shallow-crossing", 1d, 14.5d, false)]
+    [InlineData("shallow-crossing-reversed", 1d, 14.5d, true)]
+    [InlineData("near-tangent", 1d, 14.99d, false)]
+    [InlineData("near-tangent-reversed", 1d, 14.99d, true)]
+    [InlineData("tangent", 1d, 15d, false)]
+    [InlineData("tangent-reversed", 1d, 15d, true)]
+    [InlineData("near-miss", 1d, 15.01d, false)]
+    [InlineData("near-miss-reversed", 1d, 15.01d, true)]
+    [InlineData("scaled-shallow-crossing", 0.001d, 14.5d, false)]
+    [InlineData("scaled-shallow-crossing-reversed", 0.001d, 14.5d, true)]
+    public void CurvedCollisionTransitionMatrixMatchesPinnedRust031(
+        string caseName, double scale, double separation, bool reverse)
+    {
+        var first = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
+            .CurveTo((new Coord2(0d, 10d * scale), new Coord2(10d * scale, 10d * scale)),
+                new Coord2(10d * scale, 0d)).Build();
+        var second = BezierPathBuilder<Coord2>.Start(new Coord2(0d, separation * scale))
+            .CurveTo((new Coord2(0d, (separation - 10d) * scale),
+                new Coord2(10d * scale, (separation - 10d) * scale)),
+                new Coord2(10d * scale, separation * scale)).Build();
+        var firstGraph = GraphPath<Coord2, int>.FromPath(first, 1);
+        var secondGraph = GraphPath<Coord2, int>.FromPath(second, 2);
+        var accuracy = 0.01d * scale;
+        var graph = reverse
+            ? secondGraph.Collide(firstGraph, accuracy)
+            : firstGraph.Collide(secondGraph, accuracy);
+
+        var suffix = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var fixture = $"graphpath-curved-matrix-{caseName}-0.3.1-{suffix}.csv";
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture);
+        Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
     [Fact]
     public void ExteriorPathsReconstructsClosedCyclesFromMarkedEdges()
     {
