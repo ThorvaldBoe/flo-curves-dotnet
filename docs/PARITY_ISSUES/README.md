@@ -5,7 +5,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 ## Phase 1 status
 
 - **Issue notes:** 12, beginning with FLO-001 on 2026-12-10.
-- **Phase 1 estimate:** about 61% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), and both GraphPath source modules (0.3.1 API plus 46 tests; 0.8.0 core plus 51 tests) are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
+- **Phase 1 estimate:** about 65% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), both GraphPath source modules (0.3.1 API plus 46 tests; 0.8.0 core plus 51 tests), and six 0.3.1 complicated-path cleanup tests are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
 ## Open entries
@@ -14,7 +14,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 | --- | --- | --- | --- |
 | [FLO-001](FLO-001-v080-stroke-zero-width.md) | 0.8.0 nonempty stroke at zero/negative width | Unresolved termination/output | Windows and Linux Rust zero-width arch probes hit five-second limits; no output comparison. |
 | [FLO-002](FLO-002-v080-high-degree-roots.md) | 0.8.0 higher-degree/non-centered root profiles | Coverage gap | Existing finite corpus reaches degree 24 plus direct degree-24/25 profiles; further families are unverified. |
-| [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | Curved existing-vertex case is characterized on an unmerged topic branch; broader distributions and audit reconciliation remain open. |
+| [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | Curved existing-vertex case is characterized on an unmerged topic branch; broader distributions and the 0.8.0 affine successor-link assertions remain open. |
 | [FLO-004](FLO-004-v080-concave-fill-boundaries.md) | 0.8.0 additional concave-fill seeds and boundary geometries | Coverage gap | L/C/S, irregular holes and several boundaries are covered; further seed/shape families remain open. |
 | [FLO-005](FLO-005-curve-solver-stress.md) | Both baselines' curve parameter-solving stress | Coverage gap | Large corpora exist; wider numerical/stress distributions remain open. |
 | [FLO-006](FLO-006-v031-classifier-stress.md) | 0.3.1 curve characteristic classifier | Coverage gap | Pinned cases cover named categories and reversed-collinearity; broader randomized classification remains open. |

@@ -54,6 +54,21 @@ The exact 0.3.1 file has 27 active `#[test]` functions. The following table maps
 | `rectangle_add_with_shared_point`; `_2` through `_6` | `PathBooleanV031Tests.SharedPointUnionsMatchAllSixPinnedWindingAndSegmentationVariants` |
 
 The exact `rectangle_add_graph_path` assertions compare 4 input edges and 12 post-collision edges; the named C# regression checks the same counts. `self_collide_is_stable` and its C# counterpart use the same seven-point polygon and accuracy `0.1`, then verify point and edge counts are unchanged by the second call. The six shared-point Rust functions are exercised as six cases by the C# matrix. This table maps test-level intent; it does not claim line-for-line assertion equivalence for every output, which remains governed by the pinned oracle fixtures and focused behavioral audits.
+## Source-test crosswalk: tests/bezier/path/arithmetic_complicated_paths.rs
+
+The exact 0.3.1 file has six active tests and is declared by tests/bezier/path/mod.rs. Their intent maps as follows:
+
+| Active Rust test | C# evidence |
+| --- | --- |
+| remove_interior_points_1 | PathComplicatedArithmeticV031Tests.FullFlowBetweenMatchesBothPinnedBaselinesAndPreservesVersionDifference; this preserves the full difficult FlowBetween geometry case. |
+| remove_interior_points_1_without_failing_section | PathComplicatedArithmeticV031Tests.FlowBetweenWithoutFailingSectionMatchesPinnedV031RustOutput. |
+| remove_interior_points_complex_2 | PathComplicatedArithmeticV031Tests.ComplexTwoCleanupMatchesPinnedV031AndPreservesVersionDifference. |
+| remove_interior_points_complex_2_without_healing | PathComplicatedArithmeticV031Tests.ComplexTwoWithoutHealingMatchesPinnedV031ExteriorGeometry and ComplexTwoWithoutHealingMatchesPinnedV031FullGraphTopology. |
+| remove_interior_points_3 | PathComplicatedArithmeticV031Tests.RemoveInteriorPointsThreeMatchesPinnedV031CleanupGeometry and RemoveInteriorPointsThreeMatchesPinnedV031ExteriorPaths. |
+| remove_interior_points_4 | PathComplicatedArithmeticV031Tests.RemoveInteriorPointsFourMatchesPinnedV031AndKeepsVersionSpecificCurveCount. |
+
+These source fixtures target difficult curve cleanup and path-following behavior. Their C# counterparts compare the pinned output geometry, exterior path structure, and—where the Rust test exposes GraphPath state—ordered points and edge topology. No distinct uncovered behavior was established by this file-level crosswalk. The remaining arithmetic module inventory and broader GraphPath distributions remain open under FLO-003 and FLO-012.
+
 ## Audit result
 
 This records an API and source review; it adds no implementation or new test code. The independent curved GraphPath collision matrix is tracked separately. Recheck this inventory whenever the pinned baseline or C# mapping changes.
