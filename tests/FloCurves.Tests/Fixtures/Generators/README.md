@@ -923,6 +923,17 @@ Windows and Linux Rust 1.100.1 output topology and successor mappings are identi
 | `graphpath-rectangle-matrix-0.8.0-windows.csv` | `0E4AC2C5030418074936AE73931BD8DC20433B10161E9BBFC2F8703CBCBF0056` |
 | `graphpath-rectangle-matrix-0.8.0-linux.csv` | `6B0832B1F34359C8F77F276ABF0AC338FCEA45732C9793820A336208BB875764` |
 
+## 0.8.0 direct GraphPath point-combine cases
+
+`graphpath_combine_points_oracle_080.rs` calls the public `GraphPath::combine_overlapping_points(0.1)` directly from a disposable copy of the published flo_curves 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. It covers two nearby point groups interleaved across four closed paths, the reversed path insertion order, a pair exactly `0.1` apart (unchanged), and a pair `0.099999` apart (merged). For each case, the fixture records inputs, the changed result, ordered graph point slots and full edge controls/labels, edge kinds, and every canonical following-edge successor index. The active Rust `graph_path_tests.rs::collide_rectangle_with_self` case exercises merging only through `collide`; it does not directly assert this public method's return value or resulting remaps. The C# theory directly calls `CombineOverlappingPoints` and compares all recorded fields.
+
+Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs match byte-for-byte. The disposable archive copy omitted benchmark-only Criterion and explicitly registered the generator binary; the published archive and upstream checkout were not modified.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-combine-points-0.8.0-windows.csv` | `D75B75271F30FB8394A955347C6CBC1D8B4C8C7670129AFE37B202B97A660880` |
+| `graphpath-combine-points-0.8.0-linux.csv` | `2501EEDF2A031984F38E20DB673C23F9FB1346AA61651C5A9E50509580625895` |
+
 ## 0.8.0 seeded circle GraphPath collision matrix
 
 `graphpath_circle_matrix_oracle_080.rs` compares 48 deterministic pairs of `Circle::to_path` curves with `GraphPath::collide` at accuracy `0.01`, using the published flo_curves 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) and `roots` 0.0.8. The fixed `StdRng` seed `[64..95]` varies center translations, radii, and winding across six repeated cases: disjoint, contained, partial overlap, near external tangency, identical, and concentric circles. Each fixture records case inputs and the full ordered graph: point slots, outgoing edges, labels, controls, and edge kinds. The temporary source copy resolved cached semver-compatible dependencies (including `rand` 0.8.8) and omitted benchmark-only Criterion; no upstream files were changed.

@@ -7,6 +7,95 @@ namespace FloCurves.Tests;
 
 public class GraphPathV080Tests
 {
+    [Theory]
+    [InlineData("groups-interleaved", true)]
+    [InlineData("groups-reversed", true)]
+    [InlineData("exact-accuracy-boundary", false)]
+    [InlineData("just-inside-accuracy", true)]
+    public void CombineOverlappingPointsMatchesPinnedRustGraph(string caseId, bool expectedChanged)
+    {
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graphpath-combine-points-0.8.0-windows.csv"
+            : "graphpath-combine-points-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var records = new Dictionary<string, List<string>>();
+        string? currentCase = null;
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            if (fields[0] == "case")
+            {
+                currentCase = fields[1];
+                records.Add(currentCase, []);
+            }
+            else
+            {
+                Assert.NotNull(currentCase);
+                records[currentCase].Add(line);
+            }
+        }
+
+        var body = records[caseId];
+        var paths = body.Where(line => line.StartsWith("path,", StringComparison.Ordinal))
+            .Select(line =>
+            {
+                var fields = line.Split(',');
+                Assert.Equal(caseId, fields[1]);
+                var label = int.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+                var coordinates = fields.Skip(3).Select(value => double.Parse(value,
+                    System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                var start = new Coord2(coordinates[0], coordinates[1]);
+                var path = BezierPathBuilder<Coord2>.Start(start)
+                    .LineTo(new Coord2(coordinates[2], coordinates[3]))
+                    .LineTo(new Coord2(coordinates[4], coordinates[5]))
+                    .LineTo(start)
+                    .Build();
+                return ((FloCurves.V0_8_0.Bezier.Path.IBezierPath<Coord2>)path, label);
+            }).ToArray();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+        var changed = graph.CombineOverlappingPoints(0.1d);
+        Assert.Equal(expectedChanged, bool.Parse(body.Single(line => line.StartsWith("changed,", StringComparison.Ordinal)).Split(',')[2]));
+        Assert.Equal(expectedChanged, changed);
+
+        var counts = body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
+        var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
+        graphLines.AddRange(body.Where(line => line.StartsWith("point,", StringComparison.Ordinal))
+            .Select(line =>
+            {
+                var fields = line.Split(',');
+                return $"point,{fields[2]},{fields[3]},{fields[4]}";
+            }));
+        graphLines.AddRange(body.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(line =>
+            {
+                var fields = line.Split(',');
+                return $"edge,{string.Join(',', fields.Skip(2).Take(7))}";
+            }));
+        AssertGraphMatchesPinnedOracleLines(graph, graphLines.ToArray());
+
+        var edgeRefs = graph.AllEdgeRefs().ToArray();
+        var followingRows = body.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, followingRows.Length);
+        for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+        {
+            Assert.Equal(caseId, followingRows[edgeIndex][1]);
+            Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture));
+            var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+            Assert.Equal(followingRows[edgeIndex][3] == "none" ? -1 :
+                int.Parse(followingRows[edgeIndex][3], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+        }
+
+        var kindRows = body.Where(line => line.StartsWith("kind,", StringComparison.Ordinal)).Select(line => line.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, kindRows.Length);
+        var actualKinds = graph.AllEdges().Select(edge => edge.Kind.ToString()).ToArray();
+        for (var edgeIndex = 0; edgeIndex < actualKinds.Length; edgeIndex++)
+        {
+            Assert.Equal(edgeIndex, int.Parse(kindRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture));
+            Assert.Equal(kindRows[edgeIndex][3], actualKinds[edgeIndex]);
+        }
+    }
+
     [Fact]
     public void GraphPathImplementsGeoForItsCoordinateType()
     {
