@@ -61,7 +61,7 @@ The C# results are `PathCutResult<TPoint>` / `PathCutResult<TPath,TPoint>` and `
 
 Existing coverage includes `PathBooleanV080Tests` for boolean operations, empty-input short circuits, combination expressions, full intersection, and path cleanup; `PathChainAddV080Tests` for multi-set addition; `PathComplicatedArithmeticV080Tests` for self-intersection cleanup; and `PathCutCornersV080Tests` for a cut boundary. `GraphPathV080Tests` and the ray/overlap tests cover graph classification inputs and collision ordering. `VersionedApiBoundaryTests` checks the `PathLabel`, `PathCombine`, `PathCutResult`, `PathFullIntersectionResult`, and `EdgeCollisionCount` copy/equality/version surfaces.
 
-The active tests in the pinned `arithmetic_intersect.rs` source map to the following C# regressions:
+The exact-source test root declares `arithmetic_intersect.rs`, which contains 11 test attributes: 10 active tests and the explicitly ignored `repeatedly_full_intersect_circle_reverse_direction` case (ignored because the pinned Rust implementation currently fails it). The 10 active tests map to the following C# regressions:
 
 | Rust source test | C# regression |
 | --- | --- |
