@@ -4,7 +4,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 
 ## Phase 1 status
 
-- **Issue notes:** 10, beginning with FLO-001 on 2026-12-10.
+- **Issue notes:** 11, beginning with FLO-001 on 2026-12-10.
 - **Phase 1 estimate:** about 40% complete, non-binding. The first sweep of explicit open items in the existing audit notes has been grouped, but the full item-by-item API and behavior audit remains incomplete and the remaining source-test inventories have not all been reconciled against these notes.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
@@ -22,6 +22,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 | [FLO-008](FLO-008-macos-native-parity.md) | Native macOS Rust/C# oracle validation | Environment gap | macOS output is not validated; requires a native runner. |
 | [FLO-009](FLO-009-curve-fitting-difficult-cases.md) | Difficult curve-fitting differentials | Coverage gap | Existing pinned and randomized corpora are broad; additional difficult profiles remain open. |
 | [FLO-010](FLO-010-v080-stroke-broader-differentials.md) | Bounded 0.8.0 path-stroke output coverage | Coverage gap | Existing path shapes and settings are covered; broader positive-width cases remain open. |
+| [FLO-011](FLO-011-v080-path-foundation-adversarial.md) | Adversarial 0.8.0 path construction | Coverage gap | Public path APIs are mapped; adversarial segment and coordinate cases remain open. |
 
 ## Counting rules
 
@@ -33,3 +34,20 @@ These observations were reviewed and are not counted as later issues:
 - **0.3.1 debug SVG with an empty graph:** Rust `Bounds::empty()` uses origin for both extrema; the C# formatter initializes both extrema to origin. Both compute the same zero-width scale path. The audit notes that these bounds are not validated, but the source review found no distinct target behavior to fix. No output-level regression is claimed.
 - **0.3.1 walking/distortion API:** those functions are absent from the pinned 0.3.1 public surface. Existing C# versions remain supplemental, so there is no 0.3.1 parity issue to fix.
 - **Path-ray documentation discrepancy:** the pinned implementation calls the finite curve-line routine despite broader prose documentation, and the C# port preserves that observed behavior. This is recorded source behavior, not a target defect.
+
+## Audit crosswalk
+
+The initial sweep of explicit open statements maps as follows:
+
+| Audit source | Phase 1 disposition |
+| --- | --- |
+| `API_AUDIT_V080_BEZIER_ROOTS.md`; `API_AUDIT_V080_NEAREST_POINT.md` | [FLO-002](FLO-002-v080-high-degree-roots.md) |
+| `API_AUDIT_V031_GRAPH_PATH_MERGE_DISTRIBUTION.md`; `API_AUDIT_V080_GRAPH_PATH_AFFINE_SCALE.md`; `API_AUDIT_V080_GRAPH_PATH_RANDOMIZED.md`; GraphPath section of `API_DIFFERENCES.md` | [FLO-003](FLO-003-graphpath-residual-matrices.md); macOS portion also [FLO-008](FLO-008-macos-native-parity.md) |
+| `API_AUDIT_V080_CONCAVE_SEEDS.md`; `API_AUDIT_V080_PATH_FOUNDATION.md` | [FLO-004](FLO-004-v080-concave-fill-boundaries.md), [FLO-011](FLO-011-v080-path-foundation-adversarial.md) |
+| `API_AUDIT_V031_CURVE_SOLVING.md`; `API_AUDIT_V031_CURVE_CHARACTERISTICS.md`; remaining-audit section of `API_DIFFERENCES.md` | [FLO-005](FLO-005-curve-solver-stress.md), [FLO-006](FLO-006-v031-classifier-stress.md) |
+| `API_AUDIT_V031_OFFSET.md`; `API_AUDIT_V080_OFFSET.md` | [FLO-007](FLO-007-pathological-offsets.md); macOS portion also FLO-008 |
+| `API_AUDIT_V031_GRAPH_PATH_AFFINE_SCALE.md`; curve solve/fit/offset and GraphPath audit notes that name macOS as unvalidated | [FLO-008](FLO-008-macos-native-parity.md) |
+| `API_AUDIT_V031_CURVE_FITTING.md`; `API_AUDIT_V080_CURVE_FITTING.md`; path-stroking section of `API_DIFFERENCES.md` | [FLO-009](FLO-009-curve-fitting-difficult-cases.md), [FLO-010](FLO-010-v080-stroke-broader-differentials.md) |
+| `API_AUDIT_V080_PATH_STROKING.md` | [FLO-001](FLO-001-v080-stroke-zero-width.md) for zero/negative widths; FLO-010 for bounded positive-width breadth |
+
+This is not yet a complete crate-wide inventory. The aggregate audit still says the two-baseline public signature and active source-test mapping is incomplete; those remaining source/API families must be reconciled before Phase 1 can be declared complete.
