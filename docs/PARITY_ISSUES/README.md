@@ -113,3 +113,6 @@ Completed source-test inventory link: all 11 active source-commit 0.8.0 `brush_s
 
 
 Completed source-test crosswalk: all 10 active source-commit 0.8.0 `tests/line/nearest.rs` functions now link to the exact rows in [the line and ray audit](../API_AUDIT_V080_LINE_RAY.md). The audit records where C# uses direct expected projections and parameters instead of repeating every Rust brute-force helper comparison; no distinct public behavior case was left unmapped. Active blank inventory pointers are now 51 for 0.3.1 and 128 for 0.8.0. No new issue ID was added; Phase 1 remains roughly 98% complete with 13 issue notes.
+
+
+Completed inventory link slice: all nine active source-commit 0.8.0 `tests/sweep.rs` tests now link to their detailed disposition under [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md). Eight map to C# sweep cases and the three-box self-overlap count remains a bounded direct-input gap already recorded there; this pass adds no new issue ID. Active blank inventory pointers are now 51 for 0.3.1 and 119 for 0.8.0. Phase 1 remains roughly 98% complete with 13 issue notes.
