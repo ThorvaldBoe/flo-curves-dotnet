@@ -236,3 +236,6 @@ Completed inline-test inventory links: all six private `src/bezier/path/graph_pa
 
 
 Completed inventory-link slice: all 12 active source-commit 0.8.0 `ray_cast_contour_tests.rs` functions now link to the grouped [rasterization audit](../API_AUDIT_V080_RASTERIZATION.md), alongside existing vectorization links. The audit maps zero/teeny circles, radius/offset families, non-grid-aligned contours, sweep cases, and circle-path tracing to C# tests. It identifies no unmatched active assertion in this source module. Active blank pointers are now 24 for 0.3.1 and 49 for 0.8.0. Issue notes remain 13 and Phase 1 remains roughly 98% complete.
+
+
+Completed source-test link slice: all 46 active exact-tag 0.3.1 `graph_path.rs` integration tests now have inventory pointers to the focused [GraphPath crosswalk](../API_AUDIT_V031_GRAPH_PATH_TEST_CROSSWALK.md). This filled the four remaining tiny-ray row links; the audit finds corresponding C# families and no distinct confirmed mismatch in this source file. Broader FLO-003 and FLO-012 review remain open. Active blank pointers are now 20 for 0.3.1 and 49 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
