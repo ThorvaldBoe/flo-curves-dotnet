@@ -140,3 +140,6 @@ Completed inline-test inventory disposition: all seven private `src/bezier/path/
 
 
 Completed inventory link slice: all 22 active source-commit 0.8.0 `tests/bezier/path/rays.rs` functions now link to the exact grouped mappings in the [graph-ray collision audit](../API_AUDIT_V080_GRAPH_RAY_COLLISIONS.md). This pass filled six blank row pointers; the existing audit reports no unmatched active assertion or new behavior issue in this module. Active blank pointers are now 30 for 0.3.1 and 70 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
+
+
+Completed inventory-link slice: all 14 active source-commit 0.8.0 `marching_squares_tests.rs` rows now point to the grouped [vectorization crosswalk](../API_AUDIT_V080_VECTORIZE.md), with one existing detailed path-contour link retained. The audit maps loop topology, filled and perimeter variants, and circle/chisel edge and path tracing to C# test families; no unmatched active assertion was identified for this module. Active blank pointers are now 30 for 0.3.1 and 64 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
