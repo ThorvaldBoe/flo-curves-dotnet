@@ -1712,9 +1712,11 @@ public class GraphPathV080Tests
             .Collide(GraphPath<Coord2, int>.FromPath(paths[thirdIndex], labels[thirdIndex]), 0.01d)
             .Collide(GraphPath<Coord2, int>.FromPath(paths[fourthIndex], labels[fourthIndex]), 0.01d);
 
-        AssertGraphMatchesPinnedOracle(graph,
-            $"graph-four-triangle-tie-{order}-0.8.0-windows.csv",
-            $"graph-four-triangle-tie-{order}-0.8.0-windows.csv");
+        var windowsFixture = $"graph-four-triangle-tie-{order}-0.8.0-windows.csv";
+        var linuxFixture = order == "3012"
+            ? $"graph-four-triangle-tie-{order}-0.8.0-linux.csv"
+            : windowsFixture;
+        AssertGraphMatchesPinnedOracle(graph, windowsFixture, linuxFixture);
     }
 
     [Theory]
