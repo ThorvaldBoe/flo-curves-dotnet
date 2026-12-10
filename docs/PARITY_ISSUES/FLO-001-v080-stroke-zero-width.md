@@ -1,0 +1,51 @@
+# FLO-001: 0.8.0 nonempty stroke at zero width
+
+**Triage:** unresolved termination/output investigation; not a confirmed C# parity defect.  
+**Phase:** Phase 1 evidence collection. Phase 2 should wait for a bounded Rust result or a source-backed conclusion that the baseline does not return for the tested input.
+
+## Baseline and scope
+
+- Rust package: published `flo_curves` 0.8.0 archive, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`.
+- Embedded source commit: `59e235e20cf1d2de919d257a9eead53f49671128`; the archive manifest pins `roots` 0.0.8.
+- Rust API: `bezier::path::stroke_path` in `src/bezier/path/stroke.rs`.
+- C# API: `FloCurves.V0_8_0.Bezier.Path.PathStroking.StrokePath`.
+- Shared algorithm under investigation: Rust `bezier/offset_subdivision_lms.rs`; C# `FloCurves.V0_8_0.Bezier.CurveOffset.OffsetLmsSubdivisions`.
+
+## Minimal reproduction
+
+Use one cubic arch and default stroke options:
+
+```rust
+let arch = (
+    Coord2(0.0, 0.0),
+    vec![(Coord2(0.0, 10.0), Coord2(10.0, 10.0), Coord2(10.0, 0.0))],
+);
+let output = stroke_path::<SimpleBezierPath, Coord2>(
+    &arch, 0.0, &StrokeOptions::default()
+);
+```
+
+Equivalent C# input is a `BezierPath<Coord2>` from `(0,0)` through controls `(0,10)`, `(10,10)` to `(10,0)`, passed to `PathStroking.StrokePath(path, 0d, new StrokeOptions())`.
+
+## Evidence so far
+
+- Bounded Rust 1.100.1 Windows/MSVC runs of the arch at widths `0` and `-2`, a straight line at both widths, and a constant cubic at width `0` each exceeded five seconds without output.
+- The .NET 8 C# implementation exceeded five seconds on the arch at both widths.
+- These timeouts are observations only; they do not prove that either call never returns. No Linux Rust result has been recorded for this case.
+- `stroke_path` sets `max_distance` to `width * 20`. The offset subdivision loop inserts a midpoint whenever sample distance is greater than `max_distance`, and it has no explicit midpoint-stagnation check. At zero width this can force extremely deep refinement for nonzero sample distances; negative width makes the threshold negative. This explains the risk but does not establish the exact terminal behavior for every input.
+- Empty paths return before subdivision, and their zero/negative-width results are already covered by `PathStrokingEdgeOracleV080Tests.EmptyPathWithDefaultZeroAndNegativeWidthsMatchesPinnedRust`.
+
+The existing detailed source analysis is in [the 0.8.0 path-stroking audit](../API_AUDIT_V080_PATH_STROKING.md), and the bounded generator observations are in the [generator notes](../../tests/FloCurves.Tests/Fixtures/Generators/README.md#flo-curves-080-stroke-empty-path-and-sampling-boundaries).
+
+## Phase 2 entry criteria and acceptance
+
+1. Run the exact minimal input in isolated Rust and C# processes with explicit time limits; preserve the process exit status and elapsed time. Include a Linux Rust run if available.
+2. If Rust returns within a useful bound, capture its full ordered output as an oracle and compare C# output, including path/segment counts and all coordinates. A mismatch becomes a confirmed parity defect with a focused regression.
+3. If both implementations fail to return within the agreed bound, record the timeouts and source-level explanation, but keep terminal behavior unresolved; a timeout does not prove nontermination. Do not add an output fixture or claim value parity.
+4. If Rust returns but C# does not, or vice versa, compare the shared subdivision loop and isolate the smallest code change. Any change to `CurveOffset.OffsetLmsSubdivisions` must also be checked against its direct public API tests, not only `StrokePath`.
+
+Do not add this case to the normal test suite while the baseline has no bounded result. Do not add an arbitrary iteration cap or claim a Rust-compatible output without oracle evidence.
+
+## Dependencies
+
+No prerequisite fix is known. The C# stroke and direct curve-offset APIs share the subdivision implementation, so a Phase 2 code change there has a broader regression surface. This investigation can proceed independently of the unrelated GraphPath, fill, and root-finder audit items.
