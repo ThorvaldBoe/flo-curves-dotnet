@@ -64,6 +64,15 @@ Fixture SHA-256: `356A50E5E7097619310AAEDD669012F313AC4E4C6FCAF218B9BE6695089A6D
 | `point_solver_branch_threshold_oracle.rs` | `F6616F230230ADE1374F50A5BB47FBA395A59ED3BE958F8CD6A1FA74A51B1C1A` |
 | `point-solver-branch-threshold.csv` | `F74AD010CF10E2A1C9005F19C3B83F93C32E791A78C0194DC2495CE4ECEEA810` |
 
+## Exact point-solver distance cutoff
+
+`point_solver_distance_threshold_oracle.rs` queries a straight cubic at its midpoint with y offsets at the immediately preceding representable `f64` below `0.05`, exactly `0.05`, and the immediately following value above it. Both pinned baselines return `t=0.5` below and at the boundary, and `None` above, confirming their inclusive squared-distance check at this exact cutoff. Windows/MSVC and offline Linux Rust 1.100.1 output match exactly. The runners use the same exact 0.3.1 tag and published 0.8.0 archive identities listed above; their roots dependencies are 0.0.6 and 0.0.8 respectively.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `point_solver_distance_threshold_oracle.rs` | `D3EA3F75944ED40B193FC221D64DAFEABEC36A8EEF10836105714B4E04B4AEC9` |
+| `point-solver-distance-threshold.csv` | `7E891A60DD2F098D5BE22713970F83319C2851918497B6F1DC07BA7B413C5FED` |
+
 ## Native Windows run provenance
 
 Windows runs used the exact flo_curves 0.3.1 tag source and exact published 0.8.0 crate source, with exact roots 0.0.6 and 0.0.8 dependencies. crates.io DNS was unavailable, so the temporary runs resolved other semver-compatible dependencies from the local Cargo cache; for 0.8.0 the temporary manifest also omitted the Criterion benchmark dev-dependency. No pinned source checkout or archive was modified. These results isolate host-dependent Rust math output for the tested corpora, not exhaustive floating-point equivalence.
