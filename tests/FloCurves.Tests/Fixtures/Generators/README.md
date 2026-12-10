@@ -162,7 +162,7 @@ Fixture SHA-256:
 - 0.3.1 Windows outputs: `5623881991634977C176F9E3566ADA7857FFF94F6DB218B13BB82D8F5662D8E6`
 - 0.8.0 Windows outputs: `6B9837FBCF4356B87AC0C7FB02B6A2A0400ED8499F04ACBB32F42156EF4531D`
 
-Both randomized C# differential tests compare every returned control point and segment order. For the original 48-case corpus, Linux Rust 1.100.1 outputs were byte-identical to the former Windows fixture hashes. The expanded 64-case fixture has currently been regenerated from the pinned Rust sources on Windows; cross-platform Rust output for the 16 added cases remains to be checked. macOS remains unvalidated.
+Both randomized C# differential tests compare every returned control point and segment order. Linux Rust 1.100.1 oracles regenerated the expanded 64-case corpus from the pinned tag and published archive. All 204 0.3.1 rows and 2,584 0.8.0 rows match Windows fixture content exactly after normalizing line endings. The focused C# tests and complete 1,712-test Release suite pass in both Windows and Linux environments. macOS remains unvalidated.
 
 ## 0.8.0 boundary-touching crossbar path output
 
