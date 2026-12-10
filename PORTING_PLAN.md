@@ -1834,3 +1834,7 @@ The exact source-test audit found that the 0.8.0 flatness tests require `abs(fla
 
 The source audit found strict-threshold differences in both baselines: section parameter remapping must stay below `0.01`, and 0.3.1 curved bounds must stay below `0.0001`; corresponding C# tests used inclusive upper bounds. Tightened the section mapping assertions in both versioned suites and the two 0.3.1 curved-bound assertions. Focused section/bounds tests pass 11/11; full Windows and isolated Linux .NET 8 Release suites pass 1,737/1,737 with no skips on commit `34f9b7467d4fb3a6e889a25e57b440f446b5d446`. No production code changed.
 
+# GraphPath collision and concave-fill audit — 2026-12-10
+
+An independent audit found no additional gap in the reviewed cases. For 0.3.1, the pinned overlapping-circle graph collision and high-coordinate cubic ray-collision case are represented by full graph and ray-hit comparisons; the existing curved-collision matrix adds crossing, tangency, operand-order, scale, and translation cases. For 0.8.0, existing tests cover three through six concurrent tied triangle paths and irregular concave fills with coincident and near-equal holes. The published 0.8.0 crate archive omits its `tests/` directory, so those C# cases cannot be described as one-to-one translations of upstream tests; the audit checked the existing Rust-oracle fixtures and found no concrete gap within this scope. No source or production code changed.
+
