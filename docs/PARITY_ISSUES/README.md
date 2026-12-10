@@ -4,8 +4,8 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 
 ## Phase 1 status
 
-- **Issue notes:** 11, beginning with FLO-001 on 2026-12-10.
-- **Phase 1 estimate:** about 40% complete, non-binding. The first sweep of explicit open items in the existing audit notes has been grouped, but the full item-by-item API and behavior audit remains incomplete and the remaining source-test inventories have not all been reconciled against these notes.
+- **Issue notes:** 12, beginning with FLO-001 on 2026-12-10.
+- **Phase 1 estimate:** about 45% complete, non-binding. The first sweep of explicit open items in the existing audit notes has been grouped, but the full item-by-item API and behavior audit remains incomplete and the remaining source-test inventories have not all been reconciled against these notes.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
 ## Open entries
@@ -23,6 +23,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 | [FLO-009](FLO-009-curve-fitting-difficult-cases.md) | Difficult curve-fitting differentials | Coverage gap | Existing pinned and randomized corpora are broad; additional difficult profiles remain open. |
 | [FLO-010](FLO-010-v080-stroke-broader-differentials.md) | Bounded 0.8.0 path-stroke output coverage | Coverage gap | Existing path shapes and settings are covered; broader positive-width cases remain open. |
 | [FLO-011](FLO-011-v080-path-foundation-adversarial.md) | Adversarial 0.8.0 path construction | Coverage gap | Public path APIs are mapped; adversarial segment and coordinate cases remain open. |
+| [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) | Two-baseline API and active-test inventory reconciliation | Audit gap | Public-surface indexes exist; the final declaration/assertion-level crosswalk is incomplete. |
 
 ## Counting rules
 
@@ -50,4 +51,4 @@ The initial sweep of explicit open statements maps as follows:
 | `API_AUDIT_V031_CURVE_FITTING.md`; `API_AUDIT_V080_CURVE_FITTING.md`; path-stroking section of `API_DIFFERENCES.md` | [FLO-009](FLO-009-curve-fitting-difficult-cases.md), [FLO-010](FLO-010-v080-stroke-broader-differentials.md) |
 | `API_AUDIT_V080_PATH_STROKING.md` | [FLO-001](FLO-001-v080-stroke-zero-width.md) for zero/negative widths; FLO-010 for bounded positive-width breadth |
 
-This is not yet a complete crate-wide inventory. The aggregate audit still says the two-baseline public signature and active source-test mapping is incomplete; those remaining source/API families must be reconciled before Phase 1 can be declared complete.
+The source/API mapping is still not a complete crate-wide inventory. FLO-012 tracks the remaining declaration/assertion-level reconciliation before Phase 1 can be declared complete.
