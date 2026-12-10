@@ -1824,5 +1824,5 @@ Added a pinned curve-to-parameter threshold differential for both baselines. On 
 
 # Exact 0.05 point-solver acceptance boundary — 2026-12-10
 
-Added an adjacent-`f64` oracle for both baselines: query a straight cubic at its midpoint with y offsets immediately below, exactly at, and immediately above `0.05`. Pinned Rust 0.3.1 and 0.8.0 both accept the below/exact cases at `t=0.5` and reject the next representable value above the boundary. Windows/MSVC and offline Linux Rust 1.100.1 output match exactly; both focused C# baseline tests pass. The full Windows .NET 8 Release suite passes 1,737/1,737 with no skips. This complements the near-loop branch-order threshold matrix and verifies the inclusive spatial-distance boundary directly.
+Added an adjacent-`f64` oracle for both baselines: query a straight cubic at its midpoint with y offsets immediately below, exactly at, and immediately above `0.05`. Pinned Rust 0.3.1 and 0.8.0 both accept the below/exact cases at `t=0.5` and reject the next representable value above the boundary. Windows/MSVC and offline Linux Rust 1.100.1 output match exactly; both focused C# baseline tests pass. Full Windows and isolated Linux .NET 8 Release suites each pass 1,737/1,737 without skips. This complements the near-loop branch-order threshold matrix and verifies the inclusive spatial-distance boundary directly.
 
