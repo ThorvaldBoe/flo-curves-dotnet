@@ -48,6 +48,8 @@ Completed slice: all six active tests in exact-tag tests/bezier/path/arithmetic_
 
 Completed slice: all 22 active tests in exact-tag tests/bezier/path/rays.rs (0.3.1) map by assertion intent to the C# apex, branch, endpoint, and glancing ray suites in the [ray-collision audit](../API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md). No distinct behavior gap was established by this file-level crosswalk.
 
+Completed slice: all four active tests in exact-tag tests/bezier/path/intersection.rs (0.3.1) are explicitly mapped to the curve/path intersection fixture tests in the [path-intersection audit](../API_AUDIT_V031_PATH_INTERSECTION.md). No uncovered material assertion or new behavior gap was found in this module.
+
 The 0.8.0 count uses the source tree paired with the published archive, whose manifest reports version 0.8.0 and `roots` 0.0.8. Its external `tests/` tree is from the embedded source commit because the `.crate` archive omits tests. The Cargo output also records seven doctests separately; do not mix doc-test totals with the supplied source-snapshot metric or with the active integration-test inventory.
 
 These counts are a reconciliation checkpoint, not a claim that the currently ported C# suite contains only the Cargo test count or that every assertion has been mapped. Continue with test-function-level extraction and compare each active test's assertion intent with the focused audits and differential fixtures.
