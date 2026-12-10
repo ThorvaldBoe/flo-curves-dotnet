@@ -63,6 +63,47 @@ for ($localIndex = 0; $localIndex -lt 16; $localIndex++) {
     $fields = @([string]$index) + @($points | ForEach-Object { F $_ }) + @((F $initial), (F $final))
     $rows.Add(($fields -join ','))
 }
+# Add a second independent seed with 32 broader coordinate and offset patterns.
+# These are deliberately varied independently of the original seed corpus.
+$random = [System.Random]::new(261210)
+$scales = @(0.001, 0.1, 10, 1000)
+for ($localIndex = 0; $localIndex -lt 32; $localIndex++) {
+    $scale = $scales[[Math]::Floor($localIndex / 8)]
+    $shape = $localIndex % 8
+    $translation = switch ($shape % 4) {
+        0 { 0.0 }
+        1 { 1000000.0 * $scale }
+        2 { -1000000.0 * $scale }
+        default { 100.0 * $scale }
+    }
+    $x0 = $translation + (Next-Range (-$scale) $scale)
+    $y0 = $translation + (Next-Range (-$scale) $scale)
+    $x3 = $translation + (Next-Range (-$scale) $scale)
+    $y3 = $translation + (Next-Range (-$scale) $scale)
+    switch ($shape) {
+        0 { $points = @($x0,$y0,($x0 + (Next-Range -0.1 0.1) * $scale),($y0 + (Next-Range 0.2 0.5) * $scale),
+                ($x3 - (Next-Range -0.1 0.1) * $scale),($y3 + (Next-Range 0.2 0.5) * $scale),$x3,$y3) }
+        1 { $points = @($x0,$y0,($x0 + (Next-Range 0 0.3) * $scale),($y0 + (Next-Range -0.01 0.01) * $scale),
+                ($x3 - (Next-Range 0 0.3) * $scale),($y3 + (Next-Range -0.01 0.01) * $scale),$x3,$y3) }
+        2 { $points = @($x0,$y0,($x0 + (Next-Range -1 1) * $scale),($y0 + (Next-Range -1 1) * $scale),
+                ($x0 + (Next-Range -1 1) * $scale),($y0 + (Next-Range -1 1) * $scale),$x0,$y0) }
+        3 { $points = @($x0,$y0,($x0 + (Next-Range 0.1 0.4) * $scale),($y0 + (Next-Range 0.1 0.4) * $scale),
+                ($x0 + (Next-Range -0.4 -0.1) * $scale),($y0 + (Next-Range -0.4 -0.1) * $scale),$x3,$y3) }
+        4 { $points = @($x0,$y0,$x0,$y0,$x3,$y3,$x3,$y3) }
+        5 { $points = @($x0,$y0,($x0 + (Next-Range -1 1) * $scale),($y0 + (Next-Range -1 1) * $scale),
+                ($x3 + (Next-Range -1 1) * $scale),($y3 + (Next-Range -1 1) * $scale),$x3,$y3) }
+        6 { $points = @($x0,$y0,($translation + (Next-Range -1 1) * $scale),($translation + (Next-Range -1 1) * $scale),
+                ($translation + (Next-Range -1 1) * $scale),($translation + (Next-Range -1 1) * $scale),$x3,$y3) }
+        default { $points = @($x0,$y0,($x0 + (Next-Range -0.01 0.01) * $scale),($y0 + (Next-Range -0.01 0.01) * $scale),
+                ($x3 + (Next-Range -0.01 0.01) * $scale),($y3 + (Next-Range -0.01 0.01) * $scale),$x3,$y3) }
+    }
+    $offsetScale = switch ($shape % 4) { 0 { 0.01 }; 1 { 0.1 }; 2 { 1.0 }; default { 4.0 } }
+    $initial = Next-Range (-$offsetScale * $scale) ($offsetScale * $scale)
+    $final = Next-Range (-$offsetScale * $scale) ($offsetScale * $scale)
+    $index = 64 + $localIndex
+    $fields = @([string]$index) + @($points | ForEach-Object { F $_ }) + @((F $initial), (F $final))
+    $rows.Add(($fields -join ','))
+}
 $directory = Split-Path -Parent $OutputPath
 New-Item -ItemType Directory -Force -Path $directory | Out-Null
 [System.IO.File]::WriteAllLines($OutputPath, $rows, [System.Text.UTF8Encoding]::new($false))

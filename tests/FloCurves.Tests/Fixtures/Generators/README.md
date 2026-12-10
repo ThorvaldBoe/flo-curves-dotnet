@@ -152,17 +152,17 @@ The C# differential maps Rust's `NaN`, `inf`, and `-inf` output spellings to IEE
 
 ## Seeded randomized offset differential
 
-`curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seed `260612`; regenerating the file yields the same SHA-256. The 64 inputs preserve the original 48-case corpus (16 each of independently random cubic controls, broad arches, and S-curves, with endpoint offsets in [-10, 10]) and append 16 deterministic scale/translation cases generated with seed `260613`. The added cases cover scales 0.125, 1, 8, and 64; translated coordinates at 0, 10,000, -10,000, and 100,000; random, arch, S-curve, and near-linear control patterns; and endpoint offsets scaled to each curve.
+`curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seeds `260612`, `260613`, and `261210`; regenerating the file yields the same SHA-256. The 96 inputs preserve the original 48-case corpus (16 each of independently random cubic controls, broad arches, and S-curves, with endpoint offsets in [-10, 10]), append 16 scale/translation cases, and add 32 independently seeded cases. The 32-case addition varies scales 0.001, 0.1, 10, and 1,000; coordinates translated by up to one million times the shape scale; near-linear, repeated-control, closed-loop, and high-curvature patterns; and signed endpoint offsets from 1% through 400% of the shape scale.
 
-`offset_random_oracle_031.rs` generates 204 segment rows for the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6). `offset_random_oracle_080.rs` generates 2,584 segment rows for default `offset`, `offset_scaling`, explicit LMS sampling, and adaptive LMS subdivisions from the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (roots 0.0.8). Each Rust oracle accepts the input CSV path as its first argument. Run them only from temporary exports of the pinned sources; do not modify upstream checkouts. The 0.8.0 crate archive checksum is recorded above.
+`offset_random_oracle_031.rs` generates 271 segment rows for the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6). `offset_random_oracle_080.rs` generates 3,689 segment rows for default `offset`, `offset_scaling`, explicit LMS sampling, and adaptive LMS subdivisions from the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (roots 0.0.8). Each Rust oracle accepts the input CSV path as its first argument. Run them only from temporary exports of the pinned sources; do not modify upstream checkouts. The 0.8.0 crate archive checksum is recorded above.
 
 Fixture SHA-256:
 
-- Inputs: `43200B9577E70295E3B95BC085426F63306FFCC966A0A321EB815A339CA8BDDC`
-- 0.3.1 Windows outputs: `5623881991634977C176F9E3566ADA7857FFF94F6DB218B13BB82D8F5662D8E6`
-- 0.8.0 Windows outputs: `6B9837FBCF4356B87AC0C7FB02B6A2A0400ED8499F04ACBB32F42156EF4531D`
+- Inputs: `95F7730266DBF790E10F0EE1694464F9CAD494A532F71846D32331EF0D71DD53`
+- 0.3.1 Windows outputs: `4002A7893D1B75AFA5E36328F4CAAABDC05B31B83D76E17738A1BBF62B8E2D5A`
+- 0.8.0 Windows outputs: `7A959FFE911F5A40BF65327A43D5AFBC60B14D2F5870FBD2A4075F4D0E4B9F6C`
 
-Both randomized C# differential tests compare every returned control point and segment order. Linux Rust 1.100.1 oracles regenerated the expanded 64-case corpus from the pinned tag and published archive. All 204 0.3.1 rows and 2,584 0.8.0 rows match Windows fixture content exactly after normalizing line endings. The focused C# tests and complete 1,712-test Release suite pass in both Windows and Linux environments. macOS remains unvalidated.
+Both randomized C# differential tests compare every returned control point and segment order. Linux Rust 1.100.1 oracles regenerated the expanded 96-case corpus from the pinned tag and published archive. All 271 0.3.1 rows and 3,689 0.8.0 rows match Windows fixture content exactly. macOS remains unvalidated; the expanded focused C# differential and full suites are pending.
 
 ## 0.8.0 boundary-touching crossbar path output
 
