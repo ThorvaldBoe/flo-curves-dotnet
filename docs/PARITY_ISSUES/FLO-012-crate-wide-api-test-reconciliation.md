@@ -221,3 +221,6 @@ Completed source-test crosswalk: all nine active source-commit 0.8.0 `tests/bezi
 
 
 Completed inline-test inventory disposition: all seven private `src/bezier/path/ray.rs` tests per baseline now link to the [FLO-012 ray-helper crosswalk](FLO-012-crate-wide-api-test-reconciliation.md). The raw/filtered convex and concave cases plus the four-hit interior case map by emitted public result; intermediate private-pipeline assertions are explicitly limited as internal-helper QA. This pass filled 11 pointers across the two baselines and found no new public behavior issue. Active blank pointers are now 30 for 0.3.1 and 84 for 0.8.0. Issue count remains 13 and Phase 1 remains roughly 98% complete.
+
+
+Completed inventory link slice: all 22 active source-commit 0.8.0 `tests/bezier/path/rays.rs` functions now link to the exact grouped mappings in the [graph-ray collision audit](../API_AUDIT_V080_GRAPH_RAY_COLLISIONS.md). This pass filled six blank row pointers; the existing audit reports no unmatched active assertion or new behavior issue in this module. Active blank pointers are now 30 for 0.3.1 and 70 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
