@@ -1842,3 +1842,7 @@ The exact embedded 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128
 
 An exact-source audit of the 0.8.0 raster tests found inclusive C# upper bounds where Rust requires strict error limits: nine marching-parabola distance assertions at `<0.01`, the near-boundary and signed full-grid path-distance comparisons at `<0.5` and `<2`, and both circle-contour span endpoint checks at `<2`. Tightened those assertions. A separate audit of the six vectorize test modules found no source-test gap; it also corrected the inventory from 101 to 92 active tests (33 in `circular_distance_field_tests.rs`, not 42). Focused raster tests pass 30/30; full Windows and isolated Linux .NET 8 Release suites pass 1,737/1,737 with no skips on commit `2c3a72abd5a45b1448f7d532baee65533ff6c056`. No production or upstream code changed.
 
+# Convex-fill callback parity — 2026-12-10
+
+The exact 0.8.0 `fill_convex.rs` audit found the simple-circle test helper returned a single direction-derived point, while Rust's callback returns both line/circle intersections. The C# helper now delegates to its existing two-intersection calculation, and the two source radius checks now use strict `<1` bounds. Focused `PathFillConvexV080Tests` pass 6/6; the full Windows .NET 8 Release suite passes 1,737/1,737 with no skips. No production code changed.
+
