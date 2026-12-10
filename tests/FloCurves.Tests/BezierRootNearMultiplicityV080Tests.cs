@@ -26,13 +26,13 @@ public sealed class BezierRootNearMultiplicityV080Tests
     }
 
     [Fact]
-    public void NearCriticalNearestPointCandidatesMatchPinnedRustRootFinder()
+    public void NearAndExactCriticalNearestPointCandidatesMatchPinnedRustRootFinder()
     {
         var curve = Curve<Coord2>.FromPoints(new(0d, 0d),
             (new(1d / 3d, 1d), new(2d / 3d, 1d)), new(1d, 0d));
 
         var rows = ReadRows().Where(row => row[0] == "nearest").ToArray();
-        Assert.Equal(4, rows.Length);
+        Assert.Equal(5, rows.Length);
         foreach (var row in rows)
         {
             var queryY = Parse(row[2]);

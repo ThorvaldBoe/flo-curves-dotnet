@@ -35,6 +35,7 @@ fn main() {
         "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
         "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),
         "nearest_above_1e6" => emit_nearest_case("nearest_above_1e6", 7.0 / 12.0 + 1.0e-6),
+        "nearest_exact" => emit_nearest_case("nearest_exact", 7.0 / 12.0),
         _ => panic!("unknown case"),
     }
 }
