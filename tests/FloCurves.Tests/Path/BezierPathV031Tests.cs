@@ -20,6 +20,8 @@ public class BezierPathV031Tests
         Assert.Equal(new Coord2(17d, 18d), curves[0].ControlPoints.Control2);
         Assert.Equal(new Coord2(19d, 20d), curves[0].EndPoint);
         Assert.Equal(new Coord2(19d, 20d), curves[1].StartPoint);
+        Assert.Equal(new Coord2(21d, 22d), curves[1].ControlPoints.Control1);
+        Assert.Equal(new Coord2(23d, 24d), curves[1].ControlPoints.Control2);
         Assert.Equal(new Coord2(25d, 26d), curves[1].EndPoint);
         Assert.Equal(path.StartPoint, Path031.BezierPath<Coord2>.FromPath(path).StartPoint);
         Assert.Empty(Path031.BezierPath<Coord2>.FromPoints(new(0d, 0d), Array.Empty<Path031.PathSegment<Coord2>>()).ToCurves());

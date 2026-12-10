@@ -1935,6 +1935,7 @@ public class GraphPathV080Tests
             new Coord2(5d, 5d), new Coord2(5d, 1d));
         AssertPathStarts(extracted[1], new Coord2(11d, 5d), new Coord2(15d, 5d),
             new Coord2(15d, 1d), new Coord2(11d, 1d));
+        Assert.True(extracted.All(path => path.ToCurves().Last().EndPoint.DistanceTo(path.StartPoint) < 0.001d));
     }
 
     [Fact]

@@ -39,7 +39,7 @@ public class PathConcaveFillV080Tests
         var path = Assert.Single(paths!);
         foreach (var curve in path.ToCurves())
         for (var sample = 0; sample < 100; sample++)
-            Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, 1d);
+            Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < 1d);
     }
 
     [Fact]
@@ -70,13 +70,13 @@ public class PathConcaveFillV080Tests
         var outline = PathConcaveFillAlgorithms.TraceOutlineConcave(offsetCenter,
             new FillSettings(), CircleRayCast(center, radius));
         Assert.True(outline.Count > 8);
-        Assert.All(outline, hit => Assert.InRange(Math.Abs(hit.Position.DistanceTo(center) - radius), 0d, 1d));
+        Assert.All(outline, hit => Assert.True(Math.Abs(hit.Position.DistanceTo(center) - radius) < 1d));
         var paths = PathConcaveFillAlgorithms.FloodFillConcave(offsetCenter, new FillSettings(), CircleRayCast(center, radius));
 
         var path = Assert.Single(paths!);
         foreach (var curve in path.ToCurves())
         for (var sample = 0; sample < 100; sample++)
-            Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, 1d);
+            Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < 1d);
     }
 
     [Fact]
@@ -362,7 +362,7 @@ public class PathConcaveFillV080Tests
     {
         foreach (var curve in path.ToCurves())
         for (var sample = 0; sample < 100; sample++)
-            Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, tolerance);
+            Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < tolerance);
     }
 
     private static void AssertCircleRayHits(IEnumerable<RayCollision<Coord2, int>> collisionSequence,
@@ -370,9 +370,9 @@ public class PathConcaveFillV080Tests
     {
         var hits = collisionSequence.ToArray();
         Assert.Equal(2, hits.Length);
-        Assert.All(hits, hit => Assert.InRange(Math.Abs(hit.Position.DistanceTo(center) - 5d), 0d, 0.1d));
-        if (firstExpected is { } first) Assert.InRange(hits[0].Position.DistanceTo(first), 0d, 0.1d);
-        if (secondExpected is { } second) Assert.InRange(hits[1].Position.DistanceTo(second), 0d, 0.1d);
+        Assert.All(hits, hit => Assert.True(Math.Abs(hit.Position.DistanceTo(center) - 5d) < 0.1d));
+        if (firstExpected is { } first) Assert.True(hits[0].Position.DistanceTo(first) < 0.1d);
+        if (secondExpected is { } second) Assert.True(hits[1].Position.DistanceTo(second) < 0.1d);
     }
 
     private static Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>> CircleRayCast(Coord2 center, double radius)

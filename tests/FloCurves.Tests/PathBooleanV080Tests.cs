@@ -178,7 +178,7 @@ public class PathBooleanV080Tests
             var actual = permuted.Segments.ToArray();
             Assert.Equal(expected.Length, actual.Length);
 
-            Assert.True(actual[^1].EndPoint.DistanceTo(permuted.StartPoint) <= 0.1d,
+            Assert.True(actual[^1].EndPoint.DistanceTo(permuted.StartPoint) < 0.1d,
                 $"Forward={forward}, startOffset={startOffset}: path must remain closed.");
             var firstIndex = Array.FindIndex(actual,
                 segment => segment.EndPoint.DistanceTo(expected[0].EndPoint) <= 0.1d);
