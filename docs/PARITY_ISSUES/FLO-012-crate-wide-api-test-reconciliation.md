@@ -83,6 +83,8 @@ Completed slice: the two active `tests/bezier/subdivide.rs` tests in each baseli
 
 Completed slice: all 11 active tests in exact-source `tests/bezier/normal.rs` (0.8.0) are mapped by assertion intent in the [curve-core audit](../API_AUDIT_V080_CURVE_CORE.md). The audit's prior count of 12 was corrected to 11; no active assertion remains unmapped and no additional issue was found.
 
+Completed slice: the 11 active tests in exact-tag `tests/line/intersection.rs` (0.3.1) are crosswalked to finite line intersections and rectangle-clipping fixtures in the [line API audit](../API_AUDIT_V031_LINE_API.md). The source module is reachable, has no ignored tests, and all active assertions are mapped; supplemental near-parallel oracle cases remain separately classified.
+
 Completed slice: the two active tests in exact-source `tests/bezier/flatness_tests.rs` (0.8.0) are mapped to the versioned C# line and collinear-control flatness tests in the [flatness test crosswalk](../API_AUDIT_V080_FLATNESS_TEST_CROSSWALK.md). The module is declared and has no ignored tests. No distinct behavior gap was found.
 
 The 0.8.0 count uses the source tree paired with the published archive, whose manifest reports version 0.8.0 and `roots` 0.0.8. Its external `tests/` tree is from the embedded source commit because the `.crate` archive omits tests. The Cargo output also records seven doctests separately; do not mix doc-test totals with the supplied source-snapshot metric or with the active integration-test inventory.

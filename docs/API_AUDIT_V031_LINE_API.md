@@ -31,4 +31,16 @@ No public line/ray intersection function exists in the pinned 0.3.1 module. Such
 
 `LineIntersectionRustOracleV031Tests` additionally pins a disjoint parallel-segment miss and finite crossings whose determinant is the representable `f64` immediately below, exactly equal to, and immediately above `2e-12`. The tag's `line_intersects_line` divides directly by the determinant and applies only `[0,1]` checks to the resulting segment parameters; there is no near-parallel cutoff. All three shallow crossings return `(0.5, 0)`. The 0.3.1 line module has no ray-intersection functions, so the 0.8.0 ray-ray cutoff has no 0.3.1 counterpart.
 
+## Finite intersection and rectangle-clipping source-test map
+
+At the exact tag, `tests/line/intersection.rs` is declared by the test root and contains 11 active tests with no ignored tests. The source cases map by their input coordinates and expected values as follows:
+
+| Rust test function(s) | C# counterpart |
+| --- | --- |
+| `intersection_at_0_0`, `intersection_at_other_point`, `no_intersection` | `LineV031Tests.FiniteLineIntersectionsMatchThePinnedPointsAndMiss` checks the origin crossing, `(30,40)` crossing, and disjoint segment. |
+| `line_in_bounds`, `horizontal_clipped_line`, `horizontal_clipped_line_inside_to_outside`, `horizontal_clipped_line_inside_to_outside_reverse`, `vertical_clipped_line_inside_to_outside` | `LineV031Tests.RectangleClippingMatchesPinnedInsideAndEndpointOrderCases` checks the same in-bounds segment, horizontal full/partial clips in both endpoint orders, and vertical partial clip. |
+| `line_out_of_bounds_right`, `line_out_of_bounds_left`, `line_out_of_bounds_crossing` | The same C# rectangle-clipping test checks all three no-intersection results. |
+
+All active assertions in this file have C# coverage; the extra near-parallel `LineIntersectionRustOracleV031Tests` are supplemental differential cases, not replacements for these source inputs.
+
 Recheck the inventory against the exact tag whenever the target line API changes.
