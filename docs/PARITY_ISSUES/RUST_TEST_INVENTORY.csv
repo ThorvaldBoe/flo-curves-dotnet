@@ -779,8 +779,8 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/path/rays.rs,577,ray_glancing_2,active,API_AUDIT_V080_GRAPH_RAY_COLLISIONS.md:39
 0.8.0,tests/bezier/path/rays.rs,605,ray_glancing_2_reversed,active,API_AUDIT_V080_GRAPH_RAY_COLLISIONS.md:39
 0.8.0,tests/bezier/path/stroke_tests.rs,5,stroke_closes_path_1,active,API_AUDIT_V080_PATH_STROKING.md:48
-0.8.0,tests/bezier/path/to_curves.rs,5,convert_path_to_bezier_curves,active,
-0.8.0,tests/bezier/path/to_curves.rs,24,no_points_means_no_curve,active,
+0.8.0,tests/bezier/path/to_curves.rs,5,convert_path_to_bezier_curves,active,API_AUDIT_V080_PATH_FOUNDATION.md:23
+0.8.0,tests/bezier/path/to_curves.rs,24,no_points_means_no_curve,active,API_AUDIT_V080_PATH_FOUNDATION.md:23
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,59,circular_path_outside_1,active,API_AUDIT_V080_RASTERIZATION.md:33
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,112,circular_path_inside_1,active,API_AUDIT_V080_RASTERIZATION.md:33
 0.8.0,tests/bezier/rasterize/marching_parabolas_tests.rs,171,rectangle_path_1,active,API_AUDIT_V080_RASTERIZATION.md:33
