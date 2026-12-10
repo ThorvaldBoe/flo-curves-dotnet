@@ -54,6 +54,8 @@ Completed slice: all 20 active tests in the 0.8.0 arithmetic_chain_add.rs and ar
 
 Completed slice: all 22 active tests in exact-tag tests/bezier/path/rays.rs (0.3.1) map by assertion intent to the C# apex, branch, endpoint, and glancing ray suites in the [ray-collision audit](../API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md). No distinct behavior gap was established by this file-level crosswalk.
 
+Completed slice: all 14 active functions in exact-tag `tests/bezier/path/arithmetic_chain_add.rs` (0.3.1) are crosswalked in the [GraphPath arithmetic audit](../API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md). Two source cases lack exact-operation C# output assertions: the overlapping-circle and ordered rectangle cases call `path_add_chain` in Rust, while current C# coverage uses `PathAdd` for matching/similar inputs and exercises `PathAddChain` on other shapes. This bounded test-coverage gap is now explicit under FLO-003; no runtime mismatch is asserted.
+
 Completed slice: all four active tests in exact-tag tests/bezier/path/intersection.rs (0.3.1) are explicitly mapped to the curve/path intersection fixture tests in the [path-intersection audit](../API_AUDIT_V031_PATH_INTERSECTION.md). No uncovered material assertion or new behavior gap was found in this module.
 
 Completed slice: the five active tests across exact-tag path.rs, to_curves.rs, and is_clockwise.rs plus both bounds.rs tests (0.3.1) are individually mapped to C# path reversal, conversion, orientation, exact/fast bounds, and generic-union tests in the [path-foundation audit](../API_AUDIT_V031_PATH_FOUNDATION.md) and [path-bounds audit](../API_AUDIT_V031_PATH_BOUNDS.md). No untriaged source assertion remains in these modules.
