@@ -531,11 +531,11 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/nearest_point_tests.rs,356,nearest_point_on_curve_11,active,API_AUDIT_V080_NEAREST_POINT.md:48
 0.8.0,tests/bezier/normal.rs,5,normal_for_line_is_straight_up,active,API_AUDIT_V080_CURVE_CORE.md:76
 0.8.0,tests/bezier/normal.rs,15,normal_for_short_line_is_straight_up_1,active,API_AUDIT_V080_CURVE_CORE.md:77
-0.8.0,tests/bezier/normal.rs,28,normal_for_short_line_is_straight_up_2,active,
-0.8.0,tests/bezier/normal.rs,43,normal_for_short_line_is_straight_up_2_t_0,active,
+0.8.0,tests/bezier/normal.rs,28,normal_for_short_line_is_straight_up_2,active,API_AUDIT_V080_CURVE_CORE.md:76
+0.8.0,tests/bezier/normal.rs,43,normal_for_short_line_is_straight_up_2_t_0,active,API_AUDIT_V080_CURVE_CORE.md:76
 0.8.0,tests/bezier/normal.rs,58,normal_for_short_line_is_straight_up_overlapping_control_points_inside_line,active,API_AUDIT_V080_CURVE_CORE.md:78
-0.8.0,tests/bezier/normal.rs,75,normal_for_short_line_is_straight_up_overlapping_control_points_t_0,active,
-0.8.0,tests/bezier/normal.rs,90,normal_for_short_line_is_straight_up_overlapping_control_points_t_1,active,
+0.8.0,tests/bezier/normal.rs,75,normal_for_short_line_is_straight_up_overlapping_control_points_t_0,active,API_AUDIT_V080_CURVE_CORE.md:78
+0.8.0,tests/bezier/normal.rs,90,normal_for_short_line_is_straight_up_overlapping_control_points_t_1,active,API_AUDIT_V080_CURVE_CORE.md:78
 0.8.0,tests/bezier/normal.rs,105,normal_for_short_diagonal_line_is_diagonal,active,API_AUDIT_V080_CURVE_CORE.md:79
 0.8.0,tests/bezier/normal.rs,122,normal_for_short_diagonal_line_is_diagonal_overlapping_points,active,API_AUDIT_V080_CURVE_CORE.md:79
 0.8.0,tests/bezier/normal.rs,139,normal_for_point,active,API_AUDIT_V080_CURVE_CORE.md:80
