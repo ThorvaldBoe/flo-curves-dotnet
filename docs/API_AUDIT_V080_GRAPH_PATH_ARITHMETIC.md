@@ -82,4 +82,41 @@ The additional ring-plus-crossbar arithmetic differential in `PathBooleanV080Tes
 
 The pinned `arithmetic_add.rs` and `arithmetic_sub.rs` each contain 31 active tests; the source-test inventory maps all of them to the C# arithmetic suite. `PathBooleanV080Tests.RemoveInteriorPointsFillsTheCenterOfNestedLoops` now checks the returned outer circle against the input segments in cyclic or reversed order, including both controls and endpoints within the Rust assertion tolerance of `0.01`.
 
+## Source-test crosswalk: arithmetic_chain_add.rs
+
+All 14 functions in the active 0.8.0 test module map to existing C# assertions:
+
+| Active Rust test | C# counterpart and evidence |
+| --- | --- |
+| add_two_overlapping_circles | PathChainAddV080Tests.OverlappingCircleChainAddPreservesPinnedBoundaryClassificationCounts; same circle centers, radii, tolerance, endpoint-membership and counts. |
+| add_circle_inside_circle | PathBooleanV080Tests.ChainAddOfNestedCirclesKeepsTheOuterBoundary; same concentric radii and one four-segment outer boundary. |
+| add_two_overlapping_circles_further_apart | PathBooleanV080Tests.ChainAddPreservesBothBoundariesAtANearTangentCircleOverlap; same centers (5,5) and (12.9,5), radius 4, accuracy 0.01, and endpoint/intersection counts. |
+| add_two_overlapping_circles_with_one_reversed | PathChainAddV080Tests.ReversedCircleChainAddPreservesPinnedBoundaryClassificationCounts; same reversed second circle and endpoint assertions. |
+| add_two_non_overlapping_circles | PathBooleanV080Tests.ChainAddKeepsSeparatedCirclesAsTwoComponents; same inputs, two four-segment outputs, and circle-membership checks. |
+| add_two_doughnuts | PathBooleanV080Tests.ChainAddingTwoDoughnutsProducesFourBoundaryLoops; same inputs and four-loop assertion. The C# case does not use a dedicated Rust-output fixture. |
+| remove_interior_points_basic | PathBooleanV080Tests.RemoveInteriorPointsDropsThePinnedConcaveInteriorVertex; same six-vertex polygon and accuracy, returning one five-segment result with the expected points. |
+| rectangle_add_graph_path | GraphPathV080Tests.CollidingPinnedOverlappingRectanglesProducesTwelveEdges; same rectangles and 10-point/12-edge graph compared with pinned Rust fixtures. |
+| rectangle_add | PathChainAddV080Tests.RectangleAddChainPreservesThePinnedBoundaryOrder; same rectangles and ordered boundary endpoints. |
+| rectangle_add_with_shared_point | Case firstA/secondA in PathBooleanV080Tests.SharedPointRectangleUnionsMatchAllPinnedWindingVariants; direct PathAdd and PathAddChain output order. |
+| rectangle_add_with_shared_point_2 | Case firstB/secondB in the same method; direct chain call and ordered output. |
+| rectangle_add_with_shared_point_3 | Case firstC/secondC in the same method; direct chain call and ordered output. |
+| rectangle_add_with_shared_point_5 | Case firstC.Reversed()/secondC in the same method; direct chain call and reversed output order. |
+| rectangle_add_with_shared_point_6 | Case firstC.Reversed()/Rectangle(...) in the same method; direct chain call and ordered output. |
+
+The shared-point C# matrix also includes the arithmetic_add.rs _4 variant, which is outside this source file. These source assertions check output boundary starts rather than dedicated CSV oracles; the mapped C# cases use matching ordered-endpoint assertions.
+
+## Source-test crosswalk: arithmetic_complicated_paths.rs
+
+All six functions in the active 0.8.0 test module map to existing C# cleanup tests:
+
+| Active Rust test | C# counterpart and fixture evidence |
+| --- | --- |
+| remove_interior_points_1 | PathComplicatedArithmeticV080Tests.RemoveInteriorPointsKeepsThePinnedFlowBetweenCurve; same FlowBetween input and nonempty-output assertion. No dedicated output fixture. |
+| remove_interior_points_1_without_failing_section | PathComplicatedArithmeticV080Tests.RemoveInteriorPointsKeepsPinnedFlowBetweenCurveWithoutFailingSection; same 55-curve input and ordered output fixture. |
+| remove_interior_points_complex_2 | PathComplicatedArithmeticV080Tests.RemoveInteriorPointsComplexTwoMatchesCleanupExteriorAndRepeatedCollision; same 110-cubic input, cleaned output, and graph/repeat-collision fixture. |
+| remove_interior_points_complex_2_without_healing | The same C# method and fixture as the preceding test; the fixture captures cleanup, graph stages, and exterior output for both source assertions. |
+| remove_interior_points_3 | PathComplicatedArithmeticV080Tests.RemoveInteriorPointsThreeMatchesPinnedCleanupAndExteriorGeometry; compares cleaned paths and exterior geometry and checks the three-path result. |
+| remove_interior_points_4 | PathComplicatedArithmeticV080Tests.RemoveInteriorPointsFourMatchesPinnedRustPathOutput; compares source and cleaned curves with a pinned host fixture; C# also checks more geometry than the Rust nonempty/repeated-collision assertions. |
+
+Generator and fixture details are in tests/FloCurves.Tests/Fixtures/Generators/README.md and are covered by the existing versioned C# tests. No behavior gap was found in these 20 tests; their prior gap was crosswalk traceability.
 No missing public arithmetic function, result type, or output-factory overload was found. The release-build classification behavior described above was a confirmed gap; the pinned multi-hole oracle now matches after the C# update. The C# differences are the documented extension-method, enum-to-class-hierarchy, result-property, collection, and factory-overload adaptations. The 0.8.0 tests cover the pinned empty-input short circuits and arithmetic outputs, including the ring-crossbar boolean/full-intersection matrix. Recheck this inventory against the published archive before changing these versioned APIs.

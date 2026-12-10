@@ -5,7 +5,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 ## Phase 1 status
 
 - **Issue notes:** 12, beginning with FLO-001 on 2026-12-10.
-- **Phase 1 estimate:** about 71% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), both GraphPath source modules (0.3.1 API plus 46 tests; 0.8.0 core plus 51 tests), six 0.3.1 complicated-path cleanup tests, 22 0.3.1 ray tests, all four 0.3.1 path-intersection tests, five path-foundation tests, two path-bounds tests, and four 0.3.1 subtraction tests are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
+- **Phase 1 estimate:** about 74% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), both GraphPath source modules (0.3.1 API plus 46 tests; 0.8.0 core plus 51 tests), six 0.3.1 complicated-path cleanup tests, 22 0.3.1 ray tests, all four 0.3.1 path-intersection tests, five path-foundation tests, two path-bounds tests, four 0.3.1 subtraction tests, and 20 0.8.0 chain-add/complicated-path tests are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
 ## Open entries
@@ -56,6 +56,7 @@ The initial sweep of explicit open statements maps as follows:
 | API_AUDIT_V031_PATH_INTERSECTION.md | 0.3.1 intersection.rs: all four active tests mapped; no distinct gap found |
 | API_AUDIT_V031_PATH_FOUNDATION.md | 0.3.1 path, conversion, and winding tests mapped; no distinct gap found |
 | API_AUDIT_V031_PATH_BOUNDS.md | 0.3.1 exact and fast path-bounds tests mapped; no distinct gap found |
+| API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md | 0.8.0 chain-add (14) and complicated-path (6) tests now have function-level crosswalks; no behavior gap found |
 | API_AUDIT_V080_PATH_FOUNDATION.md | 0.8.0 path foundation: six active tests crosswalked; no new issue; adversarial inputs remain in FLO-011 |
 | API_AUDIT_V080_GRAPH_PATH_TEST_CROSSWALK.md | 0.8.0 GraphPath source file: 51 active tests mapped; no distinct issue; broader FLO-003 remains open |
 | `API_AUDIT_V080_PATH_STROKING.md` | [FLO-001](FLO-001-v080-stroke-zero-width.md) for zero/negative widths; FLO-010 for bounded positive-width breadth |
