@@ -1832,5 +1832,5 @@ The exact source-test audit found that the 0.8.0 flatness tests require `abs(fla
 
 # Section and bounds tolerance parity — 2026-12-10
 
-The source audit found strict-threshold differences in both baselines: section parameter remapping must stay below `0.01`, and 0.3.1 curved bounds must stay below `0.0001`; corresponding C# tests used inclusive upper bounds. Tightened the section mapping assertions in both versioned suites and the two 0.3.1 curved-bound assertions. Focused section/bounds tests pass 11/11; the full Windows .NET 8 Release suite passes 1,737/1,737 with no skips. No production code changed.
+The source audit found strict-threshold differences in both baselines: section parameter remapping must stay below `0.01`, and 0.3.1 curved bounds must stay below `0.0001`; corresponding C# tests used inclusive upper bounds. Tightened the section mapping assertions in both versioned suites and the two 0.3.1 curved-bound assertions. Focused section/bounds tests pass 11/11; full Windows and isolated Linux .NET 8 Release suites pass 1,737/1,737 with no skips on commit `34f9b7467d4fb3a6e889a25e57b440f446b5d446`. No production code changed.
 
