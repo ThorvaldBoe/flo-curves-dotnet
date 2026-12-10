@@ -43,7 +43,7 @@ The initial sweep of explicit open statements maps as follows:
 | Audit source | Phase 1 disposition |
 | --- | --- |
 | `API_AUDIT_V080_BEZIER_ROOTS.md`; `API_AUDIT_V080_NEAREST_POINT.md` | [FLO-002](FLO-002-v080-high-degree-roots.md) |
-| `API_AUDIT_V031_GRAPH_PATH_MERGE_DISTRIBUTION.md`; `API_AUDIT_V080_GRAPH_PATH_AFFINE_SCALE.md`; `API_AUDIT_V080_GRAPH_PATH_RANDOMIZED.md`; GraphPath section of `API_DIFFERENCES.md` | [FLO-003](FLO-003-graphpath-residual-matrices.md); macOS portion also [FLO-008](FLO-008-macos-native-parity.md) |
+| `API_AUDIT_V031_GRAPH_PATH_MERGE_DISTRIBUTION.md`; `API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md`; `API_AUDIT_V080_GRAPH_PATH_AFFINE_SCALE.md`; `API_AUDIT_V080_GRAPH_PATH_RANDOMIZED.md`; GraphPath section of `API_DIFFERENCES.md` | [FLO-003](FLO-003-graphpath-residual-matrices.md); macOS portion also [FLO-008](FLO-008-macos-native-parity.md) |
 | `API_AUDIT_V080_CONCAVE_SEEDS.md`; `API_AUDIT_V080_PATH_FOUNDATION.md` | [FLO-004](FLO-004-v080-concave-fill-boundaries.md), [FLO-011](FLO-011-v080-path-foundation-adversarial.md) |
 | `API_AUDIT_V031_CURVE_SOLVING.md`; `API_AUDIT_V031_CURVE_CHARACTERISTICS.md`; remaining-audit section of `API_DIFFERENCES.md` | [FLO-005](FLO-005-curve-solver-stress.md), [FLO-006](FLO-006-v031-classifier-stress.md) |
 | `API_AUDIT_V031_OFFSET.md`; `API_AUDIT_V080_OFFSET.md` | [FLO-007](FLO-007-pathological-offsets.md); macOS portion also FLO-008 |
