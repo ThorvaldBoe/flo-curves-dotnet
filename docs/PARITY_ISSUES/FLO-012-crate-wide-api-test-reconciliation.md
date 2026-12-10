@@ -30,7 +30,7 @@ An independent final delta pass compared the reachable exports and public declar
 
 The [Rust test inventory](RUST_TEST_INVENTORY.csv) gives each tagged or source-commit test attribute a file, line, function name and discovery status. The 1,018 rows include 330 active 0.3.1 functions, one function in an undeclared 0.3.1 module, 686 active 0.8.0 functions and one ignored 0.8.0 function. Doctests are counted separately below. To locate a row, use the baseline commit in the table and the source path in the CSV.
 
-The last column lists the first exact function-name occurrence in each applicable focused audit under `docs/`. A name can refer to a different function, and a grouped audit can cover an assertion without spelling out its function name. Use those pointers for navigation and compare the source and C# predicates before assigning coverage. At the 2026-12-11 checkpoint, 69 active 0.3.1 rows and 247 active 0.8.0 rows have an empty pointer. These counts measure documentation lookup work only.
+The last column lists the first exact function-name occurrence in each applicable focused audit under `docs/`. A name can refer to a different function, and a grouped audit can cover an assertion without spelling out its function name. Use those pointers for navigation and compare the source and C# predicates before assigning coverage. At the 2026-12-11 checkpoint, 69 active 0.3.1 rows and 230 active 0.8.0 rows have an empty pointer. These counts measure documentation lookup work only.
 
 | Baseline | Source attributes | Saved Cargo run | Current reconciliation |
 | --- | --- | --- | --- |
