@@ -6,17 +6,20 @@ namespace FloCurves.Tests;
 public sealed class BezierRootNearMultiplicityV080Tests
 {
     [Fact]
-    public void NearMultipleNoRootAndExactTangencyCasesMatchPinnedRustRootFinder()
+    public void NearAndExactMultiplicityCasesMatchPinnedRustRootFinder()
     {
         var rows = ReadRows().Where(row => row[0] == "root").ToArray();
-        Assert.Equal(6, rows.Length);
+        Assert.Equal(7, rows.Length);
         foreach (var row in rows)
         {
             var epsilon = Parse(row[2]);
-            var controls = row[1] == "triple_exact"
-                ? BezierAlgorithms.PolynomialToBezier<Coord2>([-0.125d, 0.75d, -1.5d, 1d])
-                : BezierAlgorithms.PolynomialToBezier<Coord2>([
-                    row[1] == "no_roots_1e8" ? 0.25d + epsilon : 0.25d - epsilon, -1d, 1d]);
+            var controls = row[1] switch
+            {
+                "triple_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>([-0.125d, 0.75d, -1.5d, 1d]),
+                "fifth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>([-0.03125d, 0.3125d, -1.25d, 2.5d, -2.5d, 1d]),
+                _ => BezierAlgorithms.PolynomialToBezier<Coord2>([
+                    row[1] == "no_roots_1e8" ? 0.25d + epsilon : 0.25d - epsilon, -1d, 1d])
+            };
             var actual = BezierAlgorithms.FindBezierRoots(controls);
             var expected = row[3].Length == 0 ? Array.Empty<double>() : row[3].Split(';').Select(Parse).ToArray();
 
