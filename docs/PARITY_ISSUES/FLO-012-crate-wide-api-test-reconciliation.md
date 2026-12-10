@@ -215,3 +215,6 @@ Completed source-test link slice: all seven exact-tag 0.3.1 and all seven source
 
 
 Completed source-test crosswalk: all six active source-commit 0.8.0 `tests/line/angle.rs` functions now link to their direct disposition in [the line and ray audit](../API_AUDIT_V080_LINE_RAY.md). It records a bounded FLO-012 coverage gap: the four cardinal `Angle()` outputs and both diagonal `AngleTo` orientations lack direct source-shaped C# assertions; the existing custom-line test checks only one axis-aligned 3π/2 case. This does not establish a runtime mismatch or missing API. Active blank pointers are now 34 for 0.3.1 and 91 for 0.8.0. Phase 1 remains roughly 98% complete with 13 issue notes.
+
+
+Completed source-test crosswalk: all nine active source-commit 0.8.0 `tests/bezier/walk.rs` rows now link to exact rows in the [curve-walking audit](../API_AUDIT_V080_CURVE_WALKING_DISTORTION.md). The missing Rust `varying_walk_1` total-length error assertion is recorded as bounded test coverage under FLO-012; the other eight cases map to their exact C# source fixtures and assertion families. No behavior mismatch is claimed. Active blank pointers are now 34 for 0.3.1 and 83 for 0.8.0. Issue notes remain 13 and Phase 1 remains roughly 98% complete.
