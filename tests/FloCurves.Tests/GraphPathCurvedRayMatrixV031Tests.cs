@@ -9,7 +9,10 @@ public sealed class GraphPathCurvedRayMatrixV031Tests
     [Fact]
     public void RaysThroughOverlappingCurvedGraphBranchesMatchPinnedRust031Tuples()
     {
-        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "graph-ray-curved-branches-0.3.1.csv"));
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graph-ray-curved-branches-0.3.1-windows.csv"
+            : "graph-ray-curved-branches-0.3.1-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var expectedByCase = fixture.Select(line => line.Split(','))
             .GroupBy(fields => fields[1], StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
