@@ -22,4 +22,20 @@ The 0.8.0 baseline uses `SMALL_DISTANCE` (`0.001`) for endpoint proximity with t
 
 The exact tag's `tests/bezier/intersection.rs` covers finite-line crossings, three crossings of one cubic, no hit, a hit beyond the finite segment but on its supporting ray, a short finite line, degenerate point lines, endpoint hits, collinear controls, and sensitive root cases. C# coverage is in `CurveLineIntersectionV031Tests`, `CurveIntersectionRootFixturesV031Tests`, and `Path/BezierPathIntersectionV031Tests`; it checks finite-segment filtering, all three cubic crossings, endpoint clamping, degenerate inputs, collinear backtracking/reversal, the 0.3.1 threshold, and root-sensitive inputs. Path-level ray filtering is checked separately from this curve-level API.
 
+### Active cases in tests/bezier/intersection.rs
+
+The tag contains 23 active functions in this module. The table identifies the C# checks and the parts of the assertions that a Phase 2 change should reproduce.
+
+| Rust test | C# evidence and remaining assertion work |
+| --- | --- |
+| `find_intersection_on_straight_line`, `find_intersection_with_vertical_ray`, `find_intersection_with_horizontal_ray` | `FindsCrossingOfTwoLineCurves` and `FindsVerticalAndHorizontalLineCrossingsAtThePinnedPoint` check a single hit near (5,5). All three Rust functions use finite-line intersection. Rust evaluates the curve at the returned parameter. C# compares the returned hit position. |
+| `no_intersection_if_line_does_not_cross_curve`, `find_intersection_on_straight_line_against_ray`, `dot_intersects_nothing` | `RayCanHitOutsideTheFiniteLineAndRejectsADegenerateLine` checks the finite miss, supporting-ray hit and empty result for coincident line endpoints. The supporting-ray case also uses the returned position. |
+| `find_intersection_on_curve`, `find_intersection_on_curve_short_line` | `FindsThreeIntersectionsAndCollinearEndpoints` and `ShortFiniteLineFindsOnlyItsTwoPinnedCurveIntersections` check counts, order and positions within 0.01. Rust independently evaluates the curve at each returned parameter. |
+| `lines_intersect_at_start`, `lines_intersect_at_end`, `lines_intersect_start_to_end` | `LineCurvesIntersectAtPinnedStartAndEndParameters` checks the count, parameter and (4,4) position. The C# absolute-error range includes 0.01. Rust strictly requires first-end t < 0.01 or last-end t > 0.99 and evaluated distance < 0.01. |
+| `ray_intersects_collinear_line_1`, `ray_intersects_collinear_line_2`, `ray_intersects_collinear_line_3` | `FindsThreeIntersectionsAndCollinearEndpoints` and `CollinearRayFindsEndpointsForBacktrackingAndReversedCurves` check two ordered endpoint positions. The mapped tests omit the two returned curve-parameter assertions. For cases 1 and 2 Rust requires first t < 0.001. For case 3 it requires abs(first t) < 0.001. All three require abs(last t - 1) < 0.001. |
+| `ray_intersects_curve_1`, `ray_intersects_curve_1a`, `ray_intersects_curve_1b`, `ray_intersects_curve_1c`, `ray_intersects_curve_1d`, `ray_intersects_curve_1e` | `PinnedNearVerticalAndHorizontalRaysFindOneCurveHit` checks five inputs. Case 1e calls the curve clipper and maps to `ClippingRayVersionFindsThePinnedSensitiveCurveHit`. Both require a single result. |
+| `roots_library_does_not_have_missing_root_bug`, `ray_missing_root_2`, `ray_missing_root_3` | `BernsteinSolverRetainsPinnedNearRootForSmallCubicCoefficient` checks the supplied root's polynomial residual below 0.001 and requires a returned root within 0.01 on all three coefficient sets. |
+
+For Phase 2, use the exact tagged curve constructors and ray endpoints. Retain the position checks, add the source parameter predicates, and evaluate the curve at each returned parameter wherever Rust does so. Run the two focused C# intersection test classes. These assertion differences are tracked in [FLO-012](PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md).
+
 The reviewed public members have C# counterparts, including the generic line overloads. No missing curve-line/ray member or confirmed gap in the pinned cases was found. The full crate-wide API/behavior audit remains incomplete.
