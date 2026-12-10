@@ -83,6 +83,8 @@ Completed slice: the two active `tests/bezier/subdivide.rs` tests in each baseli
 
 Completed slice: all 11 active tests in exact-source `tests/bezier/normal.rs` (0.8.0) are mapped by assertion intent in the [curve-core audit](../API_AUDIT_V080_CURVE_CORE.md). The audit's prior count of 12 was corrected to 11; no active assertion remains unmapped and no additional issue was found.
 
+Completed slice: both active tests in exact-tag 0.3.1 `tests/bezier/normal.rs` map directly to `CurveNormalV031Tests.NormalForStraightLinePointsUp` and `NormalAtCurveStartFollowsTheFirstControlPoint`, with matching curves, parameters, and directional assertions. The module is declared, has no ignored test, and has no remaining assertion gap.
+
 Completed slice: the one active `calculate_tangent_for_straight_line` test in exact-tag 0.3.1 and source-commit 0.8.0 is crosswalked to `CurveGeometryV031Tests.StraightLineTangentMatchesThePinnedDerivativeAtSeveralParameters` and `CurveGeometryV080Tests.DerivativesAndTangentMatchTheRustFixtures`. Both C# cases preserve the source curve and tangent value at `t=0.5`, then check equal components at `t=0`, `0.5`, `0.7`, and `1`; the 0.8.0 case additionally covers `TangentAtPos`. The test module is active in both baselines with no ignored test, and no assertion remains unmapped.
 
 Completed slice: the five active tests in source-commit `tests/bezier/length.rs` (0.8.0) are mapped to point-curve and cubic adaptive-length comparisons against the 1,000-step walk in the [versioned curve-length audit](../API_AUDIT_CURVE_LENGTH_VERSIONED.md). The test module is declared and has no ignored tests. The exact 0.3.1 tag has no file at that path; its distinct fixed-step estimate cases are covered separately.
