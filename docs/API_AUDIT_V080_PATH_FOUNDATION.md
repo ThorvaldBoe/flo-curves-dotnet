@@ -22,6 +22,11 @@ The versioned C# surface is in `FloCurves.V0_8_0.Bezier.Path`. `IBezierPath<TPoi
 
 `tests/bezier/path/path.rs`, `to_curves.rs`, and `is_clockwise.rs` at the pinned source are useful behavioral references. C# coverage includes `Path/BezierPathV080Tests` for factory defaults, empty and connected paths, curve conversion, reversal, builder control placement, mapping/offset, bounds, winding, and `Path/SimpleBezierPathV080Tests` for 2D/3D tuple-backed forms. Generic factory selection is covered with custom `RecordingPath` and custom curve implementations; `StreamingBezierPathTests` checks the lazy generic conversion path.
 
+## Test-tree helper modules
+
+The exact-source `tests/bezier/path/mod.rs` also declares `checks` and `permute`. The 11 active tests in `checks.rs` (0 ignored) validate the Rust test harness's private-to-the-library helpers `path_has_end_points_in_order` and `path_has_points_in_order`: closed-path endpoint/control-point comparisons with forward, reverse, rotated, offset, and differing-path cases. These helpers live under `tests/`, not the published library surface, so their self-tests are harness QA rather than C# library behavior to port. The C# suite uses its own test assertions and pinned path-order comparisons; it does not expose the Rust test helpers as production APIs.
+
+The one active `permute.rs::permutation_matches_original` test verifies a test-only helper that rotates or reverses an eight-vertex closed polygon and compares ordered cubic controls/endpoints within `0.1`. It maps to `PathBooleanV080Tests.PathPermutationsPreserveClosedPolygonPointsInOrder`, which exercises all eight start offsets in both directions and checks closure plus controls and endpoints in cyclic forward or reversed order. This is test-harness coverage, not a library export or a new parity gap.
 No missing named public path-foundation, builder, conversion, or winding operation was found in this bounded audit. The main API inventory still identifies the overall item-by-item API and behavior audit as incomplete; broader adversarial path construction and cross-platform numeric coverage remain separate work.
 
 Recheck this inventory against the published archive source when the versioned C# path surface changes.
