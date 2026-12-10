@@ -5,7 +5,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 ## Phase 1 status
 
 - **Issue notes:** 12, beginning with FLO-001 on 2026-12-10.
-- **Phase 1 estimate:** about 57% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), and the 0.3.1 GraphPath public API and 46-test module are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
+- **Phase 1 estimate:** about 61% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), and both GraphPath source modules (0.3.1 API plus 46 tests; 0.8.0 core plus 51 tests) are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
 ## Open entries
@@ -53,6 +53,7 @@ The initial sweep of explicit open statements maps as follows:
 | API_AUDIT_V031_GRAPH_PATH.md | 0.3.1 GraphPath public declarations mapped; no missing named symbol found; broader behavior remains in FLO-003 |
 | API_AUDIT_V031_GRAPH_PATH_TEST_CROSSWALK.md | 0.3.1 GraphPath source file: 46 active tests mapped; no distinct issue; broader FLO-003 remains open |
 | API_AUDIT_V080_PATH_FOUNDATION.md | 0.8.0 path foundation: six active tests crosswalked; no new issue; adversarial inputs remain in FLO-011 |
+| API_AUDIT_V080_GRAPH_PATH_TEST_CROSSWALK.md | 0.8.0 GraphPath source file: 51 active tests mapped; no distinct issue; broader FLO-003 remains open |
 | `API_AUDIT_V080_PATH_STROKING.md` | [FLO-001](FLO-001-v080-stroke-zero-width.md) for zero/negative widths; FLO-010 for bounded positive-width breadth |
 
 The source/API mapping is still not a complete crate-wide inventory. FLO-012 tracks the remaining declaration/assertion-level reconciliation before Phase 1 can be declared complete.

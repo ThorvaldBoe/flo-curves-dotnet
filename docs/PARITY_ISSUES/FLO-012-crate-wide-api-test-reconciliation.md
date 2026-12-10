@@ -41,6 +41,8 @@ Completed slice: the 0.8.0 path-foundation audit covers all six active tests in 
 
 Completed API slice: the public declarations in exact-tag src/bezier/path/graph_path (GraphPathEdgeKind, GraphEdgeRef, GraphPath, CollidedGraphPath, GraphEdge, and GraphRayCollision, including their public methods) are mapped to the 0.3.1 C# surface in [the GraphPath API audit](../API_AUDIT_V031_GRAPH_PATH.md). The public-symbol sweep found no missing named counterpart; representation and generic-bound adaptations are described there. This does not close FLO-003's broader behavior matrices.
 
+Completed slice: all 51 active tests in exact-source tests/bezier/path/graph_path_tests.rs (0.8.0) are mapped by assertion intent in the [GraphPath source-test crosswalk](../API_AUDIT_V080_GRAPH_PATH_TEST_CROSSWALK.md). No distinct confirmed mismatch was established; broader and cross-file GraphPath matrices remain under FLO-003.
+
 The 0.8.0 count uses the source tree paired with the published archive, whose manifest reports version 0.8.0 and `roots` 0.0.8. Its external `tests/` tree is from the embedded source commit because the `.crate` archive omits tests. The Cargo output also records seven doctests separately; do not mix doc-test totals with the supplied source-snapshot metric or with the active integration-test inventory.
 
 These counts are a reconciliation checkpoint, not a claim that the currently ported C# suite contains only the Cargo test count or that every assertion has been mapped. Continue with test-function-level extraction and compare each active test's assertion intent with the focused audits and differential fixtures.
