@@ -95,3 +95,6 @@ The same Phase 1 pass now crosswalks all 20 active functions in source-commit 0.
 
 
 `src/bezier/intersection/fat_line.rs` now has inventory links for all 18 active private-helper tests in each baseline. The exact source tests have matching assertion intent; one shared C# clipping engine backs identical versioned wrappers, and direct supplemental API tests exercise both versions. This closes 18 previously blank navigation pointers per baseline (active blank pointers now 51 for 0.3.1 and 198 for 0.8.0); these counts are navigation work, not proven coverage gaps. No new issue note was added; Phase 1 remains roughly 98% complete with 13 issue notes.
+
+
+Completed inventory crosswalk: all 40 active source-commit 0.8.0 `tests/bezier/curve_intersection_clip_tests.rs` rows now link to [the grouped curve-clip crosswalk](../API_AUDIT_V080_CURVE_CLIP_TEST_CROSSWALK.md). Fourteen previously blank inventory links were filled. The two `solve_for_end` endpoint assertions remain a bounded test gap tracked under FLO-005; no additional unmatched active assertion or confirmed runtime mismatch was found. Active blank inventory pointers are now 51 for 0.3.1 and 184 for 0.8.0; those are navigation counts, not proven coverage-gap counts. Phase 1 remains roughly 98% complete with 13 issue notes.
