@@ -1,6 +1,6 @@
 # FLO-003: residual GraphPath matrix coverage and audit reconciliation
 
-**Triage:** bounded distribution gap plus an aggregate-documentation discrepancy; no new C# mismatch is established by the open statements.  
+**Triage:** bounded distribution and operation-specific coverage gaps; the aggregate arithmetic wording is reconciled, and no C# mismatch is established by the remaining open items.
 **Phase:** Phase 1 candidate discovery.
 
 ## Baselines and current coverage
@@ -21,9 +21,8 @@ A proposed 0.3.1 curved self-collision follow-up was screened against the source
 
 ## Phase 2 acceptance
 
-1. Reconcile each aggregate open arithmetic/ray statement against `API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md`, `API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md`, `API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md`, `API_AUDIT_V080_GRAPH_RAY_COLLISIONS.md`, and the source-test inventories. Close stale statements or name the exact unmapped source assertions.
-2. For the genuine distribution gap, add one independent deterministic seed/layout beyond the existing 0.3.1 merge and 0.8.0 irregular-pair families; a reversed curved traversal is one candidate if the focused matrices confirm it is absent. Preserve exact inputs and compare complete ordered graph state, including point slots, edge labels/kinds, controls, and successor references where applicable.
-3. Only classify a Phase 2 item as a defect if the pinned Rust and C# results differ on the same bounded input.
+1. For the genuine distribution gap, add one independent deterministic seed/layout beyond the existing 0.3.1 merge and 0.8.0 irregular-pair families; a reversed curved traversal is one candidate if the focused matrices confirm it is absent. Preserve exact inputs and compare complete ordered graph state, including point slots, edge labels/kinds, controls, and successor references where applicable.
+2. Only classify a Phase 2 item as a defect if the pinned Rust and C# results differ on the same bounded input.
 
 **Dependencies:** graph collision, arithmetic classification, and ray tests share GraphPath behavior; any implementation change requires both versioned graph suites. Source inventory and fixture planning do not depend on a code fix.
 
