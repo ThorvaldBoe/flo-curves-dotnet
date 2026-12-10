@@ -32,6 +32,7 @@ fn main() {
         StrokeOptions::default().with_accuracy(f64::from_bits(0.01_f64.to_bits() + 1)));
     emit("arch_infinite_accuracy", &arch, 2.0,
         StrokeOptions::default().with_accuracy(f64::INFINITY));
+    emit("arch_infinite_width", &arch, f64::INFINITY, StrokeOptions::default());
     emit("arch_zero_min_sample", &arch, 2.0,
         StrokeOptions::default().with_min_sample_distance(0.0));
     emit("arch_infinite_min_sample", &arch, 2.0,

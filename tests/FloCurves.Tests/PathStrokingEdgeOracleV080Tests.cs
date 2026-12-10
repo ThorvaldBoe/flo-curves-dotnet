@@ -26,6 +26,7 @@ public class PathStrokingEdgeOracleV080Tests
         AssertCase("arch_tight_accuracy", path, 2d, new StrokeOptions().WithAccuracy(0.01d));
         AssertCase("arch_next_accuracy", path, 2d, new StrokeOptions().WithAccuracy(Math.BitIncrement(0.01d)));
         AssertCase("arch_infinite_accuracy", path, 2d, new StrokeOptions().WithAccuracy(double.PositiveInfinity));
+        AssertCase("arch_infinite_width", path, double.PositiveInfinity, new StrokeOptions());
         AssertCase("arch_zero_min_sample", path, 2d, new StrokeOptions().WithMinSampleDistance(0d));
         AssertCase("arch_infinite_min_sample", path, 2d, new StrokeOptions().WithMinSampleDistance(double.PositiveInfinity));
     }
@@ -90,20 +91,35 @@ public class PathStrokingEdgeOracleV080Tests
                 Assert.Equal(8, expected.Length);
                 for (var coordinate = 0; coordinate < actualCoordinates.Length; coordinate++)
                 {
-                    Assert.True(double.IsFinite(actualCoordinates[coordinate]),
-                        $"{caseName} path {pathIndex} segment {segmentIndex} coordinate {coordinate} is non-finite");
-                    Assert.InRange(Math.Abs(actualCoordinates[coordinate] - expected[coordinate]), 0d, 1e-6d);
+                    AssertCoordinateClose(expected[coordinate], actualCoordinates[coordinate],
+                        $"{caseName} path {pathIndex} segment {segmentIndex} coordinate {coordinate}");
                 }
                 currentStart = segment.EndPoint;
             }
         }
     }
 
-    private static double Number(string value) => double.Parse(value, CultureInfo.InvariantCulture);
+    private static double Number(string value) => value switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        _ => double.Parse(value, CultureInfo.InvariantCulture)
+    };
 
     private static void AssertPointClose(Coord2 expected, Coord2 actual)
     {
-        Assert.InRange(Math.Abs(expected.X - actual.X), 0d, 1e-6d);
-        Assert.InRange(Math.Abs(expected.Y - actual.Y), 0d, 1e-6d);
+        AssertCoordinateClose(expected.X, actual.X, "path start X");
+        AssertCoordinateClose(expected.Y, actual.Y, "path start Y");
+    }
+
+    private static void AssertCoordinateClose(double expected, double actual, string context)
+    {
+        if (double.IsNaN(expected)) Assert.True(double.IsNaN(actual), $"{context}: expected NaN");
+        else if (double.IsInfinity(expected)) Assert.Equal(expected, actual);
+        else
+        {
+            Assert.True(double.IsFinite(actual), $"{context}: expected finite {expected:R}, got {actual:R}");
+            Assert.InRange(Math.Abs(expected - actual), 0d, 1e-6d);
+        }
     }
 }
