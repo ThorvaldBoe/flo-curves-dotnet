@@ -1355,10 +1355,11 @@ public class GraphPathV031Tests
         Assert.Equal(new[] { 115, 116 }, graph.EdgesForPoint((nuint)28).Select(edge => edge.Label));
     }
 
-    [Fact]
-    public void CombineOverlappingPointsMatchesSeededMultiClusterDistribution()
+    [Theory]
+    [InlineData("graphpath-merge-distribution-0.3.1.csv", 6)]
+    [InlineData("graphpath-merge-dense-distribution-0.3.1.csv", 8)]
+    public void CombineOverlappingPointsMatchesSeededMultiClusterDistribution(string fixture, int expectedLargestFanIn)
     {
-        const string fixture = "graphpath-merge-distribution-0.3.1.csv";
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
         var inputFields = lines.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
         var pathCount = int.Parse(inputFields[2], System.Globalization.CultureInfo.InvariantCulture);
@@ -1385,10 +1386,10 @@ public class GraphPathV031Tests
         AssertFollowingEdgesAreConsistent(graph);
         Assert.Equal((nuint)(pathCount * 2), graph.NumPoints);
         Assert.Equal(pathCount * 2, graph.AllEdgeRefs().Count);
-        var largestFanIn = graph.AllEdgeRefs()
-            .Select(edgeRef => graph.GetEdge(edgeRef))
-            .GroupBy(edge => edge.StartPointIndex)
-            .Max(group => group.Count());
-        Assert.True(largestFanIn >= 6, $"Expected a multi-cluster fan-in, found {largestFanIn} edges.");
+        var outgoingCounts = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Select(index => graph.EdgesForPoint((nuint)index).Count())
+            .ToArray();
+        var largestFanIn = outgoingCounts.Max();
+        Assert.Equal(expectedLargestFanIn, largestFanIn);
      }
 }
