@@ -33,6 +33,8 @@ A preliminary count from the exact pinned sources and saved full-run evidence na
 
 Completed slice: all 27 active tests in exact-tag `tests/bezier/path/arithmetic_add.rs` (0.3.1) now have a source-test-to-C# intent crosswalk in [the GraphPath arithmetic audit](../API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md). The direct self-collision idempotence and rectangle graph-count assertions were checked against the exact source inputs and target methods.
 
+Completed slice: the 0.8.0 vectorization public API and all 92 active tests in its six source modules are crosswalked by assertion intent in [the vectorization audit](../API_AUDIT_V080_VECTORIZE.md). The published archive SHA-256 is 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; its embedded source commit is 59e235e20cf1d2de919d257a9eead53f49671128, which pins roots 0.0.8. No distinct unmapped assertion, missing export, or confirmed parity mismatch was found in this slice; it does not close the crate-wide audit.
+
 The 0.8.0 count uses the source tree paired with the published archive, whose manifest reports version 0.8.0 and `roots` 0.0.8. Its external `tests/` tree is from the embedded source commit because the `.crate` archive omits tests. The Cargo output also records seven doctests separately; do not mix doc-test totals with the supplied source-snapshot metric or with the active integration-test inventory.
 
 These counts are a reconciliation checkpoint, not a claim that the currently ported C# suite contains only the Cargo test count or that every assertion has been mapped. Continue with test-function-level extraction and compare each active test's assertion intent with the focused audits and differential fixtures.

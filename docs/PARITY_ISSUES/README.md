@@ -5,7 +5,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 ## Phase 1 status
 
 - **Issue notes:** 12, beginning with FLO-001 on 2026-12-10.
-- **Phase 1 estimate:** about 45% complete, non-binding. The first sweep of explicit open items in the existing audit notes has been grouped, but the full item-by-item API and behavior audit remains incomplete and the remaining source-test inventories have not all been reconciled against these notes.
+- **Phase 1 estimate:** about 48% complete, non-binding. The first sweep of explicit open items is grouped; the 0.8.0 vectorization API and 92 active tests are now crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
 ## Open entries
@@ -49,6 +49,7 @@ The initial sweep of explicit open statements maps as follows:
 | `API_AUDIT_V031_OFFSET.md`; `API_AUDIT_V080_OFFSET.md` | [FLO-007](FLO-007-pathological-offsets.md); macOS portion also FLO-008 |
 | `API_AUDIT_V031_GRAPH_PATH_AFFINE_SCALE.md`; curve solve/fit/offset and GraphPath audit notes that name macOS as unvalidated | [FLO-008](FLO-008-macos-native-parity.md) |
 | `API_AUDIT_V031_CURVE_FITTING.md`; `API_AUDIT_V080_CURVE_FITTING.md`; path-stroking section of `API_DIFFERENCES.md` | [FLO-009](FLO-009-curve-fitting-difficult-cases.md), [FLO-010](FLO-010-v080-stroke-broader-differentials.md) |
+| API_AUDIT_V080_VECTORIZE.md | 0.8.0 vectorization API and 92 active tests crosswalked; no distinct follow-up issue identified |
 | `API_AUDIT_V080_PATH_STROKING.md` | [FLO-001](FLO-001-v080-stroke-zero-width.md) for zero/negative widths; FLO-010 for bounded positive-width breadth |
 
 The source/API mapping is still not a complete crate-wide inventory. FLO-012 tracks the remaining declaration/assertion-level reconciliation before Phase 1 can be declared complete.
