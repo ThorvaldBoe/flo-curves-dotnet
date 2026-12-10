@@ -44,3 +44,7 @@ The seeded merge-distribution check now includes a second dense 230-path input t
 The scale/translation extension to the curved-collision matrix is documented in the [GraphPath affine scale audit](API_AUDIT_V031_GRAPH_PATH_AFFINE_SCALE.md).
 
 Recheck this inventory against the exact tag whenever the target API changes. This bounded audit does not establish numerical or behavioral parity for every collision topology.
+
+### Curved collision at an existing path vertex
+
+The follow-up `GraphPathV031CurvedVertexCollisionTests.CubicCrossingAtExistingPolygonVertexMatchesPinnedRustGraph` adds a topology not represented by the 15-case curved matrix: a closed cubic arch crosses a closed multi-edge path at an existing polygon vertex `(5, 7.5)` and again in the interior of a different polygon edge. The exact 0.3.1 Rust result has eight point slots and ten directed edges. The differential checks every point slot, each ordered edge endpoint/label/control set, canonical following-edge index, and uncategorised edge kind. Its fixture was generated from tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, whose manifest pins roots 0.0.6; the focused Windows test passes. The tag's active GraphPath integration tests cover rectangular collisions, shared/pre-subdivided vertices, and circle collision, but do not combine a curved interior edge hit with an existing vertex on the other path. This closes that specific gap; it does not imply every multi-segment curved topology is covered.
