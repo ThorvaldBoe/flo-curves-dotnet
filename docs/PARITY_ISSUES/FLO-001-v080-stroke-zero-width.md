@@ -29,9 +29,9 @@ Equivalent C# input is a `BezierPath<Coord2>` from `(0,0)` through controls `(0,
 
 ## Evidence so far
 
-- Bounded Rust 1.100.1 Windows/MSVC runs of the arch at widths `0` and `-2`, a straight line at both widths, and a constant cubic at width `0` each exceeded five seconds without output.
+- Bounded Rust 1.100.1 Windows/MSVC runs of the arch at widths `0` and `-2`, a straight line at both widths, and a constant cubic at width `0` each exceeded five seconds without output. A network-disabled Linux Rust 1.100.1 run of the minimal zero-width arch also hit `timeout -k 1s 5s` exit code `124` without output; the probe was built offline from a disposable copy of the exact archive source.
 - The .NET 8 C# implementation exceeded five seconds on the arch at both widths.
-- These timeouts are observations only; they do not prove that either call never returns. No Linux Rust result has been recorded for this case.
+- These timeouts are observations only; they do not prove that either call never returns. The Windows and Linux results agree at the five-second bound, but output parity remains unknown.
 - `stroke_path` sets `max_distance` to `width * 20`. The offset subdivision loop inserts a midpoint whenever sample distance is greater than `max_distance`, and it has no explicit midpoint-stagnation check. At zero width this can force extremely deep refinement for nonzero sample distances; negative width makes the threshold negative. This explains the risk but does not establish the exact terminal behavior for every input.
 - Empty paths return before subdivision, and their zero/negative-width results are already covered by `PathStrokingEdgeOracleV080Tests.EmptyPathWithDefaultZeroAndNegativeWidthsMatchesPinnedRust`.
 
@@ -39,7 +39,7 @@ The existing detailed source analysis is in [the 0.8.0 path-stroking audit](../A
 
 ## Phase 2 entry criteria and acceptance
 
-1. Run the exact minimal input in isolated Rust and C# processes with explicit time limits; preserve the process exit status and elapsed time. Include a Linux Rust run if available.
+1. Run the exact minimal input in isolated Rust and C# processes with explicit time limits; preserve the process exit status and elapsed time. The minimal Linux Rust run is recorded above; extend the bound only if a concrete follow-up requires it.
 2. If Rust returns within a useful bound, capture its full ordered output as an oracle and compare C# output, including path/segment counts and all coordinates. A mismatch becomes a confirmed parity defect with a focused regression.
 3. If both implementations fail to return within the agreed bound, record the timeouts and source-level explanation, but keep terminal behavior unresolved; a timeout does not prove nontermination. Do not add an output fixture or claim value parity.
 4. If Rust returns but C# does not, or vice versa, compare the shared subdivision loop and isolate the smallest code change. Any change to `CurveOffset.OffsetLmsSubdivisions` must also be checked against its direct public API tests, not only `StrokePath`.
