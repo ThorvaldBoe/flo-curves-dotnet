@@ -9,7 +9,7 @@ public sealed class BezierRootNearMultiplicityV080Tests
     public void NearAndExactMultiplicityCasesMatchPinnedRustRootFinder()
     {
         var rows = ReadRows().Where(row => row[0] == "root").ToArray();
-        Assert.Equal(8, rows.Length);
+        Assert.Equal(12, rows.Length);
         foreach (var row in rows)
         {
             var epsilon = Parse(row[2]);
@@ -20,6 +20,22 @@ public sealed class BezierRootNearMultiplicityV080Tests
                 "seventh_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>([
                     -1d / 128d, 7d / 64d, -21d / 32d, 35d / 16d,
                     -35d / 8d, 21d / 4d, -7d / 2d, 1d]),
+                "ninth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>([
+                    -1d / 512d, 9d / 256d, -9d / 32d, 21d / 16d, -63d / 16d,
+                    63d / 8d, -21d / 2d, 9d, -9d / 2d, 1d]),
+                "eleventh_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>([
+                    -1d / 2048d, 11d / 1024d, -55d / 512d, 165d / 256d,
+                    -165d / 64d, 231d / 32d, -231d / 16d, 165d / 8d,
+                    -165d / 8d, 55d / 4d, -11d / 2d, 1d]),
+                "thirteenth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>([
+                    -0.0001220703125d, 0.003173828125d, -0.0380859375d, 0.279296875d,
+                    -1.396484375d, 5.02734375d, -13.40625d, 26.8125d, -40.21875d,
+                    44.6875d, -35.75d, 19.5d, -6.5d, 1d]),
+                "fifteenth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>([
+                    -0.000030517578125d, 0.00091552734375d, -0.0128173828125d,
+                    0.111083984375d, -0.66650390625d, 2.9326171875d, -9.775390625d,
+                    25.13671875d, -50.2734375d, 78.203125d, -93.84375d, 85.3125d,
+                    -56.875d, 26.25d, -7.5d, 1d]),
                 _ => BezierAlgorithms.PolynomialToBezier<Coord2>([
                     row[1] == "no_roots_1e8" ? 0.25d + epsilon : 0.25d - epsilon, -1d, 1d])
             };

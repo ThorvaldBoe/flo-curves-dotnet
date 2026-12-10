@@ -37,6 +37,54 @@ fn emit_exact_seventh_root_case() {
         roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
 }
 
+fn emit_exact_ninth_root_case() {
+    // f(t) = (t - 0.5)^9, a ninth-multiplicity exact crossing.
+    let controls = polynomial_to_bezier::<Coord2, 10>([
+        -1.0 / 512.0, 9.0 / 256.0, -9.0 / 32.0, 21.0 / 16.0,
+        -63.0 / 16.0, 63.0 / 8.0, -21.0 / 2.0, 9.0, -9.0 / 2.0, 1.0,
+    ]);
+    let roots = find_bezier_roots(controls);
+    println!("root,ninth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_exact_eleventh_root_case() {
+    // f(t) = (t - 0.5)^11, an eleventh-multiplicity exact crossing.
+    let controls = polynomial_to_bezier::<Coord2, 12>([
+        -1.0 / 2048.0, 11.0 / 1024.0, -55.0 / 512.0, 165.0 / 256.0,
+        -165.0 / 64.0, 231.0 / 32.0, -231.0 / 16.0, 165.0 / 8.0,
+        -165.0 / 8.0, 55.0 / 4.0, -11.0 / 2.0, 1.0,
+    ]);
+    let roots = find_bezier_roots(controls);
+    println!("root,eleventh_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_exact_thirteenth_root_case() {
+    // f(t) = (t - 0.5)^13, a thirteenth-multiplicity exact crossing.
+    let controls = polynomial_to_bezier::<Coord2, 14>([
+        -0.0001220703125, 0.003173828125, -0.0380859375, 0.279296875,
+        -1.396484375, 5.02734375, -13.40625, 26.8125, -40.21875,
+        44.6875, -35.75, 19.5, -6.5, 1.0,
+    ]);
+    let roots = find_bezier_roots(controls);
+    println!("root,thirteenth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_exact_fifteenth_root_case() {
+    // f(t) = (t - 0.5)^15, a fifteenth-multiplicity exact crossing.
+    let controls = polynomial_to_bezier::<Coord2, 16>([
+        -0.000030517578125, 0.00091552734375, -0.0128173828125,
+        0.111083984375, -0.66650390625, 2.9326171875, -9.775390625,
+        25.13671875, -50.2734375, 78.203125, -93.84375, 85.3125,
+        -56.875, 26.25, -7.5, 1.0,
+    ]);
+    let roots = find_bezier_roots(controls);
+    println!("root,fifteenth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
 fn emit_nearest_case(name: &str, query_y: f64) {
     // A symmetric arch whose squared-distance stationarity polynomial develops
     // a triple root at the central query y=7/12. Probe only nearby finite inputs.
@@ -62,6 +110,10 @@ fn main() {
         "triple_exact" => emit_exact_triple_root_case(),
         "fifth_exact" => emit_exact_fifth_root_case(),
         "seventh_exact" => emit_exact_seventh_root_case(),
+        "ninth_exact" => emit_exact_ninth_root_case(),
+        "eleventh_exact" => emit_exact_eleventh_root_case(),
+        "thirteenth_exact" => emit_exact_thirteenth_root_case(),
+        "fifteenth_exact" => emit_exact_fifteenth_root_case(),
         "nearest_below_1e4" => emit_nearest_case("nearest_below_1e4", 7.0 / 12.0 - 1.0e-4),
         "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
         "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),
