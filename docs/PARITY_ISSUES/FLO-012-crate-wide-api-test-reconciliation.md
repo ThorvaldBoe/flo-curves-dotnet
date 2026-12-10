@@ -22,6 +22,10 @@ This is an audit deliverable gap, not evidence that a particular C# member or te
 4. Mark each unresolved item as a bounded follow-up issue or document why it is non-actionable; reconcile stale aggregate statements against the focused audits.
 5. Record final per-baseline counts and the exact source identity used, including the 0.8.0 archive/source-commit distinction.
 
+## Public declaration delta checkpoint (2026-12-10)
+
+An independent final delta pass compared the reachable exports and public declarations for the exact 0.3.1 tag (`fccd933942532562557be2a61a706ebc0a1f1888`) and the published 0.8.0 archive/source commit (`59e235e20cf1d2de919d257a9eead53f49671128`) against the versioned C# surfaces and focused audit maps. It found no new missing public declaration and no untracked call-shape gap. Both public-surface inventories' relative audit links resolve. The already identified solver endpoint, `PathAddChain`, `Circle.Center`, coefficient-adapter, and CurveSection gaps remain assigned to FLO-005, FLO-003, FLO-012, and FLO-013 as applicable. This closes the public-export delta pass only; the assertion-level/source-test reconciliation below remains open.
+
 ## Source-test count checkpoint (2026-12-10)
 
 A preliminary count from the exact pinned sources and saved full-run evidence narrows the remaining reconciliation:
