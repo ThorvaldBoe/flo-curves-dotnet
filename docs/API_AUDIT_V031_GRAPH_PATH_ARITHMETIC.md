@@ -26,6 +26,34 @@ The C# shape is adapted rather than identical: Rust methods are inherent methods
 
 The Rust tests remain the behavioral oracle for future changes. The C# suite already includes pinned-output checks for boolean union, intersection, and subtraction; nested and self-intersecting contour cleanup; mixed input winding; ray-hit counts and topology; and exterior-path continuity. Relevant cases include `OverlappingRectanglesProducePinnedUnionIntersectionAndDifferenceContours`, `UnionNormalizesMixedInputWindingUsingEachSourceDirection`, `RemoveInteriorPointsUsesNonZeroWindingForNestedContours`, `OffsetCrossbarGraphRetainsAllSixPinnedRayHits`, and the cases in `PathComplicatedArithmeticV031Tests` that compare pinned 0.3.1 geometry and graph topology. Continue to compare ordered geometry, edge kinds, labels, and path direction against the exact tag when extending the port.
 
+## Source-test crosswalk: `tests/bezier/path/arithmetic_add.rs`
+
+The exact 0.3.1 file has 27 active `#[test]` functions. The following table maps each source test to C# assertion intent; a single C# method may combine closely related source cases.
+
+| Active Rust test | C# test mapping |
+| --- | --- |
+| `add_two_overlapping_circles` | `PathBooleanV031Tests.OverlappingCircleUnionKeepsOnlyTheSourceCircleArcs` |
+| `add_two_overlapping_circles_via_combination_chain` | `PathBooleanV031Tests.RecursiveCombinationAddsThePinnedOverlappingCircles` |
+| `add_series_of_circles_via_combination_chain` | `PathBooleanV031Tests.RecursiveCombinationAddsThePinnedFourCircleSeries` |
+| `add_circle_inside_circle`; `add_two_non_overlapping_circles` | `PathBooleanV031Tests.CircleUnionHandlesNestedAndDisjointInputs` |
+| `add_two_overlapping_circles_further_apart` | `PathBooleanV031Tests.WidelySeparatedOverlappingCircleUnionKeepsPinnedArcCounts` |
+| `add_two_overlapping_circles_with_one_reversed` | `PathBooleanV031Tests.OverlappingCircleUnionWithOneReversedKeepsPinnedArcCounts` |
+| `add_two_doughnuts` | `PathBooleanV031Tests.DirectPathAddMatchesPinnedOracleForTwoDoughnuts`; `PathAddChainMatchesPinnedOracleForTwoDoughnuts` |
+| `remove_interior_from_circle_removes_nothing` | `PathBooleanV031Tests.RemoveInteriorPointsPreservesAnIsolatedCircle` |
+| `remove_interior_for_ring_removes_center` | `PathBooleanV031Tests.RemoveInteriorPointsRemovesTheCenterOfARing` |
+| `remove_interior_for_ring_with_crossbar_removes_center` | `PathBooleanV031Tests.RemoveInteriorPointsKeepsRingOutlineThroughCrossbar` |
+| `remove_interior_for_ring_with_offset_crossbar_removes_center` | `PathBooleanV031Tests.RemoveInteriorPointsHandlesOffsetCrossbarRayCase` |
+| `ring_with_offset_crossbar_ray_casting_issue` | `PathBooleanV031Tests.OffsetCrossbarGraphRetainsAllSixPinnedRayHits` |
+| `remove_interior_for_ring_with_cross_removes_center` | `PathBooleanV031Tests.RemoveInteriorPointsKeepsTheOuterRingAcrossCrossingCrossbars` |
+| `remove_overlapped_for_ring_does_not_remove_center` | `PathBooleanV031Tests.OverlappedPointCleanupPreservesEvenOddNestedLoops` |
+| `remove_overlapped_for_ring_with_overlapping_crossbar`; `remove_overlapped_for_ring_with_crossbar_in_space` | `PathBooleanV031Tests.RemoveOverlappedPointsPreservesCrossbarAndFloatingCrossbarLoops` |
+| `remove_interior_points_basic` | `PathBooleanV031Tests.RemoveInteriorPointsBasicMatchesPinnedOracle` |
+| `self_collide_is_stable` | `GraphPathV031Tests.RepeatedSelfCollisionDoesNotAddMorePointsOrEdges` |
+| `rectangle_add_graph_path` | `GraphPathV031Tests.CollidingPinnedOverlappingRectanglesProducesTwelveGraphEdges` |
+| `rectangle_add` | `PathBooleanV031Tests.OverlappingRectanglesProducePinnedUnionIntersectionAndDifferenceContours` |
+| `rectangle_add_with_shared_point`; `_2` through `_6` | `PathBooleanV031Tests.SharedPointUnionsMatchAllSixPinnedWindingAndSegmentationVariants` |
+
+The exact `rectangle_add_graph_path` assertions compare 4 input edges and 12 post-collision edges; the named C# regression checks the same counts. `self_collide_is_stable` and its C# counterpart use the same seven-point polygon and accuracy `0.1`, then verify point and edge counts are unchanged by the second call. The six shared-point Rust functions are exercised as six cases by the C# matrix. This table maps test-level intent; it does not claim line-for-line assertion equivalence for every output, which remains governed by the pinned oracle fixtures and focused behavioral audits.
 ## Audit result
 
 This records an API and source review; it adds no implementation or new test code. The independent curved GraphPath collision matrix is tracked separately. Recheck this inventory whenever the pinned baseline or C# mapping changes.
