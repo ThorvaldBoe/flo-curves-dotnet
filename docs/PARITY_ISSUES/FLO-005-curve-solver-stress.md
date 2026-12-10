@@ -14,6 +14,8 @@ Both versions have source-backed solve fixtures, declared-root dependency checks
 
 The crate-wide audit still calls out additional numerical and stress comparisons across both versions, wider randomized point-to-parameter distributions, and macOS solver output. This is a scope gap, not a known solver mismatch.
 
+The exact 0.8.0 source tests `tests/bezier/curve_intersection_clip_tests.rs::solve_for_end_1` and `::solve_for_end_2` call `solve_curve_for_t_along_axis` on two line curves and require an endpoint result within `0.01` of `t=1`. The current direct C# `PointSolverV080Tests.StaticAxisSolverMatchesTheCurveAccuracyApi` checks an interior `t=0.37` and an off-curve `null`, but does not assert this endpoint case. The generic `TForPoint` endpoint test does not cover the distinct static-axis solver call. This is a bounded test-coverage gap; no runtime mismatch is established. Phase 2 should add the direct endpoint regression and compare it with the matching 0.8.0 Rust oracle.
+
 ## Phase 2 acceptance
 
 Map source solver test families to the existing corpus, identify the uncovered input classes, then add a deterministic and bounded corpus for those classes. Preserve each version's endpoint and root-filter policy. Compare ordered parameters and evaluated points to the matching Rust baseline; maintain per-host fixtures if source outputs differ. A selected case that does not terminate in Rust must be recorded as such and excluded from output parity claims.
