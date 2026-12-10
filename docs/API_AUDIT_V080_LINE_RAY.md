@@ -59,3 +59,22 @@ The pinned source commit has 27 active functions in `tests/bezier/intersection.r
 | `collinear_lines_1`, `collinear_lines_2` | `CurveLineIntersectionFixturesV080Tests.PinnedLargeCollinearCurvesIntersectAtMatchingRayPositionsInBothOrders` checks both source argument orders, two hits, and the `<0.01` distance between the returned curve point and ray-position point. |
 
 The inventory contains all 27 source functions; the three rows already linked through the overlap/curve-clip audits remain linked there as well. This crosswalk classifies active assertions by their inputs and outputs; it does not claim every C# test is one-to-one with a Rust test. No additional unmatched active assertion or confirmed runtime mismatch was found in this module. Continue the remaining crate-wide declaration and assertion reconciliation under [FLO-012](PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md).
+
+## Active line-line/ray and line-bounds tests
+
+The pinned 0.8.0 source commit has 13 active tests in `tests/line/intersection.rs`. Their assertion intent maps as follows:
+
+| Rust test | C# evidence and disposition |
+| --- | --- |
+| `intersection_at_0_0` | `LineV080Tests.LineIntersectionAndRectangleClippingRespectBounds` verifies an interior line-line crossing, and the oracle suite verifies an intersection at `(0,0)`, but the Rust source's exact two segments crossing at the origin in both segment interiors are not directly reused. Bounded exact-input gap; tracked under FLO-012. |
+| `intersection_at_other_point` | `LineExtendedV0_8_0Tests.LineAndRayIntersectionsMatchPinnedFixtures` checks the source segments and `(30,40)` point within `0.01`. |
+| `ray_intersects_line`, `two_rays_intersect` | The same `LineAndRayIntersectionsMatchPinnedFixtures` method calls line-ray and ray-ray with the exact source segments and checks `(30,40)` within `0.01`. |
+| `no_intersection` | `LineAndRayIntersectionsMatchPinnedFixtures` checks the exact source segments return false. |
+| `line_in_bounds` | `LineExtendedV0_8_0Tests.ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` checks the exact segment is preserved within `0.01`. |
+| `horizontal_clipped_line` | Both-end clipping is covered by `LineV080Tests.LineIntersectionAndRectangleClippingRespectBounds` with a different horizontal segment; `ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` uses the source segment but reversed bound corners. The exact source segment with normally ordered bounds is a bounded input-shape gap under FLO-012. |
+| `horizontal_clipped_line_inside_to_outside` | `ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` checks the exact input and clipped endpoint positions. |
+| `horizontal_clipped_line_inside_to_outside_reverse` | The same C# method checks the exact reversed input and preserves output endpoint order. |
+| `vertical_clipped_line_inside_to_outside` | The same C# method checks the exact vertical input and clipped endpoint positions. |
+| `line_out_of_bounds_right`, `line_out_of_bounds_left`, `line_out_of_bounds_crossing` | The same C# method checks the exact three source inputs all return false. |
+
+The two recorded deltas are exact-input coverage gaps, not evidence of a behavior mismatch. No new issue ID was needed. The source test rows link here; the separate curve-line/ray intersection module is crosswalked below.
