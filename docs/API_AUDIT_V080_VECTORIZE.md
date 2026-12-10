@@ -69,3 +69,16 @@ All 14 active source-commit functions in `tests/bezier/vectorize/scaled_distance
 | `trace_half_circle`, `trace_half_circle_offset`, `trace_third_circle`, `trace_circle_and_a_half` | `ScaledDistanceFieldV080Tests.ScaledDistanceFieldTracingPreservesCircleGeometryAndFractionalOffset` uses the same four scale/offset pairs: `(0.5,(0,0))`, `(0.5,(0.3,0.4))`, `(1/3,(0,0))`, and `(1.5,(0,0))`; it checks one path, sampled radial error and source curve-count limits (`<32`, `<32`, `<32`, `<42`). The C# absolute-error checks are stronger than the three source one-sided bounds; `trace_circle_and_a_half` also has the source's `<256` limit, subsumed by `<42`. |
 
 The source module's inputs, sample locations, error limits, and path-count requirements are covered. The only assertion difference is the inclusive C# `<=2` endpoint versus the source's strict `<2` in `trace_half_circle_sampled`, recorded under FLO-012; no runtime mismatch was found.
+
+## Sampled-contour edge coordinate source-test crosswalk
+
+The four active inline tests in src/bezier/vectorize/sampled_contour.rs exercise the edge-side coordinate mapping at sample position (7,8) on an 80×80 contour. They map directly to BitmapSampledContourV080Tests.EdgeOrientationAtCoordinateUsesThePinnedGridEndpoints, which uses the same four side/position inputs and exact endpoint expectations:
+
+| Rust test | Expected start → end | C# evidence |
+| --- | --- | --- |
+| left_at_coordinate | (7,8) → (7,9) | [InlineData(Left, 7, 8, 7, 8, 7, 9)] |
+| right_at_coordinate | (8,8) → (8,9) | [InlineData(Right, 7, 8, 8, 8, 8, 9)] |
+| top_at_coordinate | (7,8) → (8,8) | [InlineData(Top, 7, 8, 7, 8, 8, 8)] |
+| bottom_at_coordinate | (7,9) → (8,9) | [InlineData(Bottom, 7, 8, 7, 9, 8, 9)] |
+
+The C# AtCoordinates helper is internal, and ContourEdgeSide is also internal for this baseline; its expected coordinate behavior is still directly checked by the friend test assembly. The matching inputs and outputs leave no gap from these four source assertions. The source tests are crosswalk evidence rather than public API requirements.

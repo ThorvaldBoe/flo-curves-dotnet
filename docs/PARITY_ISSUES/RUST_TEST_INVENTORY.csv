@@ -402,10 +402,10 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,src/bezier/roots/find_roots.rs,167,find_roots_simple_polynomial,active,API_AUDIT_V080_BEZIER_ROOTS.md:44
 0.8.0,src/bezier/roots/polynomial_to_bezier.rs,47,simple_polynomial,active,API_AUDIT_V080_BEZIER_ROOTS.md:44
 0.8.0,src/bezier/subdivide.rs,92,subdivide_n_1,active,
-0.8.0,src/bezier/vectorize/sampled_contour.rs,450,left_at_coordinate,active,
-0.8.0,src/bezier/vectorize/sampled_contour.rs,461,right_at_coordinate,active,
-0.8.0,src/bezier/vectorize/sampled_contour.rs,472,top_at_coordinate,active,
-0.8.0,src/bezier/vectorize/sampled_contour.rs,483,bottom_at_coordinate,active,
+0.8.0,src/bezier/vectorize/sampled_contour.rs,450,left_at_coordinate,active,API_AUDIT_V080_VECTORIZE.md:71
+0.8.0,src/bezier/vectorize/sampled_contour.rs,461,right_at_coordinate,active,API_AUDIT_V080_VECTORIZE.md:71
+0.8.0,src/bezier/vectorize/sampled_contour.rs,472,top_at_coordinate,active,API_AUDIT_V080_VECTORIZE.md:71
+0.8.0,src/bezier/vectorize/sampled_contour.rs,483,bottom_at_coordinate,active,API_AUDIT_V080_VECTORIZE.md:71
 0.8.0,src/geo/space1.rs,284,random,active,API_AUDIT_V080_GRAPH_PATH_RANDOMIZED.md:17 | API_AUDIT_V080_OFFSET.md:19 | API_AUDIT_V080_SPACE1D.md:26
 0.8.0,tests/bezier/algorithms/fill_concave.rs,33,ray_cast_to_circle_at_origin,active,API_AUDIT_V080_PATH_FILL.md:47
 0.8.0,tests/bezier/algorithms/fill_concave.rs,66,ray_cast_to_circle,active,API_AUDIT_V080_PATH_FILL.md:48
