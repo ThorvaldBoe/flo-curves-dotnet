@@ -69,6 +69,17 @@ The exact 0.3.1 file has six active tests and is declared by tests/bezier/path/m
 
 These source fixtures target difficult curve cleanup and path-following behavior. Their C# counterparts compare the pinned output geometry, exterior path structure, and—where the Rust test exposes GraphPath state—ordered points and edge topology. No distinct uncovered behavior was established by this file-level crosswalk. The remaining arithmetic module inventory and broader GraphPath distributions remain open under FLO-003 and FLO-012.
 
+## Source-test crosswalk: tests/bezier/path/arithmetic_sub.rs
+
+The exact 0.3.1 module tree declares this file's four active tests:
+
+| Active Rust test | C# evidence |
+| --- | --- |
+| subtract_circles | PathBooleanV031Tests.OverlappingCircleSubtractionKeepsPinnedSourceArcCounts. |
+| create_doughnut; erase_all | PathBooleanV031Tests.SubtractionCreatesDoughnutsAndCanEraseTheEntireSubject. |
+| cut_corners | PathBooleanV031Tests.RectangleSubtractionCutsAnExactTopRightCornerContour. |
+
+The C# cases compare resulting loop counts and pinned contour geometry for the overlapping-circle, hole/erase, and rectangle-corner scenarios. No distinct uncovered behavior was established by this source-file crosswalk.
 ## Audit result
 
 This records an API and source review; it adds no implementation or new test code. The independent curved GraphPath collision matrix is tracked separately. Recheck this inventory whenever the pinned baseline or C# mapping changes.

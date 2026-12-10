@@ -46,6 +46,8 @@ Completed slice: all 51 active tests in exact-source tests/bezier/path/graph_pat
 Audit reconciliation: the 0.8.0 affine-scale audit overstated successor-link coverage. Direct fixture and assertion review confirmed that affine continuation references are absent; the audit was corrected and this bounded gap is now explicit in FLO-003. It is a coverage/documentation gap, not a confirmed behavior mismatch.
 Completed slice: all six active tests in exact-tag tests/bezier/path/arithmetic_complicated_paths.rs (0.3.1) are mapped to their C# cleanup geometry and topology checks in the [GraphPath arithmetic audit](../API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md). This adds source-level traceability for difficult curve and exterior-path cases; no distinct new gap was identified.
 
+Completed slice: all four active tests in exact-tag tests/bezier/path/arithmetic_sub.rs (0.3.1) map to existing subtraction, doughnut/erase, and corner-cut C# cases in the [GraphPath arithmetic audit](../API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md). No distinct behavior gap was established.
+
 Completed slice: all 22 active tests in exact-tag tests/bezier/path/rays.rs (0.3.1) map by assertion intent to the C# apex, branch, endpoint, and glancing ray suites in the [ray-collision audit](../API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md). No distinct behavior gap was established by this file-level crosswalk.
 
 Completed slice: all four active tests in exact-tag tests/bezier/path/intersection.rs (0.3.1) are explicitly mapped to the curve/path intersection fixture tests in the [path-intersection audit](../API_AUDIT_V031_PATH_INTERSECTION.md). No uncovered material assertion or new behavior gap was found in this module.

@@ -5,7 +5,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 ## Phase 1 status
 
 - **Issue notes:** 12, beginning with FLO-001 on 2026-12-10.
-- **Phase 1 estimate:** about 70% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), both GraphPath source modules (0.3.1 API plus 46 tests; 0.8.0 core plus 51 tests), six 0.3.1 complicated-path cleanup tests, 22 0.3.1 ray tests, all four 0.3.1 path-intersection tests, five path-foundation tests, and two path-bounds tests are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
+- **Phase 1 estimate:** about 71% complete, non-binding. The first sweep of explicit open items is grouped; 0.8.0 vectorization (92 active tests), 0.8.0 path foundation (6 active tests), both GraphPath source modules (0.3.1 API plus 46 tests; 0.8.0 core plus 51 tests), six 0.3.1 complicated-path cleanup tests, 22 0.3.1 ray tests, all four 0.3.1 path-intersection tests, five path-foundation tests, two path-bounds tests, and four 0.3.1 subtraction tests are crosswalked with no distinct gap found. The broader item-by-item API and behavior audit and remaining source-test inventories are still incomplete.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
 ## Open entries
