@@ -303,13 +303,13 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/bounds.rs,36,overlap_interior_rect,active,
 0.3.1,tests/bounds.rs,44,overlap_exterior_rect,active,
 0.3.1,tests/bounds.rs,52,from_points,active,API_AUDIT_V031_ARC.md:13 | API_AUDIT_V031_CONVEX_FILL.md:11 | API_AUDIT_V031_CURVE_CORE.md:19 | API_AUDIT_V031_GEO_BEZIER_CORE_EXPORTS.md:53 | API_AUDIT_V031_LINE_API.md:9 | API_AUDIT_V031_OFFSET.md:13 | API_AUDIT_V031_PATH_FOUNDATION.md:8
-0.3.1,tests/coordinates.rs,5,can_get_distance_between_points,active,
-0.3.1,tests/coordinates.rs,10,can_find_unit_vector,active,
-0.3.1,tests/coordinates.rs,18,unit_vector_of_0_0_is_0_0,active,
-0.3.1,tests/coordinates.rs,23,can_get_dot_product,active,
-0.3.1,tests/coordinates.rs,28,round_to_hundredths,active,
-0.3.1,tests/coordinates.rs,33,round_to_units,active,
-0.3.1,tests/coordinates.rs,38,round_up_to_units,active,
+0.3.1,tests/coordinates.rs,5,can_get_distance_between_points,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.3.1,tests/coordinates.rs,10,can_find_unit_vector,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.3.1,tests/coordinates.rs,18,unit_vector_of_0_0_is_0_0,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.3.1,tests/coordinates.rs,23,can_get_dot_product,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.3.1,tests/coordinates.rs,28,round_to_hundredths,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.3.1,tests/coordinates.rs,33,round_to_units,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.3.1,tests/coordinates.rs,38,round_up_to_units,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
 0.3.1,tests/line/coefficients.rs,3,points_on_line_are_on_line_1,active,API_AUDIT_V031_LINE_API.md:52
 0.3.1,tests/line/coefficients.rs,16,points_on_line_are_on_line_2,active,
 0.3.1,tests/line/coefficients.rs,29,points_on_line_are_on_line_3,active,
@@ -951,13 +951,13 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bounds.rs,38,overlap_interior_rect,active,
 0.8.0,tests/bounds.rs,46,overlap_exterior_rect,active,
 0.8.0,tests/bounds.rs,54,from_points,active,API_AUDIT_V080_ARC.md:15 | API_AUDIT_V080_CURVE_CORE.md:19 | API_AUDIT_V080_GEO_BEZIER_CORE_EXPORTS.md:48 | API_AUDIT_V080_LINE_RAY.md:9 | API_AUDIT_V080_PATH_FOUNDATION.md:9
-0.8.0,tests/coordinates.rs,9,can_get_distance_between_points,active,
-0.8.0,tests/coordinates.rs,14,can_find_unit_vector,active,
-0.8.0,tests/coordinates.rs,22,unit_vector_of_0_0_is_0_0,active,
-0.8.0,tests/coordinates.rs,27,can_get_dot_product,active,
-0.8.0,tests/coordinates.rs,32,round_to_hundredths,active,
-0.8.0,tests/coordinates.rs,37,round_to_units,active,
-0.8.0,tests/coordinates.rs,42,round_up_to_units,active,
+0.8.0,tests/coordinates.rs,9,can_get_distance_between_points,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.8.0,tests/coordinates.rs,14,can_find_unit_vector,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.8.0,tests/coordinates.rs,22,unit_vector_of_0_0_is_0_0,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.8.0,tests/coordinates.rs,27,can_get_dot_product,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.8.0,tests/coordinates.rs,32,round_to_hundredths,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.8.0,tests/coordinates.rs,37,round_to_units,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
+0.8.0,tests/coordinates.rs,42,round_up_to_units,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
 0.8.0,tests/coordinates.rs,47,unit_vector_0_degrees,active,API_AUDIT_V080_COORDINATE_EXT.md:26
 0.8.0,tests/coordinates.rs,52,unit_vector_90_degrees,active,API_AUDIT_V080_COORDINATE_EXT.md:26
 0.8.0,tests/line/angle.rs,5,angle_on_x_axis_is_0,active,
