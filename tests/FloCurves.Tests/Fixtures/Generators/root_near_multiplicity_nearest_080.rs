@@ -1,0 +1,40 @@
+use flo_curves::bezier::roots::{find_bezier_roots, polynomial_to_bezier, nearest_point_on_curve_bezier_root_finder};
+use flo_curves::bezier::{BezierCurve, BezierCurveFactory, Curve};
+use flo_curves::geo::Coord2;
+
+fn emit_root_case(name: &str, epsilon: f64, has_crossing_pair: bool) {
+    // f(t) = (t - 0.5)^2 +/- epsilon, converted through the public API.
+    let constant = if has_crossing_pair { 0.25 - epsilon } else { 0.25 + epsilon };
+    let controls = polynomial_to_bezier::<Coord2, 3>([constant, -1.0, 1.0]);
+    let roots = find_bezier_roots(controls);
+    println!("root,{name},{epsilon:.17e},{}", roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_nearest_case(name: &str, query_y: f64) {
+    // A symmetric arch whose squared-distance stationarity polynomial develops
+    // a triple root at the central query y=7/12. Probe only nearby finite inputs.
+    let curve = Curve::from_points(
+        Coord2(0.0, 0.0),
+        (Coord2(1.0 / 3.0, 1.0), Coord2(2.0 / 3.0, 1.0)),
+        Coord2(1.0, 0.0),
+    );
+    let query = Coord2(0.5, query_y);
+    let t = nearest_point_on_curve_bezier_root_finder(&curve, &query);
+    let point = curve.point_at_pos(t);
+    println!("nearest,{name},{query_y:.17e},{t:.17e};{:.17e};{:.17e}", point.0, point.1);
+}
+
+fn main() {
+    let case = std::env::args().nth(1).expect("case name required");
+    match case.as_str() {
+        "pair_1e4" => emit_root_case("pair_1e4", 1.0e-4, true),
+        "pair_1e8" => emit_root_case("pair_1e8", 1.0e-8, true),
+        "pair_1e12" => emit_root_case("pair_1e12", 1.0e-12, true),
+        "no_roots_1e8" => emit_root_case("no_roots_1e8", 1.0e-8, false),
+        "nearest_below_1e4" => emit_nearest_case("nearest_below_1e4", 7.0 / 12.0 - 1.0e-4),
+        "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
+        "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),
+        "nearest_above_1e6" => emit_nearest_case("nearest_above_1e6", 7.0 / 12.0 + 1.0e-6),
+        _ => panic!("unknown case"),
+    }
+}
