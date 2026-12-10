@@ -50,9 +50,9 @@ public class MarchingParabolaDistanceFieldV080Tests
             x => x >= 8d && x < 60d ? new[] { new Interval1D(2d, 40d) } : Array.Empty<Interval1D>(),
             y => y >= 2d && y <= 40d ? new[] { new Interval1D(8d, 60d) } : Array.Empty<Interval1D>());
 
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 41)) - 1d), 0d, 0.01d);
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 42)) - 2d), 0d, 0.01d);
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 2))), 0d, 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 41)) - 1d) < 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 42)) - 2d) < 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 2))) < 0.01d);
         Assert.True(field.DistanceAtPoint(new ContourPosition(20, 20)) < 0d);
     }
 
@@ -67,11 +67,11 @@ public class MarchingParabolaDistanceFieldV080Tests
                 ? new[] { new Interval1D(8d, 60d) }
                 : Array.Empty<Interval1D>());
 
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 41)) - 1d), 0d, 0.01d);
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 42)) - 2d), 0d, 0.01d);
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 2))), 0d, 0.01d);
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 79)) - 1d), 0d, 0.01d);
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 92)) - 2d), 0d, 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 41)) - 1d) < 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 42)) - 2d) < 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 2))) < 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 79)) - 1d) < 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(50, 92)) - 2d) < 0.01d);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class MarchingParabolaDistanceFieldV080Tests
             x => x >= 8d && x < 60d ? ranges : Array.Empty<Interval1D>(),
             y => ranges.Any(range => range.Contains(y)) ? new[] { new Interval1D(8d, 60d) } : Array.Empty<Interval1D>());
 
-        Assert.InRange(Math.Abs(field.DistanceAtPoint(new ContourPosition(20, 43)) - 0.8d), 0d, 0.01d);
+        Assert.True(Math.Abs(field.DistanceAtPoint(new ContourPosition(20, 43)) - 0.8d) < 0.01d);
     }
 
     [Fact]

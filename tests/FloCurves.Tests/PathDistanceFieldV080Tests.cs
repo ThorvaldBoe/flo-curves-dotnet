@@ -81,7 +81,7 @@ public class PathDistanceFieldV080Tests
 
             var point = new Coord2(x, y);
             var pathDistance = curves.Min(curve => curve.DistanceTo(point));
-            Assert.InRange(Math.Abs(pathDistance - Math.Abs(fieldDistance)), 0d, 0.5d);
+            Assert.True(Math.Abs(pathDistance - Math.Abs(fieldDistance)) < 0.5d);
             pointsChecked++;
         }
 
@@ -104,7 +104,7 @@ public class PathDistanceFieldV080Tests
             if (radialDistance == radius) continue;
 
             var fieldDistance = field.DistanceAtPoint(new ContourPosition(x, y));
-            Assert.InRange(Math.Abs(fieldDistance - (radialDistance - radius)), 0d, 2d);
+            Assert.True(Math.Abs(fieldDistance - (radialDistance - radius)) < 2d);
 
             if (radialDistance < radius)
             {
