@@ -1828,5 +1828,5 @@ Added an adjacent-`f64` oracle for both baselines: query a straight cubic at its
 
 # Curve flatness and search assertion-boundary parity — 2026-12-10
 
-The exact source-test audit found that the 0.8.0 flatness tests require `abs(flatness) < 1e-6` and both 0.3.1/0.8.0 search tests require `abs(error) < 0.01`, while C# used inclusive upper bounds. Tightened the corresponding C# assertions to the source's strict comparisons; inputs and algorithm behavior are unchanged. Focused flatness and search tests pass 13/13, and the full Windows .NET 8 Release suite passes 1,737/1,737 with no skips. The 0.3.1 tag has no `flatness_tests.rs`; its two search cases are present and covered.
+The exact source-test audit found that the 0.8.0 flatness tests require `abs(flatness) < 1e-6` and both 0.3.1/0.8.0 search tests require `abs(error) < 0.01`, while C# used inclusive upper bounds. Tightened the corresponding C# assertions to the source's strict comparisons; inputs and algorithm behavior are unchanged. Focused flatness and search tests pass 13/13, and full Windows and isolated Linux .NET 8 Release suites each pass 1,737/1,737 with no skips. The 0.3.1 tag has no `flatness_tests.rs`; its two search cases are present and covered.
 
