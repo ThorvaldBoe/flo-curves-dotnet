@@ -913,10 +913,10 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/vectorize/marching_squares_tests.rs,452,chisel_from_distance_field,active,API_AUDIT_V080_VECTORIZE.md:35
 0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,3,single_sample_iterator,active,API_AUDIT_V080_VECTORIZE.md:33
 0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,22,shift_left_1,active,API_AUDIT_V080_VECTORIZE.md:33
-0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,27,shift_left_2,active,
-0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,32,shift_left_3,active,
-0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,37,shift_left_4,active,
-0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,42,shift_left_5,active,
+0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,27,shift_left_2,active,API_AUDIT_V080_VECTORIZE.md:86
+0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,32,shift_left_3,active,API_AUDIT_V080_VECTORIZE.md:86
+0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,37,shift_left_4,active,API_AUDIT_V080_VECTORIZE.md:86
+0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,42,shift_left_5,active,API_AUDIT_V080_VECTORIZE.md:86
 0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,47,merge,active,API_AUDIT_V080_GRAPH_PATH_CORE.md:16 | API_AUDIT_V080_PATH_CONTOUR.md:21 | API_AUDIT_V080_VECTORIZE.md:12
 0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,52,filled_iterator,active,API_AUDIT_V080_VECTORIZE.md:33
 0.8.0,tests/bezier/vectorize/sampled_contour_tests.rs,82,filled_with_border_iterator,active,API_AUDIT_V080_VECTORIZE.md:33

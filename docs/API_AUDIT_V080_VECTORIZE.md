@@ -82,3 +82,15 @@ The four active inline tests in src/bezier/vectorize/sampled_contour.rs exercise
 | bottom_at_coordinate | (7,9) → (8,9) | [InlineData(Bottom, 7, 8, 7, 9, 8, 9)] |
 
 The C# AtCoordinates helper is internal, and ContourEdgeSide is also internal for this baseline; its expected coordinate behavior is still directly checked by the friend test assembly. The matching inputs and outputs leave no gap from these four source assertions. The source tests are crosswalk evidence rather than public API requirements.
+## Sampled-contour shift source-test crosswalk
+
+The four remaining active integration tests in tests/bezier/vectorize/sampled_contour_tests.rs exercise the left-shift bit layout for four specific corner masks. Each input and expected output is asserted in EdgeCellIteratorV080Tests.SampledContourShiftAndMergeMatchPinnedCornerCases:
+
+| Rust test | Corner inputs (TL,TR,BL,BR) | Expected shifted corners | C# assertion |
+| --- | --- | --- | --- |
+| shift_left_2 | (true,true,true,false), mask 7 | (true,false,false,false), mask 1 | exact input and mask 1 |
+| shift_left_3 | (true,false,true,true), mask 13 | (false,false,true,false), mask 4 | exact input and mask 4 |
+| shift_left_4 | (true,false,true,false), mask 5 | (false,false,false,false), mask 0 | exact input and mask 0 |
+| shift_left_5 | (false,true,false,true), mask 10 | (true,false,true,false), mask 5 | exact input and mask 5 |
+
+The C# method also includes the shared shift_left_1 case and the merge case from this Rust module. These rows add no new behavioral gap.
