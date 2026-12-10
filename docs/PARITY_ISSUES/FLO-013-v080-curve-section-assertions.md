@@ -1,6 +1,6 @@
 # FLO-013: 0.8.0 CurveSection assertion coverage
 
-**Triage:** bounded test-coverage gap; no runtime mismatch is established.  
+**Triage:** bounded test-coverage gap; no runtime mismatch is established.
 **Phase:** Phase 1 finding, ready for Phase 2 test work.
 
 ## Baseline
