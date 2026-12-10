@@ -34,4 +34,6 @@ For zero-length lines, the unnormalized coefficient function returns `(0,0,0)`; 
 
 The tuple-specific `Line2DExtensions.Coefficients((start,end))` and `UnnormalizedCoefficients((start,end))` call shapes are not directly exercised by `TupleLineV080Tests`; their calculations are covered through concrete `Line<TPoint>` instances. The 0.3.1 tuple suite directly calls normalized `Coefficients`, but neither baseline directly calls the tuple `UnnormalizedCoefficients` adapter. Track these as supplemental adapter-coverage gaps under FLO-012; they do not indicate missing Rust exports or a demonstrated numerical mismatch.
 
+The endpoint-based public static `LineOperations.Coefficients<TPoint>(start,end)` and `UnnormalizedCoefficients<TPoint>(start,end)` methods are also implemented in both namespaces. Current source-derived coefficient tests invoke the instance methods on `Line<TPoint>`; none directly calls these endpoint-based static overloads. Their calculations are covered, but the static call shapes remain a bounded API-coverage gap under FLO-012.
+
 All public line and ray operations in the published archive have C# counterparts. The exact active source-test review found no production behavior mismatch; the direct coefficient samples and clipping cases close test-coverage gaps without production changes.
