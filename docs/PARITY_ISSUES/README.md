@@ -101,3 +101,6 @@ Completed inventory crosswalk: all 40 active source-commit 0.8.0 `tests/bezier/c
 
 
 Completed source-test slice: all 13 active source-commit 0.8.0 `tests/line/intersection.rs` tests now have a grouped assertion crosswalk in [the line and ray audit](../API_AUDIT_V080_LINE_RAY.md). The audit records two exact-input coverage deltas (origin-crossing interior segments and normal-bound ordering for a full horizontal clip) under FLO-012; existing nearby C# cases and Rust-oracle behavior do not prove those exact inputs, and no runtime mismatch is asserted. The active blank inventory pointers are now 51 for 0.3.1 and 171 for 0.8.0. Those remain navigation counts, not proven coverage-gap counts. Phase 1 stays roughly 98% complete with 13 issue notes.
+
+
+Completed inventory link slice: all 22 active source-commit 0.8.0 `tests/bezier/overlaps_tests.rs` rows now have crosswalk pointers across [the overlap API audit](../API_AUDIT_V080_OVERLAPS.md) and [the curve-clip audit](../API_AUDIT_V080_CURVE_CLIP_TEST_CROSSWALK.md). This pass filled 11 previously blank navigation links; the crosswalk already records the versioned C# counterparts and no new distinct issue was identified. Active blank pointers are now 51 for 0.3.1 and 160 for 0.8.0. Issue notes remain at 13 and Phase 1 remains roughly 98%.

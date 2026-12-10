@@ -560,16 +560,16 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/offset.rs,290,offset_lms_subdivision_sampling_arc_start_tangent,active,API_AUDIT_V080_OFFSET.md:40
 0.8.0,tests/bezier/offset.rs,310,offset_lms_subdivision_sampling_arc_end_tangent,active,API_AUDIT_V080_OFFSET.md:40
 0.8.0,tests/bezier/offset.rs,330,offset_lms_subdivision_sampling_arc_end_point,active,API_AUDIT_V080_OFFSET.md:40
-0.8.0,tests/bezier/overlaps_tests.rs,4,simple_overlapping_curves,active,
-0.8.0,tests/bezier/overlaps_tests.rs,15,simple_overlapping_curves_curve2_larger,active,
-0.8.0,tests/bezier/overlaps_tests.rs,29,simple_overlapping_curves_same,active,
-0.8.0,tests/bezier/overlaps_tests.rs,40,simple_overlapping_curves_reversed,active,
-0.8.0,tests/bezier/overlaps_tests.rs,51,simple_overlapping_lines,active,
-0.8.0,tests/bezier/overlaps_tests.rs,62,overlapping_lines_same,active,
-0.8.0,tests/bezier/overlaps_tests.rs,73,overlapping_lines_with_different_t_values,active,
+0.8.0,tests/bezier/overlaps_tests.rs,4,simple_overlapping_curves,active,API_AUDIT_V080_OVERLAPS.md:38
+0.8.0,tests/bezier/overlaps_tests.rs,15,simple_overlapping_curves_curve2_larger,active,API_AUDIT_V080_OVERLAPS.md:38
+0.8.0,tests/bezier/overlaps_tests.rs,29,simple_overlapping_curves_same,active,API_AUDIT_V080_OVERLAPS.md:38
+0.8.0,tests/bezier/overlaps_tests.rs,40,simple_overlapping_curves_reversed,active,API_AUDIT_V080_OVERLAPS.md:38
+0.8.0,tests/bezier/overlaps_tests.rs,51,simple_overlapping_lines,active,API_AUDIT_V080_OVERLAPS.md:38
+0.8.0,tests/bezier/overlaps_tests.rs,62,overlapping_lines_same,active,API_AUDIT_V080_OVERLAPS.md:38
+0.8.0,tests/bezier/overlaps_tests.rs,73,overlapping_lines_with_different_t_values,active,API_AUDIT_V080_OVERLAPS.md:38
 0.8.0,tests/bezier/overlaps_tests.rs,84,overlaps_with_known_curve_1,active,API_AUDIT_V080_OVERLAPS.md:38
-0.8.0,tests/bezier/overlaps_tests.rs,97,overlaps_with_known_curve_2,active,
-0.8.0,tests/bezier/overlaps_tests.rs,110,overlaps_with_known_curve_3,active,
+0.8.0,tests/bezier/overlaps_tests.rs,97,overlaps_with_known_curve_2,active,API_AUDIT_V080_OVERLAPS.md:38
+0.8.0,tests/bezier/overlaps_tests.rs,110,overlaps_with_known_curve_3,active,API_AUDIT_V080_OVERLAPS.md:38
 0.8.0,tests/bezier/overlaps_tests.rs,120,collinear_lines_1,active,API_AUDIT_V080_CURVE_CLIP_TEST_CROSSWALK.md:24 | API_AUDIT_V080_OVERLAPS.md:42
 0.8.0,tests/bezier/overlaps_tests.rs,129,collinear_lines_2,active,API_AUDIT_V080_OVERLAPS.md:42
 0.8.0,tests/bezier/overlaps_tests.rs,138,collinear_lines_3a,active,API_AUDIT_V080_OVERLAPS.md:43
@@ -579,8 +579,8 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/overlaps_tests.rs,180,collinear_lines_both_overlap_partial_opposite_directions,active,API_AUDIT_V080_OVERLAPS.md:44
 0.8.0,tests/bezier/overlaps_tests.rs,192,collinear_lines_first_entirely_overlaps_second,active,API_AUDIT_V080_OVERLAPS.md:45
 0.8.0,tests/bezier/overlaps_tests.rs,204,collinear_lines_second_entirely_overlaps_first,active,API_AUDIT_V080_OVERLAPS.md:45
-0.8.0,tests/bezier/overlaps_tests.rs,216,collinear_lines_first_entirely_overlaps_second_reversed,active,
-0.8.0,tests/bezier/overlaps_tests.rs,228,collinear_lines_second_entirely_overlaps_first_reversed,active,
+0.8.0,tests/bezier/overlaps_tests.rs,216,collinear_lines_first_entirely_overlaps_second_reversed,active,API_AUDIT_V080_OVERLAPS.md:45
+0.8.0,tests/bezier/overlaps_tests.rs,228,collinear_lines_second_entirely_overlaps_first_reversed,active,API_AUDIT_V080_OVERLAPS.md:45
 0.8.0,tests/bezier/overlaps_tests.rs,240,collinear_lines_same_lines,active,API_AUDIT_V080_OVERLAPS.md:46
 0.8.0,tests/bezier/path/arithmetic_add.rs,9,add_two_overlapping_circles,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:91
 0.8.0,tests/bezier/path/arithmetic_add.rs,48,add_two_identical_circles,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:92
