@@ -1443,3 +1443,9 @@ The generator was compiled from the published crate archive (SHA-256 09185b48758
 ## flo_curves 0.8.0 multi-segment path debug definition
 
 `debug_path_definition_multisegment_080.rs` calls the public `bezier_path_to_rust_definition` with a path starting at `(1,2)` and two explicit cubics. Rust 1.100.1 ran offline against the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). The exact multiline output is pinned by `MultiSegmentPathDefinitionMatchesPinnedRustOutputExactly`. LF-normalized generator source SHA-256: 62FB0B198A5ABC9A49AE59BE35328A9772A40E4B527489B07E1BB94F7A67A214.
+
+## flo_curves 0.3.1 five-point GraphPath merge buckets
+
+`graphpath_five_point_bucket_merge_031.rs` builds ten one-segment paths in two separate five-point accuracy buckets and calls `combine_overlapping_points(0.1)`. The checked-in CSV records the input, change flag, all 20 ordered point slots, all 20 directed edge records, cubic controls, labels, and following-edge ordinals. Both five-point groups snap to their first inserted point, and every edge remains connected through its original successor mapping.
+
+The oracle was built with Rust 1.100.1 from the exact `flo_curves` 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (manifest dependency `roots` 0.0.6). Windows/MSVC and network-disabled Linux output match byte-for-byte after line-ending normalization. The upstream checkout was not modified. The single host-identical fixture is compared by `GraphPathV031Tests.CombineOverlappingPointsMergesFivePointBucketsAndPreservesEdgeSuccessors`. Fixture SHA-256: `A50592D79B2FA569E9726673109E94E32D9748EE4A16D4CFE14ADA58EAE777EF`; LF-normalized generator SHA-256: `168DBB3CB230D2830AB2CDCAFC48100CA575F1A78077712FDB8997E10F5A7EBC`.

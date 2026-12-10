@@ -305,6 +305,44 @@ public class GraphPathV031Tests
             Assert.Equal(edge.StartPointIndex, following.EndPointIndex);
         }
     }
+
+    [Fact]
+    public void CombineOverlappingPointsMergesFivePointBucketsAndPreservesEdgeSuccessors()
+    {
+        const string fixture = "graphpath-five-point-bucket-merge-0.3.1.csv";
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var inputFields = lines.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
+        Assert.Equal(52, inputFields.Length);
+        var paths = Enumerable.Range(0, 10).Select(index =>
+        {
+            var offset = 2 + index * 5;
+            var start = new Coord2(
+                double.Parse(inputFields[offset], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 1], System.Globalization.CultureInfo.InvariantCulture));
+            var end = new Coord2(
+                double.Parse(inputFields[offset + 2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 3], System.Globalization.CultureInfo.InvariantCulture));
+            var label = int.Parse(inputFields[offset + 4], System.Globalization.CultureInfo.InvariantCulture);
+            var path = BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+            return ((FloCurves.V0_3_1.Bezier.Path.IBezierPath<Coord2>)path, label);
+        }).ToArray();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+
+        var changed = graph.CombineOverlappingPoints(0.1d);
+        var expectedChange = bool.Parse(lines.Single(line => line.StartsWith("changed,", StringComparison.Ordinal)).Split(',')[1]);
+        Assert.True(expectedChange);
+        Assert.Equal(expectedChange, changed);
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture);
+        AssertFollowingEdgesAreConsistent(graph);
+
+        Assert.Equal((nuint)20, graph.NumPoints);
+        Assert.Equal(20, graph.AllEdgeRefs().Count);
+        Assert.Equal(new Coord2(0d, 0d), graph.PointPosition(0));
+        Assert.Equal(new Coord2(10d, 0d), graph.PointPosition(10));
+        Assert.Equal(new[] { 11, 12, 13, 14, 15 }, graph.EdgesForPoint((nuint)0).Select(edge => edge.Label).ToArray());
+        Assert.Equal(new[] { 16, 17, 18, 19, 20 }, graph.EdgesForPoint((nuint)10).Select(edge => edge.Label).ToArray());
+    }
+
     [Fact]
     public void CombineOverlappingPointsUsesRustReciprocalBeforeRoundingAtHalfCell()
     {
@@ -1223,7 +1261,7 @@ public class GraphPathV031Tests
     {
         var fixture = OperatingSystem.IsWindows() ? windowsFixture : linuxFixture;
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
-        var counts = lines[0].Split(',');
+        var counts = lines.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
         Assert.Equal(3, counts.Length);
         Assert.Equal((nuint)int.Parse(counts[1]), graph.NumPoints);
         Assert.Equal(int.Parse(counts[2]), graph.AllEdgeRefs().Count);

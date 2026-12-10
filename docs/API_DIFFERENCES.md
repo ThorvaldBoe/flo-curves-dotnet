@@ -424,6 +424,8 @@ See the [focused 0.3.1 GraphPath ray-collision API audit](API_AUDIT_V031_GRAPH_R
 
 The exact 0.3.1 tag's GraphPath accuracy matrix also covers `CombineOverlappingPoints`, `Collide`, and `SelfCollide` at positive/negative finite values, zero, NaN, and both infinities. Zero accuracy exercises the source's IEEE-754 reconstruction path, including NaN results where the previous C# integer bucket conversion yielded signed zero; the C# implementation now follows the same arithmetic order. The complete ordered graph state is checked against the pinned Rust output.
 
+A five-point-per-bucket fan-in regression now checks two simultaneous merge buckets, first-insertion leader selection, all 20 directed edges, and every following-edge reference against the pinned 0.3.1 oracle. This widens the collision-group sample; the general distribution and larger-bucket audit remains open.
+
 ## 0.8.0 concave-fill NaN gap threshold
 
 Concave-fill gap removal now uses the Rust predicate `distanceSquared <= minimumGapSquared`. With a NaN minimum gap this comparison is false, so no gaps are removed, matching the published release; the previous inverted C# `>` guard proceeded with removal for NaN.

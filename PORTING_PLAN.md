@@ -1707,3 +1707,9 @@ A Rust 1.100.1 oracle against the published 0.8.0 archive exercises `distort_pat
 ## 0.8.0 path debug definition output parity — 2026-12-10
 
 A Rust 1.100.1 oracle against the published 0.8.0 archive confirms the exact multiline `bezier_path_to_rust_definition` output for a path containing two explicit cubics. The C# assertion compares the full string, including curve/control order, indentation, coordinates, and final builder call. Focused coverage passes 1/1; full Windows and offline Linux .NET 8 Release suites pass 1,705/1,705 with no skips. This closes a small public debug-format behavior slice without production changes; the broader API/behavior audit remains incomplete and rough parity stays near 83%.
+
+## 0.3.1 GraphPath five-point collision buckets — 2026-12-10
+
+Added a deterministic 0.3.1 Rust oracle for two simultaneous `CombineOverlappingPoints(0.1)` buckets containing five nearby start points apiece. The exact source is tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, whose manifest pins roots 0.0.6. Windows/MSVC and network-disabled Linux Rust 1.100.1 produced identical 43-row output after line-ending normalization. The oracle records the change result, 20 ordered points, all 20 directed edges and their cubic controls, labels, and following-edge ordinals. Both groups select their first inserted point as the snap leader. Fixture SHA-256 is `A50592D79B2FA569E9726673109E94E32D9748EE4A16D4CFE14ADA58EAE777EF`; LF-normalized generator SHA-256 is `168DBB3CB230D2830AB2CDCAFC48100CA575F1A78077712FDB8997E10F5A7EBC`.
+
+The focused C# regression passes 1/1. Full .NET 8 Release suites pass 1,706/1,706 on Windows and offline Linux with no failures or skips. No production or upstream code changed. This adds evidence for larger collision groups and two simultaneous buckets; wider input distributions and larger buckets still need audit. The overall parity estimate remains approximately 83%; no progress milestone threshold was crossed.
