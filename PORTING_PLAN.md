@@ -1846,3 +1846,7 @@ An exact-source audit of the 0.8.0 raster tests found inclusive C# upper bounds 
 
 The exact 0.8.0 `fill_convex.rs` audit found the simple-circle test helper returned a single direction-derived point, while Rust's callback returns both line/circle intersections. The C# helper now delegates to its existing two-intersection calculation, and the two source radius checks now use strict `<1` bounds. Focused `PathFillConvexV080Tests` pass 6/6; full Windows and isolated Linux .NET 8 Release suites pass 1,737/1,737 with no skips on commit `6f0de6e0477f444f7e42966a2e4a3a5b4137ab6a`. No production code changed.
 
+# Line and curve-intersection source-test parity — 2026-12-10
+
+Exact 0.8.0 source-test review added the five coefficient-residual orientations and 17-point `x_for_y`/`y_for_x` checks, plus the four missing clipping cases (in-bounds, forward horizontal/vertical clipping, and left-only rejection). Source-mapped line distance, nearest-point, parameter, and angle assertions now use strict limits. Overlap parameter and curve-line/ray endpoint assertions were likewise tightened to the source's strict `<0.001`/`<0.01` checks. Added the `intersection.rs::collide_close_to_circle_1/2` per-circle-segment collision-count cases, including the zero-hit close exterior case in both clip operand orders. Focused line/overlap/intersection suites pass 48/48; the full Windows .NET 8 Release suite passes 1,739/1,739 with no skips. No production code changed.
+

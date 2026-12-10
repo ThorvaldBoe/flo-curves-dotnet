@@ -14,16 +14,43 @@ public class LineExtendedV0_8_0Tests
         for (var index = 0; index <= 16; index++)
         {
             var point = line.PointAtPos(index / 16d);
-            Assert.InRange(Math.Abs(line.Coefficients().A * point.X + line.Coefficients().B * point.Y + line.Coefficients().C), 0d, 0.001d);
-            Assert.InRange(Math.Abs(line.UnnormalizedCoefficients().A * point.X + line.UnnormalizedCoefficients().B * point.Y + line.UnnormalizedCoefficients().C), 0d, 0.001d);
+            Assert.True(Math.Abs(line.Coefficients().A * point.X + line.Coefficients().B * point.Y + line.Coefficients().C) < 0.001d);
+            Assert.True(Math.Abs(line.UnnormalizedCoefficients().A * point.X + line.UnnormalizedCoefficients().B * point.Y + line.UnnormalizedCoefficients().C) < 0.001d);
         }
-        Assert.InRange(Math.Abs(line.Coefficients().XForY(3d) - 2d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(line.Coefficients().XForY(6d) - 7d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(line.Coefficients().YForX(2d) - 3d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(line.Coefficients().YForX(7d) - 6d), 0d, 0.001d);
+        Assert.True(Math.Abs(line.Coefficients().XForY(3d) - 2d) < 0.001d);
+        Assert.True(Math.Abs(line.Coefficients().XForY(6d) - 7d) < 0.001d);
+        Assert.True(Math.Abs(line.Coefficients().YForX(2d) - 3d) < 0.001d);
+        Assert.True(Math.Abs(line.Coefficients().YForX(7d) - 6d) < 0.001d);
+        for (var index = 0; index <= 16; index++)
+        {
+            var point = line.PointAtPos(index / 16d);
+            Assert.True(Math.Abs(line.Coefficients().XForY(point.Y) - point.X) < 0.001d);
+            Assert.True(Math.Abs(line.Coefficients().YForX(point.X) - point.Y) < 0.001d);
+        }
         var perpendicular = line.Coefficients().ToPerpendicularLine(new Coord2(-1d, -2d));
-        Assert.InRange(Math.Abs(perpendicular.DistanceTo(new Coord2(2d, 3d))), 0d, 0.001d);
-        Assert.InRange(Math.Abs(perpendicular.DistanceTo(new Coord2(-1d, -2d))), 0d, 0.001d);
+        Assert.True(Math.Abs(perpendicular.DistanceTo(new Coord2(2d, 3d))) < 0.001d);
+        Assert.True(Math.Abs(perpendicular.DistanceTo(new Coord2(-1d, -2d))) < 0.001d);
+    }
+
+    [Fact]
+    public void CoefficientResidualsMatchFivePinnedLineOrientations()
+    {
+        var lines = new[]
+        {
+            new Line(new(2d, 3d), new(7d, 6d)),
+            new Line(new(7d, 6d), new(2d, 3d)),
+            new Line(new(2d, 3d), new(7d, 3d)),
+            new Line(new(2d, 3d), new(2d, 6d)),
+            new Line(new(2d, 3d), new(2d, 6d))
+        };
+
+        foreach (var candidate in lines)
+        for (var index = 0; index <= 16; index++)
+        {
+            var point = candidate.PointAtPos(index / 16d);
+            var coefficients = candidate.Coefficients();
+            Assert.True(Math.Abs(coefficients.A * point.X + coefficients.B * point.Y + coefficients.C) < 0.001d);
+        }
     }
 
     [Fact]
@@ -66,28 +93,28 @@ public class LineExtendedV0_8_0Tests
     {
         // Covers nearest_x_axis_aligned_1/_2 and nearest_y_axis_aligned_1/_2.
         var horizontalAtOrigin = new Line(new(0d, 0d), new(1d, 0d));
-        Assert.InRange(horizontalAtOrigin.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(100d, 0d)), 0d, 0.01d);
+        Assert.True(horizontalAtOrigin.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(100d, 0d)) < 0.01d);
         var horizontal = new Line(new(0d, 30d), new(1d, 30d));
-        Assert.InRange(horizontal.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(100d, 30d)), 0d, 0.01d);
+        Assert.True(horizontal.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(100d, 30d)) < 0.01d);
         Assert.Equal(100d, horizontal.NearestPos(new Coord2(100d, 20d)), 8);
         var verticalAtOrigin = new Line(new(0d, 0d), new(0d, 1d));
-        Assert.InRange(verticalAtOrigin.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(0d, 20d)), 0d, 0.01d);
+        Assert.True(verticalAtOrigin.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(0d, 20d)) < 0.01d);
         var vertical = new Line(new(30d, 0d), new(30d, 1d));
-        Assert.InRange(vertical.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(30d, 20d)), 0d, 0.01d);
+        Assert.True(vertical.NearestPoint(new Coord2(100d, 20d)).DistanceTo(new Coord2(30d, 20d)) < 0.01d);
 
         // Covers nearest_on_line, nearest_origin and nearest_origin_t.
         var diagonal = new Line(new(4d, 5d), new(7d, 9d));
-        Assert.InRange(diagonal.NearestPoint(diagonal.StartPoint).DistanceTo(diagonal.StartPoint), 0d, 0.01d);
+        Assert.True(diagonal.NearestPoint(diagonal.StartPoint).DistanceTo(diagonal.StartPoint) < 0.01d);
         var perpendicularThroughOrigin = new Line(new(4d, 5d), new(0d, 8d));
         var fromOrigin = perpendicularThroughOrigin.PointAtPos(2d);
-        Assert.InRange(diagonal.NearestPoint(fromOrigin).DistanceTo(diagonal.StartPoint), 0d, 0.01d);
-        Assert.InRange(Math.Abs(diagonal.NearestPos(fromOrigin)), 0d, 0.01d);
+        Assert.True(diagonal.NearestPoint(fromOrigin).DistanceTo(diagonal.StartPoint) < 0.01d);
+        Assert.True(Math.Abs(diagonal.NearestPos(fromOrigin)) < 0.01d);
 
         var atThirtyPercent = diagonal.PointAtPos(0.3d);
         var perpendicular = new Line(atThirtyPercent, new(atThirtyPercent.X - 4d, atThirtyPercent.Y + 3d));
         var sourcePoint = perpendicular.PointAtPos(2d);
-        Assert.InRange(diagonal.NearestPoint(sourcePoint).DistanceTo(atThirtyPercent), 0d, 0.01d);
-        Assert.InRange(Math.Abs(diagonal.NearestPos(sourcePoint) - 0.3d), 0d, 0.01d);
+        Assert.True(diagonal.NearestPoint(sourcePoint).DistanceTo(atThirtyPercent) < 0.01d);
+        Assert.True(Math.Abs(diagonal.NearestPos(sourcePoint) - 0.3d) < 0.01d);
     }
 
     [Fact]
@@ -158,6 +185,17 @@ public class LineExtendedV0_8_0Tests
         Assert.InRange(reversedBounds.End.DistanceTo(new Coord2(10d, 4d)), 0d, 0.01d);
         Assert.False(Ops.TryClipToBounds(new(11d, 9.5d), new(20d, 9d), boundsMin, boundsMax, out _));
         Assert.False(Ops.TryClipToBounds(new(9d, 0d), new(20d, 9d), boundsMin, boundsMax, out _));
+
+        Assert.True(Ops.TryClipToBounds(new(5d, 3d), new(7d, 9d), boundsMin, boundsMax, out var inside));
+        Assert.True(inside.Start.DistanceTo(new Coord2(5d, 3d)) < 0.01d);
+        Assert.True(inside.End.DistanceTo(new Coord2(7d, 9d)) < 0.01d);
+        Assert.True(Ops.TryClipToBounds(new(5d, 4d), new(20d, 4d), boundsMin, boundsMax, out var horizontal));
+        Assert.True(horizontal.Start.DistanceTo(new Coord2(5d, 4d)) < 0.01d);
+        Assert.True(horizontal.End.DistanceTo(new Coord2(10d, 4d)) < 0.01d);
+        Assert.True(Ops.TryClipToBounds(new(5d, 4d), new(5d, 20d), boundsMin, boundsMax, out var vertical));
+        Assert.True(vertical.Start.DistanceTo(new Coord2(5d, 4d)) < 0.01d);
+        Assert.True(vertical.End.DistanceTo(new Coord2(5d, 10d)) < 0.01d);
+        Assert.False(Ops.TryClipToBounds(new(-11d, 9.5d), new(-20d, 9d), boundsMin, boundsMax, out _));
     }
 }
 
