@@ -502,3 +502,4 @@ These module-level inventories use the pinned tags or crate archive and compleme
 - [0.3.1 complete public surface inventory](API_AUDIT_V031_PUBLIC_SURFACE.md)
 - [0.8.0 complete public surface inventory](API_AUDIT_V080_PUBLIC_SURFACE.md)
 - [roots dependency versions and exposed solver behavior](API_AUDIT_ROOT_DEPENDENCY_VERSIONS.md)
+- [0.8.0 three-way closed-path GraphPath collision differential](API_AUDIT_V080_GRAPH_PATH_THREE_WAY_COLLISION.md)
