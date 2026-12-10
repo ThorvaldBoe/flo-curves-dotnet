@@ -799,16 +799,16 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/rasterize/path_contour_tests.rs,243,chisel_no_very_close_points_intercepts,active,API_AUDIT_V080_PATH_CONTOUR.md:59
 0.8.0,tests/bezier/rasterize/path_contour_tests.rs,266,trace_chisel_paths_using_intercepts,active,API_AUDIT_V080_CURVE_FITTING.md:48 | API_AUDIT_V080_PATH_CONTOUR.md:60 | API_AUDIT_V080_RASTERIZATION.md:31
 0.8.0,tests/bezier/rasterize/path_contour_tests.rs,327,intercepts_1,active,API_AUDIT_V080_PATH_CONTOUR.md:61 | API_AUDIT_V080_RASTERIZATION.md:31
-0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,41,corners_are_outside,active,
+0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,41,corners_are_outside,active,API_AUDIT_V080_RASTERIZATION.md:32
 0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,55,center_is_inside,active,API_AUDIT_V080_VECTORIZE.md:34
-0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,70,outside_point_distances,active,
-0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,101,inside_point_distances,active,
-0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,125,nearby_point_distances_outer,active,
-0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,171,nearby_point_distances_inner,active,
+0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,70,outside_point_distances,active,API_AUDIT_V080_RASTERIZATION.md:32
+0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,101,inside_point_distances,active,API_AUDIT_V080_RASTERIZATION.md:32
+0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,125,nearby_point_distances_outer,active,API_AUDIT_V080_RASTERIZATION.md:32
+0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,171,nearby_point_distances_inner,active,API_AUDIT_V080_RASTERIZATION.md:32
 0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,217,trace_circle_without_distance_field,active,API_AUDIT_V080_CURVE_FITTING.md:45
 0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,250,trace_circle,active,API_AUDIT_V080_CURVE_FITTING.md:46 | API_AUDIT_V080_PATH_CONTOUR.md:55 | API_AUDIT_V080_RASTERIZATION.md:31
-0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,298,trace_chisel_contours,active,
-0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,339,chisel_no_very_close_points,active,
+0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,298,trace_chisel_contours,active,API_AUDIT_V080_RASTERIZATION.md:32
+0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,339,chisel_no_very_close_points,active,API_AUDIT_V080_RASTERIZATION.md:32
 0.8.0,tests/bezier/rasterize/path_distance_field_tests.rs,362,trace_chisel_paths,active,API_AUDIT_V080_CURVE_FITTING.md:49
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,110,zero_size_circle,active,API_AUDIT_V080_RASTERIZATION.md:30 | API_AUDIT_V080_VECTORIZE.md:34
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,116,teeny_circle,active,API_AUDIT_V080_RASTERIZATION.md:30 | API_AUDIT_V080_VECTORIZE.md:34

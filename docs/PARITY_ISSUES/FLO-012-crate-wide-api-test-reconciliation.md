@@ -206,3 +206,6 @@ Completed inventory link slice: all 28 active exact-tag 0.3.1 `tests/bezier/curv
 
 
 Completed inventory-link slice: all 10 active source-commit 0.8.0 `daub_brush_distance_field_tests.rs` functions now point to the grouped [vectorization audit](../API_AUDIT_V080_VECTORIZE.md). The audit maps overlapping signed-distance circles, sampling and tracing, the 300-daub topology case, intercept ordering/scans, and fractional-position brush construction to C# test families; no active assertion gap was identified in this module. Active blank pointers are now 40 for 0.3.1 and 110 for 0.8.0. Issue count remains 13 and Phase 1 remains roughly 98% complete.
+
+
+Completed inventory-link slice: all 11 active source-commit 0.8.0 `path_distance_field_tests.rs` rows now link to the exact grouped entry in the [rasterization audit](../API_AUDIT_V080_RASTERIZATION.md), alongside existing focused links. The crosswalk maps signed radial samples, near-boundary checks, circle tracing with and without a distance field, and chisel contour/path behavior; no unmatched active assertion was identified. Active blank pointers are now 40 for 0.3.1 and 103 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
