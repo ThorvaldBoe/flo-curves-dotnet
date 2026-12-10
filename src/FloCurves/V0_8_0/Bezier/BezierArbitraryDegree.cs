@@ -103,16 +103,20 @@ internal static class BezierArbitraryDegree
                 continue;
             }
 
-            if (crossings == 1 && TryGetOneSidedZeroEndpointRoot(
-                section, static point => point.X, static point => point.Y, out var endpointRoot))
+            var endpointRoot = 0d;
+            var hasOneSidedZeroEndpoint = crossings == 1 && TryGetOneSidedZeroEndpointRoot(
+                section, static point => point.X, static point => point.Y, out endpointRoot);
+
+            var (left, right) = Subdivide(0.5d, section);
+            if (hasOneSidedZeroEndpoint &&
+                (HasSameControlCoordinates(section, left) || HasSameControlCoordinates(section, right)))
             {
-                // A zero plateau can fail the flatness check forever when its remaining
-                // controls lie on one side. Return the exact crossing endpoint instead.
+                // Return an exact one-sided crossing only after subdivision stops changing
+                // the control polygon. Earlier return changes finite source results.
                 roots.Add(endpointRoot);
                 continue;
             }
 
-            var (left, right) = Subdivide(0.5d, section);
             pending.Push(right);
             pending.Push(left);
         }
@@ -153,6 +157,15 @@ internal static class BezierArbitraryDegree
         }
 
         return hasNegativeControl;
+    }
+    private static bool HasSameControlCoordinates<TPoint>(IReadOnlyList<TPoint> first, IReadOnlyList<TPoint> second)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        if (first.Count != second.Count) return false;
+        for (var index = 0; index < first.Count; index++)
+            if (first[index].X != second[index].X || first[index].Y != second[index].Y)
+                return false;
+        return true;
     }
     private static int CountXAxisCrossings<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
