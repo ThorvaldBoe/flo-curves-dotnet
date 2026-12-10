@@ -41,4 +41,6 @@ The seeded merge-distribution check now includes a second dense 230-path input t
 
 `GraphPath::collide` returns a `GraphPath`, not collision-parameter tuples; the parameters are consumed while splitting edges and are not observable fields of its result. The direct parameter contract belongs to `curve_intersects_curve_clip` and is covered separately by `CurveCurveClipRustOracleTests.MatchesPinned031RustIntersectionParameters` and `CurveCurveClipCorpusRustOracleTests`. Thus the 15-case GraphPath fixture compares every observable graph result, while the separate curve-clip fixtures compare ordered parameter pairs and evaluated-point accuracy. No additional GraphPath fixture can expose raw internal parameters without duplicating the separate API test.
 
+The scale/translation extension to the curved-collision matrix is documented in the [GraphPath affine scale audit](API_AUDIT_V031_GRAPH_PATH_AFFINE_SCALE.md).
+
 Recheck this inventory against the exact tag whenever the target API changes. This bounded audit does not establish numerical or behavioral parity for every collision topology.

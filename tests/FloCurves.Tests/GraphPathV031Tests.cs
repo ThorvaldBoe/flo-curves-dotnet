@@ -737,28 +737,35 @@ public class GraphPathV031Tests
     }
 
     [Theory]
-    [InlineData("mid-crossing", 1d, 8d, false)]
-    [InlineData("mid-crossing-reversed", 1d, 8d, true)]
-    [InlineData("shallow-crossing", 1d, 14.5d, false)]
-    [InlineData("shallow-crossing-reversed", 1d, 14.5d, true)]
-    [InlineData("near-tangent", 1d, 14.99d, false)]
-    [InlineData("near-tangent-reversed", 1d, 14.99d, true)]
-    [InlineData("tangent", 1d, 15d, false)]
-    [InlineData("tangent-reversed", 1d, 15d, true)]
-    [InlineData("near-miss", 1d, 15.01d, false)]
-    [InlineData("near-miss-reversed", 1d, 15.01d, true)]
-    [InlineData("scaled-shallow-crossing", 0.001d, 14.5d, false)]
-    [InlineData("scaled-shallow-crossing-reversed", 0.001d, 14.5d, true)]
+    [InlineData("mid-crossing", 1d, 8d, false, 0d, 0d)]
+    [InlineData("mid-crossing-reversed", 1d, 8d, true, 0d, 0d)]
+    [InlineData("shallow-crossing", 1d, 14.5d, false, 0d, 0d)]
+    [InlineData("shallow-crossing-reversed", 1d, 14.5d, true, 0d, 0d)]
+    [InlineData("near-tangent", 1d, 14.99d, false, 0d, 0d)]
+    [InlineData("near-tangent-reversed", 1d, 14.99d, true, 0d, 0d)]
+    [InlineData("tangent", 1d, 15d, false, 0d, 0d)]
+    [InlineData("tangent-reversed", 1d, 15d, true, 0d, 0d)]
+    [InlineData("near-miss", 1d, 15.01d, false, 0d, 0d)]
+    [InlineData("near-miss-reversed", 1d, 15.01d, true, 0d, 0d)]
+    [InlineData("scaled-shallow-crossing", 0.001d, 14.5d, false, 0d, 0d)]
+    [InlineData("scaled-shallow-crossing-reversed", 0.001d, 14.5d, true, 0d, 0d)]
+    [InlineData("scaled-mid-crossing-0.1", 0.1d, 8d, false, 0d, 0d)]
+    [InlineData("scaled-mid-crossing-10", 10d, 8d, false, 0d, 0d)]
+    [InlineData("scaled-mid-crossing-1000", 1000d, 8d, false, 0d, 0d)]
+    [InlineData("translated-mid-crossing-1e6", 1d, 8d, false, 1e6d, -1e6d)]
+    [InlineData("translated-mid-crossing-1e8", 1d, 8d, false, 1e8d, -1e8d)]
     public void CurvedCollisionTransitionMatrixMatchesPinnedRust031(
-        string caseName, double scale, double separation, bool reverse)
+        string caseName, double scale, double separation, bool reverse,
+        double offsetX = 0d, double offsetY = 0d)
     {
-        var first = BezierPathBuilder<Coord2>.Start(new Coord2(0d, 0d))
-            .CurveTo((new Coord2(0d, 10d * scale), new Coord2(10d * scale, 10d * scale)),
-                new Coord2(10d * scale, 0d)).Build();
-        var second = BezierPathBuilder<Coord2>.Start(new Coord2(0d, separation * scale))
-            .CurveTo((new Coord2(0d, (separation - 10d) * scale),
-                new Coord2(10d * scale, (separation - 10d) * scale)),
-                new Coord2(10d * scale, separation * scale)).Build();
+        var first = BezierPathBuilder<Coord2>.Start(new Coord2(offsetX, offsetY))
+            .CurveTo((new Coord2(offsetX, offsetY + 10d * scale),
+                    new Coord2(offsetX + 10d * scale, offsetY + 10d * scale)),
+                new Coord2(offsetX + 10d * scale, offsetY)).Build();
+        var second = BezierPathBuilder<Coord2>.Start(new Coord2(offsetX, offsetY + separation * scale))
+            .CurveTo((new Coord2(offsetX, offsetY + (separation - 10d) * scale),
+                    new Coord2(offsetX + 10d * scale, offsetY + (separation - 10d) * scale)),
+                new Coord2(offsetX + 10d * scale, offsetY + separation * scale)).Build();
         var firstGraph = GraphPath<Coord2, int>.FromPath(first, 1);
         var secondGraph = GraphPath<Coord2, int>.FromPath(second, 2);
         var accuracy = 0.01d * scale;
@@ -768,7 +775,9 @@ public class GraphPathV031Tests
 
         var suffix = OperatingSystem.IsWindows() ? "windows" : "linux";
         var fixture = $"graphpath-curved-matrix-{caseName}-0.3.1-{suffix}.csv";
-        AssertGraphMatchesPinnedOracle(graph, fixture, fixture);
+        // At coordinates near 1e8, host-specific Rust ULP differences reach 1.49e-8.
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture,
+            caseName.EndsWith("1e8", StringComparison.Ordinal) ? 1e-7d : 1e-8d);
         Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
         AssertFollowingEdgesAreConsistent(graph);
     }
@@ -1294,7 +1303,7 @@ public class GraphPathV031Tests
     }
 
     private static void AssertGraphMatchesPinnedOracle(GraphPath<Coord2, int> graph,
-        string windowsFixture, string linuxFixture)
+        string windowsFixture, string linuxFixture, double tolerance = 1e-8d)
     {
         var fixture = OperatingSystem.IsWindows() ? windowsFixture : linuxFixture;
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
@@ -1313,8 +1322,8 @@ public class GraphPathV031Tests
             var expectedX = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
             var expectedY = double.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture);
             var actual = graph.PointPosition((nuint)pointIndex);
-            Assert.True(Math.Abs(actual.X - expectedX) <= 1e-8d, $"Point {pointIndex} X expected {expectedX:R}, got {actual.X:R}.");
-            Assert.True(Math.Abs(actual.Y - expectedY) <= 1e-8d, $"Point {pointIndex} Y expected {expectedY:R}, got {actual.Y:R}.");
+            Assert.True(Math.Abs(actual.X - expectedX) <= tolerance, $"Point {pointIndex} X expected {expectedX:R}, got {actual.X:R} (tolerance {tolerance:R}).");
+            Assert.True(Math.Abs(actual.Y - expectedY) <= tolerance, $"Point {pointIndex} Y expected {expectedY:R}, got {actual.Y:R} (tolerance {tolerance:R}).");
         }
 
         var expectedEdges = lines.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
@@ -1339,7 +1348,7 @@ public class GraphPathV031Tests
                 var actual = new[] { controls.Control1.X, controls.Control1.Y, controls.Control2.X, controls.Control2.Y };
                 Assert.Equal(expected.Length, actual.Length);
                 for (var coordinate = 0; coordinate < actual.Length; coordinate++)
-                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-8d);
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, tolerance);
                 if (fields.Length > 8)
                 {
                     var expectedFollowing = allEdgeRefs[int.Parse(fields[8])];

@@ -1,4 +1,4 @@
-fc95792f99e73f1316b4cf494ee9aa7cc4190b6e899fe194e391d43b4654789b  tests/FloCurves.Tests/Fixtures/Generators/graphpath_curved_collision_matrix_oracle_031.rs
+d96dc453d13fd208cf3152f85a934054da6dceef8c659d0205d2ad099a3242f9  tests/FloCurves.Tests/Fixtures/Generators/graphpath_curved_collision_matrix_oracle_031.rs
 8bbce656ed961665a00e8b9a7ea26926eab35b9e8b77f13ab966cd9e5afa1fac  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-mid-crossing-0.3.1-linux.csv
 66d516b93270d800505a370b748af708708b4ac5b7bc5471e733c082c8f286f7  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-mid-crossing-0.3.1-windows.csv
 a603e173610b06a613ce1cf2b420c83f03ebbcde4000ab99c8b5989065e302ed  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-mid-crossing-reversed-0.3.1-linux.csv
@@ -11,6 +11,12 @@ fcccec26825fe887c74afbdb37445aa5dfd536cad19df88c1bbc3054945eb5ab  tests/FloCurve
 5180dee2baa774d291efff9f8cd4166b303c77c3b9b620727aaa204830834438  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-near-tangent-0.3.1-windows.csv
 709914ff4429fdd72ed197b577e91e0c0aad2e8aa44650b0e61d24f4156deffe  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-near-tangent-reversed-0.3.1-linux.csv
 01951720ca8c949881b81e0908ee5a33162a6b5eb336a2ab7be3f938f6e40e77  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-near-tangent-reversed-0.3.1-windows.csv
+a4d8382d3ec18223bd5a3eb1748800b87964db183b6dddc7085116077c5fb031  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-mid-crossing-0.1-0.3.1-linux.csv
+909c6c3715e9289f3cf1c8dcccefc7a61ec6de383a2123b08b55480bd21e6b88  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-mid-crossing-0.1-0.3.1-windows.csv
+82c020616b97e28413a8a82e23315e023651c0122aa47f739fdbd782cd08fd68  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-mid-crossing-10-0.3.1-linux.csv
+96469f19a1c634234c58ed99eba2d3e51eddf4d30948e757ae0764d3e9e17459  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-mid-crossing-10-0.3.1-windows.csv
+aa038fa83960757a93895db050ed68e0a5c898db42e1055df8b586d62398c633  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-mid-crossing-1000-0.3.1-linux.csv
+3d57905a591f1ca6057d51b963a37fc7a0af4ceb0e851a407d8405d832fd2498  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-mid-crossing-1000-0.3.1-windows.csv
 5749f8fcc3950ca5773d79002d03df5e5ac544f233f2e20a55daba57a75b4663  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-shallow-crossing-0.3.1-linux.csv
 1e390b3bba0a537246ff3694fce8f957888b70de4de3c23bc16412c3eaa2bd88  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-shallow-crossing-0.3.1-windows.csv
 5749f8fcc3950ca5773d79002d03df5e5ac544f233f2e20a55daba57a75b4663  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-scaled-shallow-crossing-reversed-0.3.1-linux.csv
@@ -23,3 +29,7 @@ fad08fb6ac55668d94df6a8a111c183d822dd7cf4517dc86939adcc544758dc1  tests/FloCurve
 2258a93c6fed1546ba1c80f4fe13fb5fd3583af7e5886e430fd287f04bdeda1e  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-tangent-0.3.1-windows.csv
 b4c2080cfc7aaf355b12f0f0d476cf75fed2c70f35b7a51d12b3a02d761d5dfc  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-tangent-reversed-0.3.1-linux.csv
 5ab570b524cbe1e18f9419f6a8faccd57e8f81e3120f7b44688f823656457067  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-tangent-reversed-0.3.1-windows.csv
+5dc66b33dd22a4de90fcc9baa6b349412952e35209a1750ae10769af62ad8524  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-translated-mid-crossing-1e6-0.3.1-linux.csv
+351e3aaba6993ffd601e35b33bf34c948fe5dc47bfa3f2ac5430bdeb9d018c89  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-translated-mid-crossing-1e6-0.3.1-windows.csv
+5f5daf6abd794672772349cdcd8626c189e606617d46ac7672a6f190d16965d2  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-translated-mid-crossing-1e8-0.3.1-linux.csv
+aac8fce212dc498a092b10aee412ddd8a7bc147b013251d54e4dd1ceabf02da3  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-translated-mid-crossing-1e8-0.3.1-windows.csv

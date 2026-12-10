@@ -21,26 +21,31 @@ fn emit(graph: &GraphPath<Coord2, i32>) {
 
 fn main() {
     let case = std::env::args().nth(1).expect("case name");
-    let (scale, separation, reverse) = match case.as_str() {
-        "mid-crossing" => (1.0, 8.0, false),
-        "mid-crossing-reversed" => (1.0, 8.0, true),
-        "shallow-crossing" => (1.0, 14.5, false),
-        "shallow-crossing-reversed" => (1.0, 14.5, true),
-        "near-tangent" => (1.0, 14.99, false),
-        "near-tangent-reversed" => (1.0, 14.99, true),
-        "tangent" => (1.0, 15.0, false),
-        "tangent-reversed" => (1.0, 15.0, true),
-        "near-miss" => (1.0, 15.01, false),
-        "near-miss-reversed" => (1.0, 15.01, true),
-        "scaled-shallow-crossing" => (0.001, 14.5, false),
-        "scaled-shallow-crossing-reversed" => (0.001, 14.5, true),
+    let (scale, separation, reverse, offset_x, offset_y) = match case.as_str() {
+        "mid-crossing" => (1.0, 8.0, false, 0.0, 0.0),
+        "mid-crossing-reversed" => (1.0, 8.0, true, 0.0, 0.0),
+        "shallow-crossing" => (1.0, 14.5, false, 0.0, 0.0),
+        "shallow-crossing-reversed" => (1.0, 14.5, true, 0.0, 0.0),
+        "near-tangent" => (1.0, 14.99, false, 0.0, 0.0),
+        "near-tangent-reversed" => (1.0, 14.99, true, 0.0, 0.0),
+        "tangent" => (1.0, 15.0, false, 0.0, 0.0),
+        "tangent-reversed" => (1.0, 15.0, true, 0.0, 0.0),
+        "near-miss" => (1.0, 15.01, false, 0.0, 0.0),
+        "near-miss-reversed" => (1.0, 15.01, true, 0.0, 0.0),
+        "scaled-shallow-crossing" => (0.001, 14.5, false, 0.0, 0.0),
+        "scaled-shallow-crossing-reversed" => (0.001, 14.5, true, 0.0, 0.0),
+        "scaled-mid-crossing-0.1" => (0.1, 8.0, false, 0.0, 0.0),
+        "scaled-mid-crossing-10" => (10.0, 8.0, false, 0.0, 0.0),
+        "scaled-mid-crossing-1000" => (1000.0, 8.0, false, 0.0, 0.0),
+        "translated-mid-crossing-1e6" => (1.0, 8.0, false, 1.0e6, -1.0e6),
+        "translated-mid-crossing-1e8" => (1.0, 8.0, false, 1.0e8, -1.0e8),
         _ => panic!("unknown case: {}", case),
     };
-    let first = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, 0.0))
-        .curve_to((Coord2(0.0, 10.0 * scale), Coord2(10.0 * scale, 10.0 * scale)), Coord2(10.0 * scale, 0.0))
+    let first = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(offset_x, offset_y))
+        .curve_to((Coord2(offset_x, offset_y + 10.0 * scale), Coord2(offset_x + 10.0 * scale, offset_y + 10.0 * scale)), Coord2(offset_x + 10.0 * scale, offset_y))
         .build();
-    let second = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(0.0, separation * scale))
-        .curve_to((Coord2(0.0, (separation - 10.0) * scale), Coord2(10.0 * scale, (separation - 10.0) * scale)), Coord2(10.0 * scale, separation * scale))
+    let second = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(offset_x, offset_y + separation * scale))
+        .curve_to((Coord2(offset_x, offset_y + (separation - 10.0) * scale), Coord2(offset_x + 10.0 * scale, offset_y + (separation - 10.0) * scale)), Coord2(offset_x + 10.0 * scale, offset_y + separation * scale))
         .build();
     let first_graph = GraphPath::from_path(&first, 1);
     let second_graph = GraphPath::from_path(&second, 2);
