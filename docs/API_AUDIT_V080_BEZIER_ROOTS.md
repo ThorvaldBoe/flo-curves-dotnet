@@ -26,3 +26,7 @@ The pinned Rust source tests are in `src/bezier/roots/{polynomial_to_bezier.rs,f
 Run these source-backed tests after changing the root solver or the 0.8.0 nearest-point implementation. The current API mapping contains every named public item re-exported from `bezier::roots`; no missing root API was found in this bounded audit.
 
 Recheck these signatures against the published archive if the versioned Bézier API changes.
+
+### Near-multiple crossing behavior
+
+`BezierRootNearMultiplicityV080Tests.NearMultipleAndNoRootCasesMatchPinnedRustRootFinder` pins quadratic profiles `(t-0.5)^2 - ε` for `ε = 1e-4, 1e-8, 1e-12`, plus `(t-0.5)^2 + 1e-8`. The Rust solver returns two ordered crossings at the first two scales, one approximate crossing at `1e-12`, and no roots for the positive near-tangent profile. This is the published subdivision solver's observed crossing/precision behavior; it is not an analytic multiplicity guarantee. It complements the existing exact tangent and endpoint cases and does not rerun the known nonterminating exact triple-crossing profile. Probe processes were bounded to 2.5 seconds individually and all completed.
