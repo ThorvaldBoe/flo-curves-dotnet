@@ -813,12 +813,12 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,110,zero_size_circle,active,API_AUDIT_V080_RASTERIZATION.md:30 | API_AUDIT_V080_VECTORIZE.md:34
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,116,teeny_circle,active,API_AUDIT_V080_RASTERIZATION.md:30 | API_AUDIT_V080_VECTORIZE.md:34
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,122,medium_circle_1,active,API_AUDIT_V080_RASTERIZATION.md:30
-0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,128,medium_circle_2,active,
-0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,134,medium_circle_3,active,
+0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,128,medium_circle_2,active,API_AUDIT_V080_RASTERIZATION.md:30
+0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,134,medium_circle_3,active,API_AUDIT_V080_RASTERIZATION.md:30
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,140,big_circle,active,API_AUDIT_V080_RASTERIZATION.md:30
-0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,146,even_radius_circular_contour,active,
-0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,155,odd_radius_circular_contour,active,
-0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,164,non_grid_aligned_circular_contour,active,
+0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,146,even_radius_circular_contour,active,API_AUDIT_V080_RASTERIZATION.md:30
+0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,155,odd_radius_circular_contour,active,API_AUDIT_V080_RASTERIZATION.md:30
+0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,164,non_grid_aligned_circular_contour,active,API_AUDIT_V080_RASTERIZATION.md:30
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,170,many_circles,active,API_AUDIT_V080_RASTERIZATION.md:30 | API_AUDIT_V080_VECTORIZE.md:34
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,180,many_circles_small_increments,active,API_AUDIT_V080_RASTERIZATION.md:30
 0.8.0,tests/bezier/rasterize/ray_cast_contour_tests.rs,190,circle_path_from_contours,active,API_AUDIT_V080_RASTERIZATION.md:30

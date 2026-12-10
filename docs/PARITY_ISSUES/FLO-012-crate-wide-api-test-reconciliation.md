@@ -233,3 +233,6 @@ Completed inventory-link slice: all 51 active source-commit 0.8.0 `graph_path_te
 
 
 Completed inline-test inventory links: all six private `src/bezier/path/graph_path/test.rs` helper tests in each baseline now link to their shared assertion disposition under FLO-012. The helper ray parity, post-self-collision rectangle, and gap checks map to versioned C# public-result tests; private intermediate behavior remains a bounded internal-helper QA limitation. This fills 12 pointers without adding a new issue ID. Active blank pointers are now 24 for 0.3.1 and 54 for 0.8.0. Phase 1 remains roughly 98% complete with 13 issue notes.
+
+
+Completed inventory-link slice: all 12 active source-commit 0.8.0 `ray_cast_contour_tests.rs` functions now link to the grouped [rasterization audit](../API_AUDIT_V080_RASTERIZATION.md), alongside existing vectorization links. The audit maps zero/teeny circles, radius/offset families, non-grid-aligned contours, sweep cases, and circle-path tracing to C# tests. It identifies no unmatched active assertion in this source module. Active blank pointers are now 24 for 0.3.1 and 49 for 0.8.0. Issue notes remain 13 and Phase 1 remains roughly 98% complete.
