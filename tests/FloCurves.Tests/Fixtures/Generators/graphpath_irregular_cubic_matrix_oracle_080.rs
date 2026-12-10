@@ -2,7 +2,17 @@ use flo_curves::*;
 use flo_curves::bezier::path::*;
 use rand::prelude::*;
 
-const CASES: usize = 48;
+const CASES_PER_SEED: usize = 48;
+const SEEDS: [[u8; 32]; 2] = [
+    [
+        160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175,
+        176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
+    ],
+    [
+        192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207,
+        208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
+    ],
+];
 const DIRECTIONS: [(f64, f64); 6] = [
     (1.0, 0.0),
     (0.5, 0.8660254037844386),
@@ -88,12 +98,10 @@ fn irregular_loop(cx: f64, cy: f64, rx: f64, ry: f64, rng: &mut StdRng) -> LoopS
 }
 
 fn main() {
-    let mut rng = StdRng::from_seed([
-        160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175,
-        176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
-    ]);
-
-    for case_id in 0..CASES {
+    for (seed_index, seed) in SEEDS.iter().enumerate() {
+      let mut rng = StdRng::from_seed(*seed);
+      for case_in_seed in 0..CASES_PER_SEED {
+        let case_id = seed_index * CASES_PER_SEED + case_in_seed;
         let center_x = rng.gen_range(-160_i32..160) as f64 / 4.0;
         let center_y = rng.gen_range(-160_i32..160) as f64 / 4.0;
         let rx1 = rng.gen_range(40_i32..81) as f64 / 4.0;
@@ -149,5 +157,6 @@ fn main() {
                 None => println!("following,{case_id},{edge_index},none"),
             }
         }
+      }
     }
 }
