@@ -1,0 +1,157 @@
+using System.Globalization;
+using FloCurves.V0_8_0.Bezier.Path;
+using FloCurves.V0_8_0.Rasterize;
+using FloCurves.V0_8_0.Vectorize;
+
+namespace FloCurves.Tests;
+
+public sealed class ConcaveFillCShapeSeedV080Tests
+{
+    [Fact]
+    public void SeedsAcrossCShapeArmsNotchAndReflexCornerMatchPinnedRust()
+    {
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "concave-c-shape-seeds-0.8.0-windows.csv"
+            : "concave-c-shape-seeds-0.8.0-linux.csv";
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
+        var cases = ReadCases(fixturePath);
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["left_stem"] = new(12d, 50d),
+            ["upper_arm"] = new(50d, 10d),
+            ["lower_arm"] = new(50d, 90d),
+            ["notch"] = new(50d, 50d),
+            ["reflex_vertex_top"] = new(25d, 20d),
+            ["near_reflex_inside"] = new(24.999d, 20.001d),
+            ["near_reflex_notch"] = new(25.001d, 20.001d),
+            ["left_exterior"] = new(-1d, 50d)
+        };
+        Assert.Equal(expectedSeeds.Keys.OrderBy(name => name), cases.Keys.OrderBy(name => name));
+
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 20d), new(25d, 20d),
+            new(25d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        ];
+
+        foreach (var expected in cases.Values)
+        {
+            Assert.Equal(expectedSeeds[expected.Name], expected.Seed);
+            var paths = PathConcaveFillAlgorithms.FloodFillConcave(expected.Seed,
+                new FillSettings(), PolygonRayCast(vertices));
+            Assert.NotNull(paths);
+            Assert.Equal(expected.PathCount, paths!.Count);
+            Assert.Equal(expected.Paths.Count, paths.Count);
+
+            for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+            {
+                var actualCurves = paths[pathIndex].ToCurves().ToArray();
+                var expectedPath = expected.Paths[pathIndex];
+                Assert.Equal(expectedPath.CurveCount, actualCurves.Length);
+                Assert.Equal(expectedPath.Curves.Count, actualCurves.Length);
+                foreach (var (curveIndex, wanted) in expectedPath.Curves)
+                {
+                    Assert.InRange(curveIndex, 0, actualCurves.Length - 1);
+                    var curve = actualCurves[curveIndex];
+                    var actual = new[]
+                    {
+                        curve.StartPoint.X, curve.StartPoint.Y,
+                        curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                        curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                        curve.EndPoint.X, curve.EndPoint.Y
+                    };
+                    for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                        Assert.InRange(Math.Abs(actual[coordinate] - wanted[coordinate]), 0d, 1e-6d);
+                }
+            }
+
+            var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(101, 101));
+            Assert.Equal(9, expected.Topology.Count);
+            foreach (var (x, y, inside) in expected.Topology)
+                Assert.Equal(inside, ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
+        }
+    }
+
+    private static Dictionary<string, OracleCase> ReadCases(string fixturePath)
+    {
+        var cases = new Dictionary<string, OracleCase>(StringComparer.Ordinal);
+        OracleCase? current = null;
+        foreach (var line in File.ReadLines(fixturePath))
+        {
+            var fields = line.Split(',');
+            switch (fields[0])
+            {
+                case "case":
+                    current = new OracleCase(fields[1],
+                        new Coord2(double.Parse(fields[2], CultureInfo.InvariantCulture),
+                            double.Parse(fields[3], CultureInfo.InvariantCulture)),
+                        int.Parse(fields[4], CultureInfo.InvariantCulture));
+                    cases.Add(current.Name, current);
+                    break;
+                case "path":
+                    Assert.NotNull(current);
+                    Assert.Equal(current!.Paths.Count, int.Parse(fields[2], CultureInfo.InvariantCulture));
+                    current.Paths.Add(new OraclePath(int.Parse(fields[3], CultureInfo.InvariantCulture)));
+                    break;
+                case "curve":
+                    Assert.NotNull(current);
+                    var pathIndex = int.Parse(fields[2], CultureInfo.InvariantCulture);
+                    var curveIndex = int.Parse(fields[3], CultureInfo.InvariantCulture);
+                    var coordinates = fields.Skip(4)
+                        .Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray();
+                    Assert.Equal(8, coordinates.Length);
+                    Assert.Equal(current!.Paths[pathIndex].Curves.Count, curveIndex);
+                    current.Paths[pathIndex].Curves.Add((curveIndex, coordinates));
+                    break;
+                case "topology":
+                    Assert.NotNull(current);
+                    current!.Topology.Add((int.Parse(fields[2], CultureInfo.InvariantCulture),
+                        int.Parse(fields[3], CultureInfo.InvariantCulture),
+                        bool.Parse(fields[4])));
+                    break;
+                default:
+                    throw new InvalidDataException($"Unknown C-shape seed fixture row '{line}'.");
+            }
+        }
+
+        return cases;
+    }
+
+    private static Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>> PolygonRayCast(
+        IReadOnlyList<Coord2> vertices)
+        => (from, to) =>
+        {
+            var ray = to - from;
+            var collisions = new List<(double Position, RayCollision<Coord2, int> Hit)>();
+            for (var index = 0; index < vertices.Count; index++)
+            {
+                var start = vertices[index];
+                var edge = vertices[(index + 1) % vertices.Count] - start;
+                var delta = start - from;
+                var determinant = ray.X * edge.Y - ray.Y * edge.X;
+                if (Math.Abs(determinant) < 1e-12d) continue;
+                var rayPosition = (delta.X * edge.Y - delta.Y * edge.X) / determinant;
+                var edgePosition = (delta.X * ray.Y - delta.Y * ray.X) / determinant;
+                if (edgePosition < -1e-12d || edgePosition > 1d + 1e-12d) continue;
+                collisions.Add((rayPosition,
+                    new RayCollision<Coord2, int>(from + ray * rayPosition, index)));
+            }
+
+            return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
+        };
+
+    private sealed class OracleCase(string name, Coord2 seed, int pathCount)
+    {
+        public string Name { get; } = name;
+        public Coord2 Seed { get; } = seed;
+        public int PathCount { get; } = pathCount;
+        public List<OraclePath> Paths { get; } = [];
+        public List<(int X, int Y, bool Inside)> Topology { get; } = [];
+    }
+
+    private sealed class OraclePath(int curveCount)
+    {
+        public int CurveCount { get; } = curveCount;
+        public List<(int Index, double[] Coordinates)> Curves { get; } = [];
+    }
+}

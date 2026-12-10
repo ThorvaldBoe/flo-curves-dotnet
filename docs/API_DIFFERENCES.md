@@ -190,7 +190,7 @@ The pinned 0.3.1 `src/bezier/path/mod.rs` does not export a stroking module and 
 
 ## 0.8.0 concave-fill exact seed boundaries
 
-The extended L-shaped seed matrix probes exact polygon vertices and edge positions plus seeds outside the contour. The pinned source returns an empty set for three vertex seeds and for two exterior seeds, multiple fitted paths for boundary-edge seeds, and a fitted path for two other exterior seeds. Windows and Linux retain identical path/curve topology with host-specific floating-point coordinates. See the [seed boundary audit](API_AUDIT_V080_CONCAVE_SEEDS.md) for exact results and oracle provenance.
+The L-shaped seed matrix probes exact polygon vertices and edge positions plus seeds outside the contour. A second asymmetric C-shape matrix covers its left stem, upper and lower arms, notch, reflex corner, and exterior. The pinned source returns an empty set for vertex/exterior cases and fitted paths for several other exterior positions. Windows and Linux retain identical path/curve topology with host-specific floating-point coordinates. See the [seed boundary audit](API_AUDIT_V080_CONCAVE_SEEDS.md) for exact results and oracle provenance.
 
 ## Cross-version source inventory
 
