@@ -2170,7 +2170,9 @@ public class GraphPathV080Tests
             }
         }
 
-        Assert.Equal(192, records.Count);
+        Assert.Equal(240, records.Count);
+        Assert.Equal(Enumerable.Range(0, 240).Select(caseId => caseId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            records.Select(record => record.Header[1]));
         foreach (var record in records)
         {
             Assert.Equal(80, record.Header.Length);
