@@ -6,10 +6,10 @@ namespace FloCurves.Tests;
 public sealed class BezierRootNearMultiplicityV080Tests
 {
     [Fact]
-    public void NearMultipleAndNoRootCasesMatchPinnedRustRootFinder()
+    public void NearMultipleNoRootAndExactTangencyCasesMatchPinnedRustRootFinder()
     {
         var rows = ReadRows().Where(row => row[0] == "root").ToArray();
-        Assert.Equal(4, rows.Length);
+        Assert.Equal(5, rows.Length);
         foreach (var row in rows)
         {
             var epsilon = Parse(row[2]);

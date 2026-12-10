@@ -31,6 +31,7 @@ fn main() {
         "pair_1e8" => emit_root_case("pair_1e8", 1.0e-8, true),
         "pair_1e12" => emit_root_case("pair_1e12", 1.0e-12, true),
         "no_roots_1e8" => emit_root_case("no_roots_1e8", 1.0e-8, false),
+        "tangent_exact" => emit_root_case("tangent_exact", 0.0, true),
         "nearest_below_1e4" => emit_nearest_case("nearest_below_1e4", 7.0 / 12.0 - 1.0e-4),
         "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
         "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),
