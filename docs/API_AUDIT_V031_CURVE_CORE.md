@@ -82,3 +82,8 @@ The exact-tag `tests/bez.rs::read_curve_control_points` constructs a curve from 
 `BezierV031Tests` covers value equality including NaN, point evaluation, stored endpoints and controls, subdivision, reversal, factory conversion, and the fixed 0.3.1 length sampling. `CurveLengthV031Tests` differentially pins `max_t` equal to zero, a partial positive value, one, a value above one, a negative value, and a degenerate point curve against the exact tag. `CurveGeometryV031Tests` exercises bounds and tangent behavior. `CurveSectionV031Tests` covers section mapping and custom generic curves. `CurveCharacteristicsV031Tests` and `CurveCharacteristicsRustOracleTests` exercise the two 2D blanket extension methods; their classifier and feature algorithm evidence remains in `API_AUDIT_V031_CURVE_CHARACTERISTICS.md`.
 
 The trait bounds and public members map to C# with the field/property, Rust borrow lifetime, explicit `Clone`, `Option`/nullable, and derived equality/debug adaptations above. No missing public core symbol or confirmed behavior gap was found in this bounded audit.
+
+
+## Tangent source-test crosswalk
+
+The active tests/bezier/tangent.rs::calculate_tangent_for_straight_line fixture uses the cubic from (0,1) through controls (0.5,1.5) and (1.5,2.5) to (2,3). CurveGeometryV031Tests.StraightLineTangentMatchesThePinnedDerivativeAtSeveralParameters checks the exact (2.25,2.25) tangent at t=0.5 and equal x/y components at t=0, 0.5, 0.7, and 1, matching all source assertions.
