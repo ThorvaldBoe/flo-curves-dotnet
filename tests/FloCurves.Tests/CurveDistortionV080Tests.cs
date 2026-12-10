@@ -49,6 +49,51 @@ public class CurveDistortionV080Tests
     }
 
     [Fact]
+    public void DistortingEachCubicInAPathMatchesPinnedRustCallbackAndGeometry()
+    {
+        var first = Curve<Coord2>.FromPoints(new(0d, 0d),
+            (new Coord2(2d, 2d), new Coord2(4d, 2d)), new Coord2(6d, 0d));
+        var second = Curve<Coord2>.FromPoints(new(6d, 0d),
+            (new Coord2(8d, -2d), new Coord2(10d, -2d)), new Coord2(12d, 0d));
+        var path = BezierPathBuilder<Coord2>.Start(first.StartPoint)
+            .CurveTo(first.ControlPoints, first.EndPoint)
+            .CurveTo(second.ControlPoints, second.EndPoint)
+            .Build();
+        var callbackInputs = new List<(Curve<Coord2> Curve, double T)>();
+
+        var output = CurveDistortion.DistortPath(path, (point, curve, t) =>
+        {
+            callbackInputs.Add((curve, t));
+            var controlY = curve.ControlPoints.Control1.Y + curve.ControlPoints.Control2.Y;
+            return new Coord2(point.X, point.Y + 0.1d * t * (1d - t) * controlY);
+        }, 1d, 0.25d);
+
+        Assert.NotNull(output);
+        Assert.Equal(new Coord2(0d, 0d), output!.StartPoint);
+        Assert.Equal(2, output.Segments.Count);
+        Assert.Equal(19, callbackInputs.Count);
+        Assert.All(callbackInputs.Take(10), input => Assert.Equal(first, input.Curve));
+        Assert.All(callbackInputs.Skip(10), input => Assert.Equal(second, input.Curve));
+        Assert.Equal(0d, callbackInputs[0].T);
+        Assert.Equal(0d, callbackInputs[1].T);
+        Assert.Equal(0d, callbackInputs[10].T);
+        Assert.Equal(1d, callbackInputs[9].T);
+        Assert.Equal(1d, callbackInputs[18].T);
+
+        static void AssertNear(Coord2 actual, Coord2 expected, string context)
+        {
+            Assert.InRange(Math.Abs(actual.X - expected.X), 0d, 1e-9d);
+            Assert.InRange(Math.Abs(actual.Y - expected.Y), 0d, 1e-9d);
+        }
+
+        AssertNear(output.Segments[0].Control1, new Coord2(2.07559093519810611d, 1.95278449571902013d), "first control 1");
+        AssertNear(output.Segments[0].Control2, new Coord2(3.87905444926826259d, 2.21180965731872936d), "first control 2");
+        AssertNear(output.Segments[0].EndPoint, new Coord2(6d, 0d), "first end");
+        AssertNear(output.Segments[1].Control1, new Coord2(8.07559093519809856d, -1.95278449571901036d), "second control 1");
+        AssertNear(output.Segments[1].Control2, new Coord2(9.87905444926827236d, -2.21180965731873869d), "second control 2");
+        AssertNear(output.Segments[1].EndPoint, new Coord2(12d, 0d), "second end");
+    }
+    [Fact]
     public void DistortingEmptyPathReturnsNull()
     {
         var empty = BezierPath<Coord2>.FromPoints(new(0d, 0d), Array.Empty<PathSegment<Coord2>>());
