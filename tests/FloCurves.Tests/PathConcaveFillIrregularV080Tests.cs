@@ -686,8 +686,9 @@ public class PathConcaveFillIrregularV080Tests
             new FillSettings(), MultiLoopRayCast(loops));
         Assert.NotNull(paths);
 
+        var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-near-equal-holes-0.8.0-windows.csv"));
+            $"concave-near-equal-holes-0.8.0-{platform}.csv"));
         AssertFillMatchesPinnedRustOutput(caseKey, paths!, fixture, new ContourSize(191, 151), 6);
     }
 
