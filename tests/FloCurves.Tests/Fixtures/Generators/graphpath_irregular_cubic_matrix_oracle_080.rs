@@ -2,7 +2,7 @@ use flo_curves::*;
 use flo_curves::bezier::path::*;
 use rand::prelude::*;
 
-const CASES: usize = 24;
+const CASES: usize = 48;
 const DIRECTIONS: [(f64, f64); 6] = [
     (1.0, 0.0),
     (0.5, 0.8660254037844386),
