@@ -107,3 +107,6 @@ Completed inventory link slice: all 22 active source-commit 0.8.0 `tests/bezier/
 
 
 Completed source-test disposition: all 11 active tests in source-commit 0.8.0 `tests/bezier/path/checks.rs` now link to the [path-foundation audit](../API_AUDIT_V080_PATH_FOUNDATION.md). The file tests Rust test-harness-only private path assertion helpers, so these checks are not library behavior or porting APIs. No new issue was identified. Active blank inventory pointers are now 51 for 0.3.1 and 149 for 0.8.0; these are navigation counts, not missing API counts. Phase 1 remains roughly 98% complete with 13 issue notes.
+
+
+Completed source-test inventory link: all 11 active source-commit 0.8.0 `brush_stroke_tests.rs` rows now link to the grouped [vectorization audit](../API_AUDIT_V080_VECTORIZE.md). The audit maps counter inputs, curve/path sampling, bitmap consistency, and scaled path-brush contour assertions to C# test families; it identifies no unmatched active assertion in this module. Active blank inventory pointers are now 51 for 0.3.1 and 138 for 0.8.0. Issue notes remain 13; Phase 1 remains roughly 98% complete.
