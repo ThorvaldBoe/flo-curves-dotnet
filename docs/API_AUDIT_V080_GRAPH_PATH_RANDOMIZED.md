@@ -10,7 +10,7 @@ The 192 cases contain 32 disjoint pairs, 32 contained pairs, and 128 partial-ove
 
 For every case, the fixture records ordered point slots, directed edges, labels, controls, edge kinds, and successor indices resolved through public `following_edge_ref`. Rust Windows/MSVC and Linux Rust 1.100.1 have identical row structure, topology, labels, and successor mappings. 234 numeric fields differ across hosts, with maximum absolute difference `4.3021142204224816e-14`; host-specific fixtures preserve those values. The graph count distribution is 64 cases with 12 points/12 edges, 123 with 14 points/16 edges, one with 15 points/17 edges, and four with 16 points/20 edges. The new seed contributes a previously unseen 15-point/17-edge graph.
 
-`GraphPathV080Tests.SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs` compares all 192 complete graphs. The focused differential passes 1/1 on Windows and Linux. The original 144 cases remain an exact prefix of each expanded host fixture.
+`GraphPathV080Tests.SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs` compares all 192 complete graphs. The focused differential passes 1/1 on Windows and Linux. Full .NET 8 Release suites pass 1,742/1,742 on both hosts with no skips on checkpoint `ad8e3522ca3217111f4c694a1a95165347d503ab`. The original 144 cases remain an exact prefix of each expanded host fixture.
 
 Windows fixture SHA-256: `5EDE71D9D230F0464F5102975AD0961944F12B3F0E7844B784EB2BA1816DEB6B`. Linux fixture SHA-256: `E1A1EE3D5C9B16EF3589CBA1D05EE978D6794AE4865EACE35EE121B459A1B9D1`. LF-normalized generator SHA-256: `8317ACD7E173450BE466907A19665D6FDB0F8466681FA0F644F345B43F6715F8`.
 
