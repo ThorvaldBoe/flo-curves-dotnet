@@ -1671,3 +1671,7 @@ The 12-case differential covers two crossing lines through Collide and a bow-tie
 ## Versioned public API inventories — 2026-12-10
 
 Integrated side-chat commits a8cd4f1 and 3442f0d, adding whole-surface inventories for the published 0.8.0 archive and exact 0.3.1 tag. They map each public module/export area to the C# namespace and the existing focused audit records. No missing public symbol or confirmed behavior mismatch was found. The 0.8.0 inventory added one direct generic CurveOffset.Offset<TCurve,TPoint> caller-selected output-factory regression; its focused Release test passes 1/1. The 0.3.1 review found its generic offset, deformation output factory, and curve/path factory call shapes already tested, so it added no duplicate tests. The full Windows .NET 8 Release suite passes 1,692/1,692 with no skips after integration. Both inventories are linked from docs/API_DIFFERENCES.md. The broader behavior audit remains incomplete; estimated parity remains approximately 83%.
+
+## Current Linux verification — 2026-12-10
+
+A disposable clone of main commit ef1cd21 ran the complete .NET 8 Release suite in Docker with networking disabled and the existing local NuGet cache mounted read-only. Result: 1,692 passed, 0 failed, 0 skipped. Restore emitted NU1900 because the online vulnerability metadata endpoint was unavailable offline; the packages restored from cache and compilation and tests completed successfully. This verifies the current Windows-tested checkpoint on both operating systems; macOS remains unverified.
