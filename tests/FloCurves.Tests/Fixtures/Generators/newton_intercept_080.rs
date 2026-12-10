@@ -15,5 +15,9 @@ fn main() {
     emit("threshold_above", vec![just_above, 1.0 + just_above], 0.0);
     let cubic = polynomial_to_bezier::<Coord2, 4>([2.0, -2.0, 0.0, 1.0]);
     emit("thirty_step_cycle", cubic.iter().map(|point| point.1).collect(), 0.0);
+    let high_degree = polynomial_to_bezier::<Coord2, 8>([
+        -0.37, 1.0, -5.18, 14.0, -18.13, 49.0, -13.32, 36.0,
+    ]);
+    emit("high_degree_spilled", high_degree.iter().map(|point| point.1).collect(), 0.1);
     emit("nan_seed", vec![f64::NAN, 1.0], 0.25);
 }
