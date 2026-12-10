@@ -14,4 +14,4 @@ For every case, the fixture records ordered point slots, directed edges, labels,
 
 Windows fixture SHA-256: `5EDE71D9D230F0464F5102975AD0961944F12B3F0E7844B784EB2BA1816DEB6B`. Linux fixture SHA-256: `E1A1EE3D5C9B16EF3589CBA1D05EE978D6794AE4865EACE35EE121B459A1B9D1`. LF-normalized generator SHA-256: `8317ACD7E173450BE466907A19665D6FDB0F8466681FA0F644F345B43F6715F8`.
 
-This quadruples the original fixed-seed irregular pair sample and adds an independent seed and graph topology; it does not establish parity for arbitrary random seeds, all collision topologies, or macOS floating-point output.
+This expands the prior 144-case fixed-seed irregular pair sample by 48 cases and adds an independent seed and graph topology; it does not establish parity for arbitrary random seeds, all collision topologies, or macOS floating-point output.
