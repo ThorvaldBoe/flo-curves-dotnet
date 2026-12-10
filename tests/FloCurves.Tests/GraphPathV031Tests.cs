@@ -1395,8 +1395,11 @@ public class GraphPathV031Tests
     [Theory]
     [InlineData("graphpath-merge-distribution-0.3.1.csv", 6)]
     [InlineData("graphpath-merge-dense-distribution-0.3.1.csv", 8)]
+    [InlineData("graphpath-merge-signed-large-distribution-0.3.1", 19)]
     public void CombineOverlappingPointsMatchesSeededMultiClusterDistribution(string fixture, int expectedLargestFanIn)
     {
+        if (fixture == "graphpath-merge-signed-large-distribution-0.3.1")
+            fixture += OperatingSystem.IsWindows() ? "-windows.csv" : "-linux.csv";
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
         var inputFields = lines.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
         var pathCount = int.Parse(inputFields[2], System.Globalization.CultureInfo.InvariantCulture);
