@@ -12,7 +12,7 @@ public sealed class BezierRootRandomOracleV080Tests
             "bezier-roots-random-0.8.0.csv"));
         Assert.Equal("case_id,control_count,control_y,roots", fixture[0]);
         var cases = fixture.Skip(1).ToArray();
-        Assert.Equal(2048, cases.Length);
+        Assert.Equal(2560, cases.Length);
 
         for (var caseIndex = 0; caseIndex < cases.Length; caseIndex++)
         {

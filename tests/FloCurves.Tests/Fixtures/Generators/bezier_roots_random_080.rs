@@ -44,6 +44,14 @@ fn roots_for(values: &[f64]) -> Vec<f64> {
         15 => roots::<15>(values),
         16 => roots::<16>(values),
         17 => roots::<17>(values),
+        18 => roots::<18>(values),
+        19 => roots::<19>(values),
+        20 => roots::<20>(values),
+        21 => roots::<21>(values),
+        22 => roots::<22>(values),
+        23 => roots::<23>(values),
+        24 => roots::<24>(values),
+        25 => roots::<25>(values),
         _ => panic!("unsupported control count"),
     }
 }
@@ -82,6 +90,15 @@ fn main() {
         } else {
             extended_scales[(index - 512) % extended_scales.len()]
         };
+        let values = (0..count).map(|_| (2.0 * random.unit() - 1.0) * scale).collect::<Vec<_>>();
+        write_case(index, &values);
+    }
+
+    // Retain the existing 2,048-row prefix and add a separate high-degree slice.
+    // Random controls use degrees 17–24 with the same deterministic RNG stream.
+    for index in 2048..2560 {
+        let count = 18 + (random.next() as usize % 8);
+        let scale = extended_scales[(index - 2048) % extended_scales.len()];
         let values = (0..count).map(|_| (2.0 * random.unit() - 1.0) * scale).collect::<Vec<_>>();
         write_case(index, &values);
     }
