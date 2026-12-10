@@ -250,7 +250,6 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
     /// <summary>Snaps connected nearby endpoints and joins graph nodes closer than the supplied accuracy.</summary>
     public bool CombineOverlappingPoints(double accuracy)
     {
-        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
         for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
         {
             foreach (var edge in points[pointIndex].ForwardEdges)
