@@ -61,7 +61,22 @@ The C# results are `PathCutResult<TPoint>` / `PathCutResult<TPath,TPoint>` and `
 
 Existing coverage includes `PathBooleanV080Tests` for boolean operations, empty-input short circuits, combination expressions, full intersection, and path cleanup; `PathChainAddV080Tests` for multi-set addition; `PathComplicatedArithmeticV080Tests` for self-intersection cleanup; and `PathCutCornersV080Tests` for a cut boundary. `GraphPathV080Tests` and the ray/overlap tests cover graph classification inputs and collision ordering. `VersionedApiBoundaryTests` checks the `PathLabel`, `PathCombine`, `PathCutResult`, `PathFullIntersectionResult`, and `EdgeCollisionCount` copy/equality/version surfaces.
 
-The two active repeated-circle source tests in `arithmetic_intersect.rs` map to `PathBooleanV080Tests.PathFullIntersectRepeatedlyCutsSixteenCircleSlices` and `PathFullIntersectKeepsSixteenSlicesAfterSinglePrecisionRemainderRoundTrips`. The latter converts the remaining path start, control points, and endpoints through `f32` after each of 16 cuts and rechecks one-path topology plus the expected inner/outer radii; the C# case also checks the radial-edge intersections before each cut. The source `repeatedly_full_intersect_circle_reverse_direction` test is explicitly ignored because it fails in the pinned Rust implementation; the C# reverse-direction case is additional coverage.
+The active tests in the pinned `arithmetic_intersect.rs` source map to the following C# regressions:
+
+| Rust source test | C# regression |
+| --- | --- |
+| `intersect_two_doughnuts` | `PathIntersectMatchesPinnedTwoDoughnutIntersectionOutput` |
+| `full_intersect_two_doughnuts` | `IntersectingTwoDoughnutsMatchesPinnedRustFullIntersectionOutput` |
+| `full_intersect_two_partially_overlapping_circles` | `PathFullIntersectSplitsPartiallyOverlappingCircles` |
+| `full_intersect_two_non_overlapping_circles` | `PathFullIntersectSeparatesDisjointCirclesIntoTheirSourceRemainders` |
+| `full_intersect_interior_circles_1` | `PathFullIntersectReturnsNestedCircleRemainderAsTwoLoops` |
+| `full_intersect_interior_circles_2` | `PathFullIntersectAssignsNestedCircleRemainderToSecondInput` |
+| `fintersect_two_fully_overlapping_circles` | `PathIntersectReturnsPinnedIdenticalCircle` |
+| `full_intersect_two_fully_overlapping_circles` | `PathFullIntersectReturnsIdenticalCircleAsOnlyTheSharedPath` |
+| `repeatedly_full_intersect_circle` | `PathFullIntersectRepeatedlyCutsSixteenCircleSlices` |
+| `repeatedly_full_intersect_circle_f32_intermediate_representation` | `PathFullIntersectKeepsSixteenSlicesAfterSinglePrecisionRemainderRoundTrips` |
+
+The f32-round-trip regression converts the remaining path start, control points, and endpoints through `f32` after each of 16 cuts and rechecks one-path topology plus the expected inner/outer radii; the C# case also checks radial-edge intersections before each cut. The reverse-direction source test is explicitly ignored because it fails in the pinned Rust implementation; the target's reverse-direction case is additional coverage. No active test in this source file remains unmapped.
 
 The additional ring-plus-crossbar arithmetic differential in `PathBooleanV080Tests.RingCrossbarBooleansAndFullIntersectionMatchPinnedRustAcrossOrderAndWinding` checks `path_add`, `path_intersect`, `path_sub`, and `path_full_intersect` for four operand-order/winding variants. Each result retains ordered path counts, starts, segment counts, and all cubic controls/endpoints. These public arithmetic results expose paths rather than their temporary GraphPath edge kinds; no internal edge-kind claim is made.
 
