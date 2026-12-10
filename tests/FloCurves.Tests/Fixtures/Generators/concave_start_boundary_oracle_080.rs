@@ -41,6 +41,10 @@ fn main() {
         ("concave_vertical_edge", Coord2(40.0, 70.0)),
         ("concave_horizontal_edge", Coord2(70.0, 40.0)),
         ("upper_outer_vertex", Coord2(40.0, 100.0)),
+        ("outside_left", Coord2(-1.0, 50.0)),
+        ("notch_outside", Coord2(60.0, 60.0)),
+        ("outside_right", Coord2(101.0, 20.0)),
+        ("outside_above", Coord2(20.0, 101.0)),
     ];
     let vertices = vec![
         Coord2(0.0, 0.0), Coord2(100.0, 0.0), Coord2(100.0, 40.0),

@@ -64,7 +64,11 @@ public sealed class ConcaveFillSeedBoundaryV080Tests
             ["reflex_corner"] = new(40d, 40d),
             ["concave_vertical_edge"] = new(40d, 70d),
             ["concave_horizontal_edge"] = new(70d, 40d),
-            ["upper_outer_vertex"] = new(40d, 100d)
+            ["upper_outer_vertex"] = new(40d, 100d),
+            ["outside_left"] = new(-1d, 50d),
+            ["notch_outside"] = new(60d, 60d),
+            ["outside_right"] = new(101d, 20d),
+            ["outside_above"] = new(20d, 101d)
         };
         Assert.Equal(expectedSeeds.Keys.OrderBy(name => name), cases.Keys.OrderBy(name => name));
         Coord2[] vertices =
