@@ -218,3 +218,6 @@ Completed source-test crosswalk: all six active source-commit 0.8.0 `tests/line/
 
 
 Completed source-test crosswalk: all nine active source-commit 0.8.0 `tests/bezier/walk.rs` rows now link to exact rows in the [curve-walking audit](../API_AUDIT_V080_CURVE_WALKING_DISTORTION.md). The missing Rust `varying_walk_1` total-length error assertion is recorded as bounded test coverage under FLO-012; the other eight cases map to their exact C# source fixtures and assertion families. No behavior mismatch is claimed. Active blank pointers are now 34 for 0.3.1 and 83 for 0.8.0. Issue notes remain 13 and Phase 1 remains roughly 98% complete.
+
+
+Completed inline-test inventory disposition: all seven private `src/bezier/path/ray.rs` tests per baseline now link to the [FLO-012 ray-helper crosswalk](FLO-012-crate-wide-api-test-reconciliation.md). The raw/filtered convex and concave cases plus the four-hit interior case map by emitted public result; intermediate private-pipeline assertions are explicitly limited as internal-helper QA. This pass filled 11 pointers across the two baselines and found no new public behavior issue. Active blank pointers are now 30 for 0.3.1 and 84 for 0.8.0. Issue count remains 13 and Phase 1 remains roughly 98% complete.
