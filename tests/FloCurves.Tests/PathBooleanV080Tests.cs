@@ -731,9 +731,9 @@ public class PathBooleanV080Tests
 
         Assert.Single(result);
         Assert.Equal(4, result[0].Segments.Count);
-        var actualPoints = result[0].Segments.Select(segment => segment.EndPoint).ToArray();
-        foreach (var sourcePoint in rings[0].Segments.Select(segment => segment.EndPoint))
-            Assert.Contains(actualPoints, point => point.DistanceTo(sourcePoint) < 0.01d);
+        var expectedSegments = rings[0].Segments
+            .Select(segment => (segment.Control1, segment.Control2, segment.EndPoint)).ToArray();
+        PathCheckHelpersV080Tests.AssertPointsInOrder(result[0], expectedSegments, 0.01d);
     }
 
     [Fact]
