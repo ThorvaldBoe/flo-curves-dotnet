@@ -5,16 +5,11 @@ using FloCurves.V0_8_0.Vectorize;
 
 namespace FloCurves.Tests;
 
-public sealed class ConcaveFillCShapeSeedV080Tests
+public sealed class ConcaveFillSeedMatrixV080Tests
 {
     [Fact]
     public void SeedsAcrossCShapeArmsNotchAndReflexCornerMatchPinnedRust()
     {
-        var fixtureName = OperatingSystem.IsWindows()
-            ? "concave-c-shape-seeds-0.8.0-windows.csv"
-            : "concave-c-shape-seeds-0.8.0-linux.csv";
-        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
-        var cases = ReadCases(fixturePath);
         var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
         {
             ["left_stem"] = new(12d, 50d),
@@ -26,13 +21,52 @@ public sealed class ConcaveFillCShapeSeedV080Tests
             ["near_reflex_notch"] = new(25.001d, 20.001d),
             ["left_exterior"] = new(-1d, 50d)
         };
-        Assert.Equal(expectedSeeds.Keys.OrderBy(name => name), cases.Keys.OrderBy(name => name));
-
         Coord2[] vertices =
         [
             new(0d, 0d), new(100d, 0d), new(100d, 20d), new(25d, 20d),
             new(25d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
         ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-c-shape-seeds-0.8.0", expectedSeeds, vertices, 9);
+    }
+
+    [Fact]
+    public void SeedsAcrossSShapeBandsNotchesAndReflexCornersMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["top_band"] = new(50d, 10d),
+            ["left_stem"] = new(10d, 30d),
+            ["middle_channel"] = new(50d, 50d),
+            ["lower_left_stem"] = new(10d, 70d),
+            ["bottom_band"] = new(50d, 90d),
+            ["upper_notch"] = new(50d, 30d),
+            ["middle_notch"] = new(90d, 50d),
+            ["lower_notch"] = new(70d, 70d),
+            ["top_reflex_inside"] = new(19.999d, 20.001d),
+            ["top_reflex_outside"] = new(20.001d, 20.001d),
+            ["middle_reflex_inside"] = new(79.999d, 40.001d),
+            ["middle_reflex_outside"] = new(80.001d, 39.999d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 20d), new(20d, 20d),
+            new(20d, 40d), new(80d, 40d), new(80d, 60d), new(30d, 60d),
+            new(30d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-s-shape-seeds-0.8.0", expectedSeeds, vertices, 12);
+    }
+
+    private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
+        IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount)
+    {
+        var fixtureName = OperatingSystem.IsWindows()
+            ? fixtureBaseName + "-windows.csv"
+            : fixtureBaseName + "-linux.csv";
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
+        var cases = ReadCases(fixturePath);
+        Assert.Equal(expectedSeeds.Keys.OrderBy(name => name), cases.Keys.OrderBy(name => name));
 
         foreach (var expected in cases.Values)
         {
@@ -66,7 +100,7 @@ public sealed class ConcaveFillCShapeSeedV080Tests
             }
 
             var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(101, 101));
-            Assert.Equal(9, expected.Topology.Count);
+            Assert.Equal(topologySampleCount, expected.Topology.Count);
             foreach (var (x, y, inside) in expected.Topology)
                 Assert.Equal(inside, ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
         }
@@ -110,7 +144,7 @@ public sealed class ConcaveFillCShapeSeedV080Tests
                         bool.Parse(fields[4])));
                     break;
                 default:
-                    throw new InvalidDataException($"Unknown C-shape seed fixture row '{line}'.");
+                    throw new InvalidDataException($"Unknown concave-fill seed fixture row '{line}'.");
             }
         }
 
