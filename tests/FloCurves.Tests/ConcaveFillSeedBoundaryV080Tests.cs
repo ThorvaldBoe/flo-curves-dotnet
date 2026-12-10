@@ -10,7 +10,10 @@ public sealed class ConcaveFillSeedBoundaryV080Tests
     [Fact]
     public void ConcaveFillSeedPositionsMatchPinnedRustGeometryAndTopology()
     {
-        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "concave-start-boundary-0.8.0.csv");
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "concave-start-boundary-0.8.0-windows.csv"
+            : "concave-start-boundary-0.8.0-linux.csv";
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
         var cases = new Dictionary<string, OracleCase>(StringComparer.Ordinal);
         OracleCase? current = null;
         foreach (var line in File.ReadLines(fixturePath))
@@ -54,7 +57,14 @@ public sealed class ConcaveFillSeedBoundaryV080Tests
             ["reflex_horizontal"] = new(40.001d, 39.999d),
             ["outer_corner"] = new(1d, 1d),
             ["outer_edge"] = new(99d, 1d),
-            ["upper_arm"] = new(39d, 99d)
+            ["upper_arm"] = new(39d, 99d),
+            ["outer_vertex"] = new(0d, 0d),
+            ["bottom_edge"] = new(50d, 0d),
+            ["right_edge"] = new(100d, 20d),
+            ["reflex_corner"] = new(40d, 40d),
+            ["concave_vertical_edge"] = new(40d, 70d),
+            ["concave_horizontal_edge"] = new(70d, 40d),
+            ["upper_outer_vertex"] = new(40d, 100d)
         };
         Assert.Equal(expectedSeeds.Keys.OrderBy(name => name), cases.Keys.OrderBy(name => name));
         Coord2[] vertices =
