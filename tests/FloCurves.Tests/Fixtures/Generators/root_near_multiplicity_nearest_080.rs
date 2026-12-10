@@ -123,6 +123,38 @@ fn emit_exact_twentieth_root_case() {
         roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
 }
 
+fn emit_exact_seventeenth_root_case() {
+    let coefficients: [f64; 18] = centered_root_polynomial(17).try_into().unwrap();
+    let controls = polynomial_to_bezier::<Coord2, 18>(coefficients);
+    let roots = find_bezier_roots(controls);
+    println!("root,seventeenth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_exact_nineteenth_root_case() {
+    let coefficients: [f64; 20] = centered_root_polynomial(19).try_into().unwrap();
+    let controls = polynomial_to_bezier::<Coord2, 20>(coefficients);
+    let roots = find_bezier_roots(controls);
+    println!("root,nineteenth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_exact_twentysecond_root_case() {
+    let coefficients: [f64; 23] = centered_root_polynomial(22).try_into().unwrap();
+    let controls = polynomial_to_bezier::<Coord2, 23>(coefficients);
+    let roots = find_bezier_roots(controls);
+    println!("root,twentysecond_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
+fn emit_exact_twentyfourth_root_case() {
+    let coefficients: [f64; 25] = centered_root_polynomial(24).try_into().unwrap();
+    let controls = polynomial_to_bezier::<Coord2, 25>(coefficients);
+    let roots = find_bezier_roots(controls);
+    println!("root,twentyfourth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
 fn emit_nearest_case(name: &str, query_y: f64) {
     // A symmetric arch whose squared-distance stationarity polynomial develops
     // a triple root at the central query y=7/12. Probe only nearby finite inputs.
@@ -155,6 +187,10 @@ fn main() {
         "sixteenth_exact" => emit_exact_sixteenth_root_case(),
         "eighteenth_exact" => emit_exact_eighteenth_root_case(),
         "twentieth_exact" => emit_exact_twentieth_root_case(),
+        "seventeenth_exact" => emit_exact_seventeenth_root_case(),
+        "nineteenth_exact" => emit_exact_nineteenth_root_case(),
+        "twentysecond_exact" => emit_exact_twentysecond_root_case(),
+        "twentyfourth_exact" => emit_exact_twentyfourth_root_case(),
         "nearest_below_1e4" => emit_nearest_case("nearest_below_1e4", 7.0 / 12.0 - 1.0e-4),
         "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
         "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),

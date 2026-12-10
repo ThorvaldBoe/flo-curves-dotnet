@@ -9,7 +9,7 @@ public sealed class BezierRootNearMultiplicityV080Tests
     public void NearAndExactMultiplicityCasesMatchPinnedRustRootFinder()
     {
         var rows = ReadRows().Where(row => row[0] == "root").ToArray();
-        Assert.Equal(15, rows.Length);
+        Assert.Equal(19, rows.Length);
         foreach (var row in rows)
         {
             var epsilon = Parse(row[2]);
@@ -42,6 +42,10 @@ public sealed class BezierRootNearMultiplicityV080Tests
                     -89.375d, 125.125d, -136.5d, 113.75d, -70d, 30d, -8d, 1d]),
                 "eighteenth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(18)),
                 "twentieth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(20)),
+                "seventeenth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(17)),
+                "nineteenth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(19)),
+                "twentysecond_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(22)),
+                "twentyfourth_exact" => BezierAlgorithms.PolynomialToBezier<Coord2>(CenteredRootPolynomial(24)),
                 _ => BezierAlgorithms.PolynomialToBezier<Coord2>([
                     row[1] == "no_roots_1e8" ? 0.25d + epsilon : 0.25d - epsilon, -1d, 1d])
             };
