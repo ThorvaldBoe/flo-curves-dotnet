@@ -85,6 +85,18 @@ fn emit_exact_fifteenth_root_case() {
         roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
 }
 
+fn emit_exact_sixteenth_root_case() {
+    // f(t) = (t - 0.5)^16, an even-multiplicity tangent root.
+    let controls = polynomial_to_bezier::<Coord2, 17>([
+        0.0000152587890625, -0.00048828125, 0.00732421875, -0.068359375,
+        0.4443359375, -2.1328125, 7.8203125, -22.34375, 50.2734375,
+        -89.375, 125.125, -136.5, 113.75, -70.0, 30.0, -8.0, 1.0,
+    ]);
+    let roots = find_bezier_roots(controls);
+    println!("root,sixteenth_exact,0.00000000000000000e0,{}",
+        roots.iter().map(|t| format!("{t:.17e}")).collect::<Vec<_>>().join(";"));
+}
+
 fn emit_nearest_case(name: &str, query_y: f64) {
     // A symmetric arch whose squared-distance stationarity polynomial develops
     // a triple root at the central query y=7/12. Probe only nearby finite inputs.
@@ -114,6 +126,7 @@ fn main() {
         "eleventh_exact" => emit_exact_eleventh_root_case(),
         "thirteenth_exact" => emit_exact_thirteenth_root_case(),
         "fifteenth_exact" => emit_exact_fifteenth_root_case(),
+        "sixteenth_exact" => emit_exact_sixteenth_root_case(),
         "nearest_below_1e4" => emit_nearest_case("nearest_below_1e4", 7.0 / 12.0 - 1.0e-4),
         "nearest_above_1e4" => emit_nearest_case("nearest_above_1e4", 7.0 / 12.0 + 1.0e-4),
         "nearest_below_1e6" => emit_nearest_case("nearest_below_1e6", 7.0 / 12.0 - 1.0e-6),
