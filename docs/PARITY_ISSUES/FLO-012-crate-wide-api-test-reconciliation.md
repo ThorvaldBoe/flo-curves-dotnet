@@ -83,6 +83,8 @@ Completed slice: the two active `tests/bezier/subdivide.rs` tests in each baseli
 
 Completed slice: all 11 active tests in exact-source `tests/bezier/normal.rs` (0.8.0) are mapped by assertion intent in the [curve-core audit](../API_AUDIT_V080_CURVE_CORE.md). The audit's prior count of 12 was corrected to 11; no active assertion remains unmapped and no additional issue was found.
 
+Completed slice: the five active tests in source-commit `tests/bezier/length.rs` (0.8.0) are mapped to point-curve and cubic adaptive-length comparisons against the 1,000-step walk in the [versioned curve-length audit](../API_AUDIT_CURVE_LENGTH_VERSIONED.md). The test module is declared and has no ignored tests. The exact 0.3.1 tag has no file at that path; its distinct fixed-step estimate cases are covered separately.
+
 Completed slice: the 11 active tests in exact-tag `tests/line/intersection.rs` (0.3.1) are crosswalked to finite line intersections and rectangle-clipping fixtures in the [line API audit](../API_AUDIT_V031_LINE_API.md). The source module is reachable, has no ignored tests, and all active assertions are mapped; supplemental near-parallel oracle cases remain separately classified.
 
 Completed slice: all eight active tests in exact-tag `tests/line/coefficients.rs` (0.3.1) map to the pinned line-sample and signed-distance cases in the [line API audit](../API_AUDIT_V031_LINE_API.md). The source module is declared, has no ignored tests, and no assertion remains unmapped.

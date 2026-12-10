@@ -16,3 +16,14 @@ These are separate contracts despite the shared `EstimateLength` spelling in C#.
 `CurveWalkingV080Tests.AdaptiveLengthMatchesPinnedRustOutputs` compares five release-source curves, including a degenerate point, at error tolerance `0.5` and also compares a 1,000-subdivision chord sum. `CurveLengthV080BoundaryTests.AdaptiveLengthMatchesPinnedRustAtErrorThresholdAndExceptionalBoundaries` adds negative, zero, the representable values immediately below/at/above `1e-12`, and positive infinity. On its fixed cubic, values at or below the source cutoff and positive infinity return the coarse estimate `2`; the next representable value above the cutoff subdivides and returns the refined value recorded in the pinned fixture. The C# aliases are checked against one another.
 
 The 0.8.0 boundary oracle is generated from the published archive above with Rust 1.100.1 in offline Windows/MSVC and Linux runs. The fixture records the Windows/MSVC values; the same cases were also generated on Linux, and the focused C# regression passes on both hosts. The archive is extracted to a disposable directory; only unused dev dependencies are removed and the external generator is registered there. NaN is intentionally excluded: with a NaN error budget, both source comparisons that accept or subdivide fail, so the algorithm cannot reach its normal termination condition. No production change was made.
+
+## 0.8.0 active source-test map
+
+At source commit `59e235e20cf1d2de919d257a9eead53f49671128`, the declared `tests/bezier/length.rs` module contains five active tests and no ignored tests:
+
+| Rust test | Assertion intent | C# coverage |
+| --- | --- | --- |
+| `measure_point_length` | For a point curve, adaptive length agrees with the 1,000-step uneven-walk sum within 1.0 and remains below 0.1. | `CurveWalkingV080Tests.AdaptiveLengthMatchesPinnedRustOutputs`, case 0, compares the pinned adaptive and subdivision outputs and checks the point-length bound. |
+| `measure_length_1` through `_4` | Four exact cubic inputs; compare adaptive length with the 1,000-step uneven-walk sum within 1.0. | The same C# theory, cases 1 through 4, checks both pinned lengths and the source tolerance. |
+
+No active assertion in the 0.8.0 `length.rs` module remains unmapped. The 0.3.1 tag has no `tests/bezier/length.rs`; its distinct fixed-step `EstimateLength(max_t)` boundary cases are covered by `CurveLengthV031Tests` and described above.
