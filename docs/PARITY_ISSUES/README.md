@@ -128,3 +128,6 @@ Completed inventory-link slice: all 11 active source-commit 0.8.0 `path_distance
 
 
 Completed source-test link slice: all seven exact-tag 0.3.1 and all seven source-commit 0.8.0 `tests/bounds.rs` functions now link to their shared source-test disposition under FLO-012. This fills 12 previously blank pointers. The separate 0.8.0 tuple-bounds adapter call-shape gaps remain documented as such; no new issue ID was added. Active blank pointers are now 34 for 0.3.1 and 97 for 0.8.0; Phase 1 remains roughly 98% complete with 13 issue notes.
+
+
+Completed source-test crosswalk: all six active source-commit 0.8.0 `tests/line/angle.rs` functions now link to their direct disposition in [the line and ray audit](../API_AUDIT_V080_LINE_RAY.md). It records a bounded FLO-012 coverage gap: the four cardinal `Angle()` outputs and both diagonal `AngleTo` orientations lack direct source-shaped C# assertions; the existing custom-line test checks only one axis-aligned 3π/2 case. This does not establish a runtime mismatch or missing API. Active blank pointers are now 34 for 0.3.1 and 91 for 0.8.0. Phase 1 remains roughly 98% complete with 13 issue notes.

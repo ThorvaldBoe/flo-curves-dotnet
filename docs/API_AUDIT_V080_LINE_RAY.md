@@ -91,3 +91,18 @@ The pinned source commit has 10 active tests in `tests/line/nearest.rs`. Their a
 | `nearest_2`, `nearest_t_2` | `NearestPointAndParameterExtendBeyondSegmentEndpoints` uses the source line, exact `t=0.3` point, perpendicular query, and checks projected point and parameter within `0.01`. The Rust helper's separate sampled check that an on-line point is near `t=0.3` is replaced by this direct parameter assertion. |
 
 The full active-test set is mapped; these helper-oracle substitutions do not establish an uncovered public behavior case. No new issue note was added.
+
+## Active line-angle tests
+
+The pinned source commit has six active tests in `tests/line/angle.rs`:
+
+| Rust test | Assertion and C# mapping |
+| --- | --- |
+| `angle_on_x_axis_is_0` | Asserts `Line2D::angle()` is within `0.01` of zero. The C# public `Angle()` method exists, but no C# test directly checks this cardinal result. |
+| `angle_on_x_axis_reversed_is_pi` | Asserts `Angle()` is within `0.01` of π. No direct C# cardinal-angle assertion covers this result. |
+| `angle_on_y_axis_is_half_pi` | Asserts `Angle()` is within `0.01` of π/2. No direct C# cardinal-angle assertion covers this result. |
+| `angle_on_y_axis_reversed_is_three_halfs_pi` | Asserts `Angle()` is within `0.01` of 3π/2. No direct C# cardinal-angle assertion covers this result. |
+| `angle_between_45_degree_lines_1` | Asserts `angle_to` is within `0.01` of π/2 for two 45-degree diagonals. `GenericLineApiParityTests` tests `AngleTo` for an axis-aligned pair only, with the opposite orientation result 3π/2. The source's π/2 diagonal fixture and complementary output are not directly tested. |
+| `angle_between_45_degree_lines_2` | Asserts `angle_to` is within `0.01` of 3π/2 for the reversed diagonal argument order. `GenericLineApiParityTests` checks 3π/2 using horizontal/vertical axes, not this exact diagonal fixture. |
+
+Track the missing cardinal `Angle()` assertions and the untested complementary/diagonal `AngleTo` cases under FLO-012 as bounded test-coverage gaps. The existing C# call and output demonstrate one orientation only; no runtime mismatch is established.
