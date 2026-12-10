@@ -1153,11 +1153,13 @@ To regenerate, copy the generator into a temporary copy of the published 0.8.0 c
 
 ## flo_curves 0.8.0 GraphPath ray-hit tuples
 
-`graphpath_ray_hits_oracle_080.rs` records every ray hit's order, identity in the ordered forward-edge list, reversed-reference flag, collision kind, curve parameter, ray parameter, and coordinate. The four cases cover a two-hit cubic arch crossing, an exact rectangle-corner hit, the curved triangle-apex tangent (no hits), and a four-hit self-intersection graph after `self_collide(0.01)`. The pinned published archive has SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. The generator was built with Rust 1.100.1 in offline release mode from a disposable archive extraction, with dev dependencies omitted and the generator explicitly registered because the archive disables autobins; the archive was not modified. Windows/MSVC and network-disabled Linux Rust outputs are byte-identical, and C# output matches them bit-for-bit for all nine fixture rows.
+`graphpath_ray_hits_oracle_080.rs` records every ray hit's order, identity in the ordered forward-edge list, reversed-reference flag, collision kind, curve parameter, ray parameter, and coordinate. The original four cases cover a two-hit cubic arch crossing, an exact rectangle-corner hit, the curved triangle-apex tangent (no hits), and a four-hit self-intersection graph after `self_collide(0.01)`. Sixteen added cases probe two multi-edge vertices in colliding curved circles from both sides along four directions. The pinned published archive has SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257aeead53f49671128`, and roots 0.0.8. Rust 1.100.1 generated Windows/MSVC and Linux fixtures from disposable archive extractions. Outputs have different edge ordinals and floating-point bits across hosts, so the test selects host-specific files. C# matches all 73 rows bit-for-bit on each host; the upstream checkout and archive remain unchanged.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| `graphpath-ray-hits-0.8.0.csv` | `6EFD39FEF2248841A94B5C80662D55AE8119ED0761D5FFF8CD094D1EF0DFD61B` |
+| `graphpath-ray-hits-0.8.0-windows.csv` | `6F56E0DE79104BF825713FBF075B7418C6E2B463CC9F029B891E2CA5E9B2C793` |
+| `graphpath-ray-hits-0.8.0-linux.csv` | `4FA0F80F3F2C9EB064CC829FAFCEAF26633165A89FF346DC1FC2BCD6A69D58F0` |
+| `graphpath_ray_hits_oracle_080.rs` | `B86C7FAF32A3298B8EC5A35BE21D5DCF441A4448FF34F67A95836CF3EB7C4B6E` |
 
 ## flo_curves 0.8.0 curved hairpin stroke cleanup
 

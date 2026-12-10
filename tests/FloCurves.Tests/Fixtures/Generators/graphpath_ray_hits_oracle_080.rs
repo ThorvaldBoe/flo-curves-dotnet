@@ -1,4 +1,5 @@
 use flo_curves::bezier::path::{BezierPathBuilder, GraphEdgeRef, GraphPath, SimpleBezierPath};
+use flo_curves::arc::Circle;
 use flo_curves::geo::Coord2;
 
 fn encode(value: f64) -> String {
@@ -52,4 +53,22 @@ fn main() {
     let mut graph = GraphPath::from_path(&crossing, 0);
     graph.self_collide(0.01);
     emit_case("self_cross_multi_hit", &graph, (Coord2(0.0, 3.0), Coord2(1.0, 3.0)));
+
+    let first_path = Circle::new(Coord2(5.0, 5.0), 4.0).to_path::<SimpleBezierPath>();
+    let second_path = Circle::new(Coord2(12.9, 5.0), 4.0).to_path::<SimpleBezierPath>();
+    let first: GraphPath<Coord2, i32> = GraphPath::from_path(&first_path, 1);
+    let second: GraphPath<Coord2, i32> = GraphPath::from_path(&second_path, 2);
+    let graph = first.collide(second, 0.01);
+    let directions = [("h", 1.0, 0.0), ("v", 0.0, 1.0), ("d1", 1.0, 1.0), ("d2", 1.0, -1.0)];
+    for point_index in 0..graph.num_points() {
+        if graph.edges_for_point(point_index).count() < 2 { continue; }
+        let point = graph.point_position(point_index);
+        for (name, dx, dy) in directions {
+            for (side, sign) in [("neg", -1.0), ("pos", 1.0)] {
+                let start = Coord2(point.0 + sign * dx * 2.0, point.1 + sign * dy * 2.0);
+                let end = Coord2(point.0 + sign * dx, point.1 + sign * dy);
+                emit_case(&format!("curved_node{point_index}_{name}_{side}"), &graph, (start, end));
+            }
+        }
+    }
 }
