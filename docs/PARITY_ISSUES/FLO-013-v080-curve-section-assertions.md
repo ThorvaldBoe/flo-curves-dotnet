@@ -16,6 +16,8 @@ Two active assertions in `tests/bezier/section.rs` lack direct C# counterparts:
 
 The related API surface is already present in `CurveSection<TCurve,TPoint>`. This issue identifies missing behavioral assertions, not a confirmed implementation defect.
 
+The exact source-to-target map for all six active tests in `tests/bezier/section.rs` is recorded in the [0.8.0 core API and source-test audit](../API_AUDIT_V080_CURVE_CORE.md), including the two FLO-013 gaps.
+
 ## Phase 2 acceptance
 
 - Add direct regressions for both exact source assertion intents, using the pinned 0.8.0 curve and interval inputs.
@@ -25,4 +27,4 @@ The related API surface is already present in `CurveSection<TCurve,TPoint>`. Thi
 
 ## Dependencies
 
-This is independent of geometry implementation changes unless the new regression reveals a behavior mismatch. The full active-test inventory remains tracked by FLO-012.
+This is independent of geometry implementation changes unless the new regression reveals a behavior mismatch. The broader active-test inventory remains tracked by [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md).
