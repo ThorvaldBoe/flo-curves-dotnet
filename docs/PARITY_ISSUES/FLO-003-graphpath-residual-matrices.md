@@ -12,10 +12,12 @@
 
 The focused audits leave wider seeds and arrangements open. The aggregate `API_DIFFERENCES.md` also says broader arithmetic/ray fixtures remain, while the focused 0.8.0 arithmetic audit says every active test in the audited arithmetic source files is mapped and records the ring-crossbar matrix. Treat that arithmetic statement as requiring reconciliation, not as proof of a missing C# behavior.
 
+A proposed 0.3.1 curved self-collision follow-up was screened against the source and target tests. The pinned rithmetic_add.rs and rithmetic_complicated_paths.rs already call self_collide on multi-cubic paths, and C# PathComplicatedArithmeticV031Tests.ComplexTwoWithoutHealingMatchesPinnedV031FullGraphTopology compares the fixture-backed full graph. The separate 15-case GraphPathV031Tests.CurvedPathCollisionsMatchPinnedRust031Graph matrix checks complete ordered graph structure for curved collision inputs. No distinct self-collision issue or mismatch was found. Reversed curved input traversal is still a possible unverified matrix dimension, but it belongs to this issue rather than a new count entry.
+
 ## Phase 2 acceptance
 
 1. Reconcile each aggregate open arithmetic/ray statement against `API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md`, `API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md`, `API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md`, `API_AUDIT_V080_GRAPH_RAY_COLLISIONS.md`, and the source-test inventories. Close stale statements or name the exact unmapped source assertions.
-2. For the genuine distribution gap, add one independent deterministic seed/layout beyond the existing 0.3.1 merge and 0.8.0 irregular-pair families. Preserve exact inputs and compare complete ordered graph state, including point slots, edge labels/kinds, controls, and successor references where applicable.
+2. For the genuine distribution gap, add one independent deterministic seed/layout beyond the existing 0.3.1 merge and 0.8.0 irregular-pair families; a reversed curved traversal is one candidate if the focused matrices confirm it is absent. Preserve exact inputs and compare complete ordered graph state, including point slots, edge labels/kinds, controls, and successor references where applicable.
 3. Only classify a Phase 2 item as a defect if the pinned Rust and C# results differ on the same bounded input.
 
 **Dependencies:** graph collision, arithmetic classification, and ray tests share GraphPath behavior; any implementation change requires both versioned graph suites. Source inventory and fixture planning do not depend on a code fix.
