@@ -104,3 +104,6 @@ Completed source-test slice: all 13 active source-commit 0.8.0 `tests/line/inter
 
 
 Completed inventory link slice: all 22 active source-commit 0.8.0 `tests/bezier/overlaps_tests.rs` rows now have crosswalk pointers across [the overlap API audit](../API_AUDIT_V080_OVERLAPS.md) and [the curve-clip audit](../API_AUDIT_V080_CURVE_CLIP_TEST_CROSSWALK.md). This pass filled 11 previously blank navigation links; the crosswalk already records the versioned C# counterparts and no new distinct issue was identified. Active blank pointers are now 51 for 0.3.1 and 160 for 0.8.0. Issue notes remain at 13 and Phase 1 remains roughly 98%.
+
+
+Completed source-test disposition: all 11 active tests in source-commit 0.8.0 `tests/bezier/path/checks.rs` now link to the [path-foundation audit](../API_AUDIT_V080_PATH_FOUNDATION.md). The file tests Rust test-harness-only private path assertion helpers, so these checks are not library behavior or porting APIs. No new issue was identified. Active blank inventory pointers are now 51 for 0.3.1 and 149 for 0.8.0; these are navigation counts, not missing API counts. Phase 1 remains roughly 98% complete with 13 issue notes.
