@@ -26,3 +26,7 @@ The exact control-y profile `[1,-1,1,-1]` represents `(1-2t)^3`; the pinned Rust
 Run these source-backed tests after changing the root solver or the 0.8.0 nearest-point implementation. The current API mapping contains every named public item re-exported from `bezier::roots`; no missing root API was found in this bounded audit.
 
 Recheck these signatures against the published archive if the versioned Bézier API changes.
+
+### Near-multiple crossing behavior
+
+`BezierRootNearMultiplicityV080Tests.NearMultipleAndNoRootCasesMatchPinnedRustRootFinder` compares the public root function on `(t - 0.5)^2 - ε` for `ε = 1e-4`, `1e-8`, and `1e-12`, plus the no-root profile `(t - 0.5)^2 + 1e-8`. The first two inputs return two ordered candidates near their two crossings. At `ε = 1e-12`, Rust returns `0.499999014697095845` and `0.500000000001999956`: the first is close to the lower analytic root, while the second remains near the center instead of resolving the upper root near `0.500001`. The positive near-tangent input returns no roots. These values record the subdivision solver's observed finite-precision behavior; they do not define analytic multiplicity semantics. Each Rust process was bounded to 2.5 seconds. No C# mismatch was found.
