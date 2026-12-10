@@ -1814,3 +1814,7 @@ Audited all 31 active tests in the pinned flo_curves 0.8.0 `arithmetic_add.rs`; 
 
 Audited the flo_curves 0.8.0 concave-fill suite: all seven active fill tests and both ray-cast helper tests map to current C# coverage, including the seeded sparse-ray doughnut and irregular-hole cases; details are in `docs/API_AUDIT_V080_CONCAVE_FILL_SOURCE_TESTS.md`. Checked the requested cut/permutation scope against the pinned 0.3.1 tag: neither `arithmetic_cut.rs` nor `permute.rs` exists in that baseline, and `path_cut` is a 0.8.0 API. The 0.8.0 target already has four cut cases and all 16 closed-polygon direction/starting-offset permutations. These reviews found no additional source-derived gaps; the broad API/behavior audit is still incomplete and the rough parity estimate remains near 83%.
 
+# 0.8.0 closed-path permutation geometry assertions — 2026-12-10
+
+The source-test audit of `tests/bezier/path/permute.rs::permutation_matches_original` found that the C# test compared only endpoint order, while Rust's shared `path_has_points_in_order` helper also compares both controls and swaps the expected controls for reversed traversal. Strengthened `PathPermutationsPreserveClosedPolygonPointsInOrder` to match every segment's control points and endpoint in cyclic forward or reverse order, and to assert closure. Focused Release test passes 1/1; full Windows .NET 8 Release suite passes 1,732/1,732 without skips. No production or upstream code changed; rough parity remains near 83%.
+

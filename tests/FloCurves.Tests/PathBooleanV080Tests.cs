@@ -169,21 +169,41 @@ public class PathBooleanV080Tests
             new(206d, 391d), new(206d, 63d), new(281d, 66d), new(281d, 320d),
             new(649d, 320d), new(649d, 63d), new(734d, 63d), new(734d, 391d)
         ];
-        var expected = PermutePath(points, forward: true).Segments.Select(segment => segment.EndPoint).ToArray();
+        var expected = PermutePath(points, forward: true).Segments.ToArray();
 
         foreach (var forward in new[] { true, false })
         for (var startOffset = 0; startOffset < points.Length; startOffset++)
         {
             var permuted = PermutePath(points, forward, startOffset);
-            var actual = permuted.Segments.Select(segment => segment.EndPoint).ToArray();
+            var actual = permuted.Segments.ToArray();
             Assert.Equal(expected.Length, actual.Length);
 
-            var matches = Enumerable.Range(0, expected.Length).Any(offset =>
-                Enumerable.Range(0, expected.Length).All(index =>
-                    actual[(offset + index) % actual.Length].DistanceTo(expected[index]) <= 0.1d)
-                || Enumerable.Range(0, expected.Length).All(index =>
-                    actual[(offset - index + actual.Length) % actual.Length].DistanceTo(expected[index]) <= 0.1d));
-            Assert.True(matches, $"Forward={forward}, startOffset={startOffset}: expected cyclic point order [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}].");
+            Assert.True(actual[^1].EndPoint.DistanceTo(permuted.StartPoint) <= 0.1d,
+                $"Forward={forward}, startOffset={startOffset}: path must remain closed.");
+            var firstIndex = Array.FindIndex(actual,
+                segment => segment.EndPoint.DistanceTo(expected[0].EndPoint) <= 0.1d);
+            Assert.True(firstIndex >= 0,
+                $"Forward={forward}, startOffset={startOffset}: expected first endpoint {expected[0].EndPoint} was absent.");
+
+            var matchesForward = Enumerable.Range(0, expected.Length).All(offset =>
+            {
+                var actualSegment = actual[(firstIndex + offset) % actual.Length];
+                var expectedSegment = expected[offset];
+                return actualSegment.Control1.DistanceTo(expectedSegment.Control1) <= 0.1d
+                    && actualSegment.Control2.DistanceTo(expectedSegment.Control2) <= 0.1d
+                    && actualSegment.EndPoint.DistanceTo(expectedSegment.EndPoint) <= 0.1d;
+            });
+            var matchesBackward = Enumerable.Range(0, expected.Length).All(offset =>
+            {
+                var actualSegment = actual[(firstIndex - offset + actual.Length) % actual.Length];
+                var expectedSegment = expected[offset];
+                var nextExpectedSegment = expected[(offset + 1) % expected.Length];
+                return actualSegment.Control1.DistanceTo(nextExpectedSegment.Control2) <= 0.1d
+                    && actualSegment.Control2.DistanceTo(nextExpectedSegment.Control1) <= 0.1d
+                    && actualSegment.EndPoint.DistanceTo(expectedSegment.EndPoint) <= 0.1d;
+            });
+            Assert.True(matchesForward || matchesBackward,
+                $"Forward={forward}, startOffset={startOffset}: segment control points and endpoints must match in cyclic forward or reversed order.");
         }
     }
 
