@@ -103,6 +103,8 @@ Completed slice: all six active tests in `tests/bezier/basis.rs`, `bounds.rs`, a
 
 Completed slice: the two active tests in exact-source `tests/bezier/flatness_tests.rs` (0.8.0) are mapped to the versioned C# line and collinear-control flatness tests in the [flatness test crosswalk](../API_AUDIT_V080_FLATNESS_TEST_CROSSWALK.md). The module is declared and has no ignored tests. No distinct behavior gap was found.
 
+Completed slice: the exact-tag 0.3.1 convex-fill module's one active `fill_convex_circle` test and the source-commit 0.8.0 module's four active circle/doughnut trace/fill tests map by their radial, adjacency, nonempty-result, and accessible-boundary assertions to `PathFillConvexV031Tests` and `PathFillConvexV080Tests`. Both module trees declare `fill_convex`; none of these tests is ignored. The C# cases preserve the source input geometry and tolerances, and no active assertion remains unmapped.
+
 The 0.8.0 count uses the source tree paired with the published archive, whose manifest reports version 0.8.0 and `roots` 0.0.8. Its external `tests/` tree is from the embedded source commit because the `.crate` archive omits tests. The Cargo output also records seven doctests separately; do not mix doc-test totals with the supplied source-snapshot metric or with the active integration-test inventory.
 
 These counts are a reconciliation checkpoint, not a claim that the currently ported C# suite contains only the Cargo test count or that every assertion has been mapped. Continue with test-function-level extraction and compare each active test's assertion intent with the focused audits and differential fixtures.
