@@ -16,7 +16,7 @@ Existing coverage includes a 48-case seeded differential for all four offset alg
 
 The additional five-case oracle covers coordinates at 1e-8 and 1e8 scales, a 1e9 translation, near-cusp controls, and repeated controls with a signed offset range crossing zero. It compares complete ordered segments and all eight endpoint/control coordinates. Segment counts are 1, 124, 36, 3, and 1. C# matches the pinned Windows Rust 1.100.1 output with case-specific absolute tolerances from 1e-14 to 1e-4. Fixture and generator provenance are recorded in tests/FloCurves.Tests/Fixtures/Generators/README.md. The focused test and full Windows/Linux C# suites pass.
 
-No mismatch or production change was indicated by this bounded matrix. It does not establish parity for all pathological offsets or all hosts; randomized stress beyond the existing fixed corpus and macOS output comparison remain open.
+No mismatch or production change was indicated by this bounded matrix. A separate 64-input seeded differential now covers both baselines, including 16 added scale/translation patterns; its Windows focused tests pass and the original 48-case oracle prefix is unchanged. This still does not establish parity for all pathological offsets or all hosts: broader random seeds/distributions, Linux Rust output for the added inputs, and macOS output comparison remain open.
 
 ## Curve deformation and source-test map
 
