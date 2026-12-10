@@ -1826,3 +1826,7 @@ Added a pinned curve-to-parameter threshold differential for both baselines. On 
 
 Added an adjacent-`f64` oracle for both baselines: query a straight cubic at its midpoint with y offsets immediately below, exactly at, and immediately above `0.05`. Pinned Rust 0.3.1 and 0.8.0 both accept the below/exact cases at `t=0.5` and reject the next representable value above the boundary. Windows/MSVC and offline Linux Rust 1.100.1 output match exactly; both focused C# baseline tests pass. Full Windows and isolated Linux .NET 8 Release suites each pass 1,737/1,737 without skips. This complements the near-loop branch-order threshold matrix and verifies the inclusive spatial-distance boundary directly.
 
+# Curve flatness and search assertion-boundary parity — 2026-12-10
+
+The exact source-test audit found that the 0.8.0 flatness tests require `abs(flatness) < 1e-6` and both 0.3.1/0.8.0 search tests require `abs(error) < 0.01`, while C# used inclusive upper bounds. Tightened the corresponding C# assertions to the source's strict comparisons; inputs and algorithm behavior are unchanged. Focused flatness and search tests pass 13/13, and the full Windows .NET 8 Release suite passes 1,737/1,737 with no skips. The 0.3.1 tag has no `flatness_tests.rs`; its two search cases are present and covered.
+

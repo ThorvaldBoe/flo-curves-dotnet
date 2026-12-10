@@ -16,7 +16,7 @@ public class CurveFlatnessV080Tests
             (start + delta * 0.3333d, start + delta * 0.6666d),
             end);
 
-        Assert.InRange(curve.Flatness(), 0d, 1e-6d);
+        Assert.True(Math.Abs(curve.Flatness()) < 1e-6d);
     }
 
     [Fact]
@@ -27,6 +27,6 @@ public class CurveFlatnessV080Tests
             (new Coord2(100d, 100d), new Coord2(1234d, 5678d)),
             new Coord2(1234d, 5678d));
 
-        Assert.InRange(curve.Flatness(), 0d, 1e-6d);
+        Assert.True(Math.Abs(curve.Flatness()) < 1e-6d);
     }
 }
