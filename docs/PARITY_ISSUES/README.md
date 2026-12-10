@@ -119,3 +119,6 @@ Completed inventory link slice: all nine active source-commit 0.8.0 `tests/sweep
 
 
 Completed inventory link slice: all 28 active exact-tag 0.3.1 `tests/bezier/curve_intersection_clip.rs` rows now link to the existing [curve-clipping crosswalk](../API_AUDIT_V031_CURVE_CLIP_TEST_CROSSWALK.md). This pass filled 11 blank row links; the direct solver endpoint gap remains tracked under FLO-005, and no new issue ID was added. Active blank pointers are now 40 for 0.3.1 and 119 for 0.8.0. Phase 1 remains roughly 98% complete with 13 issue notes.
+
+
+Completed inventory-link slice: all 10 active source-commit 0.8.0 `daub_brush_distance_field_tests.rs` functions now point to the grouped [vectorization audit](../API_AUDIT_V080_VECTORIZE.md). The audit maps overlapping signed-distance circles, sampling and tracing, the 300-daub topology case, intercept ordering/scans, and fractional-position brush construction to C# test families; no active assertion gap was identified in this module. Active blank pointers are now 40 for 0.3.1 and 110 for 0.8.0. Issue count remains 13 and Phase 1 remains roughly 98% complete.
