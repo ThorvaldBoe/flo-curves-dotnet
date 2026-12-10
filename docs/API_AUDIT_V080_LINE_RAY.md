@@ -36,4 +36,6 @@ The tuple-specific `Line2DExtensions.Coefficients((start,end))` and `Unnormalize
 
 The endpoint-based public static `LineOperations.Coefficients<TPoint>(start,end)` and `UnnormalizedCoefficients<TPoint>(start,end)` methods are also implemented in both namespaces. Current source-derived coefficient tests invoke the instance methods on `Line<TPoint>`; none directly calls these endpoint-based static overloads. Their calculations are covered, but the static call shapes remain a bounded API-coverage gap under FLO-012.
 
+The 0.8.0 `LineCoefficients` value shape has direct constructor coverage in `VersionedApiBoundaryTests` and both `ToTuple()` and implicit conversion to `(double,double,double)` are exercised in `LineV080Tests.CoefficientsProjectPointsAndReportDistance`. Its tuple field aliases are also read and assigned there. This closes the `LineCoefficients` representation/conversion call-shape slice; no additional gap was identified for that type.
+
 All public line and ray operations in the published archive have C# counterparts. The exact active source-test review found no production behavior mismatch; the direct coefficient samples and clipping cases close test-coverage gaps without production changes.
