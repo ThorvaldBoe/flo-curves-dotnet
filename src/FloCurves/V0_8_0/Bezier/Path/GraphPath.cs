@@ -158,7 +158,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
     private GraphPathCollisionResult<TPoint, TLabel> CollideCore(GraphPath<TPoint, TLabel> collidePath, double accuracy)
     {
         ArgumentNullException.ThrowIfNull(collidePath);
-        if (accuracy == 0d || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+
 
         var firstPointCount = points.Count;
         var merged = Merge(collidePath);
@@ -202,7 +202,6 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
     /// <summary>Finds and splits crossings between edges in this graph, then joins nearby graph points.</summary>
     public void SelfCollide(double accuracy)
     {
-        if (accuracy == 0d || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
         var edges = CreateEdgeCandidates(AllEdgeRefs());
         var collisions = new List<CollisionEvent>();
 

@@ -9,9 +9,17 @@ public class GraphPathNegativeAccuracyV080Tests
     [Theory]
     [InlineData("collide_positive", 0.01d)]
     [InlineData("collide_negative", -0.01d)]
+    [InlineData("collide_zero", 0d)]
+    [InlineData("collide_nan", double.NaN)]
+    [InlineData("collide_positive_infinity", double.PositiveInfinity)]
+    [InlineData("collide_negative_infinity", double.NegativeInfinity)]
     [InlineData("self_positive", 0.01d)]
     [InlineData("self_negative", -0.01d)]
-    public void CollisionMethodsMatchPinnedNegativeAccuracyBehavior(string caseName, double accuracy)
+    [InlineData("self_zero", 0d)]
+    [InlineData("self_nan", double.NaN)]
+    [InlineData("self_positive_infinity", double.PositiveInfinity)]
+    [InlineData("self_negative_infinity", double.NegativeInfinity)]
+    public void CollisionMethodsMatchPinnedAccuracyEdgeCases(string caseName, double accuracy)
     {
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
             "graphpath-negative-accuracy-0.8.0.csv"));

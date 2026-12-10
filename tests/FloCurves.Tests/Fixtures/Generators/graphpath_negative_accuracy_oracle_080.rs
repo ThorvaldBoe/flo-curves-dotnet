@@ -42,8 +42,15 @@ fn dump(name: &str, graph: GraphPath<Coord2, i32>) {
 }
 
 fn main() {
-    dump("collide_positive", collide_graph(0.01));
-    dump("collide_negative", collide_graph(-0.01));
-    dump("self_positive", self_collide_graph(0.01));
-    dump("self_negative", self_collide_graph(-0.01));
+    let cases: [(&str, f64); 6] = [
+        ("positive", 0.01), ("negative", -0.01), ("zero", 0.0),
+        ("nan", f64::NAN), ("positive_infinity", f64::INFINITY),
+        ("negative_infinity", f64::NEG_INFINITY),
+    ];
+    for (name, accuracy) in cases {
+        dump(&format!("collide_{name}"), collide_graph(accuracy));
+    }
+    for (name, accuracy) in cases {
+        dump(&format!("self_{name}"), self_collide_graph(accuracy));
+    }
 }
