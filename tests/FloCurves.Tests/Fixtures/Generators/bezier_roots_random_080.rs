@@ -39,6 +39,11 @@ fn roots_for(values: &[f64]) -> Vec<f64> {
         10 => roots::<10>(values),
         11 => roots::<11>(values),
         12 => roots::<12>(values),
+        13 => roots::<13>(values),
+        14 => roots::<14>(values),
+        15 => roots::<15>(values),
+        16 => roots::<16>(values),
+        17 => roots::<17>(values),
         _ => panic!("unsupported control count"),
     }
 }
@@ -65,9 +70,18 @@ fn main() {
 
     let mut random = Random(0xF10C_0A55_2026_1209);
     let scales = [1.0e-6, 1.0, 1.0e6];
-    for index in fixed.len()..512 {
-        let count = 2 + (random.next() as usize % 11);
-        let scale = scales[(index - fixed.len()) % scales.len()];
+    let extended_scales = [1.0e-8, 1.0e-6, 1.0, 1.0e6, 1.0e8];
+    for index in fixed.len()..2048 {
+        let count = if index < 512 {
+            2 + (random.next() as usize % 11)
+        } else {
+            2 + (random.next() as usize % 16)
+        };
+        let scale = if index < 512 {
+            scales[(index - fixed.len()) % scales.len()]
+        } else {
+            extended_scales[(index - 512) % extended_scales.len()]
+        };
         let values = (0..count).map(|_| (2.0 * random.unit() - 1.0) * scale).collect::<Vec<_>>();
         write_case(index, &values);
     }
