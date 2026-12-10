@@ -44,6 +44,34 @@ public class Space1DV080Tests
     }
 
     [Fact]
+    public void EmptyAndInvertedQueryRangesMatchPinnedRustTraversal()
+    {
+        var space = Space1D<string>.FromData(new[]
+        {
+            (new Interval1D(0d, 4d), "a"),
+            (new Interval1D(4d, 6d), "b")
+        });
+        var cases = new[]
+        {
+            (Name: "empty_inside", Range: new Interval1D(2d, 2d), Data: new[] { "a" },
+                Regions: new[] { (Range: new Interval1D(0d, 4d), Data: new[] { "a" }) }),
+            (Name: "inverted_inside", Range: new Interval1D(3d, 1d), Data: new[] { "a" },
+                Regions: new[] { (Range: new Interval1D(0d, 4d), Data: new[] { "a" }) }),
+            (Name: "inverted_after", Range: new Interval1D(5d, 3d), Data: Array.Empty<string>(),
+                Regions: Array.Empty<(Interval1D Range, string[] Data)>()),
+            (Name: "empty_boundary", Range: new Interval1D(4d, 4d), Data: Array.Empty<string>(),
+                Regions: Array.Empty<(Interval1D Range, string[] Data)>()),
+        };
+
+        foreach (var testCase in cases)
+        {
+            Assert.Equal(testCase.Data, space.DataInRegion(testCase.Range));
+            var actualRegions = space.RegionsInRange(testCase.Range);
+            Assert.Equal(testCase.Regions.Select(region => region.Range), actualRegions.Select(region => region.Range));
+            Assert.Equal(testCase.Regions.SelectMany(region => region.Data), actualRegions.SelectMany(region => region.Data));
+        }
+    }
+    [Fact]
     public void EqualAndInvertedRangesKeepTheirPinnedDistinctBehavior()
     {
         var space = Space1D<int>.FromData(new[]
