@@ -68,7 +68,7 @@ The six active assertions in `tests/bezier/section.rs` at exact tag commit `fccd
 | `section_points_match` | `SectionParametersAndPointsMapToTheOriginalCurve` checks the original parameter interval over eleven points. |
 | `generate_curve_from_section` | `CurveFactoryConvertsASectionThroughItsFromCurveDefault` directly calls `Curve<Coord2>.FromCurve(section)` and checks the same interval and tolerance. Existing coverage also checks the `ToCurve()` convenience. |
 | `section_of_section` | `SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` verifies the composed interval and mapped points. |
-| `recover_original_t_values` and `recover_original_t_values_from_subsection` | `SectionParametersAndPointsMapToTheOriginalCurve` and `SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange`. |
+| `recover_original_t_values` and `recover_original_t_values_from_subsection` | The C# tests assert the nested interval and the top-level interval (0.25, 0.75). The exact top-level (0.2, 0.6) assertion is tracked in [FLO-013](PARITY_ISSUES/FLO-013-versioned-curve-section-assertions.md). |
 | `map_t_values_back_to_section` | `SectionParametersAndPointsMapToTheOriginalCurve` checks the start, midpoint, and end mappings. |
 
 Before this addition, the conversion assertion used only the C# `ToCurve()` helper, while the source test calls the public `Curve::from_curve` factory. The direct factory call closes that call-shape gap without changing the implementation. No source behavior mismatch was found.
