@@ -1320,4 +1320,38 @@ public class GraphPathV031Tests
             Assert.Equal(edge.EndPointIndex, following.StartPointIndex);
         }
     }
+
+    [Fact]
+    public void CombineOverlappingPointsHandlesLargeFanInAndNonTransitiveChains()
+    {
+        const string fixture = "graphpath-large-fanin-merge-0.3.1.csv";
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var inputFields = lines.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
+        const int pathCount = 17;
+        Assert.Equal(2 + pathCount * 5, inputFields.Length);
+        var paths = Enumerable.Range(0, pathCount).Select(index =>
+        {
+            var offset = 2 + index * 5;
+            var start = new Coord2(
+                double.Parse(inputFields[offset], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 1], System.Globalization.CultureInfo.InvariantCulture));
+            var end = new Coord2(
+                double.Parse(inputFields[offset + 2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 3], System.Globalization.CultureInfo.InvariantCulture));
+            var label = int.Parse(inputFields[offset + 4], System.Globalization.CultureInfo.InvariantCulture);
+            var path = BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+            return ((FloCurves.V0_3_1.Bezier.Path.IBezierPath<Coord2>)path, label);
+        }).ToArray();
+        var accuracy = double.Parse(inputFields[1], System.Globalization.CultureInfo.InvariantCulture);
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+
+        Assert.True(graph.CombineOverlappingPoints(accuracy));
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture);
+        AssertFollowingEdgesAreConsistent(graph);
+
+        Assert.Equal((nuint)34, graph.NumPoints);
+        Assert.Equal(34, graph.AllEdgeRefs().Count);
+        Assert.Equal(Enumerable.Range(101, 12), graph.EdgesForPoint(0).Select(edge => edge.Label));
+        Assert.Equal(new[] { 115, 116 }, graph.EdgesForPoint((nuint)28).Select(edge => edge.Label));
+    }
 }
