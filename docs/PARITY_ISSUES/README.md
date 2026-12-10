@@ -50,6 +50,10 @@ The initial sweep of explicit open statements maps as follows:
 | `API_AUDIT_V031_OFFSET.md`; `API_AUDIT_V080_OFFSET.md` | [FLO-007](FLO-007-pathological-offsets.md); macOS portion also FLO-008 |
 | `API_AUDIT_V031_GRAPH_PATH_AFFINE_SCALE.md`; curve solve/fit/offset and GraphPath audit notes that name macOS as unvalidated | [FLO-008](FLO-008-macos-native-parity.md) |
 | `API_AUDIT_V031_CURVE_FITTING.md`; `API_AUDIT_V080_CURVE_FITTING.md`; path-stroking section of `API_DIFFERENCES.md` | [FLO-009](FLO-009-curve-fitting-difficult-cases.md), [FLO-010](FLO-010-v080-stroke-broader-differentials.md) |
+| `API_AUDIT_V031_CURVE_CLIP_TEST_CROSSWALK.md`; `API_AUDIT_V080_CURVE_CLIP_TEST_CROSSWALK.md` | Direct static-solver endpoint assertions at `t=1` map to [FLO-005](FLO-005-curve-solver-stress.md); wider solver distributions are also tracked there |
+| `API_AUDIT_V080_CURVE_CORE.md` section-test map | The two 0.8.0 CurveSection assertion gaps map to [FLO-013](FLO-013-v080-curve-section-assertions.md); the broader declaration/assertion inventory remains [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) |
+| `API_AUDIT_V031_LINE_API.md`; `API_AUDIT_V080_LINE_RAY.md` | Missing direct tuple-line coefficient adapter call-shape assertions remain under [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md); no runtime mismatch is established |
+| `API_AUDIT_V031_OVERLAPS.md`; `API_AUDIT_V080_OVERLAPS.md` | Ten 0.3.1 and 22 0.8.0 source tests are mapped; no additional overlap issue was found. Residual GraphPath matrices remain under [FLO-003](FLO-003-graphpath-residual-matrices.md) |
 | API_AUDIT_V080_VECTORIZE.md | 0.8.0 vectorization API and 92 active tests crosswalked; no distinct follow-up issue identified |
 | API_AUDIT_V031_GRAPH_PATH.md | 0.3.1 GraphPath public declarations mapped; no missing named symbol found; broader behavior remains in FLO-003 |
 | API_AUDIT_V031_GRAPH_PATH_TEST_CROSSWALK.md | 0.3.1 GraphPath source file: 46 active tests mapped; no distinct issue; broader FLO-003 remains open |
