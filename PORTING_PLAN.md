@@ -1675,3 +1675,7 @@ Integrated side-chat commits a8cd4f1 and 3442f0d, adding whole-surface inventori
 ## Current Linux verification — 2026-12-10
 
 A disposable clone of main commit ef1cd21 ran the complete .NET 8 Release suite in Docker with networking disabled and the existing local NuGet cache mounted read-only. Result: 1,692 passed, 0 failed, 0 skipped. Restore emitted NU1900 because the online vulnerability metadata endpoint was unavailable offline; the packages restored from cache and compilation and tests completed successfully. This verifies the current Windows-tested checkpoint on both operating systems; macOS remains unverified.
+
+## Bounded 0.8.0 stroke-width probes — 2026-12-10
+
+The previously unverified nonempty zero/negative stroke-width gap now has bounded execution evidence. Rust 1.100.1 Windows/MSVC exceeded five seconds with no output for width 0 and -2 on the 10-unit arch; both widths also exceeded five seconds on a straight line. The .NET 8 implementation exceeded five seconds on the same arch for both widths. This does not prove infinite loops or full Rust/C# parity. No production behavior or test suite was changed. The path-stroking audit and generator provenance now record this distinction; output parity remains unverified until a bounded, source-faithful result can be obtained.
