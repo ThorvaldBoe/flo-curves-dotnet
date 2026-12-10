@@ -242,3 +242,6 @@ Completed source-test link slice: all 46 active exact-tag 0.3.1 `graph_path.rs` 
 
 
 Completed inventory-link slice: all nine active source-commit 0.8.0 `marching_parabolas_tests.rs` rows now link to their grouped source-to-C# map in the [rasterization audit](../API_AUDIT_V080_RASTERIZATION.md). The crosswalk covers analytic circle/rectangle distance samples, thin intercepts, and circle/chisel contours and paths; no unmatched active assertion was identified in this module. Active blank pointers are now 20 for 0.3.1 and 45 for 0.8.0. Issue count remains 13; Phase 1 remains roughly 98% complete.
+
+
+Completed inventory-link slice: all 27 active source-commit 0.8.0 `arithmetic_sub.rs` tests now point to the exact grouped assertion rows in the [GraphPath arithmetic audit](../API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md). This filled four remaining source-row pointers; the audit already maps the same circle-winding and rectangle-winding matrices to C# coverage and no new issue was identified. Active blank pointers are now 20 for 0.3.1 and 41 for 0.8.0. Phase 1 remains roughly 98% complete with 13 issue notes.

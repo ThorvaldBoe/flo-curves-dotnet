@@ -650,13 +650,13 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/path/arithmetic_intersect.rs,313,repeatedly_full_intersect_circle_f32_intermediate_representation,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:77
 0.8.0,tests/bezier/path/arithmetic_sub.rs,9,subtract_circles,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:142
 0.8.0,tests/bezier/path/arithmetic_sub.rs,48,create_doughnut_1,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:143
-0.8.0,tests/bezier/path/arithmetic_sub.rs,60,create_doughnut_2,active,
-0.8.0,tests/bezier/path/arithmetic_sub.rs,72,create_doughnut_3,active,
+0.8.0,tests/bezier/path/arithmetic_sub.rs,60,create_doughnut_2,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:143
+0.8.0,tests/bezier/path/arithmetic_sub.rs,72,create_doughnut_3,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:143
 0.8.0,tests/bezier/path/arithmetic_sub.rs,84,create_doughnut_4,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:143
 0.8.0,tests/bezier/path/arithmetic_sub.rs,96,erase_all,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:144
 0.8.0,tests/bezier/path/arithmetic_sub.rs,108,subtract_from_self_rectangles_1,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:145
-0.8.0,tests/bezier/path/arithmetic_sub.rs,127,subtract_from_self_rectangles_2,active,
-0.8.0,tests/bezier/path/arithmetic_sub.rs,146,subtract_from_self_rectangles_3,active,
+0.8.0,tests/bezier/path/arithmetic_sub.rs,127,subtract_from_self_rectangles_2,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:145
+0.8.0,tests/bezier/path/arithmetic_sub.rs,146,subtract_from_self_rectangles_3,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:145
 0.8.0,tests/bezier/path/arithmetic_sub.rs,170,subtract_from_self_rectangles_4,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:145
 0.8.0,tests/bezier/path/arithmetic_sub.rs,194,subtract_from_self_rectangles_5,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:146
 0.8.0,tests/bezier/path/arithmetic_sub.rs,218,subtract_from_self_rectangles_6,active,API_AUDIT_V080_GRAPH_PATH_ARITHMETIC.md:146
