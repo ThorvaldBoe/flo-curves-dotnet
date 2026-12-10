@@ -52,6 +52,51 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void FromPathPreservesCubicForwardAndReverseEdgeControls()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(10d, 11d))
+            .CurveTo((new(15d, 16d), new(17d, 18d)), new(19d, 20d))
+            .CurveTo((new(21d, 22d), new(23d, 24d)), new(25d, 26d))
+            .Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 4);
+
+        Assert.Equal((nuint)3, graph.NumPoints);
+        Assert.Equal(3, graph.AllEdgeRefs().Count);
+
+        static void AssertEdge(
+            GraphEdge<Coord2, int> edge,
+            Coord2 start,
+            Coord2 end,
+            Coord2 control1,
+            Coord2 control2)
+        {
+            Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind);
+            Assert.Equal(4, edge.Label);
+            Assert.Equal(start, edge.StartPoint);
+            Assert.Equal(end, edge.EndPoint);
+            Assert.InRange(edge.ControlPoints.Control1.DistanceTo(control1), 0d, 1e-12d);
+            Assert.InRange(edge.ControlPoints.Control2.DistanceTo(control2), 0d, 1e-12d);
+        }
+
+        AssertEdge(graph.EdgesForPoint((nuint)0).Single(),
+            new(10d, 11d), new(19d, 20d), new(15d, 16d), new(17d, 18d));
+        AssertEdge(graph.EdgesForPoint((nuint)1).Single(),
+            new(19d, 20d), new(25d, 26d), new(21d, 22d), new(23d, 24d));
+        var closingEdge = graph.EdgesForPoint((nuint)2).Single();
+        Assert.Equal(GraphPathEdgeKind.Uncategorised, closingEdge.Kind);
+        Assert.Equal(4, closingEdge.Label);
+        Assert.Equal(new Coord2(25d, 26d), closingEdge.StartPoint);
+        Assert.Equal(new Coord2(10d, 11d), closingEdge.EndPoint);
+
+        AssertEdge(graph.ReverseEdgesForPoint((nuint)0).Single(),
+            new(10d, 11d), new(25d, 26d), new(19.9d, 20.9d), new(14.95d, 15.95d));
+        AssertEdge(graph.ReverseEdgesForPoint((nuint)1).Single(),
+            new(19d, 20d), new(10d, 11d), new(17d, 18d), new(15d, 16d));
+        AssertEdge(graph.ReverseEdgesForPoint((nuint)2).Single(),
+            new(25d, 26d), new(19d, 20d), new(23d, 24d), new(21d, 22d));
+    }
+
+    [Fact]
     public void CounterClockwiseInputIsReversedAndReverseTraversalCanContinue()
     {
         var path = BezierPathBuilder<Coord2>.Start(new(0d, 0d))

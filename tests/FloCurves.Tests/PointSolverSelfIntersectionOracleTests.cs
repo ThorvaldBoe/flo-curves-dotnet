@@ -23,6 +23,60 @@ public class PointSolverSelfIntersectionOracleTests
             (curve, t) => curve.PointAtPos(t),
             (curve, point) => curve.TForPoint(point));
 
+    [Fact]
+    public void V031SelectsTheFirstBranchOnlyInsideTheSpatialTolerance()
+        => AssertBranchThreshold(
+            (start, control1, control2, end) => FloCurves.V0_3_1.Bezier.Curve<Coord2>.FromPoints(
+                start, (control1, control2), end),
+            (curve, t) => curve.PointAtPos(t),
+            (curve, point) => curve.TForPoint(point),
+            rustResultColumn: 5);
+
+    [Fact]
+    public void V080SelectsTheFirstBranchOnlyInsideTheSpatialTolerance()
+        => AssertBranchThreshold(
+            (start, control1, control2, end) => FloCurves.V0_8_0.Bezier.Curve<Coord2>.FromPoints(
+                start, (control1, control2), end),
+            (curve, t) => curve.PointAtPos(t),
+            (curve, point) => curve.TForPoint(point),
+            rustResultColumn: 6);
+
+    private static void AssertBranchThreshold<TCurve>(
+        Func<Coord2, Coord2, Coord2, Coord2, TCurve> create,
+        Func<TCurve, double, Coord2> pointAt,
+        Func<TCurve, Coord2, double?> solve,
+        int rustResultColumn)
+    {
+        var rows = File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+                "point-solver-branch-threshold.csv"))
+            .Skip(1).Select(line => line.Split(',')).ToArray();
+        Assert.Equal(4, rows.Length);
+
+        foreach (var row in rows)
+        {
+            var delta = double.Parse(row[0], Invariant);
+            var queryT = double.Parse(row[1], Invariant);
+            var start = new Coord2(0d, 0d);
+            var control1 = new Coord2(-46d / 75d, -17d / 75d + delta);
+            var control2 = new Coord2(-67d / 75d, -59d / 75d);
+            var end = new Coord2(4d / 25d, 8d / 25d);
+            var curve = create(start, control1, control2, end);
+            var query = pointAt(curve, queryT);
+            Assert.InRange(Math.Abs(query.X - double.Parse(row[2], Invariant)), 0d, 1e-12d);
+            Assert.InRange(Math.Abs(query.Y - double.Parse(row[3], Invariant)), 0d, 1e-12d);
+
+            var earlierBranch = pointAt(curve, 0.2d);
+            Assert.InRange(Math.Abs(earlierBranch.DistanceTo(query)
+                - double.Parse(row[4], Invariant)), 0d, 1e-12d);
+
+            var actual = solve(curve, query);
+            Assert.True(actual.HasValue, $"delta={delta:R}: Rust returned {row[rustResultColumn]}, C# returned none.");
+            var expected = double.Parse(row[rustResultColumn], Invariant);
+            Assert.InRange(Math.Abs(actual!.Value - expected), 0d, 1e-10d);
+            Assert.Equal(Math.Abs(delta) < 0.18d ? 0.2d : 0.8d, Math.Round(actual.Value, 1));
+        }
+    }
+
     private static void Compare<TCurve>(
         Func<int, TCurve> create,
         Func<TCurve, double, Coord2> pointAt,

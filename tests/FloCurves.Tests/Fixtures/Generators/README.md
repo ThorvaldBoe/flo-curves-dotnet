@@ -54,6 +54,16 @@ To regenerate, copy the generator into a disposable exact-source export as `src/
 Windows/MSVC and offline Linux Rust 1.100.1 outputs are identical across all eight rows for both baselines, and the 0.3.1 and 0.8.0 outputs are identical. The generator ran from disposable exact-source exports: flo_curves 0.3.1 commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6, and published 0.8.0 archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. The C# regressions reproduce the loop profiles and compare the evaluated target points and returned parameter within `1e-9`.
 
 Fixture SHA-256: `356A50E5E7097619310AAEDD669012F313AC4E4C6FCAF218B9BE6695089A6D9A`.
+
+## Near-loop point-solver spatial-tolerance boundary
+
+`point_solver_branch_threshold_oracle.rs` perturbs the first control point of the exact `B(0.2) = B(0.8)` cubic and queries the point at `t=0.8`. The earlier branch is at distance `0.04896` for `|delta|=0.17` and `0.05184` for `|delta|=0.18`, straddling the solver's `0.05` spatial acceptance tolerance. Both signs are tested. Each flo_curves baseline returns the earlier `t≈0.2` branch for the inside cases and `t=0.8` for the outside cases. Windows/MSVC and offline Linux Rust 1.100.1 outputs match exactly for both baselines. The runners use exact flo_curves 0.3.1 commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 and the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. Both releases produce the same four rows. The C# differential exercises each versioned `TForPoint` API and checks query coordinates, branch separation, and returned parameters.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `point_solver_branch_threshold_oracle.rs` | `F6616F230230ADE1374F50A5BB47FBA395A59ED3BE958F8CD6A1FA74A51B1C1A` |
+| `point-solver-branch-threshold.csv` | `F74AD010CF10E2A1C9005F19C3B83F93C32E791A78C0194DC2495CE4ECEEA810` |
+
 ## Native Windows run provenance
 
 Windows runs used the exact flo_curves 0.3.1 tag source and exact published 0.8.0 crate source, with exact roots 0.0.6 and 0.0.8 dependencies. crates.io DNS was unavailable, so the temporary runs resolved other semver-compatible dependencies from the local Cargo cache; for 0.8.0 the temporary manifest also omitted the Criterion benchmark dev-dependency. No pinned source checkout or archive was modified. These results isolate host-dependent Rust math output for the tested corpora, not exhaustive floating-point equivalence.
