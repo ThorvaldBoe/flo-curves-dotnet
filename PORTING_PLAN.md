@@ -1844,5 +1844,5 @@ An exact-source audit of the 0.8.0 raster tests found inclusive C# upper bounds 
 
 # Convex-fill callback parity — 2026-12-10
 
-The exact 0.8.0 `fill_convex.rs` audit found the simple-circle test helper returned a single direction-derived point, while Rust's callback returns both line/circle intersections. The C# helper now delegates to its existing two-intersection calculation, and the two source radius checks now use strict `<1` bounds. Focused `PathFillConvexV080Tests` pass 6/6; the full Windows .NET 8 Release suite passes 1,737/1,737 with no skips. No production code changed.
+The exact 0.8.0 `fill_convex.rs` audit found the simple-circle test helper returned a single direction-derived point, while Rust's callback returns both line/circle intersections. The C# helper now delegates to its existing two-intersection calculation, and the two source radius checks now use strict `<1` bounds. Focused `PathFillConvexV080Tests` pass 6/6; full Windows and isolated Linux .NET 8 Release suites pass 1,737/1,737 with no skips on commit `6f0de6e0477f444f7e42966a2e4a3a5b4137ab6a`. No production code changed.
 
