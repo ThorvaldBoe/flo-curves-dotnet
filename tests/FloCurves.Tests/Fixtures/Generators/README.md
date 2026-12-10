@@ -162,7 +162,7 @@ Fixture SHA-256:
 - 0.3.1 Windows outputs: `4002A7893D1B75AFA5E36328F4CAAABDC05B31B83D76E17738A1BBF62B8E2D5A`
 - 0.8.0 Windows outputs: `7A959FFE911F5A40BF65327A43D5AFBC60B14D2F5870FBD2A4075F4D0E4B9F6C`
 
-Both randomized C# differential tests compare every returned control point and segment order. Linux Rust 1.100.1 oracles regenerated the expanded 96-case corpus from the pinned tag and published archive. All 271 0.3.1 rows and 3,689 0.8.0 rows match Windows fixture content exactly. macOS remains unvalidated; the expanded focused C# differential and full suites are pending.
+Both randomized C# differential tests compare every returned control point and segment order. Linux Rust 1.100.1 oracles regenerated the expanded 96-case corpus from the pinned tag and published archive. All 271 0.3.1 rows and 3,689 0.8.0 rows match Windows fixture content exactly. The focused C# differential and full 1,731-test Release suites pass on Windows and Linux. macOS remains unvalidated.
 
 ## 0.8.0 boundary-touching crossbar path output
 

@@ -12,11 +12,11 @@ FloCurves.V0_8_0.Bezier.CurveOffset exposes Offset, OffsetScaling, OffsetLmsSamp
 
 ## Behavioral QA
 
-Existing coverage includes a 48-case seeded differential for all four offset algorithms, 13 quality-threshold cases, and a pinned interior-cusp differential for offset, scaling, LMS sampling, and subdivisions.
+Existing coverage includes a 96-case seeded differential for all four offset algorithms, 13 quality-threshold cases, and a pinned interior-cusp differential for offset, scaling, LMS sampling, and subdivisions.
 
 The additional five-case oracle covers coordinates at 1e-8 and 1e8 scales, a 1e9 translation, near-cusp controls, and repeated controls with a signed offset range crossing zero. It compares complete ordered segments and all eight endpoint/control coordinates. Segment counts are 1, 124, 36, 3, and 1. C# matches the pinned Windows Rust 1.100.1 output with case-specific absolute tolerances from 1e-14 to 1e-4. Fixture and generator provenance are recorded in tests/FloCurves.Tests/Fixtures/Generators/README.md. The focused test and full Windows/Linux C# suites pass.
 
-No mismatch or production change was indicated by the original bounded matrix. The seeded differential now has 96 inputs for both baselines: the original 48 random shapes, 16 scale/translation patterns, and 32 independent-seed cases covering four coordinate scales, translated coordinates, near-linear/repeated/closed-loop/high-curvature shapes, and offsets up to four times the shape scale. The exact 0.3.1 tag and the published 0.8.0 archive oracles produce 271 and 3,689 ordered segment rows, respectively. Rust 1.100.1 Windows and Linux outputs match exactly for every row in both baselines. macOS output comparison and additional pathological offset families remain open; the expanded C# differential is pending.
+No mismatch or production change was indicated by the original bounded matrix. The seeded differential now has 96 inputs for both baselines: the original 48 random shapes, 16 scale/translation patterns, and 32 independent-seed cases covering four coordinate scales, translated coordinates, near-linear/repeated/closed-loop/high-curvature shapes, and offsets up to four times the shape scale. The exact 0.3.1 tag and the published 0.8.0 archive oracles produce 271 and 3,689 ordered segment rows, respectively. Rust 1.100.1 Windows and Linux outputs match exactly for every row in both baselines. The focused C# differential and full 1,731-test Release suites pass on Windows and Linux. macOS output comparison and additional pathological offset families remain open.
 
 ## Curve deformation and source-test map
 
