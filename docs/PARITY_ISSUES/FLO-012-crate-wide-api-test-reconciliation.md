@@ -194,3 +194,6 @@ Completed source-test disposition: all 11 active tests in source-commit 0.8.0 `t
 
 
 Completed source-test inventory link: all 11 active source-commit 0.8.0 `brush_stroke_tests.rs` rows now link to the grouped [vectorization audit](../API_AUDIT_V080_VECTORIZE.md). The audit maps counter inputs, curve/path sampling, bitmap consistency, and scaled path-brush contour assertions to C# test families; it identifies no unmatched active assertion in this module. Active blank inventory pointers are now 51 for 0.3.1 and 138 for 0.8.0. Issue notes remain 13; Phase 1 remains roughly 98% complete.
+
+
+Completed source-test crosswalk: all 10 active source-commit 0.8.0 `tests/line/nearest.rs` functions now link to the exact rows in [the line and ray audit](../API_AUDIT_V080_LINE_RAY.md). The audit records where C# uses direct expected projections and parameters instead of repeating every Rust brute-force helper comparison; no distinct public behavior case was left unmapped. Active blank inventory pointers are now 51 for 0.3.1 and 128 for 0.8.0. No new issue ID was added; Phase 1 remains roughly 98% complete with 13 issue notes.

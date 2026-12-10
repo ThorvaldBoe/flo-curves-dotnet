@@ -78,3 +78,16 @@ The pinned 0.8.0 source commit has 13 active tests in `tests/line/intersection.r
 | `line_out_of_bounds_right`, `line_out_of_bounds_left`, `line_out_of_bounds_crossing` | The same C# method checks the exact three source inputs all return false. |
 
 The two recorded deltas are exact-input coverage gaps, not evidence of a behavior mismatch. No new issue ID was needed. The source test rows link here; the separate curve-line/ray intersection module is crosswalked below.
+
+## Active line-nearest tests
+
+The pinned source commit has 10 active tests in `tests/line/nearest.rs`. Their assertion intent maps to the versioned C# suite:
+
+| Rust test(s) | C# evidence and mapping |
+| --- | --- |
+| `nearest_x_axis_aligned_1`, `nearest_x_axis_aligned_2`, `nearest_y_axis_aligned_1`, `nearest_y_axis_aligned_2` | `LineExtendedV0_8_0Tests.NearestPointAndParameterExtendBeyondSegmentEndpoints` uses the same four lines and query point, checking the expected infinite-line projections; it additionally checks the horizontal line parameter. |
+| `nearest_on_line`, `nearest_origin`, `nearest_origin_t` | The same method uses the exact diagonal and perpendicular construction; it checks the on-line projection, projection at the start point, and nearest parameter near zero. Rust's `nearest_origin` and `nearest_origin_t` also compare against a 0.01-step brute-force helper; the C# checks directly against the known expected start point and parameter instead. |
+| `nearest_1` | `LineExtendedV0_8_0Tests.NearestPointMatchesThePinnedDenseParameterScan` uses the same `(0,0)->(10,7)` line, `(1,5)` query, and inclusive `-2.0..=3.0` scan at 0.01 steps, then applies the source `<0.1` point-distance bound. |
+| `nearest_2`, `nearest_t_2` | `NearestPointAndParameterExtendBeyondSegmentEndpoints` uses the source line, exact `t=0.3` point, perpendicular query, and checks projected point and parameter within `0.01`. The Rust helper's separate sampled check that an on-line point is near `t=0.3` is replaced by this direct parameter assertion. |
+
+The full active-test set is mapped; these helper-oracle substitutions do not establish an uncovered public behavior case. No new issue note was added.
