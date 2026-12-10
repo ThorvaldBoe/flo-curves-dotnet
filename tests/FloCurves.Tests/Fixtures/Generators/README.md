@@ -1010,6 +1010,12 @@ To regenerate, copy the generator to `src/bin/graph_collision_oracle.rs` in a te
 
 `graphpath_curved_collision_oracle_031.rs` exports complete ordered graphs for a cubic/line crossing in both operand orders, tangent and coincident circles in both operand orders, and overlapping circles with reversed operand order. Together with the existing forward overlapping-circle fixture, this adds curved operand-order coverage beyond the original cubic/line, tangent, and coincident cases. It was built with Rust 1.100.1 in offline release mode using roots 0.0.6 from a disposable export of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the upstream checkout was not modified. CSV edge rows store start/end indices, label, control points, and the global slot of the following edge ref. C# compares all points and ordered edge data, checks exact following-edge refs when present, and checks edge kinds and following-edge consistency.
 
+## flo_curves 0.3.1 cubic crossing at an existing path vertex
+
+`graphpath_vertex_curve_collision_oracle_031.rs` collides a closed arch cubic with a closed polygon whose existing corner `(5, 7.5)` lies on the arch. The arch also intersects a different polygon edge in its interior, so the full graph exercises both endpoint-to-interior collision handling and an additional interior split. Rust records eight ordered point slots and ten directed edges, including labels, controls, and canonical following-edge indices. The test compares those fields plus all edge kinds.
+
+The generator was built with Rust 1.100.1 in offline release mode from a disposable export of exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the manifest pins roots 0.0.6. The upstream checkout was not modified. This custom topology complements the existing 15-case matrix and does not duplicate its single-cubic crossing/tangency or circle cases. Windows fixture SHA-256: `770279B94A6F830A0BFC691BA1A2723FBAA0BD3B7AEDB919FE326C4835DBED47`.
+
 The original cubic/line outputs exposed two graph mismatches despite equal point and edge counts: forward order differed in edge label/order at the first shared collision node, and reversed order differed in an endpoint index. Those were fixed by matching pinned Rust split ordering and parameter filtering. The seven original curved collision cases pass against their exact Rust fixtures on Windows; additional cubic-cubic and cubic/line-tangency cases are documented below.
 
 | Fixture | SHA-256 |
