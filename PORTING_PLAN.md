@@ -1703,3 +1703,7 @@ A Rust 1.100.1 oracle built offline against the pinned 0.8.0 archive confirms th
 ## 0.8.0 multi-segment path distortion parity — 2026-12-10
 
 A Rust 1.100.1 oracle against the published 0.8.0 archive exercises `distort_path` on two joined cubics with opposite control-point Y sums. Its callback maps the path start and each sampled point using the current original curve and local parameter. The 19-call trace confirms the first segment gets the initial start mapping plus its samples, the second segment gets its own curve at the shared endpoint, and t resets from 1 to 0. Rust returns two fitted cubics; the regression pins both complete control/end geometry. The focused test passes 1/1 and the full Windows and offline Linux .NET 8 Release suites pass 1,704/1,704 each. No production implementation change was needed. The full API/behavior audit remains incomplete and the rough parity estimate remains near 83%.
+
+## 0.8.0 path debug definition output parity — 2026-12-10
+
+A Rust 1.100.1 oracle against the published 0.8.0 archive confirms the exact multiline `bezier_path_to_rust_definition` output for a path containing two explicit cubics. The C# assertion compares the full string, including curve/control order, indentation, coordinates, and final builder call. Focused coverage passes 1/1; full Windows and offline Linux .NET 8 Release suites pass 1,705/1,705 with no skips. This closes a small public debug-format behavior slice without production changes; the broader API/behavior audit remains incomplete and rough parity stays near 83%.
