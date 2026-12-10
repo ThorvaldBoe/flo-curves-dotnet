@@ -1,0 +1,35 @@
+# flo_curves parity issue register
+
+This register tracks work discovered during Phase 1 of the flo_curves port. An entry may be a confirmed defect, a bounded coverage gap, or an environment-dependent validation gap. The triage field distinguishes these states; an unverified case is not a confirmed C# bug.
+
+## Phase 1 status
+
+- **Issue notes:** 10, beginning with FLO-001 on 2026-12-10.
+- **Phase 1 estimate:** about 40% complete, non-binding. The first sweep of explicit open items in the existing audit notes has been grouped, but the full item-by-item API and behavior audit remains incomplete and the remaining source-test inventories have not all been reconciled against these notes.
+- **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
+
+## Open entries
+
+| ID | Scope | Triage | Current state |
+| --- | --- | --- | --- |
+| [FLO-001](FLO-001-v080-stroke-zero-width.md) | 0.8.0 nonempty stroke at zero/negative width | Unresolved termination/output | Windows and Linux Rust zero-width arch probes hit five-second limits; no output comparison. |
+| [FLO-002](FLO-002-v080-high-degree-roots.md) | 0.8.0 higher-degree/non-centered root profiles | Coverage gap | Existing finite corpus reaches degree 24 plus direct degree-24/25 profiles; further families are unverified. |
+| [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | Existing matrices are broad, but audit notes leave wider distributions and some arithmetic/ray fixtures open. |
+| [FLO-004](FLO-004-v080-concave-fill-boundaries.md) | 0.8.0 additional concave-fill seeds and boundary geometries | Coverage gap | L/C/S, irregular holes and several boundaries are covered; further seed/shape families remain open. |
+| [FLO-005](FLO-005-curve-solver-stress.md) | Both baselines' curve parameter-solving stress | Coverage gap | Large corpora exist; wider numerical/stress distributions remain open. |
+| [FLO-006](FLO-006-v031-classifier-stress.md) | 0.3.1 curve characteristic classifier | Coverage gap | Pinned cases cover named categories and reversed-collinearity; broader randomized classification remains open. |
+| [FLO-007](FLO-007-pathological-offsets.md) | Both baselines' pathological curve offsets | Coverage gap | Existing finite/cusp/scale cases pass; additional pathological families remain open. |
+| [FLO-008](FLO-008-macos-native-parity.md) | Native macOS Rust/C# oracle validation | Environment gap | macOS output is not validated; requires a native runner. |
+| [FLO-009](FLO-009-curve-fitting-difficult-cases.md) | Difficult curve-fitting differentials | Coverage gap | Existing pinned and randomized corpora are broad; additional difficult profiles remain open. |
+| [FLO-010](FLO-010-v080-stroke-broader-differentials.md) | Bounded 0.8.0 path-stroke output coverage | Coverage gap | Existing path shapes and settings are covered; broader positive-width cases remain open. |
+
+## Counting rules
+
+Count one issue for each linked entry above, starting with FLO-001. Coverage gaps and environment gaps count because they are explicit work items for later; they are not reported as confirmed defects. If an entry is split into independent fixes, update the register and count after adding the new issue notes. Keep resolved entries in the register with their final status so the count history is auditable.
+## Screened out during Phase 1
+
+These observations were reviewed and are not counted as later issues:
+
+- **0.3.1 debug SVG with an empty graph:** Rust `Bounds::empty()` uses origin for both extrema; the C# formatter initializes both extrema to origin. Both compute the same zero-width scale path. The audit notes that these bounds are not validated, but the source review found no distinct target behavior to fix. No output-level regression is claimed.
+- **0.3.1 walking/distortion API:** those functions are absent from the pinned 0.3.1 public surface. Existing C# versions remain supplemental, so there is no 0.3.1 parity issue to fix.
+- **Path-ray documentation discrepancy:** the pinned implementation calls the finite curve-line routine despite broader prose documentation, and the C# port preserves that observed behavior. This is recorded source behavior, not a target defect.
