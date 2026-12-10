@@ -73,8 +73,12 @@ The six active assertions in `tests/bezier/section.rs` at exact tag commit `fccd
 
 Before this addition, the conversion assertion used only the C# `ToCurve()` helper, while the source test calls the public `Curve::from_curve` factory. The direct factory call closes that call-shape gap without changing the implementation. No source behavior mismatch was found.
 
+## Top-level curve-construction source-test map
+
+The exact-tag `tests/bez.rs::read_curve_control_points` constructs a curve from start `(1,1)`, controls `(3,3)` and `(4,4)`, and end `(2,2)`, then checks all four public accessors. `BezierV031Tests.CurveFactoryPreservesThePinnedStartEndAndControlPoints` now asserts those exact values directly. `tests/bez.rs::read_curve_points` uses the same controls and compares 100 evaluations against `de_casteljau4` with error `<0.001`; `BezierV031Tests.CurveEvaluationAndSubdivisionsMatchTheOriginalParameterRanges` already mirrors those samples and tolerance while also checking both subdivided parameter intervals.
+
 ## Existing core coverage and result
 
-`BezierV031Tests` covers value equality including NaN, point evaluation, subdivision, reversal, factory conversion, and the fixed 0.3.1 length sampling. `CurveLengthV031Tests` differentially pins `max_t` equal to zero, a partial positive value, one, a value above one, a negative value, and a degenerate point curve against the exact tag. `CurveGeometryV031Tests` exercises bounds and tangent behavior. `CurveSectionV031Tests` covers section mapping and custom generic curves. `CurveCharacteristicsV031Tests` and `CurveCharacteristicsRustOracleTests` exercise the two 2D blanket extension methods; their classifier and feature algorithm evidence remains in `API_AUDIT_V031_CURVE_CHARACTERISTICS.md`.
+`BezierV031Tests` covers value equality including NaN, point evaluation, stored endpoints and controls, subdivision, reversal, factory conversion, and the fixed 0.3.1 length sampling. `CurveLengthV031Tests` differentially pins `max_t` equal to zero, a partial positive value, one, a value above one, a negative value, and a degenerate point curve against the exact tag. `CurveGeometryV031Tests` exercises bounds and tangent behavior. `CurveSectionV031Tests` covers section mapping and custom generic curves. `CurveCharacteristicsV031Tests` and `CurveCharacteristicsRustOracleTests` exercise the two 2D blanket extension methods; their classifier and feature algorithm evidence remains in `API_AUDIT_V031_CURVE_CHARACTERISTICS.md`.
 
 The trait bounds and public members map to C# with the field/property, Rust borrow lifetime, explicit `Clone`, `Option`/nullable, and derived equality/debug adaptations above. No missing public core symbol or confirmed behavior gap was found in this bounded audit.

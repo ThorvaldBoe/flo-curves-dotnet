@@ -17,6 +17,16 @@ public class BezierV031Tests
     }
 
     [Fact]
+    public void CurveFactoryPreservesThePinnedStartEndAndControlPoints()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(1d, 1d), (new(3d, 3d), new(4d, 4d)), new(2d, 2d));
+
+        Assert.Equal(new Coord2(1d, 1d), curve.StartPoint);
+        Assert.Equal(new Coord2(2d, 2d), curve.EndPoint);
+        Assert.Equal((new Coord2(3d, 3d), new Coord2(4d, 4d)), curve.ControlPoints);
+    }
+
+    [Fact]
     public void CurveEqualityMatchesPinnedDerivedPartialEq()
     {
         var curve = Curve<Coord2>.FromPoints(new Coord2(0d, 1d), (new Coord2(2d, 3d), new Coord2(4d, 5d)), new Coord2(6d, 7d));
