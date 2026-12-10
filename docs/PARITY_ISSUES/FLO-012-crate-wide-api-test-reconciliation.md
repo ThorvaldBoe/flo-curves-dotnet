@@ -22,6 +22,18 @@ This is an audit deliverable gap, not evidence that a particular C# member or te
 4. Mark each unresolved item as a bounded follow-up issue or document why it is non-actionable; reconcile stale aggregate statements against the focused audits.
 5. Record final per-baseline counts and the exact source identity used, including the 0.8.0 archive/source-commit distinction.
 
+## Source-test count checkpoint (2026-12-10)
+
+A preliminary count from the exact pinned sources and saved full-run evidence narrows the remaining reconciliation:
+
+| Baseline | Source attributes | Saved Cargo run | Current reconciliation |
+| --- | --- | --- | --- |
+| 0.3.1 tag `fccd933942532562557be2a61a706ebc0a1f1888` | 58 unit-test attributes under `src/`; 273 under `tests/` (331 total) | 330 discovered tests passed | The extra attribute is in `tests/bezier/path/arithmetic_intersect.rs`, which the test module tree does not declare. This known inactive source assertion is excluded from the behavioral QA count. |
+| 0.8.0 archive source commit `59e235e20cf1d2de919d257a9eead53f49671128` | 77 unit-test attributes under `src/`; 613 textual `#[test]` matches under `tests/` (690 total) | Windows run: 77 unit tests; 610 integration cases (609 passed, 1 ignored); 7 doctests; 693 passed overall | All 67 integration-test Rust files are reachable from the five top-level test roots. Three `#[test]` matches are inside block comments: `nearest_point_on_curve_newton_raphson_7`, `offset_lms_subdivision_sampling_arc_fit_single_curve`, and `chisel_columns`. Excluding those leaves 610 discovered integration cases, matching the saved Cargo run. One discovered test is ignored in the Windows run. Counts reconcile; assertion-intent mapping remains incomplete. |
+
+The 0.8.0 count uses the source tree paired with the published archive, whose manifest reports version 0.8.0 and `roots` 0.0.8. Its external `tests/` tree is from the embedded source commit because the `.crate` archive omits tests. The Cargo output also records seven doctests separately; do not mix doc-test totals with the supplied source-snapshot metric or with the active integration-test inventory.
+
+These counts are a reconciliation checkpoint, not a claim that the currently ported C# suite contains only the Cargo test count or that every assertion has been mapped. Continue with test-function-level extraction and compare each active test's assertion intent with the focused audits and differential fixtures.
 ## Phase 1 acceptance
 
 The export and active-test matrices have no untriaged rows for either baseline. Every non-mapped row has a specific disposition and rationale; uncertain behavior is preserved as an issue rather than silently treated as parity. The aggregate overview links to the completed matrices and states remaining environment limits such as native macOS validation.
