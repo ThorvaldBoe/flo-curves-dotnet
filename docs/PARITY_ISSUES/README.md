@@ -90,3 +90,5 @@ An independent final delta pass over both pinned public API inventories found no
 ## Phase 1 checkpoint — 2026-12-11
 
 The Windows/MSVC rerun against the exact 0.8.0 source commit passed 686 active Rust tests and seven doctests; one upstream integration test is marked ignored. The run used offline-compatible dependency resolution because this source commit has no checked-in lockfile, and it did not modify the upstream checkout. The 27 active functions in `tests/bezier/intersection.rs` are now crosswalked in `API_AUDIT_V080_LINE_RAY.md`. The full declaration/assertion audit remains open; the rough estimate is still about 98%, and the issue-note count remains 13.
+
+The same Phase 1 pass now crosswalks all 20 active functions in source-commit 0.8.0 `tests/bezier/offset.rs` to exact C# fixtures, including all 13 source max-error cases and the active LMS and subdivision assertions. No new issue note was required. The inventory's empty active audit pointers now total 69 for 0.3.1 and 271 for 0.8.0; these are navigation-work counts, not counts of proven coverage gaps. Phase 1 remains roughly 98% complete with 13 issue notes.

@@ -21,3 +21,22 @@ No mismatch or production change was indicated by the original bounded matrix. T
 ## Curve deformation and source-test map
 
 The published 0.8.0 archive at embedded source commit 59e235e20cf1d2de919d257a9eead53f49671128 also exports `move_point` from `deform.rs`. The three active assertions in `tests/bezier/deform.rs` map to `DeformV0_8_0Tests.MovingMidpointPreservesEndpointsAndAppliesRequestedOffset`, `DeformationWorksForAnInteriorParameterOtherThanOneHalf`, and `MovingInteriorPointsAcrossParameterRangePreservesEachRequestedOffset`. The existing caller-selected output-factory test did not exercise a non-built-in input curve; `GenericMovePointAcceptsANonBuiltInInputCurve` now verifies that input type independently from the selected output factory. No arithmetic mismatch was found.
+
+## Active offset source-test crosswalk
+
+The pinned source commit declares 20 active tests in `tests/bezier/offset.rs`. The C# tests use the same source inputs and limits for the quality/error assertions; the 96-case output differential is supplemental and does not replace this test-by-test mapping.
+
+| Rust source tests | C# evidence and disposition |
+| --- | --- |
+| `offset_overlap_start_point`, `offset_overlap_end_point` | `CurveOffsetQualityV080Tests.OffsetAccuracyMatchesPinnedRustFixtureThresholds`, fixture cases 0 and 1, reproduces the exact control points and source max-error limits 3.5 and 10. |
+| `simple_offset_1`–`simple_offset_4` | The same quality test, fixture cases 2–5, uses the exact curves, constant offset 10, and source limits 2, 2, 2, and 10. |
+| `simple_offset_5` | The same quality test, fixture cases 6 and 7, covers both the +10 and -2 offsets around the near-cusp curve. As in Rust, the second max-error measurement expects a positive width of 2 despite the negative requested offset; both source limits are preserved. |
+| `simple_offset_6` | The same quality test, fixture cases 8 and 9, covers +2 and -10 requested offsets with the source's positive expected widths and limits 2 and 1. |
+| `resizing_offset_1`, `resizing_offset_2`, `resize_offset_3` | The same quality test, fixture cases 10–12, reproduces the exact 10-to-40 offset ranges and limits 2, 6, and 15. |
+| `move_offset_1` | `CurveOffsetQualityV080Tests.MovingCurveWithCoincidentControlEndpointsProducesOneOffsetSegment` checks the exact line-like cubic, one segment, control-line proximity to both endpoints, and max error `<=1`. |
+| `normals_for_line_do_not_meet_at_intersection` | `CurveOffsetEdgeCasesV080Tests.EndpointNormalsOfLineLikeCurveDoNotIntersect` checks the exact curve and that the normalized endpoint-normal rays have no intersection. |
+| `offset_lms_sampling_arc_start_tangent`, `offset_lms_sampling_arc_end_tangent`, `offset_lms_sampling_arc_end_point` | `CurveOffsetV080Tests.LmsSamplingKeepsStartTangentAndOffsetsArcEndpoint` checks the start tangent and source-normal endpoint; `CurveOffsetEdgeCasesV080Tests.LmsSampledArcOffsetPreservesEndTangent` checks the end tangent. Both use the source quarter-circle, radius 100, offset 10, 20 samples, and error 0.01. |
+| `offset_lms_sampling_arc_fit_single_curve` | `CurveOffsetQualityV080Tests.LooseSamplingToleranceFitsQuarterCircleWithOneCubic` uses the exact quarter-circle, offset, sample count, and error 1, and requires one segment. |
+| `offset_lms_subdivision_sampling_arc_start_tangent`, `_end_tangent`, `_end_point` | `CurveOffsetV080Tests.AdaptiveSubdivisionOffsetPreservesArcTangentAndOffsetsEndpoint` checks both endpoint tangents and the offset endpoint for the source quarter-circle and max error 0.01. |
+
+The similarly named `offset_lms_subdivision_sampling_arc_fit_single_curve` is inside a block comment in the source and is not an active Cargo test; it is not counted as a required active assertion. The crosswalk found no missing active assertion or confirmed mismatch in this module. The known pathological offset breadth and macOS checks remain separately tracked under FLO-007 and FLO-008.
