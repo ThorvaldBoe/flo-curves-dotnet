@@ -2313,7 +2313,7 @@ public class GraphPathV080Tests
             }
         }
 
-        Assert.Equal(8, records.Count);
+        Assert.Equal(24, records.Count);
         foreach (var record in records)
         {
             Assert.Equal(84, record.Header.Length);
