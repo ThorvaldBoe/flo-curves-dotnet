@@ -80,8 +80,47 @@ The f32-round-trip regression converts the remaining path start, control points,
 
 The additional ring-plus-crossbar arithmetic differential in `PathBooleanV080Tests.RingCrossbarBooleansAndFullIntersectionMatchPinnedRustAcrossOrderAndWinding` checks `path_add`, `path_intersect`, `path_sub`, and `path_full_intersect` for four operand-order/winding variants. Each result retains ordered path counts, starts, segment counts, and all cubic controls/endpoints. These public arithmetic results expose paths rather than their temporary GraphPath edge kinds; no internal edge-kind claim is made.
 
-The pinned `arithmetic_add.rs` contains 31 active tests and `arithmetic_sub.rs` contains 27 (the `#[test]` declarations in the exact source files are the test-count basis). The add suite is mapped at suite level; the subtraction module is crosswalked function by function below. `PathBooleanV080Tests.RemoveInteriorPointsFillsTheCenterOfNestedLoops` now checks the returned outer circle against the input segments in cyclic or reversed order, including both controls and endpoints within the Rust assertion tolerance of `0.01`.
+The pinned `arithmetic_add.rs` contains 31 active tests and `arithmetic_sub.rs` contains 27 (the `#[test]` declarations in the exact source files are the test-count basis). Both modules are crosswalked function by function below. `PathBooleanV080Tests.RemoveInteriorPointsFillsTheCenterOfNestedLoops` now checks the returned outer circle against the input segments in cyclic or reversed order, including both controls and endpoints within the Rust assertion tolerance of `0.01`.
 
+## Source-test crosswalk: arithmetic_add.rs
+
+All 31 active test functions in the declared 0.8.0 `tests/bezier/path/arithmetic_add.rs` module map to existing C# assertions:
+
+| Active Rust test | C# counterpart |
+| --- | --- |
+| `add_two_overlapping_circles` | `PathBooleanV080Tests.PathAddKeepsOnlyTheOuterArcsOfOverlappingCircles` |
+| `add_two_identical_circles` | `PathBooleanV080Tests.PathAddCollapsesIdenticalCirclesToOneFourSegmentBoundary` |
+| `add_two_very_close_circles` | `PathBooleanV080Tests.PathAddMatchesPinnedVeryCloseCircleUnion` |
+| `add_two_close_circles` | `PathBooleanV080Tests.PathAddKeepsOneLoopForThePinnedCloseLargeCircles` |
+| `add_two_overlapping_circles_via_combination_chain` | `PathBooleanV080Tests.PathCombinationAddsTwoOverlappingCirclesWithPinnedBoundaryCounts` |
+| `add_series_of_circles_via_combination_chain` | `PathBooleanV080Tests.PathCombinationAddsFourOverlappingCirclesIntoOneLoop` |
+| `add_circle_inside_circle` | `PathBooleanV080Tests.PathAddOfNestedCirclesKeepsOnlyTheOuterBoundary` |
+| `add_two_overlapping_circles_further_apart` | `PathBooleanV080Tests.PathAddMatchesPinnedWiderNearTangentCircleOverlap` |
+| `add_two_overlapping_circles_with_one_reversed` | `PathBooleanV080Tests.PathAddHandlesOneReversedOverlappingCircle` |
+| `add_two_non_overlapping_circles` | `PathBooleanV080Tests.PathAddKeepsDisjointCirclesAsSeparateLoops` |
+| `add_two_doughnuts` | `PathBooleanV080Tests.PathAddOfTwoDoughnutsMatchesPinnedRustTopologyAndCoordinates` |
+| `remove_interior_from_circle_removes_nothing` | `PathBooleanV080Tests.RemoveInteriorPointsLeavesASingleCircleUnchanged` |
+| `remove_interior_for_ring_removes_center` | `PathBooleanV080Tests.RemoveInteriorPointsFillsTheCenterOfNestedLoops` |
+| `remove_interior_for_ring_with_crossbar_removes_center` | `PathBooleanV080Tests.RemoveInteriorPointsHealsTheRingAroundAnOverlappingCrossbar` |
+| `remove_interior_for_ring_with_offset_crossbar_removes_center_1` | `PathBooleanV080Tests.RemoveInteriorPointsHandlesAnOffsetCrossbarWithoutDuplicateIntersections` |
+| `remove_interior_for_ring_with_offset_crossbar_removes_center_2` | `PathBooleanV080Tests.RemoveInteriorPointsHandlesOffsetCrossbarTouchingOuterBoundary` |
+| `ring_with_offset_crossbar_ray_casting_issue` | `PathBooleanV080Tests.OffsetCrossbarRayCaseKeepsSixIntersectionsAfterGraphRounding` |
+| `remove_interior_for_ring_with_cross_removes_center` | `PathBooleanV080Tests.RemoveInteriorPointsKeepsTheOuterRingAcrossCrossingCrossbars` |
+| `remove_overlapped_for_ring_does_not_remove_center` | `PathBooleanV080Tests.RemoveOverlappedPointsPreservesEvenOddNestedLoops` |
+| `remove_overlapped_for_ring_with_overlapping_crossbar` | `PathBooleanV080Tests.RemoveOverlappedPointsSplitsRingAndCrossbarIntoFiveLoops` |
+| `remove_overlapped_for_ring_with_crossbar_in_space` | `PathBooleanV080Tests.RemoveOverlappedPointsKeepsAFloatingCrossbarAsThreeLoops` |
+| `remove_interior_points_basic` | `PathBooleanV080Tests.RemoveInteriorPointsDropsThePinnedConcaveInteriorVertex` |
+| `self_collide_is_stable` | `GraphPathV080Tests.SelfCollideDoesNotChangeGraphCountsWhenRepeatedOnPinnedConcavePath` |
+| `rectangle_add_graph_path` | `GraphPathV080Tests.CollidingPinnedOverlappingRectanglesProducesTwelveEdges` |
+| `rectangle_add` | `PathBooleanV080Tests.PathAddMatchesPinnedOverlappingRectangleBoundaryOrder` |
+| `rectangle_add_with_shared_point` | `PathBooleanV080Tests.SharedPointRectangleUnionsMatchAllPinnedWindingVariants` (`firstA` / `secondA`) |
+| `rectangle_add_with_shared_point_2` | The same method (`firstB` / `secondB`). |
+| `rectangle_add_with_shared_point_3` | The same method (`firstC` / `secondC`). |
+| `rectangle_add_with_shared_point_4` | The same method (`firstC` / reversed `secondC`). |
+| `rectangle_add_with_shared_point_5` | The same method (reversed `firstC` / `secondC`). |
+| `rectangle_add_with_shared_point_6` | The same method (reversed `firstC` / rectangle). |
+
+The `ring_with_offset_crossbar_ray_casting_issue` source test asserts six ray collisions, matched by the C# count assertion. `rectangle_add_graph_path` checks four input edges and twelve collided edges; the C# test adds complete pinned-graph comparison. In `rectangle_add_with_shared_point_4`, source diagnostics print a graph, but the active assertions cover the `PathAdd` output; the shared-point C# matrix checks both `PathAdd` and `PathAddChain` for that case. No active assertion in this module remains unmapped and no behavior mismatch was established.
 ## Source-test crosswalk: arithmetic_cut.rs
 
 The exact-source 0.8.0 test root declares `arithmetic_cut`; its file contains four active tests and no ignored tests. All four use `path_cut` on square paths and map to existing C# path-cut assertions:
