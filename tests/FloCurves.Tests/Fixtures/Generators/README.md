@@ -1694,13 +1694,14 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | `graphpath_five_irregular_circle_oracle_080.rs` | `5D3D528D72C868BF38F08D50F9DC47656EB27332441ECCCC4A73343AD9FF16FF` |
 | `graphpath-five-irregular-circle-permutations-0.8.0-windows.csv` | `7FEAD75BDDDC9114032F8977483CAD51F852F5F04A5D7A5622D441CFECE86838` |
 
-## flo_curves 0.8.0 mixed circle/rectangle GraphPath permutations
+## flo_curves 0.3.1 / 0.8.0 mixed circle/rectangle GraphPath permutations
 
-`graphpath_mixed_circle_rectangle_oracle_080.rs` collides two circles (centers `(-1,0)` and `(2,1)`, radius `5`) and two overlapping axis-aligned rectangles in all 24 insertion orders. The fixture records each complete ordered graph: point slots/coordinates, outgoing edge order, endpoints, labels, controls, kinds, and following-edge indices. Rust 1.100.1 generated it on Windows/MSVC from the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). All 24 C# graph comparisons pass; Linux Rust output remains unverified.
+`graphpath_mixed_circle_rectangle_oracle.rs` collides two circles (centers `(-1,0)` and `(2,1)`, radius `5`) and two overlapping axis-aligned rectangles in all 24 insertion orders. The same version-neutral generator is built against the exact 0.3.1 tag (commit `fccd933942532562557be2a61a706ebc0a1f1888`; roots 0.0.6) and the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). Each fixture records the complete ordered graph: point slots/coordinates, outgoing edge order, endpoints, labels, controls, kinds, and following-edge indices. All 48 versioned C# graph comparisons pass against their corresponding Windows/MSVC Rust 1.100.1 outputs. Fourteen insertion orders differ between the two source baselines in point/edge counts; the target preserves separate expected outputs. Linux Rust output is unverified for both matrices.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `graphpath_mixed_circle_rectangle_oracle_080.rs` | `86A7BC394F2C33A553E87144B5192A0035F1E9039B13EB4F365BA582E23C8E1C` |
+| `graphpath_mixed_circle_rectangle_oracle.rs` | `86A7BC394F2C33A553E87144B5192A0035F1E9039B13EB4F365BA582E23C8E1C` |
+| `graphpath-mixed-circle-rectangle-permutations-0.3.1-windows.csv` | `2E58B8EC7AE9584312126CEB1AFA01A66557FD751D63163E3B482B280451F6B4` |
 | `graphpath-mixed-circle-rectangle-permutations-0.8.0-windows.csv` | `86AF0E8F6B6C09CAD0905960EE1E75B3585971141F3E9DFB75F9A44DC6D19D1D` |
 
 ## flo_curves 0.8.0 angled radial-star concave-fill seed matrix
