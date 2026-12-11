@@ -36,3 +36,5 @@ aac8fce212dc498a092b10aee412ddd8a7bc147b013251d54e4dd1ceabf02da3  tests/FloCurve
 0b94c5ebc1453a4187c8f82f6103a0bc84ba0c73745c7dcf49a2dbe0c1fcd374  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-mid-crossing-first-reversed-0.3.1.csv
 d0b3775c7c428598d99569866e66f7838960a14727c18c89df295ed79e5b6fee  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-mid-crossing-both-reversed-0.3.1.csv
 fd8c0a2aa6fd2dec8d6c50fbff6b9724b6f61df1dfa6bc0eccfe052db5ac6e9e  tests/FloCurves.Tests/Fixtures/graphpath-curved-matrix-mid-crossing-second-reversed-0.3.1.csv
+F25A960A0A87A05440A62086401937A3CE91150D3F1C8D9EB381EE4018CF1883  tests/FloCurves.Tests/Fixtures/Generators/graphpath_merge_concentric_oracle_031.rs
+13B031358C71E3D8EA3CDA9E36662E25A3125013AF98E8B78F7999559D41C6CB  tests/FloCurves.Tests/Fixtures/graphpath-merge-concentric-0.3.1.csv

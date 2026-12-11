@@ -1414,6 +1414,7 @@ public class GraphPathV031Tests
     [InlineData("graphpath-merge-dense-distribution-0.3.1.csv", 8)]
     [InlineData("graphpath-merge-signed-large-distribution-0.3.1", 19)]
     [InlineData("graphpath-merge-diagonal-bands-0.3.1.csv", 6)]
+    [InlineData("graphpath-merge-concentric-0.3.1.csv", 8)]
     public void CombineOverlappingPointsMatchesSeededMultiClusterDistribution(string fixture, int expectedLargestFanIn)
     {
         if (fixture == "graphpath-merge-signed-large-distribution-0.3.1")
