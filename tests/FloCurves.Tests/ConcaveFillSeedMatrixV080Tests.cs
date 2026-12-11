@@ -185,6 +185,44 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 12, sharedFixture: true);
     }
 
+    [Fact]
+    public void SeedsAcrossAngledRadialStarLobesAndReflexVerticesMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["center"] = new(50d, 50d),
+            ["east_lobe"] = new(88d, 50d),
+            ["north_lobe"] = new(50d, 10d),
+            ["northeast_lobe"] = new(80d, 20d),
+            ["northwest_lobe"] = new(20d, 20d),
+            ["west_lobe"] = new(10d, 50d),
+            ["southeast_lobe"] = new(80d, 80d),
+            ["south_lobe"] = new(50d, 90d),
+            ["south_west_lobe"] = new(20d, 82d),
+            ["reflex_1"] = new(62d, 31d),
+            ["reflex_2"] = new(72d, 45d),
+            ["reflex_3"] = new(69d, 61d),
+            ["reflex_4"] = new(57d, 72d),
+            ["reflex_5"] = new(40d, 70d),
+            ["reflex_6"] = new(31d, 60d),
+            ["reflex_7"] = new(31d, 42d),
+            ["reflex_8"] = new(43d, 29d),
+            ["near_reflex_1_a"] = new(62.001d, 31.001d),
+            ["near_reflex_1_b"] = new(61.999d, 30.999d),
+            ["outside_east"] = new(99d, 50d),
+            ["outer_vertex_north"] = new(50d, 5d)
+        };
+        Coord2[] vertices =
+        [
+            new(50d, 5d), new(62d, 31d), new(88d, 20d), new(72d, 45d),
+            new(96d, 53d), new(69d, 61d), new(82d, 88d), new(57d, 72d),
+            new(48d, 97d), new(40d, 70d), new(15d, 85d), new(31d, 60d),
+            new(4d, 50d), new(31d, 42d), new(18d, 15d), new(43d, 29d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-radial-star-seeds-0.8.0",
+            expectedSeeds, vertices, 19, sharedFixture: true);
+    }
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false)

@@ -1670,3 +1670,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `graphpath_five_irregular_circle_oracle_080.rs` | `5D3D528D72C868BF38F08D50F9DC47656EB27332441ECCCC4A73343AD9FF16FF` |
 | `graphpath-five-irregular-circle-permutations-0.8.0-windows.csv` | `7FEAD75BDDDC9114032F8977483CAD51F852F5F04A5D7A5622D441CFECE86838` |
+
+## flo_curves 0.8.0 angled radial-star concave-fill seed matrix
+
+`concave_radial_star_seed_oracle_080.rs` traces an asymmetric 16-vertex, eight-lobe radial concave boundary with 21 seeds: the center, seven lobe interiors, one additional southwest seed, all eight reflex vertices, two nearby points at one reflex, an exterior point, and an outer vertex. The published 0.8.0 archive returned 16 paths containing 349 ordered cubics total, including empty path lists for the exact reflex/outer-vertex seeds and distinct one- and three-path outputs for the two near-reflex seeds. The fixture records every cubic start/control/end and 19 `PathContour` samples per seed (399 topology results). Generated with Rust 1.100.1 on Windows/MSVC from archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. The focused C# differential passes. Linux Rust output is unverified because the Docker Linux engine is unavailable and WSL access is denied; the shared fixture is a Windows-source oracle, not a cross-host Rust result.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `concave_radial_star_seed_oracle_080.rs` (LF-normalized) | `E3609453F2D4EE5DF155643F1DE1F6517A495F15D006D5CDDAC179AE71362B1E` |
+| `concave-radial-star-seeds-0.8.0.csv` | `2FC88C42F64230BFA0A13DCA515601649F000E4CF3437D95D29B3288A55158E7` |
