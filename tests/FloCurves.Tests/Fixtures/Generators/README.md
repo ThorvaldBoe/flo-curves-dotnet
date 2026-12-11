@@ -1221,6 +1221,15 @@ C# compares the complete ordered GraphPath output: point slots, edge order, labe
 
 To regenerate, copy this generator into a temporary copy of the published 0.8.0 crate as `src/bin/graphpath_irregular_cubic_matrix_oracle.rs`, register the bin in the temporary manifest (the archive disables autobins), ensure `rand = "0.9.5"` is available to that binary, and run `cargo run --offline --release --bin graphpath_irregular_cubic_matrix_oracle` on Windows and Linux. No upstream checkout or crate archive was modified. LF-normalized generator SHA-256: `31A5FB668520A8A7AB2AD3E2CE71D460537DA0E55187182972DCEE5BB4AA0EA5`.
 
+## flo_curves 0.3.1 replay of the irregular six-cubic GraphPath corpus
+
+`graphpath_irregular_cubic_matrix_oracle_031.rs` reads the 240 case headers from `graphpath-irregular-cubic-matrix-0.8.0-windows.csv` and runs those exact closed six-cubic pairs through tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6). It records all ordered points, edges, labels, controls, kinds, and following-edge indices. The exact target test compares the complete 0.3.1 graph for each shared input; the focused differential passes 1/1. The 0.3.1 graph counts are 80 cases at 12/12 points/edges, 155 at 14/16, and 5 at 16/20. Case 178 is 14/16 in 0.3.1 but 15/17 in 0.8.0, so baseline outputs remain independent. The Windows fixture reruns byte-for-byte; native Linux/macOS 0.3.1 output is unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_irregular_cubic_matrix_oracle_031.rs` | `642DB07125F07152457204135BA94BB5BEE5D20896BF0321EAC51F9ACCA391BE` |
+| `graphpath-irregular-cubic-matrix-0.3.1-windows.csv` | `C9773B78D56ADAC3A4C2A52141A560687D53B25C3C2081D562BF8313893E6087` |
+
 ## flo_curves 0.8.0 affine GraphPath collision oracle
 
 `graphpath_affine_circle_oracle_080.rs` runs four overlapping-circle collision inputs through the published 0.8.0 crate archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8. Cases cover the baseline geometry, a 10x uniform scale, a 0.001x scale, and a translation to coordinates around (1e8, -1e8). Rust serializes each transform, accuracy, the complete ordered graph, and a `following` row per edge using canonical `all_edge_refs()` order. The C# test reconstructs each input and checks point/edge counts, ordered endpoints, labels, controls, edge kinds, and each successor index. Geometry tolerance scales with the input and includes a translation ULP allowance.
