@@ -299,6 +299,40 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 15);
     }
 
+    [Fact]
+    public void SeedsAcrossAsymmetricFourArmConcavityAndReflexVerticesMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["center"] = new(55d, 50d),
+            ["north_arm"] = new(55d, 20d),
+            ["south_arm"] = new(55d, 80d),
+            ["west_arm"] = new(20d, 50d),
+            ["east_arm"] = new(85d, 50d),
+            ["reflex_nw"] = new(45d, 40d),
+            ["reflex_ne"] = new(65d, 40d),
+            ["reflex_se"] = new(65d, 60d),
+            ["reflex_sw"] = new(45d, 60d),
+            ["near_nw_inside"] = new(45.001d, 40.001d),
+            ["near_nw_outside"] = new(44.999d, 39.999d),
+            ["near_ne_inside"] = new(64.999d, 40.001d),
+            ["near_ne_outside"] = new(65.001d, 39.999d),
+            ["north_boundary"] = new(55d, 0d),
+            ["west_boundary"] = new(0d, 50d),
+            ["northwest_exterior"] = new(20d, 20d),
+            ["southeast_exterior"] = new(80d, 80d)
+        };
+        Coord2[] vertices =
+        [
+            new(45d, 0d), new(65d, 0d), new(65d, 40d), new(100d, 40d),
+            new(100d, 60d), new(65d, 60d), new(65d, 100d), new(45d, 100d),
+            new(45d, 60d), new(0d, 60d), new(0d, 40d), new(45d, 40d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-asymmetric-plus-seeds-0.8.0",
+            expectedSeeds, vertices, 13, sharedFixture: true);
+    }
+
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null)
