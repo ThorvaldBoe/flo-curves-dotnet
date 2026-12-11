@@ -2023,3 +2023,14 @@ The same six concurrent interior-crossing inputs from the 0.8.0 matrix are gener
 | --- | --- |
 | `graphpath_three_cubic_concurrent_oracle_031.rs` (LF-normalized) | `D04F9F21F8A4655F042D3FC16B0577CDC3437BBF705A29662D25A4561AF509AA` |
 | `graphpath-three-cubic-concurrent-0.3.1.csv` | `E53BE4A376C76B175EB70028E66D2B9EDC49B6025289409C5BB6D887BAE522FB` |
+
+## flo_curves 0.3.1 and 0.8.0 near-concurrent cubic GraphPath matrices
+
+The paired `graphpath_near_concurrent_cubic_matrix_oracle_031.rs` and `_080.rs` generators offset the third of three open cubic paths along its normal by `-0.1`, `-0.01`, `-0.001`, `-0.0001`, `0`, `0.0001`, `0.001`, `0.01`, and `0.1`; each geometry is collided in all six insertion orders at accuracy `0.01`. The unshifted paths meet at the origin at `t=0.5`; the sweep probes nearby pairwise-intersection and sequential-splitting topologies. Each target compares complete ordered graph state for all 54 cases to its own Windows/MSVC Rust 1.100.1 oracle. Both versioned regressions pass, and both fixtures regenerate byte-for-byte. Rust graph point/edge counts differ between 0.3.1 and 0.8.0 in 38 of the same 54 cases, so their outputs remain independent baselines. The 0.3.1 source is tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6; 0.8.0 is the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. Native Linux/macOS oracle output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_near_concurrent_cubic_matrix_oracle_031.rs` (LF-normalized) | `00AA4437A339877A5AD9D88C955036BD60B332A51DE0DC8837015925F9567E90` |
+| `graphpath_near_concurrent_cubic_matrix_oracle_080.rs` (LF-normalized) | `00AA4437A339877A5AD9D88C955036BD60B332A51DE0DC8837015925F9567E90` |
+| `graphpath-near-concurrent-cubic-matrix-0.3.1.csv` | `5D306931CD407BBD3CDC4A3DD8894EE982605057AA05AB80D9FC98F626ADD6CC` |
+| `graphpath-near-concurrent-cubic-matrix-0.8.0.csv` | `CF1133CF753277E77C1B9BA02190ABEE0C8F8F18D0E75DBA95ADE10BC0943C9B` |
