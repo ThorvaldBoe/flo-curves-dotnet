@@ -1946,26 +1946,26 @@ Windows/MSVC Rust 1.100.1 generated the fixture from the published 0.8.0 archive
 
 `offset_subdivision_distance_threshold_oracle_080.rs` uses the symmetric cubic arch `(0,0),(0,10),(10,10),(10,0)` with zero normal and tangent offsets, no initial subdivisions, minimum distance zero, and max error `1000`. It computes the Euclidean distance between the source samples at `t=0` and `t=0.5` (`9.01387818865997303`) and runs the exact threshold plus its adjacent representable values. The source returns one fitted cubic in every case, but the immediately-below case has different controls because the strict `distance > max_distance` branch subdivides.
 
-The Windows/MSVC Rust 1.100.1 oracle uses the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). C# compares the full ordered cubic output for the predecessor, exact value, and successor threshold. Linux Rust output remains unverified.
+The Windows/MSVC Rust 1.100.1 oracle uses the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). Native Linux Rust 1.100.1 reproduces the seven output rows byte-for-byte (SHA-256 `394D7556F814454B03E1CFFE47A6AED08E0A30D77E31D92E087461E5AD0086CA`). C# compares the full ordered cubic output for the predecessor, exact value, and successor threshold.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | `offset_subdivision_distance_threshold_oracle_080.rs` | `FB6ED1758C68546CFA6535AB1658CD60AAD26936838DEF07345D3AF21E3DE7ED` |
 | `offset-subdivision-distance-threshold-0.8.0.csv` | `394D7556F814454B03E1CFFE47A6AED08E0A30D77E31D92E087461E5AD0086CA` |
 
-`offset_subdivision_min_error_threshold_oracle_080.rs` uses the same arch and callback settings to pin the adaptive `min_distance` and `max_error` comparisons at the threshold and adjacent floating-point values. The Rust-computed min-distance threshold is `9.01387818865997303`; the midpoint deviation threshold is `2.09631372890605272`. Each suite records the predecessor, exact value, and successor. Every case returns one or two fitted cubics with threshold-dependent ordered controls, so the fixture checks the full fitted geometry rather than only the segment count.
+`offset_subdivision_min_error_threshold_oracle_080.rs` uses the same arch and callback settings to pin the adaptive `min_distance` and `max_error` comparisons at the threshold and adjacent floating-point values. The Rust-computed min-distance threshold is `9.01387818865997303`; the midpoint deviation threshold is `2.09631372890605272`. Each suite records the predecessor, exact value, and successor. Every case returns one or two fitted cubics with threshold-dependent ordered controls, so the fixture checks the full fitted geometry rather than only the segment count. Native Linux Rust 1.100.1 reproduces all 18 rows byte-for-byte (SHA-256 `EF058E65821D2C0CA0691B75BD46CEA6E21D988B2557027866EC0E09E3B0C791`).
 
 | Artifact | SHA-256 |
 | --- | --- |
 | `offset_subdivision_min_error_threshold_oracle_080.rs` | `0E28C504B01FF673336D5F893B9B087F7C2B674484C21A2754FD5CEA0DFBC282` |
-| `offset-subdivision-min-error-threshold-0.8.0.csv` | `EF058E65821D2C0CA0691B75BD46CEA6E21D988B2557027866EC0E09E3B0C791` |
+| `offset-subdivision-min-error-threshold-0.8.0.csv` (Windows/MSVC and Linux) | `EF058E65821D2C0CA0691B75BD46CEA6E21D988B2557027866EC0E09E3B0C791` |
 
-`offset_subdivision_initial_samples_oracle_080.rs` varies `initial_subdivisions` from 0 through 4 on the same arch with a linearly increasing normal offset. Both distance limits and fit error are set to `1000`, preventing adaptive refinement so the fixture isolates only the configured initial samples. Every case returns one cubic, but all five fitted control pairs differ and are compared in order by `OffsetSubdivisionDistanceThresholdV080Tests.InitialSubdivisionCountsMatchPinnedRustOutputs`.
+`offset_subdivision_initial_samples_oracle_080.rs` varies `initial_subdivisions` from 0 through 4 on the same arch with a linearly increasing normal offset. Both distance limits and fit error are set to `1000`, preventing adaptive refinement so the fixture isolates only the configured initial samples. Every case returns one cubic, but all five fitted control pairs differ and are compared in order by `OffsetSubdivisionDistanceThresholdV080Tests.InitialSubdivisionCountsMatchPinnedRustOutputs`. Native Linux Rust 1.100.1 reproduces all ten rows byte-for-byte (SHA-256 `C4F0B6A6069A3399BB3F19B1D2943EE1D28CF5DD81296366A60CCD081BB73B1A`).
 
 | Artifact | SHA-256 |
 | --- | --- |
 | `offset_subdivision_initial_samples_oracle_080.rs` | `D9EF30FB7B8092A6385F8D0AA32916DD34C80FF6D2BA91C8EC23C99CFFB11396` |
-| `offset-subdivision-initial-samples-0.8.0.csv` | `C4F0B6A6069A3399BB3F19B1D2943EE1D28CF5DD81296366A60CCD081BB73B1A` |
+| `offset-subdivision-initial-samples-0.8.0.csv` (Windows/MSVC and Linux) | `C4F0B6A6069A3399BB3F19B1D2943EE1D28CF5DD81296366A60CCD081BB73B1A` |
 
 ## FLO-007 finite offset recursion branches
 
