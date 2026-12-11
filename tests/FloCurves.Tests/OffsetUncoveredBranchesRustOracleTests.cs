@@ -87,6 +87,66 @@ public class OffsetUncoveredBranchesRustOracleTests
                 item.ControlPoints.Control2, item.EndPoint)).ToArray());
     }
 
+    [Fact]
+    public void V080ScalingMatchesPinnedRustAcrossFocalRatioCutoff()
+    {
+        foreach (var (name, endTangentX, expectedCount, ratioAboveCutoff) in new[]
+        {
+            ("above", 0.005d, 1, true),
+            ("below", 0.0051d, 10, false)
+        })
+        {
+            var curve = Curve080.FromPoints(new(0d, 0d),
+                (new Coord2(3d, 0d), new Coord2(10d - endTangentX, 9d)), new(10d, 10d));
+            Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(curve));
+            var interiorExtremities = curve.FindExtremities().Where(t => t > 0.01d && t < 0.99d).ToArray();
+            Assert.Empty(interiorExtremities);
+
+            var startNormal = curve.NormalAtPos(0d).ToUnitVector();
+            var endNormal = curve.NormalAtPos(1d).ToUnitVector();
+            Assert.True(Line080.TryRayIntersection(curve.StartPoint, curve.StartPoint + startNormal,
+                curve.EndPoint, curve.EndPoint + endNormal, out var intersection));
+            var startDistance = intersection.DistanceTo(curve.StartPoint);
+            var endDistance = intersection.DistanceTo(curve.EndPoint);
+            var ratio = Math.Min(startDistance, endDistance) / Math.Max(startDistance, endDistance);
+            Assert.Equal(ratioAboveCutoff, ratio >= 0.995d);
+
+            var actual = Offset080.OffsetScaling(curve, 0.25d, 1.5d);
+            Assert.Equal(expectedCount, actual.Count);
+            AssertMatchesCase("offset-scaling-ratio-threshold-0.8.0-rust.csv", name,
+                actual.Select(item => (item.StartPoint, item.ControlPoints.Control1,
+                    item.ControlPoints.Control2, item.EndPoint)).ToArray());
+        }
+    }
+
+    private static void AssertMatchesCase(string fixtureName, string caseName,
+        IReadOnlyList<(Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> actual)
+    {
+        var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
+        var rows = File.ReadLines(path).Skip(1).Select(line => line.Split(','))
+            .Where(fields => fields[0] == caseName).ToArray();
+        Assert.Equal(actual.Count, rows.Length);
+        for (var index = 0; index < actual.Count; index++)
+        {
+            Assert.Equal(index, int.Parse(rows[index][1], CultureInfo.InvariantCulture));
+            var points = new[] { actual[index].Start, actual[index].Control1,
+                actual[index].Control2, actual[index].End };
+            for (var point = 0; point < points.Length; point++)
+            {
+                var offset = 2 + point * 2;
+                var expectedX = double.Parse(rows[index][offset], CultureInfo.InvariantCulture);
+                var expectedY = double.Parse(rows[index][offset + 1], CultureInfo.InvariantCulture);
+                var label = fixtureName + "/" + caseName + ", segment " + index + ", point " + point;
+                Assert.True(Math.Abs(expectedX - points[point].X) <= 1e-8d,
+                    label + " x: Rust=" + expectedX.ToString("R", CultureInfo.InvariantCulture)
+                    + ", C#=" + points[point].X.ToString("R", CultureInfo.InvariantCulture));
+                Assert.True(Math.Abs(expectedY - points[point].Y) <= 1e-8d,
+                    label + " y: Rust=" + expectedY.ToString("R", CultureInfo.InvariantCulture)
+                    + ", C#=" + points[point].Y.ToString("R", CultureInfo.InvariantCulture));
+            }
+        }
+    }
+
     private static void AssertMatches(string fixtureName,
         IReadOnlyList<(Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> actual)
     {

@@ -26,6 +26,8 @@ A bounded near-stationary sweep perturbs the second control point's Y coordinate
 
 The near-stationary fixtures were generated with Windows Rust 1.100.1. Native Linux Rust 1.100.1 produces the same 0.3.1 numeric output exactly; the 0.8.0 output retains its Linux-specific fixture for the small host-dependent coordinate drift described above.
 
+The 0.8.0 scaling recursion cutoff now has a targeted two-input oracle: monotone arch cubics with no interior coordinate extrema place the endpoint focal-distance ratio above or below `0.995`. The exact archive returns one or ten ordered cubics respectively; the test asserts the ray intersection, no interior extremities under the source 0.01/0.99 filter, ratio side, and complete output geometry. This pins the strict cutoff for these shapes only. Native Linux/macOS output remains unverified.
+
 ## Phase 2 acceptance
 
 Inventory offset-specific source branches not reached by current fixtures, then choose bounded cases for cusp-adjacent normals, degenerate curves, and large/small translated coordinates. For each case, run the exact versioned Rust oracle under a time limit before invoking C#. Record source crashes and non-returning calls separately. Compare full ordered output segments and coordinates; preserve separate fixtures if host results differ. The selected policy for 0.3.1 non-finite curve coordinates is a documented fail-fast `ArgumentException`; keep it separate from non-finite offset distances and leave the 0.8.0 behavior unchanged.
