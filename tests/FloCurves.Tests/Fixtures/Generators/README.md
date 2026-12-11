@@ -1643,3 +1643,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `path_foundation_near_coincident_oracle_080.rs` (LF-normalized) | `30B81F6442FA8F26705E2EDD6AC7F7212DB46370D844AE25611214B5703DEF4F` |
 | `path-foundation-near-coincident-0.8.0.csv` | `8A868D2F1CB372B08A252989091969541C88ABD44218FB6007ABDF63323F2408` |
+
+## 0.8.0 one-ULP path segment at extreme finite translation
+
+`path_foundation_one_ulp_oracle_080.rs` builds a closed five-segment path at `(1e15,-1e15)`, including a zero-length line and a horizontal line from `x=1e15` to `x=1e15+0.125`, the next representable binary64 coordinate. A cubic bulge and two closing lines exercise full ordered conversion, reversal, exact/fast bounds, and winding. The source is the published 0.8.0 archive with commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, and roots 0.0.8; generated with Windows/MSVC Rust 1.100.1. Exact bounds are `(999999999999999.625,-1000000000000000)` to `(1000000000000006.25,-999999999999992.5)`; fast bounds are `(999999999999998,-1000000000000000)` to `(1000000000000008,-999999999999990)`. The clockwise result is true. The focused C# differential passes, and the full suite passes 1,785/1,785. Linux Rust output is not verified because WSL access is denied and the Docker Linux engine is unavailable.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `path_foundation_one_ulp_oracle_080.rs` (LF-normalized) | `D7C76630D175C883EF0058D147BBD8062924F420A1B0471FFAB603AF02D32560` |
+| `path-foundation-one-ulp-0.8.0.csv` | `2B674B4AFBF1C5926CA3D4BA604745F8F63A0D8114103C88F5096621FA5BFC9E` |
