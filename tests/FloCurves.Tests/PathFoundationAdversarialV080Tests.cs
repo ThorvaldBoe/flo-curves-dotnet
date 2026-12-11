@@ -1,0 +1,78 @@
+using System.Globalization;
+using FloCurves.V0_8_0.Bezier.Path;
+
+namespace FloCurves.Tests;
+
+public class PathFoundationAdversarialV080Tests
+{
+    [Fact]
+    public void RepeatedAndNearCoincidentSegmentsPreservePathOperationsAtLargeTranslation()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-foundation-near-coincident-0.8.0.csv");
+        var rows = File.ReadAllLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var origin = new Coord2(1_000_000_000d, -2_000_000_000d);
+        var path = BezierPathBuilder<Coord2>.Start(origin)
+            .LineTo(origin)
+            .LineTo(new Coord2(origin.X, origin.Y + 0.00001d))
+            .CurveTo((new Coord2(origin.X - 6d, origin.Y + 8d),
+                new Coord2(origin.X + 12d, origin.Y + 12d)),
+                new Coord2(origin.X + 8d, origin.Y + 5d))
+            .LineTo(new Coord2(origin.X + 8d, origin.Y))
+            .LineTo(origin)
+            .Build();
+
+        Assert.Equal(5, path.Segments.Count);
+        Assert.Equal(5, path.ToCurves().Length);
+        AssertCurveRows(rows, "original", path.ToCurves());
+
+        var reversed = path.Reversed();
+        Assert.Equal(5, reversed.Segments.Count);
+        AssertCurveRows(rows, "reversed", reversed.ToCurves());
+
+        var exact = path.BoundingBox();
+        var exactRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "exact"));
+        AssertNear(Parse(exactRow[2]), exact.Min.X);
+        AssertNear(Parse(exactRow[3]), exact.Min.Y);
+        AssertNear(Parse(exactRow[4]), exact.Max.X);
+        AssertNear(Parse(exactRow[5]), exact.Max.Y);
+
+        var fast = path.FastBoundingBox();
+        var fastRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "fast"));
+        AssertNear(Parse(fastRow[2]), fast.Min.X);
+        AssertNear(Parse(fastRow[3]), fast.Min.Y);
+        AssertNear(Parse(fastRow[4]), fast.Max.X);
+        AssertNear(Parse(fastRow[5]), fast.Max.Y);
+
+        var windingRow = Assert.Single(rows.Where(row => row[0] == "winding"));
+        Assert.Equal(bool.Parse(windingRow[1]), PathAlgorithms.IsClockwise(path));
+    }
+
+    private static void AssertCurveRows(string[][] rows, string name,
+        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves)
+    {
+        var expected = rows.Where(row => row[0] == "curve" && row[1] == name)
+            .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(5, expected.Length);
+        Assert.Equal(expected.Length, curves.Count);
+        for (var index = 0; index < curves.Count; index++)
+        {
+            Assert.Equal(index, int.Parse(expected[index][2], CultureInfo.InvariantCulture));
+            var curve = curves[index];
+            var actual = new[]
+            {
+                curve.StartPoint.X, curve.StartPoint.Y,
+                curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                curve.EndPoint.X, curve.EndPoint.Y
+            };
+            for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                AssertNear(Parse(expected[index][coordinate + 3]), actual[coordinate]);
+        }
+    }
+
+    private static double Parse(string value) => double.Parse(value, CultureInfo.InvariantCulture);
+
+    private static void AssertNear(double expected, double actual) =>
+        Assert.InRange(Math.Abs(expected - actual), 0d, 1e-6d);
+}
