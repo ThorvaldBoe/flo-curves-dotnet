@@ -15,7 +15,7 @@ The chronological notes below are historical progress entries. Their blank-point
 | ID | Scope | Triage | Current state |
 | --- | --- | --- | --- |
 | [FLO-001](FLO-001-v080-stroke-zero-width.md) | 0.8.0 nonempty stroke at zero/negative width | Unresolved termination/output | Windows and Linux Rust zero-width arch probes hit five-second limits; no output comparison. |
-| [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | A 1,422-path concentric merge distribution and three reversed curved traversals are committed; the closed curved existing-vertex case remains pending integration; broader distributions and native Linux oracle checks remain open. |
+| [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | A 1,422-path concentric merge distribution, three reversed curved traversals, and the curved existing-vertex case are integrated; broader distributions and native Linux oracle checks remain open. |
 | [FLO-004](FLO-004-v080-concave-fill-boundaries.md) | 0.8.0 additional concave-fill seeds and boundary geometries | Coverage gap | L/C/S, irregular holes and several boundaries are covered; further seed/shape families remain open. |
 | [FLO-007](FLO-007-pathological-offsets.md) | Both baselines' pathological curve offsets | Coverage gap | Existing finite/cusp/scale cases pass; additional pathological families remain open. |
 | [FLO-008](FLO-008-macos-native-parity.md) | Native macOS Rust/C# oracle validation | Environment gap | macOS output is not validated; requires a native runner. |
