@@ -7,7 +7,7 @@ namespace FloCurves.Tests;
 
 public sealed class OffsetEndpointTangentSweepTests
 {
-    private static readonly double[] Epsilons = [0d, 1e-3d, 1e-6d, 1e-9d];
+    private static readonly double[] Epsilons = [0d, 1e-2d, 1e-3d, 1e-4d, 1e-5d, 1e-6d, 1e-7d, 1e-8d, 1e-9d];
 
     [Fact]
     public void V031OffsetMatchesPinnedTagAcrossZeroToNearZeroEndpointTangents()
@@ -15,8 +15,10 @@ public sealed class OffsetEndpointTangentSweepTests
         var expected = ReadFixture("offset-endpoint-tangent-sweep-0.3.1.csv");
         Assert.Equal(new Dictionary<string, int>
         {
-            ["start_0e0"] = 1, ["start_1e-3"] = 2, ["start_1e-6"] = 2, ["start_1e-9"] = 1,
-            ["end_0e0"] = 1, ["end_1e-3"] = 2, ["end_1e-6"] = 2, ["end_1e-9"] = 1
+            ["start_0e0"] = 1, ["start_1e-2"] = 2, ["start_1e-3"] = 2, ["start_1e-4"] = 2,
+            ["start_1e-5"] = 2, ["start_1e-6"] = 2, ["start_1e-7"] = 2, ["start_1e-8"] = 1, ["start_1e-9"] = 1,
+            ["end_0e0"] = 1, ["end_1e-2"] = 2, ["end_1e-3"] = 2, ["end_1e-4"] = 2,
+            ["end_1e-5"] = 2, ["end_1e-6"] = 2, ["end_1e-7"] = 2, ["end_1e-8"] = 1, ["end_1e-9"] = 1
         }, expected.ToDictionary(pair => pair.Key, pair => pair.Value.Segments.Length));
 
         foreach (var (name, input) in expected)
@@ -36,8 +38,10 @@ public sealed class OffsetEndpointTangentSweepTests
         var expected = ReadFixture("offset-endpoint-tangent-sweep-0.8.0.csv");
         Assert.Equal(new Dictionary<string, int>
         {
-            ["start_0e0"] = 3, ["start_1e-3"] = 3, ["start_1e-6"] = 3, ["start_1e-9"] = 4,
-            ["end_0e0"] = 2, ["end_1e-3"] = 3, ["end_1e-6"] = 4, ["end_1e-9"] = 4
+            ["start_0e0"] = 3, ["start_1e-2"] = 3, ["start_1e-3"] = 3, ["start_1e-4"] = 3,
+            ["start_1e-5"] = 3, ["start_1e-6"] = 3, ["start_1e-7"] = 3, ["start_1e-8"] = 4, ["start_1e-9"] = 4,
+            ["end_0e0"] = 2, ["end_1e-2"] = 3, ["end_1e-3"] = 3, ["end_1e-4"] = 3,
+            ["end_1e-5"] = 4, ["end_1e-6"] = 4, ["end_1e-7"] = 4, ["end_1e-8"] = 4, ["end_1e-9"] = 4
         }, expected.ToDictionary(pair => pair.Key, pair => pair.Value.Segments.Length));
 
         foreach (var (name, input) in expected)
