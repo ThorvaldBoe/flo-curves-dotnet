@@ -5,6 +5,15 @@ namespace FloCurves.Tests;
 public class CurveCharacteristicsV031Tests
 {
     [Fact]
+    public void ClassifiesTheExactIntegrationLoopFixture()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(110d, 150d),
+            (new(287d, 227d), new(70d, 205d)), new(205d, 159d));
+
+        Assert.Equal(CurveCategory.Loop, BezierAlgorithms.CharacterizeCurve(curve));
+    }
+
+    [Fact]
     public void DetectsPinnedLoopAndFindsItsFeatureParameters()
     {
         var curve = Curve<Coord2>.FromPoints(new(148d, 151d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
