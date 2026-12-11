@@ -2133,3 +2133,7 @@ These Rust 1.100.1 outputs were generated with networking disabled in the cached
 | `curve-fit-dual-feature-mixed-density-inputs.csv` | `E6257AC9F5215E822E3DB2403339ECE1A03AC79CE1B846C6CA521E547C21F43D` |
 | `curve-fit-dual-feature-mixed-density-0.3.1-rust.csv` | `58AA9326E2C40981B1C7D7002B3D0AEE95C319C40ADDC802BF5F901D4C634B67` |
 | `curve-fit-dual-feature-mixed-density-0.8.0-rust.csv` | `2E5287FD6BB1E9AE34A7C5998D7B9979E79E20A260A7FBC3031B19A68BF4E083` |
+
+## flo_curves 0.8.0 H-bridge concave-fill seeds
+
+`concave_h_bridge_seed_oracle_080.rs` probes eight seeds on an H-shaped polygon with two open slots and a connecting bridge. The exact archive returns eight paths and 148 ordered cubics across the eight calls; the reflex-vertex seed returns an empty path set. Each case records twelve `PathContour` classifications, for 96 queries total. The generator uses the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; roots 0.0.8), Rust 1.100.1/MSVC, and an offline Release run. The shared Windows fixture SHA-256 is `7A8B2115782BA70F6C8CA4870BB88A971C990526D2512A1974589ED504704A0A`; LF-normalized generator SHA-256 is `6061E69BF1A9D32E442029D5A2E865608B755D863C52CC13FFB5983285771C69`. Linux Rust output is unverified.

@@ -400,6 +400,32 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         AssertSeedMatrixMatchesPinnedRust("concave-three-lobe-seeds-0.8.0",
             expectedSeeds, vertices, 15, sharedFixture: true);
     }
+
+    [Fact]
+    public void SeedsAcrossHBridgeLobesOpenSlotsAndReflexCornerMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["left_lobe"] = new(16d, 50d),
+            ["bridge"] = new(50d, 50d),
+            ["right_lobe"] = new(84d, 50d),
+            ["near_reflex_inside"] = new(32.999d, 30.001d),
+            ["near_reflex_slot"] = new(33.001d, 29.999d),
+            ["reflex_vertex"] = new(33d, 30d),
+            ["upper_slot"] = new(50d, 15d),
+            ["exterior"] = new(-1d, 50d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(33d, 0d), new(33d, 30d), new(67d, 30d),
+            new(67d, 0d), new(100d, 0d), new(100d, 100d), new(67d, 100d),
+            new(67d, 70d), new(33d, 70d), new(33d, 100d), new(0d, 100d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-h-bridge-seeds-0.8.0",
+            expectedSeeds, vertices, 12, sharedFixture: true);
+    }
+
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null)
