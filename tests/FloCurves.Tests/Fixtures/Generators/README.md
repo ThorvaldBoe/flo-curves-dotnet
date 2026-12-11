@@ -1519,3 +1519,12 @@ The generator was built offline from the exact 0.3.1 tag commit `fccd93394253256
 `graphpath_merge_diagonal_bands_oracle_031.rs` uses xorshift seed `0x031d_1a9e_2026_1210` to create 1,030 one-segment paths around six staggered diagonal bands (24 centers per band), with independent offsets in `[-0.2, 0.2]` and accuracy `0.2`. The full exact-tag Rust graph has 2,060 point slots and 2,060 directed edges, with 273 multi-edge start slots, 477 start slots with no outgoing edge, and maximum start fan-in 6. The case exercises chained neighboring centers in a different arrangement from the square and large-coordinate grids. `GraphPathV031Tests.CombineOverlappingPointsMatchesSeededMultiClusterDistribution` compares the full graph and checks successor consistency.
 
 Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6) in a disposable `git archive` export. Windows/MSVC and Linux Rust output match byte-for-byte after newline normalization. The upstream checkout was not modified. Fixture SHA-256: `A8941C36EF83697514D5DB475C899DECA185E26FCAF5940B84DAA69241E7F968`; generator SHA-256: `D80DBBBAAA152EC1009C269293EB36EBAE568969F7A31BB49007791FF239077D`.
+
+## flo_curves 0.8.0 above-degree-24 Bézier root profiles
+
+`bezier-roots-high-degree-0.8.0.csv` has 12 deterministic control polygons for degrees 25–35. `bezier_roots_high_degree_080.rs` accepts a case index and emits one profile with all control y values and the ordered result of the exact release `find_bezier_roots`. It is compiled in a disposable copy of the published archive with only unused dev dependencies omitted; the source archive and upstream checkout are untouched. Source archive SHA-256: `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit: `59e235e20cf1d2de919d257a9eead53f49671128`; dependency: roots 0.0.8. Each oracle profile ran as an isolated release process with a 20-second timeout; all 12 returned. The C# test checks ordered values within `1e-6`. This is bounded evidence, not arbitrary-degree completeness.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `bezier-roots-high-degree-0.8.0.csv` | 3A870C689CF93432BD6682E9A0C3B6CD4D136590998402EBBBC1ABFC33D4FD37 |
+| LF-normalized generator source | A153CFFC3957CB0A147472FC148A978301BE4EBC78B358BB3EACC2111D71DDF3 |

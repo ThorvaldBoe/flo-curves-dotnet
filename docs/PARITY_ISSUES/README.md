@@ -4,7 +4,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 
 ## Phase 1 status
 
-- **Issue notes:** 13 total, beginning with FLO-001 on 2026-12-10; 11 remain open and FLO-005/FLO-013 are resolved.
+- **Issue notes:** 13 total, beginning with FLO-001 on 2026-12-10; 10 remain open and FLO-002/FLO-005/FLO-013 are resolved.
 - **Phase 1 estimate:** complete (100%) as of 2026-12-11. The two-baseline public declaration delta found no untracked public symbol or generic call shape; all 1,018 source-test inventory rows have valid navigation pointers, and both baseline reviews found every active source-test group mapped to C# assertion evidence or explicitly classified as a follow-up or non-actionable case. All material residual coverage, environment, and call-shape gaps are assigned among the 13 issue notes. This closes the audit and issue-triage milestone; it does not claim complete C# behavioral parity.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
@@ -15,7 +15,6 @@ The chronological notes below are historical progress entries. Their blank-point
 | ID | Scope | Triage | Current state |
 | --- | --- | --- | --- |
 | [FLO-001](FLO-001-v080-stroke-zero-width.md) | 0.8.0 nonempty stroke at zero/negative width | Unresolved termination/output | Windows and Linux Rust zero-width arch probes hit five-second limits; no output comparison. |
-| [FLO-002](FLO-002-v080-high-degree-roots.md) | 0.8.0 higher-degree/non-centered root profiles | Coverage gap | Existing finite corpus reaches degree 24 plus direct degree-24/25 profiles; further families are unverified. |
 | [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | Curved existing-vertex case is characterized on an unmerged topic branch; two 0.3.1 simple path_add_chain output cases lack exact-operation assertions; broader distributions and the 0.8.0 affine successor-link assertions remain open. |
 | [FLO-004](FLO-004-v080-concave-fill-boundaries.md) | 0.8.0 additional concave-fill seeds and boundary geometries | Coverage gap | L/C/S, irregular holes and several boundaries are covered; further seed/shape families remain open. |
 | [FLO-006](FLO-006-v031-classifier-stress.md) | 0.3.1 curve characteristic classifier | Coverage gap | Pinned cases cover named categories and reversed-collinearity; broader randomized classification remains open. |
@@ -30,6 +29,7 @@ The chronological notes below are historical progress entries. Their blank-point
 
 | ID | Scope | Resolution |
 | --- | --- | --- |
+| [FLO-002](FLO-002-v080-high-degree-roots.md) | 0.8.0 higher-degree/non-centered root profiles | 12 exact-release cases across degrees 25–35 pass; bounded scope only, no arbitrary-degree completeness claim. |
 | [FLO-005](FLO-005-curve-solver-stress.md) | Both baselines curve parameter solver coverage | Endpoint tests plus the broad Windows .NET solver suite pass against host-specific Windows/Linux Rust corpora; macOS remains under FLO-008. |
 | [FLO-013](FLO-013-versioned-curve-section-assertions.md) | CurveSection assertion gaps across 0.3.1 and 0.8.0 | Exact source tuples and nested subsection samples added; 8 focused tests and all 1,745 project tests pass. |
 
