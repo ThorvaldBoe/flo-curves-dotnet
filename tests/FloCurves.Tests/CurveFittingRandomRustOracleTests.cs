@@ -151,7 +151,8 @@ public class CurveFittingRandomRustOracleTests
             "curve-fit-loop-seam-rotations-0.8.0.csv");
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var rotationRows = rows.Where(row => row[0] == "rotation").ToArray();
-        Assert.Equal(new[] { 1, 31, 64, 127 }, rotationRows.Select(row => int.Parse(row[1], CultureInfo.InvariantCulture)));
+        var expectedRotations = Enumerable.Range(0, 32).Select(index => index * 8).Concat(new[] { 1, 31, 127 }).Order().ToArray();
+        Assert.Equal(expectedRotations, rotationRows.Select(row => int.Parse(row[1], CultureInfo.InvariantCulture)));
 
         foreach (var rotationRow in rotationRows)
         {

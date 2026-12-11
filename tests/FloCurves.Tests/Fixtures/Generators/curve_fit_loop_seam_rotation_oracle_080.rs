@@ -3,7 +3,9 @@ use flo_curves::{BezierCurve, Coord2};
 use std::f64::consts::PI;
 
 fn main() {
-    let rotations = [1usize, 31, 64, 127];
+    let mut rotations: Vec<usize> = (0..256).step_by(8).chain([1usize, 31, 127]).collect();
+    rotations.sort_unstable();
+    rotations.dedup();
     let mut base = Vec::with_capacity(256);
     for index in 0..256 {
         let t = index as f64 / 256.0;
