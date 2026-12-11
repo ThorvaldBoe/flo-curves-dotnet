@@ -1,0 +1,24 @@
+use flo_curves::bezier::{offset, BezierCurve, Curve};
+use flo_curves::BezierCurveFactory;
+use flo_curves::Coord2;
+
+fn main() {
+    for (side, epsilon) in [("start", 0.0), ("start", 1e-3), ("start", 1e-6), ("start", 1e-9),
+                            ("end", 0.0), ("end", 1e-3), ("end", 1e-6), ("end", 1e-9)] {
+        let name = format!("{side}_{epsilon:.0e}");
+        let curve = if side == "start" {
+            Curve::from_points(Coord2(0.0, 0.0), (Coord2(epsilon, 0.0), Coord2(1.0, 1.0)), Coord2(2.0, 0.0))
+        } else {
+            Curve::from_points(Coord2(0.0, 0.0), (Coord2(1.0, 1.0), Coord2(2.0 - epsilon, 0.0)), Coord2(2.0, 0.0))
+        };
+        let output = offset(&curve, 0.25, 1.5);
+        println!("case,{name},{epsilon:.17},{}", output.len());
+        for (index, segment) in output.iter().enumerate() {
+            let (c1, c2) = segment.control_points();
+            let points = [segment.start_point(), c1, c2, segment.end_point()];
+            print!("segment,{name},{index}");
+            for point in points { print!(",{:.17},{:.17}", point.0, point.1); }
+            println!();
+        }
+    }
+}

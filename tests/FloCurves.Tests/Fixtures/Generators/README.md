@@ -183,6 +183,17 @@ The companion `offset_zero_endpoint_variants_oracle_080.rs` applies `offset_scal
 | `offset_zero_endpoint_variants_oracle_080.rs` | `90BC8C7440F28BEA664327AA115942CE2DC134ED00EDE8427D8AE027B05BB0DA` |
 | `offset-zero-endpoint-variants-0.8.0.csv` | `9A1F6916395BEFC12457D906A0B5FD416A2FC0C72E38171A2CD46F148F76E8EF` |
 
+## Zero-to-near-zero endpoint-tangent sweep
+
+`offset_endpoint_tangent_sweep_oracle_031.rs` and `offset_endpoint_tangent_sweep_oracle_080.rs` use the same two curve families as the exact-zero fixtures and vary the endpoint control displacement through ε = `0`, `1e-3`, `1e-6`, and `1e-9`. The other three controls stay fixed, and offsets are `0.25→1.5`. For both start- and end-tangent families, 0.3.1 returns segment counts 1/2/2/1 as ε descends through those four values. The 0.8.0 counts are 3/3/3/4 for the start family and 2/3/4/4 for the end family. C# compares full ordered segment geometry against the exact baseline output; these are individual observations rather than a claimed monotone trend. Rust 1.100.1 generated the fixtures on Windows/MSVC from the exact 0.3.1 tag and 0.8.0 archive. Linux/macOS output is unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_endpoint_tangent_sweep_oracle_031.rs` | `FE2A760C538C7C21DA3DD808F9F4F51972F467E4E73AD337A3D9E38D648AA0BA` |
+| `offset-endpoint-tangent-sweep-0.3.1.csv` | `A7A85678C751E7333CD1EFF98C36A4E8EA375D8C9A49915632D3D718F13793E3` |
+| `offset_endpoint_tangent_sweep_oracle_080.rs` | `FE2A760C538C7C21DA3DD808F9F4F51972F467E4E73AD337A3D9E38D648AA0BA` |
+| `offset-endpoint-tangent-sweep-0.8.0.csv` | `1F660C17DFEBD93A3EC52F2BD4F12718CBBC6BD19E0F278F088D8C80587A94B3` |
+
 `offset_edge_oracle_031.rs` and `offset-edge-0.3.1-windows.csv` add nine bounded 0.3.1 cases: zero and negative offsets on a straight cubic, NaN and both signed infinities independently at the initial/final offset, and a constant point curve with zero offsets. The Rust generator ran with Rust 1.100.1 from a disposable `git archive` of tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the tag manifest pins roots 0.0.6. The upstream checkout was not modified. Fixture SHA-256: `68D907B96F94164D9E55C474119A2AE93C7DBDF0A686F350CD617CDA87AE5478`. C# compares segment order and all eight coordinates, explicitly matching NaN and signed infinity.
 
 `offset_nonfinite_controls_oracle_031.rs` probes the same exact 0.3.1 tag with NaN in either interior control and signed infinity in each control position. The NaN cases terminate with Windows status `0xC00000FD`; the positive-infinity first-control and negative-infinity second-control cases do not return within a 3-second release-process limit. Isolated .NET 8 child-process probes with the same inputs exceeded 3 seconds for all four cases; the first NaN case also exceeded a 15-second watchdog. This confirms a NaN-control terminal-behavior divergence, but neither runtime produces geometry to compare. The generator also emits two finite near-stationary endpoint-tangent cases with varying offsets; C# compares every ordered segment coordinate against the exact release output. Exact baseline: tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, roots 0.0.6. Generator SHA-256: `1A87FD0DCE84771D0A4AF97099C3F95C9DAACA27379EAE30F6E6740C12817D7D`; fixture SHA-256: `E360E569302C87485EA5A9F7E030D8A69907A14647F08E23F4989E759F2D2008`.
