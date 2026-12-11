@@ -186,6 +186,16 @@ The C# differential maps Rust's `NaN`, `inf`, and `-inf` output spellings to IEE
 
 `offset_stationary_tangent_oracle_031.rs` invokes `offset` from exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with the same stationary cubic and offsets as the 0.8.0 matrix. The 0.3.1 implementation returns one curve. The C# test compares all eight coordinates against this version-specific result; it passes on Windows. The source archive was exported from the tag into a disposable directory and left unmodified. Generator SHA-256: `F37B9A2F8ADE714DA42F58E6D2F1D6247B6253CD3AFACFC2A9AB863C7E9046A4`; fixture SHA-256: `840D9EEAF4ADEDFBD1E1B767A0CFD2FD89F3C0FC2F51FDB902769D8705262146`.
 
+## Near-stationary interior tangent sweep
+
+The source and offset distance stay fixed while the second control point's Y coordinate varies through ε=`1e-3`, `1e-6`, and `1e-9`. `offset_near_stationary_oracle_031.rs` records the exact-tag 0.3.1 offset curves (3, 3, and 1 outputs); `offset_variants_stress_oracle_080.rs` generates the three public 0.8.0 variants (scaling 12, 12, 1; sampling 8, 11, 9; subdivisions 1, 1, 1). All full ordered coordinates match in the two focused C# differential tests. Inputs use the same 14-column format as the other 0.8.0 offset variant matrix.
+
+The 0.3.1 generator uses tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and roots 0.0.6. Generator SHA-256: `24B933AD22406500700B0CA7430F3A8ED9DAFBA22343B1B6FF0E09B22239A6F8`; output fixture SHA-256: `A5662DDD2237C899E55CD35ED4C54F438924E13B188FF73ED48378D08CD0308D`.
+
+The 0.8.0 generator uses published archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. Input fixture SHA-256: `E0E3B9323413DF3B81F9D91DEF666389CED15AAC083829D9D3B34B56B07ECCFA`; output fixture SHA-256: `D1D0D14261BBA2B827C6024BCA79A04444721301F891643708113287B79F28C8`.
+
+These sweep outputs were generated with Windows Rust 1.100.1. Native Linux reruns remain pending; Docker was installed but its Linux engine was unavailable, and no non-Docker WSL distribution was present during this run.
+
 ## Seeded randomized offset differential
 
 `curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seeds `260612`, `260613`, and `261210`; regenerating the file yields the same SHA-256. The 96 inputs preserve the original 48-case corpus (16 each of independently random cubic controls, broad arches, and S-curves, with endpoint offsets in [-10, 10]), append 16 scale/translation cases, and add 32 independently seeded cases. The 32-case addition varies scales 0.001, 0.1, 10, and 1,000; coordinates translated by up to one million times the shape scale; near-linear, repeated-control, closed-loop, and high-curvature patterns; and signed endpoint offsets from 1% through 400% of the shape scale.

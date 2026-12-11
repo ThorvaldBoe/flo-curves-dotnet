@@ -31,6 +31,11 @@ public class CurveOffsetVariantsStressV080Tests
         => AssertOracleMatrix("offset-variant-interior-stationary-inputs-0.8.0.csv",
             "offset-variant-interior-stationary-0.8.0.csv", 1, 3);
 
+    [Fact]
+    public void ScalingAndLmsVariantsMatchPinnedRustNearAnInteriorStationaryTangent()
+        => AssertOracleMatrix("offset-near-stationary-interior-inputs-0.8.0.csv",
+            "offset-near-stationary-interior-0.8.0.csv", 3, 9);
+
     private static void AssertOracleMatrix(string inputFile, string outputFile, int expectedInputCount,
         int expectedOutputCount)
     {

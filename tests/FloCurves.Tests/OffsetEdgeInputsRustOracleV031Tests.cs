@@ -121,6 +121,45 @@ public class OffsetEdgeInputsRustOracleV031Tests
         }
     }
 
+    [Fact]
+    public void NearStationaryInteriorTangentsMatchPinnedRustOutputs()
+    {
+        var expected = File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+                "offset-near-stationary-interior-0.3.1.csv"))
+            .Select(Parse).GroupBy(row => row.Name)
+            .ToDictionary(group => group.Key, group => group.OrderBy(row => row.Segment).ToArray());
+        var cases = new (string Name, double Epsilon)[]
+        {
+            ("near_stationary_1e-3", 1e-3d),
+            ("near_stationary_1e-6", 1e-6d),
+            ("near_stationary_1e-9", 1e-9d)
+        };
+
+        Assert.Equal(cases.Length, expected.Count);
+        foreach (var (name, epsilon) in cases)
+        {
+            Assert.True(expected.TryGetValue(name, out var rows), $"Missing Rust oracle case {name}");
+            var source = Curve<Coord2>.FromPoints(new(0d, 0d),
+                (new(1d, 0d), new(0d, epsilon)), new(1d, 0d));
+            var actual = CurveOffset.Offset(source, 0.25d, 1.5d);
+            Assert.Equal(rows.Length, actual.Count);
+            for (var segment = 0; segment < actual.Count; segment++)
+            {
+                Assert.Equal(segment, rows[segment].Segment);
+                var points = actual[segment].AllPoints();
+                var coordinates = new[]
+                {
+                    points.Start.X, points.Start.Y,
+                    points.Controls.Control1.X, points.Controls.Control1.Y,
+                    points.Controls.Control2.X, points.Controls.Control2.Y,
+                    points.End.X, points.End.Y
+                };
+                for (var coordinate = 0; coordinate < coordinates.Length; coordinate++)
+                    AssertCoordinate(name, segment, coordinate, coordinates[coordinate], rows[segment].Coordinates[coordinate]);
+            }
+        }
+    }
+
     private static void AssertCoordinate(string name, int segment, int coordinate, double actual, double expected)
     {
         if (double.IsNaN(expected))

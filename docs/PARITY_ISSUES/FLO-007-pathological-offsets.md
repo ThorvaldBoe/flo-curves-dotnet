@@ -20,6 +20,10 @@ The 0.8.0 scaling, LMS sampling, and LMS subdivision variants now also cover an 
 
 The matching 0.3.1 case is now pinned separately. The exact tag returns one curve for the same controls and offsets, with different control points from the 0.8.0 variants. The C# 0.3.1 offset matches all eight coordinates; this is an intentional version-specific behavior distinction.
 
+A bounded near-stationary sweep perturbs the second control point's Y coordinate by ε while keeping the exact stationary case at ε=0 as a separate regression. For ε=`1e-3`, `1e-6`, and `1e-9`, 0.3.1 returns 3, 3, and 1 curves. In 0.8.0, scaling returns 12, 12, and 1 curves; LMS sampling returns 8, 11, and 9; LMS subdivision returns 1 for each. Every ordered coordinate for those six version/ε inputs and all three 0.8.0 variants is now compared to the pinned Rust output by the C# suite. This demonstrates a sharp topology change in the sampled band; it is not evidence of a continuous segment-count transition.
+
+These new fixtures were generated with Windows Rust 1.100.1. Native Linux reruns are pending because the Docker Linux engine was unavailable during this verification; no cross-platform claim is made for the new rows yet.
+
 ## Phase 2 acceptance
 
 Inventory offset-specific source branches not reached by current fixtures, then choose bounded cases for non-finite controls, cusp-adjacent normals, degenerate curves, and large/small translated coordinates. For each case, run the exact versioned Rust oracle under a time limit before invoking C#. Record non-returning source cases separately. Compare full ordered output segments and coordinates; preserve separate fixtures if host results differ.
