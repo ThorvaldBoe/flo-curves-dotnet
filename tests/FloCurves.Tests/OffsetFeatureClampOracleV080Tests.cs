@@ -36,6 +36,9 @@ public sealed class OffsetFeatureClampOracleV080Tests
             (Name: "start_adjacent_above", P1: new Coord2(1.22227831106487539d, -0.16748132601572821d),
                 P2: new Coord2(1.35264240546362569d, -0.18535802632079790d),
                 Split: (Func<double, bool>)(t => t > 0.0001d)),
+            (Name: "start_equal", P1: new Coord2(0d, 1d),
+                P2: new Coord2(1d, 1d),
+                Split: (Func<double, bool>)(t => t > 0.0001d)),
             (Name: "end_below", P1: new Coord2(1.61642551638785825d, 0.67050817696899090d),
                 P2: new Coord2(1.48851348909441450d, 0.53147330907909662d),
                 Split: (Func<double, bool>)(t => t < 0.9999d)),
@@ -52,10 +55,12 @@ public sealed class OffsetFeatureClampOracleV080Tests
         Assert.Equal(cases.Length, curveRows.Count);
         foreach (var item in cases)
         {
-            var curve = V080.Curve<Coord2>.FromPoints(new(0d, 0d), (item.P1, item.P2), new(1d, 0d));
+            var end = item.Name == "start_equal" ? new Coord2(3d, 100000000d) : new Coord2(1d, 0d);
+            var curve = V080.Curve<Coord2>.FromPoints(new(0d, 0d), (item.P1, item.P2), end);
             var features = V080.BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
             Assert.Equal("SingleInflectionPoint", features.Kind.ToString());
             AssertNear(featureRows[item.Name], features.FirstT, 1e-9d, $"{item.Name} feature t");
+            if (item.Name == "start_equal") Assert.Equal(0.0001d, features.FirstT);
             Assert.Equal(item.Split(features.FirstT), item.Name is "start_above" or "start_adjacent_above" or "end_below");
 
             var caseRow = caseRows[item.Name];

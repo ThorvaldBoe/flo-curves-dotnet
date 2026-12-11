@@ -7,12 +7,14 @@ fn main() {
         ("start_above", Coord2(1.22227831106487539, -0.16747615332819299), Coord2(1.35264240546362569, -0.18535802632079790)),
         ("start_adjacent_below", Coord2(1.22227831106487539, -0.16748132601572824), Coord2(1.35264240546362569, -0.18535802632079790)),
         ("start_adjacent_above", Coord2(1.22227831106487539, -0.16748132601572821), Coord2(1.35264240546362569, -0.18535802632079790)),
+        ("start_equal", Coord2(0.0, 1.0), Coord2(1.0, 1.0)),
         ("end_below", Coord2(1.61642551638785825, 0.67050817696899090), Coord2(1.48851348909441450, 0.53147330907909662)),
         ("end_equal", Coord2(1.61642551638785825, 0.67052508672741051), Coord2(1.48851348909441450, 0.53147330907909662)),
         ("end_above", Coord2(1.19778308204111772, 0.39662864590117941), Coord2(1.10708971906780063, 0.21484163898357833)),
     ];
     for (name, p1, p2) in cases {
-        let curve = Curve::from_points(Coord2(0.0, 0.0), (p1, p2), Coord2(1.0, 0.0));
+        let (start, end) = if name == "start_equal" { (Coord2(0.0, 0.0), Coord2(3.0, 100000000.0)) } else { (Coord2(0.0, 0.0), Coord2(1.0, 0.0)) };
+        let curve = Curve::from_points(start, (p1, p2), end);
         let t = match features_for_curve(&curve, 0.01) {
             CurveFeatures::SingleInflectionPoint(t) => t,
             other => panic!("unexpected feature for {name}: {other:?}"),
