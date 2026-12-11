@@ -1623,3 +1623,14 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `concave_e_comb_seed_oracle_080.rs` (LF-normalized) | `942368CF7591BDBC54FB05B631DBDBE64CAEABAA59D9FAEA1C466A12407DCE62` |
 | `concave-e-comb-seeds-0.8.0.csv` | `2866D5BC1496CD13195A8B3CAB3AA69B97A4E2B288A6E6941393A11782478A98` |
+
+## Two-frequency dense curve-fit profile
+
+`curve_fit_two_frequency_profile_inputs.ps1` generates 257 ordered samples with `max_error=0.5`, `x=100u+2sin(10πu)`, and `y=30sin(2πu)+7sin(24πu)` for `u=index/256`. This deterministic two-frequency profile is distinct from the checked-in random/adversarial inputs and the 201-sample block-boundary fixture. The generic `curve_fit_random_oracle.rs` was run independently against exact tag 0.3.1 commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) and published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, `roots` 0.0.8) with Windows/MSVC Rust 1.100.1. Each oracle had a 120-second limit. The baselines produce 38 and 39 ordered fitted curves respectively, and both corresponding C# outputs match their own Rust fixture. Linux Rust output is not verified; WSL access is denied and the Docker Linux engine is unavailable.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_two_frequency_profile_inputs.ps1` (LF-normalized) | `FF45770628DA13591F953DD0E47227BC209B649490D99435B8363F68C9C0519A` |
+| `curve-fit-two-frequency-profile-inputs.csv` | `60317F2FC126D0C4F80806F2166C73B050F99DFB5595AB265D5512B3D15FAFE7` |
+| `curve-fit-two-frequency-profile-0.3.1-rust.csv` | `420DC6EC03736B251ACD29FFEEE03F4CFC6795714F3D8FC045F1044566AC1E77` |
+| `curve-fit-two-frequency-profile-0.8.0-rust.csv` | `44B3480DBD657C7314CD65EA8A743EDB1D89ECB535CEAEB208453D488A168908` |

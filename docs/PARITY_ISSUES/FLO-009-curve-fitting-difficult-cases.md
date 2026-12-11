@@ -1,7 +1,7 @@
 # FLO-009: additional difficult curve-fitting differentials
 
 **Triage:** bounded numerical coverage gap; no mismatch is confirmed in the existing output corpora.  
-**Phase:** Phase 1 candidate discovery.
+**Phase:** Phase 2 in progress.
 
 ## Baselines and current coverage
 
@@ -21,3 +21,5 @@ Select a finite, non-duplicate profile after comparing it against the existing 4
 **Dependencies:** each baseline has different fit implementation details and thresholds; do not use one version's output as the other's oracle. The fitter feeds offsets and path fill, so any production change needs their relevant regressions.
 
 See [0.3.1 fitting](../API_AUDIT_V031_CURVE_FITTING.md), [0.8.0 fitting](../API_AUDIT_V080_CURVE_FITTING.md), and [API differences](../API_DIFFERENCES.md).
+
+Added `CurveFittingRandomRustOracleTests.V031DenseTwoFrequencyProfileMatchesPinnedRustOutput` and `V080DenseTwoFrequencyProfileMatchesPinnedRustOutput` for 257 ordered samples from a deterministic two-frequency curve with `max_error=0.5`. Separate 120-second-bounded Windows/MSVC Rust 1.100.1 oracles produced 38 curves for 0.3.1 and 39 for 0.8.0; each C# fitter matches its own version's complete ordered start/control/end outputs. The generated input and both output fixtures reproduce byte-for-byte. The full .NET Release suite passes 1,783/1,783. No runtime mismatch was found. Linux Rust outputs remain unverified because WSL access is denied and Docker's Linux engine is unavailable.

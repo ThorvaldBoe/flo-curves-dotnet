@@ -29,6 +29,16 @@ public class CurveFittingRandomRustOracleTests
         => AssertAdversarialMatches("curve-fit-adversarial-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
+    [Fact]
+    public void V031DenseTwoFrequencyProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-two-frequency-profile-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
+    [Fact]
+    public void V080DenseTwoFrequencyProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-two-frequency-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
     private static void AssertMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
         Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
@@ -106,6 +116,41 @@ public class CurveFittingRandomRustOracleTests
                 AssertAdversarialPoint(ParsePoint(row, 6), curve.Control2, scale, caseId, index, "control2");
                 AssertAdversarialPoint(ParsePoint(row, 8), curve.End, scale, caseId, index, "end");
             }
+        }
+    }
+
+    private static void AssertAdditionalProfileMatches<TCurve>(string outputFixture,
+        Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
+        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
+    {
+        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "curve-fit-two-frequency-profile-inputs.csv");
+        var rows = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(',')).ToArray();
+        Assert.Equal(257, rows.Length);
+        Assert.All(rows.Select((row, index) => (row, index)), item =>
+        {
+            Assert.Equal(0, int.Parse(item.row[0], CultureInfo.InvariantCulture));
+            Assert.Equal(item.index, int.Parse(item.row[1], CultureInfo.InvariantCulture));
+        });
+
+        var maxError = Parse(rows[0][2]);
+        Assert.All(rows, row => Assert.Equal(maxError, Parse(row[2])));
+        var samples = rows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+        var actual = Assert.IsAssignableFrom<IReadOnlyList<TCurve>>(fit(samples, maxError));
+
+        var outputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", outputFixture);
+        var expected = File.ReadLines(outputPath).Skip(1).Select(line => line.Split(',')).ToArray();
+        Assert.NotEmpty(expected);
+        Assert.Equal(expected.Length, actual.Count);
+        for (var index = 0; index < actual.Count; index++)
+        {
+            var row = expected[index];
+            Assert.Equal(0, int.Parse(row[0], CultureInfo.InvariantCulture));
+            Assert.Equal(index, int.Parse(row[1], CultureInfo.InvariantCulture));
+            var curve = points(actual[index]);
+            AssertPoint(ParsePoint(row, 2), curve.Start, 0, index, "start");
+            AssertPoint(ParsePoint(row, 4), curve.Control1, 0, index, "control1");
+            AssertPoint(ParsePoint(row, 6), curve.Control2, 0, index, "control2");
+            AssertPoint(ParsePoint(row, 8), curve.End, 0, index, "end");
         }
     }
 
