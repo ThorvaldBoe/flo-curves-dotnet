@@ -223,6 +223,43 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         AssertSeedMatrixMatchesPinnedRust("concave-radial-star-seeds-0.8.0",
             expectedSeeds, vertices, 19, sharedFixture: true);
     }
+
+    [Fact]
+    public void SeedsAcrossThreeAsymmetricTriangularNotchesMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["body_center"] = new(50d, 25d),
+            ["left_body"] = new(10d, 20d),
+            ["right_body"] = new(90d, 20d),
+            ["right_upper_body"] = new(90d, 60d),
+            ["middle_lobe"] = new(52d, 75d),
+            ["left_lobe"] = new(30d, 35d),
+            ["reflex_1"] = new(70d, 80d),
+            ["reflex_2"] = new(47d, 66d),
+            ["reflex_3"] = new(22d, 55d),
+            ["near_1_inside"] = new(70d, 79d),
+            ["near_1_outside"] = new(70d, 81d),
+            ["near_2_inside"] = new(47d, 65d),
+            ["near_2_outside"] = new(47d, 67d),
+            ["near_3_inside"] = new(22d, 54d),
+            ["near_3_outside"] = new(22d, 56d),
+            ["outside_above"] = new(50d, 105d),
+            ["outside_left"] = new(-1d, 50d),
+            ["outside_right"] = new(101d, 50d),
+            ["outer_vertex"] = new(0d, 0d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 100d), new(82d, 100d),
+            new(70d, 80d), new(62d, 97d), new(47d, 66d), new(40d, 90d),
+            new(22d, 55d), new(10d, 80d), new(0d, 70d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-three-asymmetric-notches-seeds-0.8.0",
+            expectedSeeds, vertices, 15);
+    }
+
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false)

@@ -12,6 +12,12 @@ A second outline probes eight seeds across the C-shape's left stem, upper and lo
 
 Windows/MSVC and offline Linux Rust 1.100.1 outputs have identical row structure and topology across 211 rows; one coordinate differs by `7.105427357601e-15`. Generator: `concave_c_shape_seed_oracle_080.rs`; Windows fixture SHA-256 `BD6923042DE45E2AD3AA99B1474F08E434DB6045D08DF63A911B97F50207E146`; Linux fixture SHA-256 `E52A2EB3BDC59BCB26F7EFE30CF2A25A42A690A03CC7ADBECC20A2012F24592E`; LF-normalized generator SHA-256 `0047780869D5A92374B67BF28F5C8C233F5FCF8FE8088E7A4A360A4AE8006F7F`. It uses the same published 0.8.0 archive and source commit recorded above.
 
+## Three asymmetric triangular notches
+
+The exact published 0.8.0 archive was used to compare 19 seeds on a simple x-monotone polygon with three unequal diagonal notches along its upper boundary. The inputs include interior body/lobe seeds, the three exact reflex tips, one-unit inside/outside pairs at each tip, exterior points above and to both sides, and an outer vertex. The oracle records 22 paths, 359 ordered cubics, and 285 `PathContour` queries. Exact reflex-tip seeds return empty path sets; two nearby outside-side seeds produce three paths each, and the above-boundary seed produces six. The target test compares every ordered cubic coordinate and all contour samples for every seed.
+
+The Windows/MSVC oracle was generated with Rust 1.100.1 from published source commit `59e235e20cf1d2de919d257a9eead53f49671128` and roots 0.0.8. Windows C# comparisons pass. Native Linux Rust output for this geometry has not been generated, so the fixture is host-specific and cross-host floating-point behavior remains unverified.
+
 ## Asymmetric S-shape seed positions
 
 A third outline probes twelve seeds across the top band, left stem, middle channel, lower stem, bottom band, three open notches, and both sides of two reflex corners. All twelve Rust calls return one path. The fitted curve counts in seed order are 36, 38, 32, 37, 31, 22, 19, 20, 12, 22, 33, and 24. The C# differential compares every ordered cubic coordinate and twelve topology samples for each seed, including the source's separate traces for near-corner inputs on opposite sides of a reflex point.
