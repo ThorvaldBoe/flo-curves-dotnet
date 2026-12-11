@@ -6,11 +6,15 @@ namespace FloCurves.Tests;
 
 public sealed class GraphPathIrregularCubicMatrixV031Tests
 {
-    [Fact]
-    public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedTagGraphs()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedTagGraphs(bool reverseOperands)
     {
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "graphpath-irregular-cubic-matrix-0.3.1-windows.csv"));
+            reverseOperands
+                ? "graphpath-irregular-cubic-matrix-0.3.1-reverse-windows.csv"
+                : "graphpath-irregular-cubic-matrix-0.3.1-windows.csv"));
         var records = new List<(string[] Header, List<string> Body)>();
         foreach (var line in fixture)
         {
@@ -34,8 +38,11 @@ public sealed class GraphPathIrregularCubicMatrixV031Tests
             var secondPath = BuildIrregularLoop(values, 38);
             if (record.Header[2] == "1") firstPath = firstPath.Reversed();
             if (record.Header[3] == "1") secondPath = secondPath.Reversed();
-            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
-                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+            var graph = reverseOperands
+                ? GraphPath<Coord2, int>.FromPath(secondPath, 2)
+                    .Collide(GraphPath<Coord2, int>.FromPath(firstPath, 1), 0.01d)
+                : GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                    .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
 
             var countRow = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
             Assert.Equal(NumberText(NumberInt(record.Header[1])), countRow[1]);
