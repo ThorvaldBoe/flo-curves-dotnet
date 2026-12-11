@@ -35,7 +35,10 @@ fn vertices(width: f64) -> Vec<Coord2> {
 }
 
 fn main() {
-    let widths = [("w5e-3", 0.005), ("w5e-5", 0.00005), ("w5e-7", 0.0000005)];
+    let widths = [
+        ("w5e-3", 0.005), ("w5e-5", 0.00005), ("w5e-7", 0.0000005),
+        ("w5e-9", 0.000000005), ("w5e-11", 0.00000000005),
+    ];
     for (width_name, width) in widths {
         let left = 50.0 - width / 2.0;
         let right = 50.0 + width / 2.0;

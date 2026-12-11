@@ -765,12 +765,12 @@ Generated with Rust 1.100.1 from the published 0.8.0 crate archive (SHA-256 `091
 
 ## flo_curves 0.8.0 opposing-notch neck-width scale sweep
 
-`concave_subunit_neck_scale_sweep_oracle_080.rs` repeats the opposing-notch neck geometry at widths `0.005`, `0.00005`, and `0.0000005`. Each width uses seven seeds: neck center, two near-edge interior positions, both exact neck edges, and both opposing reflex vertices. The Windows/MSVC Rust 1.100.1 oracle from the published 0.8.0 archive returns 37 paths and 202 ordered cubics over 21 cases; eight `PathContour` samples per case are stored as well. The exact-source C# test compares all ordered cubic coordinates and topology samples. The width/seed path counts are non-monotonic in this finite sample and are not generalized. Linux Rust output is unverified.
+`concave_subunit_neck_scale_sweep_oracle_080.rs` repeats the opposing-notch neck geometry at widths `0.005`, `0.00005`, `0.0000005`, `0.000000005`, and `0.00000000005`. Each width uses seven seeds: neck center, two near-edge interior positions, both exact neck edges, and both opposing reflex vertices. The Windows/MSVC Rust 1.100.1 oracle from the published 0.8.0 archive returns 63 paths and 297 ordered cubics over 35 cases; eight `PathContour` samples per case are stored as well. The exact-source C# differential passes and compares every ordered cubic coordinate and topology sample. The counts vary non-monotonically with width and seed; this finite set records individual source behavior without asserting a general trend. Linux Rust output is unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `concave_subunit_neck_scale_sweep_oracle_080.rs` | `36FAF889BFF1A1AA21F32BA194D8F12B424FA54E61985418704A5F64BDAA50E9` |
-| `concave-subunit-neck-scale-sweep-0.8.0.csv` | `0504AE5B59BF06D27F4F92D73FCA41FDE13F467A7F393F698D797B35D02D4DA6` |
+| `concave_subunit_neck_scale_sweep_oracle_080.rs` | `C28F1B6E565BB1901B3846B2C190AA5F123F9394B8E4FFD77B75A398A62CEDB0` |
+| `concave-subunit-neck-scale-sweep-0.8.0.csv` | `254C1D0672AD1BE332697FF2F7BD65E57135F8C7B36647B29E21F67AB269152C` |
 
 ## 0.8.0 narrow-channel concave-fill GraphPath oracle
 
