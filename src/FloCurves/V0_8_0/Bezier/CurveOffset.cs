@@ -6,6 +6,8 @@ namespace FloCurves.V0_8_0.Bezier;
 /// <summary>Approximates offset curves for the 0.8.0 algorithm family.</summary>
 public static partial class CurveOffset
 {
+    private const int LargeSubdivisionSampleCollectionThreshold = 262_144;
+
     /// <summary>Offsets a curve by a constant or linearly varying normal distance.</summary>
     public static IReadOnlyList<Curve<TPoint>> Offset<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
@@ -72,10 +74,12 @@ public static partial class CurveOffset
         if (extremities.Count == 0 || extremities[0] != 0d) extremities.Insert(0, 0d);
         if (extremities[^1] != 1d) extremities.Add(1d);
 
-        var samples = extremities.Select(t => (T: t, Sample: CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, t))).ToList();
+        // The source carries each sample's tangent through the subdivision loop, but never reads it.
+        // Keep only the parameter and point so very deep refinements use less memory.
+        var samples = extremities.Select(t => (T: t, Point: CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, t))).ToList();
         if (options.InitialSubdivisions > 0)
         {
-            var subdivided = new List<(double T, (TPoint Point, TPoint Tangent) Sample)>();
+            var subdivided = new List<(double T, TPoint Point)>();
             for (var index = 0; index < samples.Count - 1; index++)
             {
                 var (t1, p1) = samples[index];
@@ -92,16 +96,18 @@ public static partial class CurveOffset
             samples = subdivided;
         }
 
+        var next = new List<(double T, TPoint Point)>();
         while (true)
         {
+            var previousCapacity = next.Capacity;
+            next.Clear();
             var changed = false;
-            var next = new List<(double T, (TPoint Point, TPoint Tangent) Sample)>();
             var index = 0;
             while (index < samples.Count - 1)
             {
-                var (t1, (point1, tangent1)) = samples[index];
-                var (t2, (point2, _)) = samples[index + 1];
-                next.Add((t1, (point1, tangent1)));
+                var (t1, point1) = samples[index];
+                var (t2, point2) = samples[index + 1];
+                next.Add((t1, point1));
                 var distance = point1.DistanceTo(point2);
                 if (distance > options.MaxDistance)
                 {
@@ -114,7 +120,7 @@ public static partial class CurveOffset
                     var midT = (t1 + t2) / 2d;
                     var mid = CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, midT);
                     var estimate = (point1 + point2) * 0.5d;
-                    if (estimate.DistanceTo(mid.Point) > options.MaxError)
+                    if (estimate.DistanceTo(mid) > options.MaxError)
                     {
                         next.Add((midT, mid));
                         changed = true;
@@ -123,17 +129,29 @@ public static partial class CurveOffset
                 index++;
             }
             while (index < samples.Count) next.Add(samples[index++]);
+            var grew = next.Capacity > previousCapacity;
+            var previousSamples = samples;
             samples = next;
+            next = previousSamples;
+            if (samples.Count > LargeSubdivisionSampleCollectionThreshold && grew)
+                GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: false);
             if (!changed) break;
         }
 
-        var points = samples.Select(sample => sample.Sample.Point).ToArray();
+        if (samples.Count > LargeSubdivisionSampleCollectionThreshold)
+        {
+            next.Clear();
+            next.TrimExcess();
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: false);
+        }
+
+        var points = samples.Select(sample => sample.Point).ToArray();
         var startTangent = curve.TangentAtPos(0d).ToUnitVector();
         var endTangent = curve.TangentAtPos(1d).ToUnitVector() * -1d;
         return CurveFitting.FitCurveCubic(points, startTangent, endTangent, options.MaxError);
     }
 
-    private static (TPoint Point, TPoint Tangent) CalcOffsetPoint<TPoint>(Curve<TPoint> curve,
+    private static TPoint CalcOffsetPoint<TPoint>(Curve<TPoint> curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT, double t)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
@@ -142,7 +160,7 @@ public static partial class CurveOffset
         var tangentOffset = tangentOffsetForT(t);
         var tangent = curve.TangentAtPos(t).ToUnitVector();
         var normal = TPoint.ToNormal(point, tangent);
-        return (point + normal * normalOffset + tangent * tangentOffset, tangent);
+        return point + normal * normalOffset + tangent * tangentOffset;
     }
 
     private static IReadOnlyList<(double Start, double End)> FeatureSpans<TCurve, TPoint>(TCurve curve)

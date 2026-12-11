@@ -1837,12 +1837,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 
 ## flo_curves 0.8.0 tiny-scale zero-width stroke output
 
-`stroke_zero_width_underflow_oracle_080.rs` applies `stroke_path` at width zero to the standard cubic arch scaled by `2e-157`, `1e-157`, `1e-160`, and `1e-162`. The exact published 0.8.0 archive returns one path with four ordered segments at each scale; two segments contain NaN controls. The .NET 8 differential compares every path/segment coordinate exactly, including the NaNs. A separate Rust decade sweep exceeded two-second watchdogs from `1e-151` through `1e-156` and returned from `1e-157` through `1e-160`. The transition between `1e-156` and `1e-157` has not been narrowed further. These are scale-specific observations, and the bounded tiny-scale output does not settle the ordinary-scale behavior. Generated on Windows/MSVC with Rust 1.100.1 from archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Native Linux/macOS output is unverified.
+`stroke_zero_width_underflow_oracle_080.rs` applies `stroke_path` at width zero to the standard cubic arch scaled by `1e-156`, `2e-157`, `1e-157`, `1e-160`, and `1e-162`. The exact published 0.8.0 archive returns one path with four ordered segments at each scale; two segments contain NaN controls. The normal .NET 8 differential compares the four lower-memory cases exactly. The `1e-156` case is manually checked in an isolated .NET 8 child because it refines about 15.2 million samples per offset and requires over 1 GiB. Rust returns it in 6.4 seconds at a 1,165 MiB peak; the updated C# implementation matches every ordered coordinate in 8.6 seconds at a 1,044 MiB peak. A separate Rust decade sweep exceeded two-second watchdogs from `1e-151` through `1e-156`, but the longer `1e-156` run shows that this bound alone did not establish failure. Ordinary-scale zero-width behavior remains unresolved. Generated on Windows/MSVC with Rust 1.100.1 from archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Native Linux/macOS output is unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `stroke_zero_width_underflow_oracle_080.rs` | `0B08DBF26E001ECC49BB75622589B45563D932A8EA7F44D89075FDC3E54AD821` |
-| `path-stroke-zero-width-underflow-0.8.0.csv` | `0D7FBEFA89F7F13E4F2510C8241AFA7E1F69998546FA47C0CA330531E74C69EB` |
+| `stroke_zero_width_underflow_oracle_080.rs` | `BAC6488829FD88631B96DDD02D5BA987F1A9B6770F4390131123206FB494561E` |
+| `path-stroke-zero-width-underflow-0.8.0.csv` | `3AC8BA53F68CB8D6BF5FB72B82A6BCBC8ABD5FFA2A86872C2510B629EF2905D4` |
 
 ## Quadratically clustered high-frequency fit profile
 

@@ -13,11 +13,15 @@ public class PathStrokingZeroWidthUnderflowV080Tests
             "path-stroke-zero-width-underflow-0.8.0.csv"));
         var cases = fixture.Where(line => line.StartsWith("case,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).ToArray();
-        Assert.Equal(4, cases.Length);
+        Assert.Equal(5, cases.Length);
 
         foreach (var fields in cases)
         {
             var scale = Number(fields[1]);
+            // The 1e-156 case refines about 15 million samples; it is checked in a bounded
+            // child-process probe and kept out of the normal test suite's >1 GiB memory path.
+            if (scale == 1e-156d) continue;
+
             Assert.Equal(1, int.Parse(fields[2], CultureInfo.InvariantCulture));
             var path = BezierPath<Coord2>.FromPoints(new Coord2(0d, 0d),
             [
