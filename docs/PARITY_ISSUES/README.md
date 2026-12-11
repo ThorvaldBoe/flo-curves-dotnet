@@ -4,7 +4,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 
 ## Phase 1 status
 
-- **Issue notes:** 13, beginning with FLO-001 on 2026-12-10.
+- **Issue notes:** 13 total, beginning with FLO-001 on 2026-12-10; 12 remain open and FLO-013 is resolved.
 - **Phase 1 estimate:** complete (100%) as of 2026-12-11. The two-baseline public declaration delta found no untracked public symbol or generic call shape; all 1,018 source-test inventory rows have valid navigation pointers, and both baseline reviews found every active source-test group mapped to C# assertion evidence or explicitly classified as a follow-up or non-actionable case. All material residual coverage, environment, and call-shape gaps are assigned among the 13 issue notes. This closes the audit and issue-triage milestone; it does not claim complete C# behavioral parity.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
@@ -26,11 +26,16 @@ The chronological notes below are historical progress entries. Their blank-point
 | [FLO-010](FLO-010-v080-stroke-broader-differentials.md) | Bounded 0.8.0 path-stroke output coverage | Coverage gap | Existing path shapes and settings are covered; broader positive-width cases remain open. |
 | [FLO-011](FLO-011-v080-path-foundation-adversarial.md) | Adversarial 0.8.0 path construction | Coverage gap | Public path APIs are mapped; adversarial segment and coordinate cases remain open. |
 | [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) | Two-baseline API call-shape and assertion-coverage follow-ups | Follow-up coverage gaps | Phase 1 declaration/assertion crosswalk is complete; bounded direct-input and adapter gaps remain listed for Phase 2. |
-| [FLO-013](FLO-013-versioned-curve-section-assertions.md) | CurveSection assertion gaps across 0.3.1 and 0.8.0 | Coverage gap | The exact `(0.2,0.6)` original-parameter tuple is not directly asserted in either version; 0.8.0 also lacks nested-subsection point comparisons. |
+
+## Resolved follow-up entries
+
+| ID | Scope | Resolution |
+| --- | --- | --- |
+| [FLO-013](FLO-013-versioned-curve-section-assertions.md) | CurveSection assertion gaps across 0.3.1 and 0.8.0 | Exact source tuples and nested subsection samples added; 8 focused tests and all 1,745 project tests pass. |
 
 ## Counting rules
 
-Count one issue for each linked entry above, starting with FLO-001. Coverage gaps and environment gaps count because they are explicit work items for later; they are not reported as confirmed defects. If an entry is split into independent fixes, update the register and count after adding the new issue notes. Keep resolved entries in the register with their final status so the count history is auditable.
+Count one issue note for each FLO-* entry in the open and resolved lists, starting with FLO-001. Report the total documented-note count separately from the number of open follow-ups. Coverage gaps and environment gaps are explicit work items, not confirmed defects. Keep resolved entries in the register with their final status so the count history is auditable.
 ## Screened out during Phase 1
 
 These observations were reviewed and are not counted as later issues:

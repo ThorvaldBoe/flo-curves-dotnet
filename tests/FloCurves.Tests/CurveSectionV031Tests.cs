@@ -27,6 +27,7 @@ public class CurveSectionV031Tests
         var subsection = curve.Section(0.25d, 0.75d).Subsection(0.25d, 0.75d);
         Assert.Equal((0.375d, 0.625d), subsection.OriginalCurveTValues());
         var section = curve.Section(0.2d, 0.6d);
+        Assert.Equal((0.2d, 0.6d), section.OriginalCurveTValues());
         Assert.True(Math.Abs(section.SectionTForOriginalT(0.2d)) < 0.01d);
         Assert.True(Math.Abs(section.SectionTForOriginalT(0.4d) - 0.5d) < 0.01d);
         Assert.True(Math.Abs(section.SectionTForOriginalT(0.6d) - 1d) < 0.01d);

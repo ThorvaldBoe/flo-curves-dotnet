@@ -1,7 +1,7 @@
 # FLO-013: versioned CurveSection assertion coverage
 
-**Triage:** bounded test-coverage gap; no runtime mismatch is established.
-**Phase:** Phase 1 finding, ready for Phase 2 test work.
+**Status:** Resolved Phase 2 assertion-coverage follow-up; no runtime mismatch was found.
+**Phase:** Phase 2 completed on 2026-12-11.
 
 ## Baseline
 
@@ -20,12 +20,14 @@ The related API surface is already present in `CurveSection<TCurve,TPoint>`. Thi
 
 The exact source-to-target maps for the six active tests in each `tests/bezier/section.rs` module are recorded in the [0.3.1 CurveSection audit](../API_AUDIT_V031_CURVE_SECTION.md) and [0.8.0 core API and source-test audit](../API_AUDIT_V080_CURVE_CORE.md), including these three gaps.
 
-## Phase 2 acceptance
+## Phase 2 result (2026-12-11)
 
-- Add direct regressions for all three exact source assertion intents, using the pinned curve and interval inputs for each baseline.
-- Compare `OriginalCurveTValues()` to `(0.2,0.6)` in both 0.3.1 and 0.8.0.
-- In 0.8.0, sample the nested subsection over the source's parameter grid and compare its evaluated points with the original curve over `(0.375,0.625)` at the Rust tolerance.
-- Run the focused CurveSection tests and each affected versioned test suite after adding assertions or changing implementation.
+- [x] Both versioned tests now assert that a section over (0.2, 0.6) returns exactly (0.2, 0.6) from OriginalCurveTValues().
+- [x] The 0.8.0 test now samples the nested subsection at t = 0.0 through 1.0 in steps of 0.1 and compares each point with the original curve over (0.375, 0.625) using the source tolerance 0.0001.
+- [x] The focused test filter for CurveSectionV031Tests and CurveSectionV080Tests passed: 8 passed, 0 failed.
+- [x] The full FloCurves.Tests project passed: 1,745 passed, 0 failed.
+
+No production-code change was needed; the source-derived assertions confirm the current behavior. This closes FLO-013 while retaining its note in the issue history.
 
 ## Dependencies
 
