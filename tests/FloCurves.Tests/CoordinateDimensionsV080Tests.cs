@@ -101,6 +101,9 @@ public class CoordinateDimensionsV080Tests
         Assert.Equal(new FloCurves.Coord2(1d, 0d), CoordinateOperations.UnitVector<FloCurves.Coord2>());
         Assert.Equal(new FloCurves.Coord2(5d, 6d), FloCurves.Coord2.FromCoordinate(new FloCurves.Coord2(5d, 6d)));
 
+        var zeroAngle = CoordinateOperations.UnitVectorAtAngle<FloCurves.Coord2>(0d);
+        Assert.True(zeroAngle.DistanceTo(new FloCurves.Coord2(1d, 0d)) < 0.001d);
+
         var angled = CoordinateOperations.UnitVectorAtAngle<FloCurves.Coord2>(Math.PI / 2d);
         Assert.InRange(Math.Abs(angled.X), 0d, 1e-15d);
         Assert.Equal(1d, angled.Y, 15);
