@@ -53,6 +53,12 @@ public sealed class OffsetFeatureClampOracleV080Tests
                 Split: (Func<double, bool>)(t => t < 0.9999d)),
             (Name: "end_above", P1: new Coord2(1.19778308204111772d, 0.39662864590117941d),
                 P2: new Coord2(1.10708971906780063d, 0.21484163898357833d),
+                Split: (Func<double, bool>)(t => t < 0.9999d)),
+            (Name: "end_ulp_below", P1: new Coord2(0d, 1d),
+                P2: new Coord2(1d, 1d),
+                Split: (Func<double, bool>)(t => t < 0.9999d)),
+            (Name: "end_ulp_above", P1: new Coord2(0d, 1d),
+                P2: new Coord2(1d, 1d),
                 Split: (Func<double, bool>)(t => t < 0.9999d))
         };
 
@@ -67,9 +73,13 @@ public sealed class OffsetFeatureClampOracleV080Tests
                 "start_ulp_above" => 99999999.99999994d,
                 _ => 100000000d
             };
-            var end = item.Name is "start_equal" or "start_ulp_below" or "start_ulp_above"
-                ? new Coord2(3d, endY)
-                : new Coord2(1d, 0d);
+            var end = item.Name switch
+            {
+                "start_equal" or "start_ulp_below" or "start_ulp_above" => new Coord2(3d, endY),
+                "end_ulp_below" => new Coord2(2.9998999899925347d, 1.000200020002d),
+                "end_ulp_above" => new Coord2(2.9998999899969756d, 1.000200020002d),
+                _ => new Coord2(1d, 0d)
+            };
             var curve = V080.Curve<Coord2>.FromPoints(new(0d, 0d), (item.P1, item.P2), end);
             var features = V080.BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
             Assert.Equal("SingleInflectionPoint", features.Kind.ToString());
@@ -77,7 +87,9 @@ public sealed class OffsetFeatureClampOracleV080Tests
             if (item.Name == "start_equal") Assert.Equal(0.0001d, features.FirstT);
             if (item.Name == "start_ulp_below") Assert.Equal(Math.BitDecrement(0.0001d), features.FirstT);
             if (item.Name == "start_ulp_above") Assert.Equal(Math.BitIncrement(0.0001d), features.FirstT);
-            Assert.Equal(item.Split(features.FirstT), item.Name is "start_above" or "start_adjacent_above" or "start_ulp_above" or "end_below");
+            if (item.Name == "end_ulp_below") Assert.Equal(Math.BitDecrement(0.9999d), features.FirstT);
+            if (item.Name == "end_ulp_above") Assert.Equal(Math.BitIncrement(0.9999d), features.FirstT);
+            Assert.Equal(item.Split(features.FirstT), item.Name is "start_above" or "start_adjacent_above" or "start_ulp_above" or "end_below" or "end_ulp_below");
 
             var caseRow = caseRows[item.Name];
             Assert.Equal(item.P1.X, Parse(caseRow[3]));

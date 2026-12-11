@@ -12,11 +12,19 @@ fn main() {
         ("start_ulp_above", Coord2(0.0, 1.0), Coord2(1.0, 1.0)),
         ("end_below", Coord2(1.61642551638785825, 0.67050817696899090), Coord2(1.48851348909441450, 0.53147330907909662)),
         ("end_equal", Coord2(1.61642551638785825, 0.67052508672741051), Coord2(1.48851348909441450, 0.53147330907909662)),
+        ("end_ulp_below", Coord2(0.0, 1.0), Coord2(1.0, 1.0)),
+        ("end_ulp_above", Coord2(0.0, 1.0), Coord2(1.0, 1.0)),
         ("end_above", Coord2(1.19778308204111772, 0.39662864590117941), Coord2(1.10708971906780063, 0.21484163898357833)),
     ];
     for (name, p1, p2) in cases {
         let end_y = match name { "start_ulp_below" => 100000000.00000001, "start_ulp_above" => 99999999.99999994, _ => 100000000.0 };
-        let (start, end) = if name == "start_equal" || name.starts_with("start_ulp_") { (Coord2(0.0, 0.0), Coord2(3.0, end_y)) } else { (Coord2(0.0, 0.0), Coord2(1.0, 0.0)) };
+        let end = match name {
+            "start_equal" | "start_ulp_below" | "start_ulp_above" => Coord2(3.0, end_y),
+            "end_ulp_below" => Coord2(2.9998999899925347, 1.000200020002),
+            "end_ulp_above" => Coord2(2.9998999899969756, 1.000200020002),
+            _ => Coord2(1.0, 0.0),
+        };
+        let start = Coord2(0.0, 0.0);
         let curve = Curve::from_points(start, (p1, p2), end);
         let t = match features_for_curve(&curve, 0.01) {
             CurveFeatures::SingleInflectionPoint(t) => t,
@@ -26,6 +34,8 @@ fn main() {
             "start_equal" => assert_eq!(t, 0.0001),
             "start_ulp_below" => assert_eq!(t.to_bits(), 0.0001f64.to_bits() - 1),
             "start_ulp_above" => assert_eq!(t.to_bits(), 0.0001f64.to_bits() + 1),
+            "end_ulp_below" => assert_eq!(t.to_bits(), 0.9999f64.to_bits() - 1),
+            "end_ulp_above" => assert_eq!(t.to_bits(), 0.9999f64.to_bits() + 1),
             _ => {},
         }
         let output = offset_scaling(&curve, 0.25, 1.5);
