@@ -73,6 +73,20 @@ public class OffsetUncoveredBranchesRustOracleTests
                 item.ControlPoints.Control2, item.EndPoint)).ToArray());
     }
 
+    [Fact]
+    public void V080ScalingMatchesPinnedRustWhenRecursionReachesMaximumDepth()
+    {
+        var curve = Curve080.FromPoints(new(0d, 0d),
+            (new Coord2(-169.41907814268790844d, -198.53312184407135987d),
+             new Coord2(3.88343758016458196d, 147.38198318077684235d)), new(100d, 0d));
+        var actual = Offset080.OffsetScaling(curve, 0.25d, 1.5d);
+
+        Assert.Equal(21, actual.Count);
+        AssertMatches("offset-scaling-max-depth-0.8.0-rust.csv",
+            actual.Select(item => (item.StartPoint, item.ControlPoints.Control1,
+                item.ControlPoints.Control2, item.EndPoint)).ToArray());
+    }
+
     private static void AssertMatches(string fixtureName,
         IReadOnlyList<(Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> actual)
     {
