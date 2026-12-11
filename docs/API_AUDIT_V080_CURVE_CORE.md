@@ -128,3 +128,7 @@ The active assertions in `tests/bezier/solve.rs` at embedded source commit `59e2
 | `solve_t_for_start`, `solve_t_for_end`, and `solve_t_for_out_of_bounds` | The same test checks exact endpoint parameters and a null result for the distant point. |
 
 The C# generic default-interface call shape is also exercised by `PointSolverV080Tests.GenericSolverUsesCustomCurvePointEvaluation`: it stores a non-built-in curve as `IBezierCurve<AlternateEvaluationCurve, Coord2>` and invokes `TForPoint` on that interface, whose default uses the curve's custom `PointAtPos`. The 2,048-query host-specific oracle and monotone/adversarial corpora provide additional coverage beyond the seven active solve tests. No production difference was found; the missing second scalar middle-root assertion is now covered.
+
+## Top-level curve construction and evaluation source-test crosswalk
+
+The active tests/bezier/mod.rs::read_curve_control_points fixture constructs start (1,1), controls (3,3)/(4,4), and end (2,2); BezierV080Tests.CurveFactoryPreservesThePinnedStartEndAndControlPoints asserts all four exact values. read_curve_points uses the same control points and compares 100 evaluations with de_casteljau4 at t values 0 through 0.99 using distance <0.001; BezierV080Tests.CurveEvaluationAndSubdivisionsMatchTheOriginalParameterRanges mirrors those samples and tolerance. These module-level cases are fully represented in the versioned C# suite.

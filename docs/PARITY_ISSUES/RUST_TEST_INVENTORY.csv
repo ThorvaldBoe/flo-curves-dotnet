@@ -508,8 +508,8 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/length.rs,35,measure_length_2,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:27
 0.8.0,tests/bezier/length.rs,44,measure_length_3,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:27
 0.8.0,tests/bezier/length.rs,53,measure_length_4,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:27
-0.8.0,tests/bezier/mod.rs,37,read_curve_control_points,active,
-0.8.0,tests/bezier/mod.rs,46,read_curve_points,active,
+0.8.0,tests/bezier/mod.rs,37,read_curve_control_points,active,API_AUDIT_V080_CURVE_CORE.md:132
+0.8.0,tests/bezier/mod.rs,46,read_curve_points,active,API_AUDIT_V080_CURVE_CORE.md:132
 0.8.0,tests/bezier/nearest_point_tests.rs,109,nearest_point_on_straight_line_newton_raphson,active,API_AUDIT_V080_NEAREST_POINT.md:30
 0.8.0,tests/bezier/nearest_point_tests.rs,126,nearest_point_on_curve_newton_raphson_1,active,API_AUDIT_V080_NEAREST_POINT.md:31
 0.8.0,tests/bezier/nearest_point_tests.rs,140,nearest_point_on_curve_newton_raphson_2,active,API_AUDIT_V080_NEAREST_POINT.md:32
