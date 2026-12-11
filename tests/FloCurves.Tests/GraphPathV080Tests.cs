@@ -2153,12 +2153,16 @@ public class GraphPathV080Tests
                 .LineTo(new(x + width, y - depth)).LineTo(new(x, y - depth)).LineTo(new(x, y)).Build();
     }
 
-    [Fact]
-    public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs(bool reverseOperands)
     {
-        var fixtureName = OperatingSystem.IsWindows()
-            ? "graphpath-irregular-cubic-matrix-0.8.0-windows.csv"
-            : "graphpath-irregular-cubic-matrix-0.8.0-linux.csv";
+        var fixtureName = reverseOperands
+            ? "graphpath-irregular-cubic-matrix-0.8.0-reverse-windows.csv"
+            : OperatingSystem.IsWindows()
+                ? "graphpath-irregular-cubic-matrix-0.8.0-windows.csv"
+                : "graphpath-irregular-cubic-matrix-0.8.0-linux.csv";
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var records = new List<(string[] Header, List<string> Body)>();
         foreach (var line in fixture)
@@ -2185,8 +2189,11 @@ public class GraphPathV080Tests
             var secondPath = BuildIrregularLoop(values, 38);
             if (record.Header[2] == "1") firstPath = firstPath.Reversed();
             if (record.Header[3] == "1") secondPath = secondPath.Reversed();
-            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
-                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+            var graph = reverseOperands
+                ? GraphPath<Coord2, int>.FromPath(secondPath, 2)
+                    .Collide(GraphPath<Coord2, int>.FromPath(firstPath, 1), 0.01d)
+                : GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                    .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
 
             var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
             var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
