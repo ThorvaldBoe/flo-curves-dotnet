@@ -7,6 +7,19 @@ namespace FloCurves.Tests;
 public class PathStrokingZeroWidthUnderflowV080Tests
 {
     [Fact]
+    public void NonemptyPathWithNegativeWidthFailsFast()
+    {
+        var path = BezierPath<Coord2>.FromPoints(new Coord2(0d, 0d),
+        [
+            new PathSegment<Coord2>(new Coord2(0d, 10d), new Coord2(10d, 10d), new Coord2(10d, 0d))
+        ]);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PathStroking.StrokePath(path, -2d, new StrokeOptions()));
+
+        Assert.Equal("width", exception.ParamName);
+    }
+    [Fact]
     public void ZeroWidthTinyArchMatchesPinnedRustOutputAfterDistanceUnderflow()
     {
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",

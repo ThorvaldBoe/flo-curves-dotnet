@@ -1,7 +1,7 @@
 # FLO-001: 0.8.0 nonempty stroke at zero width
 
-**Triage:** ordinary-scale terminal behavior unresolved; a tiny-scale memory amplification has been corrected and its output matches Rust.
-**Phase:** Tiny-scale resource and output differential verified; ordinary and negative-width terminal behavior remains unresolved. Do not treat a timeout as proof of nontermination.
+**Triage:** negative width on nonempty paths now fails fast in C#; ordinary-scale zero-width terminal behavior remains unresolved. Tiny-scale behavior matches Rust.
+**Phase:** Phase 2 negative-width safeguard implemented and tested; zero-width terminal behavior remains unresolved. Do not treat a timeout alone as proof of nontermination.
 
 ## Baseline and scope
 
@@ -64,3 +64,7 @@ For the documented ordinary arch at width `-2`, `stroke_path` sets `max_distance
 ### Bounded subdivision-prefix comparison
 
 The post-`3f2f226` C# loop and a disposable exact-source Rust 0.8.0 copy were instrumented with the same cap after a completed subdivision round at 262,145 samples. On the standard arch at width zero, both reached the cap at round 15 without producing geometry. Their ordered sample counts and FNV-1a hashes over every `(t, x, y)` sample matched at round 1 (17; `64305F97F3AABB89`), round 2 (33; `A232EC28CBDC1B4C`), round 4 (129; `B4795FE9C5D0DD76`), round 8 (2,049; `EE71961D4E2243D2`), and capped round 15 (262,145; `A2DFCB954420138E`). The cap exists only in disposable probes. This verifies the sampled-state prefix for this input; it does not establish the unmodified call's eventual terminal behavior or output.
+
+### Negative-width fail-fast policy
+
+`PathStroking.StrokePath` now throws `ArgumentOutOfRangeException` with parameter `width` for negative widths on nonempty paths, after preserving the existing empty-path fast return. The pinned Rust 0.8.0 and prior C# probes for the ordinary arch at width `-2` both failed to return under a 15-second watchdog, and source control flow keeps inserting samples because finite distances exceed the negative maximum-distance threshold. The bounded failure mode has no output oracle; this is a deliberate safe policy, not exact terminal-behavior parity. The regression is `PathStrokingZeroWidthUnderflowV080Tests.NonemptyPathWithNegativeWidthFailsFast`. The focused stroke suite passes 36/36 and the full Windows Release suite passes 1,907/1,907. Zero width remains allowed and unchanged, including the exact tiny-scale outputs pinned in this file. FLO-001 stays open for ordinary-scale zero-width behavior.
