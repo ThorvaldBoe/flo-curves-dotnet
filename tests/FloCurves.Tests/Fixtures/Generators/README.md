@@ -1835,6 +1835,15 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `stroke_zero_width_bounded_probe_080.rs` (LF-normalized) | `43106994C3E0B4B2D1470597CD0DFE265A2F4EE85910208BFFC513568D0FABC5` |
 
+## flo_curves 0.8.0 tiny-scale zero-width stroke output
+
+`stroke_zero_width_underflow_oracle_080.rs` applies `stroke_path` at width zero to the standard cubic arch scaled by `1e-160` and `1e-162`. The exact published 0.8.0 archive returns one path with four ordered segments at both scales; two segments contain NaN controls. The .NET 8 differential compares every path/segment coordinate exactly, including the NaNs. At the same profile scaled by `1e-150`, the Rust process did not finish within a three-second watchdog, as it also does not for the ordinary 10-unit arch. These are scale-specific observations: the termination threshold has not been mapped, and the bounded tiny-scale output does not settle the ordinary-scale behavior. Generated on Windows/MSVC with Rust 1.100.1 from archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Native Linux/macOS output is unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `stroke_zero_width_underflow_oracle_080.rs` | `239C2B9BEF3A9DFDCBB8E355BC7AF3EDD75F2EBFB57BF497AC7BFDBB53A3B081` |
+| `path-stroke-zero-width-underflow-0.8.0.csv` | `A4D26A5457D084D06E39435948923027F19A1566E35B94865326E6675BF24703` |
+
 ## Quadratically clustered high-frequency fit profile
 
 `curve_fit_nonuniform_profile_inputs.ps1` generates 257 samples of a high-frequency parametric trace using `u=(index/256)^2`, `x=100u+1.5sin(12πu)`, `y=25sin(2πu)+6sin(38πu)`, and `max_error=0.35`. Compared with the existing uniformly spaced two-frequency case, this concentrates samples near the start and increases spacing toward the end. The exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) produces 81 fitted cubics; published 0.8.0 archive source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, `roots` 0.0.8) produces 77. The shared exact-source `curve_fit_random_oracle.rs` was run separately against each baseline with a 120-second process limit. Each C# version test compares every ordered start point, both controls, and endpoint with its own Rust output. Both focused differentials pass; input and output fixture regenerations are byte-identical. Linux Rust output is unverified because WSL is denied and the Docker Linux engine is unavailable.
