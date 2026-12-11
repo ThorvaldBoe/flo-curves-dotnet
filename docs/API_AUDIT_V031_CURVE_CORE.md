@@ -87,3 +87,7 @@ The trait bounds and public members map to C# with the field/property, Rust borr
 ## Tangent source-test crosswalk
 
 The active tests/bezier/tangent.rs::calculate_tangent_for_straight_line fixture uses the cubic from (0,1) through controls (0.5,1.5) and (1.5,2.5) to (2,3). CurveGeometryV031Tests.StraightLineTangentMatchesThePinnedDerivativeAtSeveralParameters checks the exact (2.25,2.25) tangent at t=0.5 and equal x/y components at t=0, 0.5, 0.7, and 1, matching all source assertions.
+
+## Normal source-test crosswalk
+
+The exact-tag tests/bezier/normal.rs::normal_for_line_is_straight_up uses the cubic from (0,0) through (3,0)/(7,0) to (10,0), then checks the raw midpoint normal has near-zero x and positive y; CurveNormalV031Tests.NormalForStraightLinePointsUp uses the same points and limits. normal_at_start_of_curve_matches_control_points uses controls (0,1)/(7,0) at t=0 and asserts a negative x normal with near-zero y; CurveNormalV031Tests.NormalAtCurveStartFollowsTheFirstControlPoint matches those inputs and predicates.

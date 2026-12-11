@@ -124,8 +124,8 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/bezier/intersection.rs,343,ray_missing_root_3,active,API_AUDIT_V031_BEZIER_LINE_RAY.md:37
 0.3.1,tests/bezier/mod.rs,27,read_curve_control_points,active,API_AUDIT_V031_CURVE_CORE.md:78
 0.3.1,tests/bezier/mod.rs,36,read_curve_points,active,API_AUDIT_V031_CURVE_CORE.md:78
-0.3.1,tests/bezier/normal.rs,5,normal_for_line_is_straight_up,active,
-0.3.1,tests/bezier/normal.rs,15,normal_at_start_of_curve_matches_control_points,active,
+0.3.1,tests/bezier/normal.rs,5,normal_for_line_is_straight_up,active,API_AUDIT_V031_CURVE_CORE.md:91
+0.3.1,tests/bezier/normal.rs,15,normal_at_start_of_curve_matches_control_points,active,API_AUDIT_V031_CURVE_CORE.md:91
 0.3.1,tests/bezier/overlaps.rs,3,simple_overlapping_curves,active,API_AUDIT_V031_OVERLAPS.md:29
 0.3.1,tests/bezier/overlaps.rs,14,simple_overlapping_curves_curve2_larger,active,API_AUDIT_V031_OVERLAPS.md:30
 0.3.1,tests/bezier/overlaps.rs,28,simple_overlapping_curves_same,active,API_AUDIT_V031_OVERLAPS.md:31
@@ -160,7 +160,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/bezier/path/arithmetic_add.rs,540,rectangle_add_with_shared_point,active,API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md:54
 0.3.1,tests/bezier/path/arithmetic_add.rs,577,rectangle_add_with_shared_point_2,active,API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md:73
 0.3.1,tests/bezier/path/arithmetic_add.rs,614,rectangle_add_with_shared_point_3,active,API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md:74
-0.3.1,tests/bezier/path/arithmetic_add.rs,653,rectangle_add_with_shared_point_4,active,
+0.3.1,tests/bezier/path/arithmetic_add.rs,653,rectangle_add_with_shared_point_4,active,API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md:75
 0.3.1,tests/bezier/path/arithmetic_add.rs,698,rectangle_add_with_shared_point_5,active,API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md:75
 0.3.1,tests/bezier/path/arithmetic_add.rs,738,rectangle_add_with_shared_point_6,active,API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md:76
 0.3.1,tests/bezier/path/arithmetic_chain_add.rs,7,add_two_overlapping_circles,active,API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md:35
@@ -401,7 +401,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,src/bezier/rasterize/marching_parabolas.rs,298,marching_parabolas_overlapped_2,active,API_AUDIT_V080_RASTERIZATION.md:34
 0.8.0,src/bezier/roots/find_roots.rs,167,find_roots_simple_polynomial,active,API_AUDIT_V080_BEZIER_ROOTS.md:44
 0.8.0,src/bezier/roots/polynomial_to_bezier.rs,47,simple_polynomial,active,API_AUDIT_V080_BEZIER_ROOTS.md:44
-0.8.0,src/bezier/subdivide.rs,92,subdivide_n_1,active,
+0.8.0,src/bezier/subdivide.rs,92,subdivide_n_1,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:252
 0.8.0,src/bezier/vectorize/sampled_contour.rs,450,left_at_coordinate,active,API_AUDIT_V080_VECTORIZE.md:71
 0.8.0,src/bezier/vectorize/sampled_contour.rs,461,right_at_coordinate,active,API_AUDIT_V080_VECTORIZE.md:71
 0.8.0,src/bezier/vectorize/sampled_contour.rs,472,top_at_coordinate,active,API_AUDIT_V080_VECTORIZE.md:71
@@ -1006,7 +1006,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/line/nearest.rs,87,nearest_2,active,API_AUDIT_V080_LINE_RAY.md:91
 0.8.0,tests/line/nearest.rs,103,nearest_t_2,active,API_AUDIT_V080_LINE_RAY.md:91
 0.8.0,tests/line/nearest.rs,117,nearest_origin_t,active,API_AUDIT_V080_LINE_RAY.md:89
-0.8.0,tests/line/to_curve.rs,5,convert_line_to_bezier_curve,active,
+0.8.0,tests/line/to_curve.rs,5,convert_line_to_bezier_curve,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:116
 0.8.0,tests/readme.rs,15,starts_with_version_number_toml,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
 0.8.0,tests/sweep.rs,8,sweep_self_single_overlap,active,FLO-012-crate-wide-api-test-reconciliation.md:135
 0.8.0,tests/sweep.rs,21,sweep_self_double_overlap,active,FLO-012-crate-wide-api-test-reconciliation.md:135

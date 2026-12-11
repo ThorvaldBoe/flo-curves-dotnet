@@ -72,6 +72,7 @@ The exact 0.3.1 module has 14 active tests and is declared by `tests/bezier/path
 | `rectangle_add_with_shared_point` | Case A in `PathBooleanV031Tests.SharedPointUnionsMatchAllSixPinnedWindingAndSegmentationVariants`; calls `PathAddChain` and checks ordered boundary points. |
 | `rectangle_add_with_shared_point_2` | Case B in the same method; direct chain call and ordered-point checks. |
 | `rectangle_add_with_shared_point_3` | Case C in the same method; direct chain call and ordered-point checks. |
+| `rectangle_add_with_shared_point_4` | Case D: `firstC` with `secondC.Reversed()`; the same method checks both `PathAdd` and `PathAddChain` against the pinned ordered boundary points. |
 | `rectangle_add_with_shared_point_5` | Reversed-first/C case in the same method; direct chain call and reversed ordered-point checks. |
 | `rectangle_add_with_shared_point_6` | Reversed-first/simple-rectangle case in the same method; direct chain call and ordered-point checks. |
 
