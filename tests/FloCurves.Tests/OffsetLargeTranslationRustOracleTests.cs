@@ -24,6 +24,28 @@ public sealed class OffsetLargeTranslationRustOracleTests
         AssertMatches("offset-large-translation-0.8.0-rust.csv", actual.Select(Points).ToArray());
     }
 
+    [Fact]
+    public void V080OffsetAtNearMaximumFiniteTranslationMatchesPublishedArchive()
+    {
+        const double origin = 1e308d;
+        const double scale = 1e292d;
+        var source = V080.Curve<Coord2>.FromPoints(
+            new(origin, -origin),
+            (new(origin + scale, -origin + 4d * scale), new(origin + 2d * scale, -origin + 4d * scale)),
+            new(origin + 3d * scale, -origin));
+        var actual = Assert.Single(V080.CurveOffset.Offset(source, 0.1d * scale, 0.5d * scale));
+        var expected = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "offset-near-overflow-translation-0.8.0-rust.csv"));
+        Assert.Equal("case,1.00000000000000001e308,1.00000000000000001e292,1", expected[0]);
+        var expectedCoordinates = expected[1].Split(',').Skip(2).Select(Number).ToArray();
+        var actualCoordinates = Points(actual);
+        Assert.Equal(8, expectedCoordinates.Length);
+        Assert.Equal(8, actualCoordinates.Length);
+        for (var index = 0; index < expectedCoordinates.Length; index++)
+        {
+            Assert.True(double.IsNaN(expectedCoordinates[index]));
+            Assert.True(double.IsNaN(actualCoordinates[index]), $"coordinate {index}: expected NaN, got {actualCoordinates[index]:R}");
+        }
+    }
     private static void AssertMatches(string filename, double[][] actual)
     {
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", filename);
