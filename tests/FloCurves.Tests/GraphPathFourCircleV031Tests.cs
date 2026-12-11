@@ -6,7 +6,7 @@ namespace FloCurves.Tests;
 
 public sealed class GraphPathFourCircleV031Tests
 {
-    private static readonly Coord2[] Centers =
+    private static readonly Coord2[] SymmetricCenters =
     [
         new(-4d, 0d),
         new(0d, 4d),
@@ -14,11 +14,32 @@ public sealed class GraphPathFourCircleV031Tests
         new(0d, -4d)
     ];
 
+    private static readonly Coord2[] IrregularCenters =
+    [
+        new(-4d, -1d),
+        new(1d, 5d),
+        new(6d, 0d),
+        new(1d, -6d)
+    ];
+
     [Fact]
     public void FourOverlappingCurvedPathsMatchPinnedTagForEveryInsertionOrder()
     {
         var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
             "graphpath-four-circle-permutations-0.3.1-windows.csv");
+        AssertPermutationMatrix(fixture, SymmetricCenters, 6d);
+    }
+
+    [Fact]
+    public void FourIrregularCurvedPathsMatchPinnedTagForEveryInsertionOrder()
+    {
+        var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "graphpath-four-circle-irregular-permutations-0.3.1-windows.csv");
+        AssertPermutationMatrix(fixture, IrregularCenters, 6.5d);
+    }
+
+    private static void AssertPermutationMatrix(string fixture, Coord2[] centers, double radius)
+    {
         var cases = SplitCases(File.ReadAllLines(fixture));
         var orders = Permutations([0, 1, 2, 3]).ToArray();
         Assert.Equal(24, cases.Count);
@@ -27,11 +48,11 @@ public sealed class GraphPathFourCircleV031Tests
         for (var caseIndex = 0; caseIndex < orders.Length; caseIndex++)
         {
             var order = orders[caseIndex];
-            var graph = GraphPath<Coord2, int>.FromPath(Circle(order[0]), Label(order[0]));
+            var graph = GraphPath<Coord2, int>.FromPath(Circle(centers, radius, order[0]), Label(order[0]));
             foreach (var circleIndex in order.Skip(1))
             {
                 graph = graph.Collide(
-                    GraphPath<Coord2, int>.FromPath(Circle(circleIndex), Label(circleIndex)), 0.01d);
+                    GraphPath<Coord2, int>.FromPath(Circle(centers, radius, circleIndex), Label(circleIndex)), 0.01d);
             }
 
             AssertGraphMatchesPinnedCase(graph, cases[caseIndex], order, caseIndex);
@@ -144,8 +165,8 @@ public sealed class GraphPathFourCircleV031Tests
         return Visit(0);
     }
 
-    private static BezierPath<Coord2> Circle(int index) =>
-        new FloCurves.V0_3_1.Arc.Circle<Coord2>(Centers[index], 6d).ToPath();
+    private static BezierPath<Coord2> Circle(Coord2[] centers, double radius, int index) =>
+        new FloCurves.V0_3_1.Arc.Circle<Coord2>(centers[index], radius).ToPath();
 
     private static int Label(int index) => (index + 1) * 11;
     private static int NumberInt(string value) => int.Parse(value, CultureInfo.InvariantCulture);
