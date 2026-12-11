@@ -56,7 +56,7 @@ The 33 active functions in source-commit `tests/bezier/vectorize/circular_distan
 | `circle_path_from_distance_field_1`, `circle_path_from_distance_field_2` | `CircularDistanceFieldV080Tests.PinnedDistanceFieldTracingPreservesCircleGeometry` uses the exact radii 30 and 300 and tolerance 0.1; it checks one path, source curve-count bounds `<12` and `<20`, and radial error at most 0.2. |
 | `circle_path_from_distance_field_offset` | `CircularDistanceFieldV080Tests.PinnedOffsetDistanceFieldTraceUsesFractionalCenter` uses radius 30, center offset `(0.3,0.3)`, distance-field tolerance 0.1, one-path requirement, and radial error at most 0.2. |
 
-The bounded source-test gaps recorded under FLO-012 are the direct radius-300 center-distance assertion, the radius-32 `(0.1,0.2)` offset raster input, and the exact width assertions for radius 16/15 cases not directly asserted in C#. They are coverage gaps only; no runtime mismatch was established. The rest of this source-test family is mapped by exact loop inputs or the named path traces.
+The three bounded source-test gaps previously recorded under FLO-012 are covered in the current target tests: `RadiusThreeHundredHasNegativeCenterDistanceWithinSourceTolerance` checks the radius-300 center predicates, `PinnedRadiusThirtyTwoOffsetUsesTheSourceRasterInput` checks the `(0.1,0.2)` offset raster, and `EvenAndOddCircleGridWidthsMatchSourceAssertions` asserts the radius-16/15 widths for the source variants. FLO-012 records the completion of this source-test slice; no runtime mismatch was found. The rest of this source-test family is mapped by exact loop inputs or the named path traces.
 
 ## Scaled distance field source-test crosswalk
 
