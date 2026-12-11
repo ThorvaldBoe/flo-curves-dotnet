@@ -83,3 +83,6 @@ The 0.8.0 cutoff fixture now includes the exact binary64 predecessor, equality, 
 
 
 The 0.8.0 feature-clamp oracle now pins the immediate predecessor, equality, and successor at both cutoffs. Around `0.9999`, Rust and C# return feature values `0.9998999999999999`, `0.99990000000000001`, and `0.9999000000000001`; their scaling outputs contain 9, 17, and 8 cubics. The predecessor splits, while equality and the successor do not. Exact bit assertions and complete geometry comparisons pass. The twelve-case Windows/MSVC fixture regenerates byte-identically; Linux/macOS output remains unverified.
+
+
+The exact 0.3.1 tag now has a separate feature-clamp differential for the public LMS `offset` API. Immediate predecessor/equality/successor inputs at `0.0001` return 14/14/10 cubics; at `0.9999` they return 2/1/1. C# matches each exact feature value and all ordered geometry. These counts differ from 0.8.0 `offset_scaling` on the same canonical inputs (1/1/2 and 9/17/8), so the two algorithms remain version-specific. The 0.3.1 source files used by the oracle match the exact release tag; fixture regeneration is byte-identical. Native Linux/macOS oracle output is unverified.
