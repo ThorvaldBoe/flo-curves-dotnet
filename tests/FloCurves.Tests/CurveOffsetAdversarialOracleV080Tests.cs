@@ -51,7 +51,7 @@ public class CurveOffsetAdversarialOracleV080Tests
         }
         StoreCase();
 
-        Assert.Equal(5, expected.Count);
+        Assert.Equal(6, expected.Count);
         foreach (var pair in expected.OrderBy(pair => pair.Key))
         {
             var (source, initialOffset, finalOffset, tolerance) = Input(pair.Key);
@@ -91,6 +91,8 @@ public class CurveOffsetAdversarialOracleV080Tests
                 0.1d, 0.1d, 1e-7d),
             4 => (C(new(0d, 0d), new(0d, 0d), new(1d, 0d), new(2d, 0d)),
                 -0.2d, 0.2d, 1e-7d),
+            5 => (C(new(0d, 0d), new(1e-9d, 0d), new(4d, 2d), new(5d, 0d)),
+                0.25d, 1.5d, 1e-7d),
             _ => throw new ArgumentOutOfRangeException(nameof(id))
         };
     }
