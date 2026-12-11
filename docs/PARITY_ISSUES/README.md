@@ -14,7 +14,7 @@ The chronological notes below are historical progress entries. Their blank-point
 
 | ID | Scope | Triage | Current state |
 | --- | --- | --- | --- |
-| [FLO-001](FLO-001-v080-stroke-zero-width.md) | 0.8.0 nonempty stroke at zero/negative width | Unresolved termination/output | Windows and Linux Rust zero-width arch probes hit five-second limits; no output comparison. |
+| [FLO-001](FLO-001-v080-stroke-zero-width.md) | 0.8.0 nonempty stroke at zero/negative width | Unresolved termination/output | Windows Rust/C# zero and negative arch probes reached 5- and 15-second watchdogs with no output; positive controls return, but terminal behavior remains unresolved. |
 | [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | A 1,422-path concentric merge distribution, three reversed curved traversals, and the curved existing-vertex case are integrated; broader distributions and native Linux oracle checks remain open. |
 | [FLO-004](FLO-004-v080-concave-fill-boundaries.md) | 0.8.0 additional concave-fill seeds and boundary geometries | Coverage gap | L/C/S, irregular holes, several edge cases, and an angled radial-star seed matrix are covered; broader seed/shape families and Linux Rust output for the latest case remain open. |
 | [FLO-007](FLO-007-pathological-offsets.md) | Both baselines' pathological curve offsets | Coverage gap | Added 0.3.1 near-stationary endpoint comparisons and 0.8.0 non-finite-control coverage across all three variants; 0.3.1 non-finite controls are source stack-overflow/non-return cases; wider families and macOS remain open. |

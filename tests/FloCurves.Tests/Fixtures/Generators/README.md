@@ -1679,3 +1679,11 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `concave_radial_star_seed_oracle_080.rs` (LF-normalized) | `E3609453F2D4EE5DF155643F1DE1F6517A495F15D006D5CDDAC179AE71362B1E` |
 | `concave-radial-star-seeds-0.8.0.csv` | `2FC88C42F64230BFA0A13DCA515601649F000E4CF3437D95D29B3288A55158E7` |
+
+## flo_curves 0.8.0 bounded zero-width stroke termination probe
+
+`stroke_zero_width_bounded_probe_080.rs` runs the exact FLO-001 10-unit cubic arch through `stroke_path` with default options at widths `2`, `0`, and `-2`. Each process starts a 15-second watchdog and prints `START` before the stroke call, then either `DONE` with the path count or `PROBE_TIMEOUT_15S` with exit code 124. Built with Rust 1.100.1 against the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). On Windows/MSVC, positive width returned one path in 75 ms; zero and negative widths reached their watchdogs at 15.9 and 15.8 seconds with no `DONE` output. The equivalent isolated .NET 8 C# harness, built against the active worktree, returned one path at positive width in 467 ms and reached its watchdog at zero and negative widths after 16.2 and 16.2 seconds. These extended observations reproduce delayed/non-returning behavior over the bounded interval but do not prove either call never returns or establish output parity. The disposable C# harness and per-run logs are under `C:\Code\Temp`; no normal test or output fixture is added.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `stroke_zero_width_bounded_probe_080.rs` (LF-normalized) | `43106994C3E0B4B2D1470597CD0DFE265A2F4EE85910208BFFC513568D0FABC5` |
