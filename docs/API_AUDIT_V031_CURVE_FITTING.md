@@ -26,3 +26,5 @@ These exact-output tests use the Rust implementation as behavioral QA: segment c
 ## Audit result
 
 No missing 0.3.1 fitting symbol was found. Direct `fit_curve_cubic` outputs now have a pinned exact-tag differential; no production code change was required. Recheck these signatures and block semantics against the tag when changing this versioned surface.
+
+An additional source-derived differential covers 257 samples clustered symmetrically at both endpoints with a high-frequency parametric trace. The exact tag produces 108 ordered cubics; `CurveFittingRandomRustOracleTests.V031SymmetricallyEndpointClusteredProfileMatchesPinnedRustOutput` compares the complete output against the tag-specific fixture. This is supplementary numerical coverage, not an upstream test or a general interpolation-error guarantee.
