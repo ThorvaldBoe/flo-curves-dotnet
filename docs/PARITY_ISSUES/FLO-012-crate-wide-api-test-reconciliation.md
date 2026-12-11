@@ -256,3 +256,9 @@ Completed private-test disposition: all six active 0.8.0 inline tests in private
 ### Bounded source-helper gap: 0.8.0 cubic subdivision equivalence
 
 The active inline source test src/bezier/subdivide.rs::subdivide_n_1 uses four scalar controls (1,2,3,4) at t=0.33. It compares all eight controls returned by generic subdivide_n with specialized subdivide4 using floor(abs(error)*10000)==0, then compares 100 points on the original basis interval [0,0.33] against the left cubic with the same tolerance. The current C# suite separately tests Subdivide4 on this input and SubdivideN evaluation on a five-control-point curve; it does not directly compare cubic SubdivideN and Subdivide4 control polygons for these four controls. Record this as bounded coverage only: no output mismatch has been established. A Phase 2 follow-up can add the exact cubic comparison and source sample loop.
+
+### Crosswalk closeout review (2026-12-11)
+
+A focused source-row review found five 0.8.0 inventory link groups that resolved to existing lines but landed on unrelated or blank FLO-012 text. The links now land on the specific dispositions: `subdivide_n_1` at line 258; self-intersection tests at line 116; line-coefficient tests at line 149; line conversion at line 120; and the Rust README packaging check at line 139. These were stale navigation pointers, not new issue notes. The subdivision assertion remains a bounded FLO-012 coverage gap; the other groups have explicit mapped or non-library-test dispositions.
+
+The focused 0.3.1 review found no active test module without a crosswalk or explicit disposition. Its remaining direct-operation gaps are assigned to FLO-003 (`PathAddChain`), FLO-005 (solver `t=1`), and FLO-013 (`recover_original_t_values`), with other assertion/call-shape gaps recorded under FLO-012. This evidence narrows the closeout work, but the complete declaration/assertion-level reconciliation remains open.
