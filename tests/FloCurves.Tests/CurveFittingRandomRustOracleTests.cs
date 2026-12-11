@@ -141,6 +141,38 @@ public class CurveFittingRandomRustOracleTests
             AssertPoint(ParsePoint(row, 8), curve.EndPoint, 0, index, "end");
         }
     }
+
+    [Fact]
+    public void V080ClosedLoopRepeatedSeamSampleMatchesPinnedRustOutput()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "curve-fit-closed-repeated-seam-loop-0.8.0.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var inputRows = rows.Where(row => row[0] == "input").ToArray();
+        var outputRows = rows.Where(row => row[0] == "curve").ToArray();
+        var fitCountRow = Assert.Single(rows.Where(row => row[0] == "fit_counts"));
+        Assert.Equal(258, inputRows.Length);
+        Assert.Equal(int.Parse(fitCountRow[1], CultureInfo.InvariantCulture), outputRows.Length);
+        Assert.All(inputRows.Select((row, index) => (row, index)), item =>
+            Assert.Equal(item.index, int.Parse(item.row[1], CultureInfo.InvariantCulture)));
+
+        var samples = inputRows.Select(row => new Coord2(Parse(row[2]), Parse(row[3]))).ToArray();
+        Assert.Equal(samples[0], samples[1]);
+        Assert.Equal(samples[0], samples[^1]);
+        var fitted = Assert.IsAssignableFrom<IReadOnlyList<Curve080>>(
+            Fit080.FitCurveLoop<Coord2>(samples, 0.2d));
+        Assert.Equal(outputRows.Length, fitted.Count);
+        for (var index = 0; index < fitted.Count; index++)
+        {
+            var row = outputRows[index];
+            Assert.Equal(index, int.Parse(row[1], CultureInfo.InvariantCulture));
+            var curve = fitted[index];
+            AssertPoint(ParsePoint(row, 2), curve.StartPoint, 1, index, "start");
+            AssertPoint(ParsePoint(row, 4), curve.ControlPoints.Control1, 1, index, "control1");
+            AssertPoint(ParsePoint(row, 6), curve.ControlPoints.Control2, 1, index, "control2");
+            AssertPoint(ParsePoint(row, 8), curve.EndPoint, 1, index, "end");
+        }
+    }
     [Fact]
     public void V031ThresholdBoundaryProfileMatchesPinnedRustOutput()
         => AssertThresholdProfileMatches("curve-fit-threshold-boundary-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
