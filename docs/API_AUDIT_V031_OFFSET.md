@@ -62,3 +62,7 @@ The exact 0.3.1 offset algorithm has a branch that rescales a simple offset arou
 ## Double-inflection parameter near the lower feature clamp
 
 The exact 0.3.1 `offset` oracle exercises two `DoubleInflectionPoint` cases with the second parameter on opposite sides of `0.0001` and the other at `0.5`. The source reports `9.899999999998799e-5` and `0.00010100000000001774`; output changes from 7 to 8 ordered cubics. C# matches both full outputs. This extends the single-inflection cutoff audit to the separate double-feature branch.
+
+## Double-inflection parameter near the upper feature clamp
+
+The exact 0.3.1 `offset` oracle checks two `DoubleInflectionPoint` cases with first parameters `0.9998990000000001` and `0.9999009999999999`, around the `0.9999` endpoint clamp, and a second parameter near `0.5`. Both return 3 cubics; C# matches all ordered coordinates. This complements the lower-cutoff double-inflection cases.

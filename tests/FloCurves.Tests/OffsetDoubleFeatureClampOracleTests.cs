@@ -122,4 +122,71 @@ public sealed class OffsetDoubleFeatureClampOracleTests
     private static void AssertNear(double expected, double actual, double tolerance, string field)
         => Assert.True(Math.Abs(expected - actual) <= tolerance,
             $"{field}: Rust={expected:R}, C#={actual:R}, tolerance={tolerance:R}.");
+    [Fact]
+    public void V031LmsOffsetMatchesPinnedTagAcrossNearUpperCutoffDoubleFeatures()
+    {
+        var rows = ReadRows("offset-double-feature-upper-0.3.1-rust.csv");
+        var features = rows.Where(row => row[0] == "feature").ToDictionary(row => row[1], StringComparer.Ordinal);
+        var cases = rows.Where(row => row[0] == "case").ToDictionary(row => row[1], StringComparer.Ordinal);
+        var curves = rows.Where(row => row[0] == "curve").GroupBy(row => row[1], StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray(), StringComparer.Ordinal);
+
+        foreach (var (name, t) in new[] { ("upper_below", 0.999899d), ("upper_above", 0.999901d) })
+        {
+            var end = End(t);
+            var source = V031.Curve<Coord2>.FromPoints(new(0d, 0d), (new Coord2(0d, 1d), new Coord2(1d, 1d)), end);
+            var feature = V031.BezierAlgorithms.FeaturesForCurve(source, 0.01d);
+            Assert.Equal("DoubleInflectionPoint", feature.Kind.ToString());
+            AssertNear(Parse(features[name][2]), feature.FirstT, 1e-12d, $"{name} first feature");
+            AssertNear(Parse(features[name][3]), feature.SecondT, 1e-12d, $"{name} second feature");
+            Assert.True(name == "upper_below" ? feature.FirstT < 0.9999d : feature.FirstT > 0.9999d);
+            Assert.Equal(end.X, Parse(cases[name][3]));
+            Assert.Equal(end.Y, Parse(cases[name][4]));
+            var actual = V031.CurveOffset.Offset(source, 0.25d, 1.5d);
+            Assert.Equal(int.Parse(cases[name][2], CultureInfo.InvariantCulture), actual.Count);
+            AssertMatches(curves[name], actual.Select(Points).ToArray(), name, 2);
+        }
+    }
+
+    [Fact]
+    public void V080LmsAndScalingOffsetsMatchPublishedArchiveAcrossNearUpperCutoffDoubleFeatures()
+    {
+        var rows = ReadRows("offset-double-feature-upper-0.8.0-rust.csv");
+        var features = rows.Where(row => row[0] == "feature").ToDictionary(row => row[1], StringComparer.Ordinal);
+        var cases = rows.Where(row => row[0] == "case").ToDictionary(row => $"{row[1]}|{row[2]}", StringComparer.Ordinal);
+        var curves = rows.Where(row => row[0] == "curve").GroupBy(row => $"{row[1]}|{row[2]}", StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.OrderBy(row => int.Parse(row[3], CultureInfo.InvariantCulture)).ToArray(), StringComparer.Ordinal);
+
+        foreach (var (name, t) in new[] { ("upper_below", 0.999899d), ("upper_above", 0.999901d) })
+        {
+            var end = End(t);
+            var source = V080.Curve<Coord2>.FromPoints(new(0d, 0d), (new Coord2(0d, 1d), new Coord2(1d, 1d)), end);
+            var feature = V080.BezierAlgorithms.FeaturesForCurve(source, 0.01d);
+            Assert.Equal("DoubleInflectionPoint", feature.Kind.ToString());
+            AssertNear(Parse(features[name][2]), feature.FirstT, 1e-12d, $"{name} first feature");
+            AssertNear(Parse(features[name][3]), feature.SecondT, 1e-12d, $"{name} second feature");
+            Assert.True(name == "upper_below" ? feature.FirstT < 0.9999d : feature.FirstT > 0.9999d);
+
+            foreach (var api in new[] { "offset", "scaling" })
+            {
+                var key = $"{name}|{api}";
+                var row = cases[key];
+                Assert.Equal(end.X, Parse(row[4]));
+                Assert.Equal(end.Y, Parse(row[5]));
+                var actual = api == "offset"
+                    ? V080.CurveOffset.Offset(source, 0.25d, 1.5d)
+                    : V080.CurveOffset.OffsetScaling(source, 0.25d, 1.5d);
+                Assert.Equal(int.Parse(row[3], CultureInfo.InvariantCulture), actual.Count);
+                AssertMatches(curves[key], actual.Select(Points).ToArray(), $"{name}/{api}", 3);
+            }
+        }
+    }
+
+    private static Coord2 End(double t)
+    {
+        const double other = 0.5d;
+        var a = -1d / (t * other);
+        var b = -a * (t + other);
+        return new(3d - b, a + b);
+    }
 }

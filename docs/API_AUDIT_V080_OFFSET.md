@@ -65,3 +65,7 @@ The matrix now also includes an exact upper-cutoff equality input. The pinned Ru
 ## Double-inflection parameter near the lower feature clamp
 
 The published 0.8.0 archive is checked with the same two `DoubleInflectionPoint` inputs through both `offset` and `offset_scaling`. Their output counts remain 11 and 12 on either side, respectively, while the fixture compares every ordered coordinate. The branch clamps the early feature parameter below `0.0001` and retains it above the cutoff; keep these results distinct from 0.3.1's legacy offset output.
+
+## Double-inflection parameter near the upper feature clamp
+
+The published 0.8.0 `offset` and `offset_scaling` APIs are checked on the same two upper-cutoff `DoubleInflectionPoint` cases. `offset` returns 5 segments on either side, while `offset_scaling` returns 18 below and 17 above. C# matches each complete ordered output, preserving the separate behavior of both APIs and the feature clamp.

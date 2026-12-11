@@ -89,3 +89,6 @@ The exact 0.3.1 tag now has a separate feature-clamp differential for the public
 
 
 The lower feature-clamp audit now also covers `DoubleInflectionPoint` in both source baselines, with a second inflection at `0.5`. The smaller source feature moves from `9.899999999998799e-5` to `0.00010100000000001774`. Exact 0.3.1 `offset` changes from 7 to 8 segments; 0.8.0 `offset` and `offset_scaling` retain counts 11 and 12 while their complete outputs are separately compared. This covers the per-parameter clamp branch beyond the single-inflection case; the wider finite/pathological gap remains open.
+
+
+The double-inflection cutoff matrix now also covers the upper clamp. With the second feature near `0.5`, the first feature moves from `0.9998990000000001` to `0.9999009999999999`. 0.3.1 `offset` returns 3 cubics in both cases; 0.8.0 `offset` returns 5 in both and `offset_scaling` returns 18 then 17. Both C# baselines match full Rust outputs. Together the lower and upper cases exercise per-parameter clamping around both endpoints; broader pathological families and native Linux/macOS evidence remain open.
