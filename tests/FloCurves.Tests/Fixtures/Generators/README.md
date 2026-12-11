@@ -1743,6 +1743,17 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | `curve-fit-endpoint-clustered-profile-0.3.1-rust.csv` | `F38F038F03B317A2D999675C0AFDDF592CC31D886D3F253C9B74A0194BBA1FEB` |
 | `curve-fit-endpoint-clustered-profile-0.8.0-rust.csv` | `4F44C3AB49D7BACD7D567A2C7EF42E1928342C95C24A382633D046070CE3D7EB` |
 
+## Interior-midpoint-clustered high-frequency fit profile
+
+`curve_fit_interior_clustered_profile_inputs.ps1` generates 257 points with `v=2t-1` and `u=0.5+0.5v|v|`, concentrating samples near the interior midpoint rather than either endpoint. The signal is `x=80u+1.75sin(14πu)`, `y=21sin(2πu)+8sin(34πu)`, with `max_error=0.3`. The generic `curve_fit_random_oracle.rs` was run separately against exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6) and the published 0.8.0 archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8) with Windows/MSVC Rust 1.100.1. Both C# fitters compare the complete ordered start/control/end tuple for each segment against their own fixture. Rust returns 95 and 73 segments respectively. Both fixtures regenerate byte-for-byte. Native Linux output is unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_interior_clustered_profile_inputs.ps1` | `DED9BEB5C3198353D68C12F449B0B1DCCAA45B8B15CD60787E2918254C648ACF` |
+| `curve-fit-interior-clustered-profile-inputs.csv` | `5DE90041BACFAA3FA0BCB847DA39A8E97C0FA7823A993A2877C7ECEC080B9510` |
+| `curve-fit-interior-clustered-profile-0.3.1-rust.csv` | `D88E6A55A64C89B40FFCE580D15823A4EC545057472FA434400F25F1A2AA1BA5` |
+| `curve-fit-interior-clustered-profile-0.8.0-rust.csv` | `9E90DE0C35C0E35A1B6C116347A621181FFFA2813108CE5C28852C79658BADCC` |
+
 ## flo_curves 0.3.1 / 0.8.0 offset at a `2^48` translation
 
 `offset_large_translation_oracle.rs` applies the direct finite offset operation to a 16-unit cubic at `(2^48,-2^48)` with initial/final offsets `0.5` and `1.5`. The binary64 spacing at this origin is `0.0625`, so the curve shape spans 256 representable coordinate steps. Both exact Rust outputs complete under the generator's 15-second watchdog and contain one fitted segment, but the 0.3.1 and 0.8.0 control points differ; each C# version is checked against its own baseline. The Windows/MSVC oracles use exact tag `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 and the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). C# compares all eight coordinates within one representable step. The focused tests pass 2/2 and the output fixtures regenerate byte-for-byte. This is Windows-only evidence; it does not establish general translation invariance or cross-host Rust output.

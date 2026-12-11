@@ -62,6 +62,18 @@ public class CurveFittingRandomRustOracleTests
         => AssertAdditionalProfileMatches("curve-fit-endpoint-clustered-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
             inputFixture: "curve-fit-endpoint-clustered-profile-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V031InteriorClusteredProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-interior-clustered-profile-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-interior-clustered-profile-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V080InteriorClusteredProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-interior-clustered-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-interior-clustered-profile-inputs.csv", expectedSampleCount: 257);
     private static void AssertMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
         Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
