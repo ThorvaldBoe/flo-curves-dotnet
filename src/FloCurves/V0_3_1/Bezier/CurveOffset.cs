@@ -8,6 +8,7 @@ namespace FloCurves.V0_3_1.Bezier;
 public static partial class CurveOffset
 {
     /// <summary>Offsets a curve by a constant or linearly varying normal distance.</summary>
+    /// <exception cref="ArgumentException">The curve contains a non-finite coordinate.</exception>
     public static IReadOnlyList<Curve<TPoint>> Offset<TPoint>(Curve<TPoint> curve, double initialOffset, double finalOffset)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
         => OffsetCore<Curve<TPoint>, TPoint>(curve, initialOffset, finalOffset);
@@ -16,6 +17,13 @@ public static partial class CurveOffset
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
+        var controls = curve.ControlPoints;
+        if (!HasFiniteCoordinates(curve.StartPoint)
+            || !HasFiniteCoordinates(controls.Control1)
+            || !HasFiniteCoordinates(controls.Control2)
+            || !HasFiniteCoordinates(curve.EndPoint))
+            throw new ArgumentException("The curve must have finite coordinates.", nameof(curve));
+
         var sections = LegacyOffsetFeatureSpans<TCurve, TPoint>(curve)
             .Where(span => span.Start != span.End)
             .Select(span => curve.Section(span.Start, span.End))
@@ -49,6 +57,10 @@ public static partial class CurveOffset
         }
         return result;
     }
+
+    private static bool HasFiniteCoordinates<TPoint>(TPoint point)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+        => double.IsFinite(point.X) && double.IsFinite(point.Y);
 
     private static IReadOnlyList<(double Start, double End)> LegacyOffsetFeatureSpans<TCurve, TPoint>(TCurve curve)
         where TCurve : IBezierCurve<TCurve, TPoint>

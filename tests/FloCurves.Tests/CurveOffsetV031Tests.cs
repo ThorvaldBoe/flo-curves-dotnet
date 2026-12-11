@@ -37,4 +37,28 @@ public class CurveOffsetV031Tests
         for (var index = 1; index < offset.Count; index++)
             Assert.InRange(offset[index - 1].EndPoint.DistanceTo(offset[index].StartPoint), 0d, 0.01d);
     }
+
+    [Fact]
+    public void OffsetRejectsNonFiniteCurveCoordinatesBeforeSubdivision()
+    {
+        var cases = new[]
+        {
+            Curve<Coord2>.FromPoints(new(0d, 0d), (new(3d, double.NaN), new(7d, 0d)), new(10d, 0d)),
+            Curve<Coord2>.FromPoints(new(0d, 0d), (new(3d, 0d), new(7d, double.NaN)), new(10d, 0d)),
+            Curve<Coord2>.FromPoints(new(0d, 0d), (new(double.PositiveInfinity, 0d), new(7d, 0d)), new(10d, 0d)),
+            Curve<Coord2>.FromPoints(new(0d, 0d), (new(3d, 0d), new(7d, double.NegativeInfinity)), new(10d, 0d)),
+            Curve<Coord2>.FromPoints(new(double.PositiveInfinity, 0d), (new(3d, 0d), new(7d, 0d)), new(10d, 0d)),
+            Curve<Coord2>.FromPoints(new(0d, 0d), (new(3d, 0d), new(7d, 0d)), new(10d, double.NegativeInfinity))
+        };
+
+        foreach (var curve in cases)
+        {
+            var concreteException = Assert.Throws<ArgumentException>(() => CurveOffset.Offset(curve, 1d, 2d));
+            Assert.Equal("curve", concreteException.ParamName);
+
+            var genericException = Assert.Throws<ArgumentException>(() =>
+                CurveOffset.Offset<Curve<Coord2>, Coord2>(curve, 1d, 2d));
+            Assert.Equal("curve", genericException.ParamName);
+        }
+    }
 }
