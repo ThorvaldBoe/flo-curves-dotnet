@@ -1873,3 +1873,23 @@ The generic `curve_fit_random_oracle.rs` was run separately with Windows/MSVC Ru
 | `curve-fit-local-inflection-density-inputs.csv` | `E2696359E999B776E58A16AF9868C21D182092BDD592176D292CC87F51647E54` |
 | `curve-fit-local-inflection-density-0.3.1-rust.csv` | `5A2F684E82E9714A2AAE453B1B9D2EA9B871159FD89599B8FA33AE79686E4F5F` |
 | `curve-fit-local-inflection-density-0.8.0-rust.csv` | `E241919F591D28A3791ABDFF007B46567021144F1AB3BD3BBA223A62D781E5CE` |
+
+## FLO-007 finite offset recursion branches
+
+Four standalone generators probe finite source branches not previously pinned by a dedicated full-output comparison. Windows/MSVC Rust 1.100.1 ran the two 0.3.1 generators against exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6), and the two 0.8.0 generators against the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8). Each generator rerun reproduced its checked-in fixture byte-for-byte. The four focused C# comparisons pass; the full Windows .NET 8 Release suite passes 1,838/1,838. Native Linux/macOS output for these cases is not verified.
+
+- `offset_parallel_endpoint_normals_oracle_031.rs` uses the arch `(0,0),(0,10),(10,10),(10,0)` at offsets `2→5`; its parallel endpoint-normal lines take the one-cubic simple-offset fallback.
+- `offset_scaling_parallel_endpoint_rays_oracle_080.rs` uses the same arch and offsets; the endpoint rays do not meet, so 0.8.0 scaling recursively subdivides the nonlinear curve into ten cubics.
+- `offset_chord_boundary_safety_oracle_031.rs` uses `(0,0),(4,0),(9,-1),(10,0)` at offsets `0.25→1.5`; the first control is on the chord and the second lies below it, triggering the safety subdivision and two-cubic output.
+- `offset_scaling_extremity_oracle_080.rs` uses the same cubic and offsets; the endpoint normals meet at `(0,10)`, with unequal distances and an interior extremity at `t=2/3`, yielding six cubics through extremity-driven scaling recursion.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_parallel_endpoint_normals_oracle_031.rs` (LF-normalized) | `FC103876A1DE1DF9146F010EAD094294973E51DC8BDA2C2A2844313FBBF0160B` |
+| `offset-parallel-endpoint-normals-0.3.1-rust.csv` | `AAB3F8C5479A8A1DCCE08F94C2F36F61E44B9E7A43ED0867AD773C52B01BE279` |
+| `offset_scaling_parallel_endpoint_rays_oracle_080.rs` (LF-normalized) | `378A8577D7F81E27987EEB83DA868E72BFB8C079AE5D1EF5CE63B247AFCE1220` |
+| `offset-parallel-endpoint-rays-0.8.0-rust.csv` | `EAFA55D1AA03029827E76CF3CCE061FF323AE463B39B874C25116F062DC54ED0` |
+| `offset_chord_boundary_safety_oracle_031.rs` (LF-normalized) | `85E45542ED06D0BE58365E28A0E3CA1CC6D25384505B261276D5050130D7278A` |
+| `offset-chord-boundary-safety-0.3.1-rust.csv` | `CAAD0E45EF67DBC22B5F1266DE66F990ABA2AFBAB051DE8AEFAEFE2FEEA2B611` |
+| `offset_scaling_extremity_oracle_080.rs` (LF-normalized) | `8DA5FEA1551439C2D7D94E9B3464535FFEB047C3FBE576AB690A26E820327902` |
+| `offset-scaling-extremity-0.8.0-rust.csv` | `974D55EC21401CEA25F123039B4C37E49A89EAF129294C52E85C1E0812EBB824` |

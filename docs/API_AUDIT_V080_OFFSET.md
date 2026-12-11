@@ -48,3 +48,9 @@ The similarly named `offset_lms_subdivision_sampling_arc_fit_single_curve` is in
 ## Nonzero tangent-offset callbacks
 
 The public `offset_lms_sampling` and `offset_lms_subdivisions` APIs accept independent normal- and tangent-offset callbacks. `OffsetTangentOracleV080Tests.LmsOffsetVariantsMatchPinnedRustWithVaryingNormalAndTangentCallbacks` now exercises both with the same finite S-shaped inflection curve, normal offset `1+2t`, and tangent offset `-2+4t`. The exact published archive returns six ordered cubics for sampling and four for adaptive subdivisions; C# compares all eight coordinates per cubic against separate Rust outputs. This verifies nonzero tangential behavior on this bounded input, not arbitrary callbacks or geometries. The exact-source generator and fixture hashes are recorded in the generator notes.
+
+## Finite scaling-recursion branches
+
+`OffsetUncoveredBranchesRustOracleTests.V080ScalingSubdividesNonlinearCurveWhenEndpointRaysDoNotMeet` covers the finite arch `(0,0),(0,10),(10,10),(10,0)`, whose endpoint-normal rays are parallel and do not intersect. Unlike the source's line-like no-intersection test, this nonlinear input enters recursive `SubdivideScaling` and emits ten ordered cubics for offsets `2→5`; C# matches the exact published archive output.
+
+`OffsetUncoveredBranchesRustOracleTests.V080ScalingExtremitySubdivisionMatchesPinnedRust` covers `(0,0),(4,0),(9,-1),(10,0)`: the endpoint-normal rays meet at `(0,10)`, their distance ratio is below `0.995`, and the curve has an interior Y extremity at `t=2/3`. This exercises the extremity-driven split path and emits six cubics for offsets `0.25→1.5`. C# matches all ordered coordinates from the published 0.8.0 archive. Rust 1.100.1 Windows/MSVC generators reproduce both fixtures byte-for-byte; Linux/macOS outputs remain unverified.
