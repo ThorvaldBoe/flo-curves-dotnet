@@ -87,6 +87,60 @@ public class CurveFittingRandomRustOracleTests
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
             inputFixture: "curve-fit-local-inflection-density-inputs.csv", expectedSampleCount: 257);
 
+    [Fact]
+    public void V031ThresholdBoundaryProfileMatchesPinnedRustOutput()
+        => AssertThresholdProfileMatches("curve-fit-threshold-boundary-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
+    [Fact]
+    public void V080ThresholdBoundaryProfileMatchesPinnedRustOutput()
+        => AssertThresholdProfileMatches("curve-fit-threshold-boundary-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
+
+    private static void AssertThresholdProfileMatches<TCurve>(string outputFixture,
+        Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
+        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
+    {
+        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "curve-fit-threshold-boundary-inputs.csv");
+        var inputs = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(','))
+            .GroupBy(row => int.Parse(row[0], CultureInfo.InvariantCulture))
+            .OrderBy(group => group.Key)
+            .ToArray();
+        Assert.Equal(8, inputs.Length);
+
+        var outputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", outputFixture);
+        var outputRows = File.ReadLines(outputPath).Skip(1).Select(line => line.Split(',')).ToArray();
+        Assert.NotEmpty(outputRows);
+
+        foreach (var inputCase in inputs)
+        {
+            var caseId = inputCase.Key;
+            var rows = inputCase.OrderBy(row => int.Parse(row[1], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(9, rows.Length);
+            Assert.All(rows.Select((row, index) => (row, index)), item =>
+                Assert.Equal(item.index, int.Parse(item.row[1], CultureInfo.InvariantCulture)));
+            var maxError = Parse(rows[0][2]);
+            Assert.All(rows, row => Assert.Equal(maxError, Parse(row[2])));
+            var samples = rows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            var actual = Assert.IsAssignableFrom<IReadOnlyList<TCurve>>(fit(samples, maxError));
+            var expected = outputRows.Where(row => int.Parse(row[0], CultureInfo.InvariantCulture) == caseId).ToArray();
+            Assert.NotEmpty(expected);
+            Assert.True(expected.Length == actual.Count,
+                $"case={caseId}, maxError={maxError:R}, Rust segments={expected.Length}, C# segments={actual.Count}");
+
+            for (var index = 0; index < actual.Count; index++)
+            {
+                var row = expected[index];
+                Assert.Equal(index, int.Parse(row[1], CultureInfo.InvariantCulture));
+                var curve = points(actual[index]);
+                AssertPoint(ParsePoint(row, 2), curve.Start, caseId, index, "start");
+                AssertPoint(ParsePoint(row, 4), curve.Control1, caseId, index, "control1");
+                AssertPoint(ParsePoint(row, 6), curve.Control2, caseId, index, "control2");
+                AssertPoint(ParsePoint(row, 8), curve.End, caseId, index, "end");
+            }
+        }
+    }
+
     private static void AssertMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
         Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)

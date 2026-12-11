@@ -1874,6 +1874,17 @@ The generic `curve_fit_random_oracle.rs` was run separately with Windows/MSVC Ru
 | `curve-fit-local-inflection-density-0.3.1-rust.csv` | `5A2F684E82E9714A2AAE453B1B9D2EA9B871159FD89599B8FA33AE79686E4F5F` |
 | `curve-fit-local-inflection-density-0.8.0-rust.csv` | `E241919F591D28A3791ABDFF007B46567021144F1AB3BD3BBA223A62D781E5CE` |
 
+## Curve-fit max-error threshold boundary profile
+
+`curve_fit_threshold_boundary_inputs.ps1` generates nine ordered samples of `x=i`, `y=0.08i²+0.003i³` for each of eight fit tolerances from `0.0011` through `0.058`. The values bracket segment-count transitions found in a wider calibration sweep. Run the generic `curve_fit_random_oracle.rs` against exact flo_curves 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) and the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8). Windows/MSVC Rust 1.100.1 returns 24 cubics for 0.3.1 and 22 for 0.8.0. For example, the versions return 5 versus 4 segments at `max_error=0.0011`, and 4 versus 3 at `0.0024`. The tests compare every ordered endpoint and control at each threshold against the corresponding baseline, without treating cross-version differences as errors.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_threshold_boundary_inputs.ps1` | `94E507574835F80B8261D749757292E7D2C2AAA2784B0E75B8D34980058D66CF` |
+| `curve-fit-threshold-boundary-inputs.csv` | `CFCAFCB76BCE33BD66324DE2C24D66157F1FCA9516948DCA3EB7589FBFBC4B77` |
+| `curve-fit-threshold-boundary-0.3.1-rust.csv` | `6185F54835720647E03F1FF7F381DF986B0B7315844DA9F168997DF201CB50F0` |
+| `curve-fit-threshold-boundary-0.8.0-rust.csv` | `BC80897402EFAC1D1B06D16DD604D839CED1F87E433B5C4C1A64181685FCC68D` |
+
 ## FLO-007 finite offset recursion branches
 
 Four standalone generators probe finite source branches not previously pinned by a dedicated full-output comparison. Windows/MSVC Rust 1.100.1 ran the two 0.3.1 generators against exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6), and the two 0.8.0 generators against the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8). Each generator rerun reproduced its checked-in fixture byte-for-byte. The four focused C# comparisons pass; the full Windows .NET 8 Release suite passes 1,838/1,838. Native Linux/macOS output for these cases is not verified.
