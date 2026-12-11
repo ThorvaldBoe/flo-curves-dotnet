@@ -68,6 +68,66 @@ public sealed class OffsetTangentOracleV080Tests
         }
     }
 
+    [Fact]
+    public void LmsOffsetVariantsMatchPinnedRustAcrossRepeatedNormalOffsetSignChanges()
+    {
+        var curve = V080.Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
+            (new Coord2(0d, 10d), new Coord2(10d, -10d)), new Coord2(10d, 0d));
+        var expected = LoadFixture("offset-repeated-normal-sign-changes-0.8.0.csv");
+        var normalOffset = (double t) => 4d * Math.Cos(4d * Math.PI * t);
+        var tangentOffset = (double t) => 2d * Math.Sin(2d * Math.PI * t);
+        var options = new V080.SubdivisionOffsetOptions().WithMaxDistance(12d).WithMaxError(0.2d);
+        var actual = new Dictionary<string, IReadOnlyList<V080.Curve<Coord2>>?>
+        {
+            ["sampling"] = V080.CurveOffset.OffsetLmsSampling(curve, normalOffset, tangentOffset, 64, 0.1d),
+            ["subdivisions"] = V080.CurveOffset.OffsetLmsSubdivisions(curve, normalOffset, tangentOffset, options)
+        };
+
+        foreach (var (variant, outputs) in actual)
+        {
+            var oracle = expected[variant];
+            Assert.Equal(oracle.Count, outputs?.Count);
+            Assert.NotNull(outputs);
+            for (var index = 0; index < oracle.Curves.Count; index++)
+            {
+                var points = AllPoints(outputs![index]);
+                Assert.Equal(index, oracle.Curves[index].Index);
+                for (var coordinate = 0; coordinate < points.Length; coordinate++)
+                    Assert.InRange(Math.Abs(points[coordinate] - oracle.Curves[index].Points[coordinate]), 0d, 1e-7d);
+            }
+        }
+    }
+
+    [Fact]
+    public void LmsOffsetVariantsMatchPinnedRustWithRepeatedNormalSignChanges()
+    {
+        var curve = V080.Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
+            (new Coord2(0d, 10d), new Coord2(10d, -10d)), new Coord2(10d, 0d));
+        var expected = LoadFixture("offset-repeated-normal-sign-changes-0.8.0.csv");
+        var normalOffset = (double t) => 4d * Math.Cos(4d * Math.PI * t);
+        var tangentOffset = (double t) => 2d * Math.Sin(2d * Math.PI * t);
+        var options = new V080.SubdivisionOffsetOptions().WithMaxDistance(12d).WithMaxError(0.2d);
+        var actual = new Dictionary<string, IReadOnlyList<V080.Curve<Coord2>>?>
+        {
+            ["sampling"] = V080.CurveOffset.OffsetLmsSampling(curve, normalOffset, tangentOffset, 64, 0.1d),
+            ["subdivisions"] = V080.CurveOffset.OffsetLmsSubdivisions(curve, normalOffset, tangentOffset, options)
+        };
+
+        foreach (var (variant, outputs) in actual)
+        {
+            var oracle = expected[variant];
+            Assert.Equal(oracle.Count, outputs?.Count);
+            Assert.NotNull(outputs);
+            for (var index = 0; index < oracle.Curves.Count; index++)
+            {
+                var points = AllPoints(outputs![index]);
+                Assert.Equal(index, oracle.Curves[index].Index);
+                for (var coordinate = 0; coordinate < points.Length; coordinate++)
+                    Assert.InRange(Math.Abs(points[coordinate] - oracle.Curves[index].Points[coordinate]), 0d, 1e-7d);
+            }
+        }
+    }
+
     private static Dictionary<string, OracleResult> LoadFixture(string filename = "offset-tangent-callbacks-0.8.0.csv")
     {
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",

@@ -2066,6 +2066,15 @@ These Rust 1.100.1 outputs were generated with networking disabled in the cached
 | `offset_nonlinear_callbacks_oracle_080.rs` | `5651727153A3DEF23B26F47D951140D8E14D6C68C5CD872B238629AAF2EA5DF1` |
 | `offset-nonlinear-callbacks-0.8.0.csv` | `7B23E78AEE5EBA990AEA34ABEEF3C437F74E9E508EBE6A689EBA2427AD06078B` |
 
+## flo_curves 0.8.0 repeated normal-offset sign changes
+
+`offset_repeated_normal_sign_changes_oracle_080.rs` applies the two LMS offset variants to the same S-curve with normal offset `4 cos(4πt)` and tangent offset `2 sin(2πt)`. The normal offset crosses zero four times in the open parameter interval, exercising repeated changes between the two sides of the source curve. Sampling uses 64 subdivisions and `max_error=0.1`; adaptive subdivision uses the source defaults with `max_distance=12` and `max_error=0.2`. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8) returns 10 sampling curves and 9 subdivision curves. Every ordered cubic is compared by the target regression.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_repeated_normal_sign_changes_oracle_080.rs` | `DA06F04BAFE1FCEF6E9F61BCDCBDCCA2A5112762B55B680898210393C890ABBC` |
+| `offset-repeated-normal-sign-changes-0.8.0.csv` | `497544AE958309ADFF343367674B244B107AFEB573D32D62F3E2095EA884EA8B` |
+
 ## Curve-fit dual-feature mixed-density profile
 
 `curve_fit_dual_feature_mixed_density_inputs.ps1` combines 85 interval-wide samples with two local parameter bands (86 samples each) centered at `u=0.30` and `u=0.70`. The fitted path is `x=200u`, `y=15 tanh(28(u-0.30)) - 9 tanh(36(u-0.70)) + 3 sin(12πu)`, with `max_error=0.25`. The profile tests fitting across two distinct localized transitions while retaining lower-density coverage between and outside them. The exact 0.3.1 tag `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) returns 15 cubics; the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8) returns 16. Each version's complete ordered starts, controls, and endpoints are compared against its own Windows/MSVC Rust 1.100.1 output.
