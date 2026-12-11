@@ -33,6 +33,9 @@ public sealed class OffsetFeatureClampOracleV080Tests
             (Name: "end_below", P1: new Coord2(1.61642551638785825d, 0.67050817696899090d),
                 P2: new Coord2(1.48851348909441450d, 0.53147330907909662d),
                 Split: (Func<double, bool>)(t => t < 0.9999d)),
+            (Name: "end_equal", P1: new Coord2(1.61642551638785825d, 0.67052508672741051d),
+                P2: new Coord2(1.48851348909441450d, 0.53147330907909662d),
+                Split: (Func<double, bool>)(t => t < 0.9999d)),
             (Name: "end_above", P1: new Coord2(1.19778308204111772d, 0.39662864590117941d),
                 P2: new Coord2(1.10708971906780063d, 0.21484163898357833d),
                 Split: (Func<double, bool>)(t => t < 0.9999d))
