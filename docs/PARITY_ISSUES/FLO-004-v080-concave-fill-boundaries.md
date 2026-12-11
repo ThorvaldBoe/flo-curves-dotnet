@@ -1,7 +1,7 @@
 # FLO-004: 0.8.0 additional concave-fill boundaries
 
 **Triage:** bounded coverage gap; no C# mismatch is confirmed in the existing seed matrices.  
-**Phase:** Phase 1 candidate discovery.
+**Phase:** Phase 2 in progress.
 
 ## Baseline and current coverage
 
@@ -22,5 +22,7 @@ Select one deterministic geometry and a small set of interior, edge, reflex-vert
 ## Progress
 
 Added `ConcaveFillSeedMatrixV080Tests.SeedsAcrossNarrowStaircaseCorridorsAndReflexVerticesMatchPinnedRust` with thirteen seeds across four corridors, four exact reflex vertices, and four nearby interior positions. The fixture records all ordered cubic coordinates and twelve contour queries per seed from the exact 0.8.0 archive. This extends seed-position evidence for a narrow, alternating channel; it does not establish general parity for arbitrary concave boundaries. The Windows target test has passed; an independent native Linux Rust oracle remains unverified.
+
+Added `ConcaveFillSeedMatrixV080Tests.SeedsAcrossAsymmetricAcuteNotchAndNearBoundaryMatchPinnedRust` with nineteen seeds on an asymmetric, multi-turn acute notch. The cases include interior and exterior seeds, near-boundary pairs, four exact notch vertices, and boundary-edge seeds. The exact 0.8.0 archive returns zero paths for each of the four exact notch-vertex seeds and for the right-edge seed; the bottom-edge seed returns two paths, while the other seeds return one to three paths. The fixture compares ordered cubic coordinates and twelve contour queries per seed; the focused Windows differential passes. This new shared fixture has not been independently regenerated with native Linux Rust. The observed boundary outcomes are recorded as source behavior, not generalized beyond these inputs.
 
 See [the concave-fill seed audit](../API_AUDIT_V080_CONCAVE_SEEDS.md), [source-test inventory](../API_AUDIT_V080_CONCAVE_FILL_SOURCE_TESTS.md), and [path-fill audit](../API_AUDIT_V080_PATH_FILL.md).

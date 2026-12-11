@@ -89,6 +89,41 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             sharedFixture: true);
     }
 
+    [Fact]
+    public void SeedsAcrossAsymmetricAcuteNotchAndNearBoundaryMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["body_center"] = new(50d, 20d),
+            ["left_region"] = new(10d, 50d),
+            ["right_region"] = new(90d, 50d),
+            ["left_upper"] = new(30d, 95d),
+            ["right_upper"] = new(75d, 95d),
+            ["notch_exterior"] = new(50d, 95d),
+            ["near_notch_inside"] = new(64d, 74d),
+            ["near_notch_outside"] = new(62d, 74d),
+            ["near_left_reflex_inside"] = new(39d, 66d),
+            ["near_left_reflex_outside"] = new(40d, 64d),
+            ["left_top_edge"] = new(24d, 99d),
+            ["right_top_edge"] = new(76d, 99d),
+            ["exact_notch_left"] = new(63d, 73d),
+            ["exact_notch_peak"] = new(53d, 90d),
+            ["exact_notch_right"] = new(40d, 65d),
+            ["exact_notch_mouth"] = new(75d, 100d),
+            ["bottom_edge"] = new(50d, 0d),
+            ["right_edge"] = new(100d, 50d),
+            ["outside_left"] = new(-1d, 50d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 100d), new(75d, 100d),
+            new(63d, 73d), new(53d, 90d), new(40d, 65d), new(25d, 100d), new(0d, 100d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-asymmetric-notch-seeds-0.8.0",
+            expectedSeeds, vertices, 12, sharedFixture: true);
+    }
+
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false)
