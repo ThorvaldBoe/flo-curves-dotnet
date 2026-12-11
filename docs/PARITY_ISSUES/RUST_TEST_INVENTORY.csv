@@ -58,9 +58,9 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,src/bezier/path/ray.rs,710,concave_collision_breakdown,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:56
 0.3.1,src/bezier/path/ray.rs,746,interior_point_produces_four_collisions,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:56
 0.3.1,tests/bezier/algorithms/fill_convex.rs,6,fill_convex_circle,active,API_AUDIT_V031_CONVEX_FILL.md:17
-0.3.1,tests/bezier/basis.rs,4,basis_at_t0_is_w1,active,
-0.3.1,tests/bezier/basis.rs,9,basis_at_t1_is_w4,active,
-0.3.1,tests/bezier/basis.rs,14,basis_agrees_with_de_casteljau,active,
+0.3.1,tests/bezier/basis.rs,4,basis_at_t0_is_w1,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:118
+0.3.1,tests/bezier/basis.rs,9,basis_at_t1_is_w4,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:118
+0.3.1,tests/bezier/basis.rs,14,basis_agrees_with_de_casteljau,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:118
 0.3.1,tests/bezier/bounds.rs,6,get_straight_line_bounds,active,API_AUDIT_V031_CURVE_CORE.md:55
 0.3.1,tests/bezier/bounds.rs,15,get_curved_line_bounds,active,API_AUDIT_V031_CURVE_CORE.md:56
 0.3.1,tests/bezier/characteristics.rs,4,detect_loop_1,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
@@ -283,9 +283,9 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/bezier/section.rs,53,recover_original_t_values,active,API_AUDIT_V031_CURVE_CORE.md:71 | API_AUDIT_V031_CURVE_SECTION.md:33
 0.3.1,tests/bezier/section.rs,61,map_t_values_back_to_section,active,API_AUDIT_V031_CURVE_CORE.md:72 | API_AUDIT_V031_CURVE_SECTION.md:34
 0.3.1,tests/bezier/section.rs,71,recover_original_t_values_from_subsection,active,API_AUDIT_V031_CURVE_CORE.md:71 | API_AUDIT_V031_CURVE_SECTION.md:35
-0.3.1,tests/bezier/self_intersection.rs,4,find_simple_self_intersection,active,
-0.3.1,tests/bezier/self_intersection.rs,17,whole_curve_is_a_loop,active,
-0.3.1,tests/bezier/self_intersection.rs,32,narrow_loop,active,
+0.3.1,tests/bezier/self_intersection.rs,4,find_simple_self_intersection,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:112
+0.3.1,tests/bezier/self_intersection.rs,17,whole_curve_is_a_loop,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:112
+0.3.1,tests/bezier/self_intersection.rs,32,narrow_loop,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:112
 0.3.1,tests/bezier/solve.rs,3,basis_solve_middle,active,API_AUDIT_V031_CURVE_SOLVING.md:24
 0.3.1,tests/bezier/solve.rs,9,basis_solve_many,active,API_AUDIT_V031_CURVE_SOLVING.md:25
 0.3.1,tests/bezier/solve.rs,34,solve_t_for_pos,active,API_AUDIT_V031_CURVE_SOLVING.md:26
@@ -473,7 +473,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/deform.rs,38,deform_curve_at_other_point,active,API_AUDIT_V080_OFFSET.md:23
 0.8.0,tests/bezier/deform.rs,56,deform_curve_at_many_other_points,active,API_AUDIT_V080_OFFSET.md:23
 0.8.0,tests/bezier/derivative.rs,3,take_first_derivative,active,API_AUDIT_V080_CURVE_CORE.md:117
-0.8.0,tests/bezier/distort.rs,4,line_to_sine_wave,active,
+0.8.0,tests/bezier/distort.rs,4,line_to_sine_wave,active,API_AUDIT_V080_CURVE_WALKING_DISTORTION.md:21
 0.8.0,tests/bezier/flatness_tests.rs,5,line_is_flat_1,active,API_AUDIT_V080_FLATNESS_TEST_CROSSWALK.md:11
 0.8.0,tests/bezier/flatness_tests.rs,14,line_is_flat_2,active,API_AUDIT_V080_FLATNESS_TEST_CROSSWALK.md:12
 0.8.0,tests/bezier/intersection.rs,5,find_intersection_on_straight_line,active,API_AUDIT_V080_LINE_RAY.md:49
@@ -1007,7 +1007,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/line/nearest.rs,103,nearest_t_2,active,API_AUDIT_V080_LINE_RAY.md:91
 0.8.0,tests/line/nearest.rs,117,nearest_origin_t,active,API_AUDIT_V080_LINE_RAY.md:89
 0.8.0,tests/line/to_curve.rs,5,convert_line_to_bezier_curve,active,
-0.8.0,tests/readme.rs,15,starts_with_version_number_toml,active,
+0.8.0,tests/readme.rs,15,starts_with_version_number_toml,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
 0.8.0,tests/sweep.rs,8,sweep_self_single_overlap,active,FLO-012-crate-wide-api-test-reconciliation.md:135
 0.8.0,tests/sweep.rs,21,sweep_self_double_overlap,active,FLO-012-crate-wide-api-test-reconciliation.md:135
 0.8.0,tests/sweep.rs,35,sweep_self_triple_overlap,active,FLO-012-crate-wide-api-test-reconciliation.md:135
