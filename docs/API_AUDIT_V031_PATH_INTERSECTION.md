@@ -43,3 +43,6 @@ This maps active integration-test assertions at the exact 0.3.1 tag to path-leve
 | `point.rs::circle_contains_point`, `circle_edge_is_inside`, `circle_edges_do_not_contain_point`, `crossing_first_point_leaves_us_outside_circle` | Circle interior, near-cardinal boundary sides, exterior points inside the control bounds, and `(1.5,1.5)` where the cast meets the first/last circle point. | `BezierPathV031Tests.ContainsPointsInCubicCircleApproximationAndRejectsExteriorPoints`, the 24-case cubic-circle boundary oracle, and `HandlesContainmentRayCollinearWithAPathEdge`. |
 
 The mapping found no uncovered material source assertion or new behavior mismatch. The path-ray documentation/implementation discrepancy above remains; the `(5,8)` containment mismatch is fixed and regression-tested on the current main branch.
+
+
+The documentation/implementation discrepancy is explicitly screened out in the [issue register](PARITY_ISSUES/README.md#screened-out-during-phase-1): preserving the compiled finite-segment behavior is the porting baseline, while documentation should describe that observed contract. It is a Rust source-documentation inconsistency, not a confirmed C# parity mismatch or a separately counted issue.

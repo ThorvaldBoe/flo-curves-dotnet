@@ -38,6 +38,6 @@ The separately declared integration file `tests/bezier/path/rays.rs` at source c
 | `ray_glancing_1`, `ray_glancing_1_reversed` | `FirstGlancingFixtureKeepsEvenHitCountForEitherPathDirection` with both `reverse` values |
 | `ray_glancing_2`, `ray_glancing_2_reversed` | `SecondGlancingFixtureKeepsEvenHitsWithoutDuplicateHitsPerEdge` with both `reverse` values |
 
-No active assertion in this file exposed an additional behavior gap. Its omission from this focused audit is a source-test documentation gap tracked by FLO-012, not a new parity issue.
+All active source assertions in this file are crosswalked above; no additional behavior gap was found in the file-level review. Broader GraphPath test matrices remain under FLO-003.
 
 The C# enum-to-record mapping, overload conveniences, generic bounds, and observed ordering match the pinned surface. No missing public ray-collision member or confirmed parity gap was found. Ray-classification extensions and broader GraphPath storage/collision APIs remain covered by their separate audits.
