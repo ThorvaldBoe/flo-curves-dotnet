@@ -39,6 +39,39 @@ public sealed class OffsetTangentOracleV080Tests
     }
 
     [Fact]
+    public void LmsOffsetVariantsInvokeCallbacksInPinnedRustOrderAndParameterSequence()
+    {
+        var curve = V080.Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
+            (new Coord2(0d, 10d), new Coord2(10d, -10d)), new Coord2(10d, 0d));
+        var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "offset-callback-trace-0.8.0.csv");
+        var expected = File.ReadLines(fixture).Skip(1).ToArray();
+        var actual = new List<string>();
+        var method = "sampling";
+
+        double Normal(double t)
+        {
+            var bits = BitConverter.DoubleToUInt64Bits(t).ToString("x16", CultureInfo.InvariantCulture);
+            actual.Add(method + ",n," + bits);
+            return 0.5d + 6d * t * (1d - t);
+        }
+
+        double Tangent(double t)
+        {
+            var bits = BitConverter.DoubleToUInt64Bits(t).ToString("x16", CultureInfo.InvariantCulture);
+            actual.Add(method + ",t," + bits);
+            return 3d * Math.Sin(2d * Math.PI * t) + 1.5d * Math.Sin(6d * Math.PI * t);
+        }
+
+        _ = V080.CurveOffset.OffsetLmsSampling(curve, Normal, Tangent, 48, 0.1d);
+        method = "subdivisions";
+        var options = new V080.SubdivisionOffsetOptions().WithMaxDistance(10d).WithMaxError(0.25d);
+        _ = V080.CurveOffset.OffsetLmsSubdivisions(curve, Normal, Tangent, options);
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void LmsOffsetVariantsMatchPinnedRustWithNonlinearSignChangingCallbacks()
     {
         var curve = V080.Curve<Coord2>.FromPoints(new Coord2(0d, 0d),

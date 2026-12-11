@@ -106,3 +106,9 @@ The complete Windows and Linux .NET 8 Release suites both pass 1,880/1,880 with 
 Added a second 0.8.0 callback differential in `OffsetTangentOracleV080Tests.LmsOffsetVariantsMatchPinnedRustAcrossRepeatedNormalOffsetSignChanges`. The normal offset `4 cos(4πt)` changes sign four times while the tangential callback is `2 sin(2πt)`. Exact Rust returns 10 sampling curves and 9 adaptive-subdivision curves; both C# variants match all ordered geometry. This is bounded evidence for repeated side changes, not a claim that arbitrary callback functions are covered.
 
 The generator reproduces its fixture byte-for-byte. The focused differential passes 1/1, and the complete Windows and Linux .NET 8 Release suites both pass 1,882/1,882. The Linux run uses the Windows/MSVC Rust output; native Linux Rust comparison remains unverified.
+
+Added `OffsetTangentOracleV080Tests.LmsOffsetVariantsInvokeCallbacksInPinnedRustOrderAndParameterSequence`. A stateful-callback trace from both LMS APIs records 220 events: normal then tangent callbacks for 49 sampling parameters and 61 adaptive-subdivision evaluations. The adaptive trace includes repeated midpoint parameters, which the test preserves in order. The C# trace matches the exact Windows/MSVC Rust 0.8.0 trace byte-for-byte. This closes callback-order coverage for this bounded input; it does not establish behavior for arbitrary user curves or callback functions.
+
+The exact current Windows and Linux .NET 8 Release suites pass 1,881/1,881 after removing a duplicate repeated-sign-change test. The Linux run uses the pinned Windows/MSVC Rust fixtures; it is not native Linux Rust parity.
+
+After adding the callback invocation trace regression, the complete Windows and Linux .NET 8 Release suites both pass 1,882/1,882. This keeps the callback-order check separate from the output-geometry cases and preserves the unresolved native Linux/macOS Rust validation gap.

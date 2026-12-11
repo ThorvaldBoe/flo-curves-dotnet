@@ -2075,6 +2075,15 @@ These Rust 1.100.1 outputs were generated with networking disabled in the cached
 | `offset_repeated_normal_sign_changes_oracle_080.rs` | `DA06F04BAFE1FCEF6E9F61BCDCBDCCA2A5112762B55B680898210393C890ABBC` |
 | `offset-repeated-normal-sign-changes-0.8.0.csv` | `497544AE958309ADFF343367674B244B107AFEB573D32D62F3E2095EA884EA8B` |
 
+## flo_curves 0.8.0 offset callback invocation trace
+
+`offset_callback_trace_oracle_080.rs` records callback kind and exact binary64 parameter bits while running both LMS offset variants on the S-curve used by the callback geometry oracles. The normal callback is `0.5 + 6t(1-t)` and the tangential callback is `3 sin(2πt) + 1.5 sin(6πt)`. Sampling uses 48 subdivisions and `max_error=0.1`; adaptive subdivision uses the defaults with `max_distance=10` and `max_error=0.25`. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8) invokes each callback 49 times during sampling and 61 times during adaptive subdivision. The adaptive run revisits some midpoint parameters as rounds refine; the oracle preserves event ordering, not only the unique parameter set. Rust and C# emit the same 220 callback events and parameter bits on Windows.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_callback_trace_oracle_080.rs` | `9B7DAC21D34D8299602982C725E68BAD0C58015A77E44AD94298B3BAF6EDCF60` |
+| `offset-callback-trace-0.8.0.csv` | `294B4E2191268DD1C13D1787A1E5FF9124B570E197F5FCA50C61167B4B0AEA3B` |
+
 ## Curve-fit dual-feature mixed-density profile
 
 `curve_fit_dual_feature_mixed_density_inputs.ps1` combines 85 interval-wide samples with two local parameter bands (86 samples each) centered at `u=0.30` and `u=0.70`. The fitted path is `x=200u`, `y=15 tanh(28(u-0.30)) - 9 tanh(36(u-0.70)) + 3 sin(12πu)`, with `max_error=0.25`. The profile tests fitting across two distinct localized transitions while retaining lower-density coverage between and outside them. The exact 0.3.1 tag `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) returns 15 cubics; the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8) returns 16. Each version's complete ordered starts, controls, and endpoints are compared against its own Windows/MSVC Rust 1.100.1 output.
