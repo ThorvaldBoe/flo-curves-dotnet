@@ -1,7 +1,7 @@
 # FLO-007: additional pathological offset families
 
 **Triage:** bounded coverage gap; the existing finite matrices report no mismatch.  
-**Phase:** Phase 1 candidate discovery.
+**Phase:** Phase 2 in progress.
 
 ## Baselines and current coverage
 
@@ -12,7 +12,7 @@ Both baselines have seeded offset matrices, scale/translation cases, and bounded
 
 ## Gap
 
-The offset audit leaves additional pathological families and macOS output open. The 0.3.1 audit specifically excludes non-finite curve coordinates and other potentially non-terminating inputs. No mismatch is currently identified for these untested inputs.
+Additional pathological families and macOS output remain open. The 0.3.1 offset tests already cover NaN and signed-infinite offset distances, but not non-finite control coordinates. A bounded Windows release probe now characterizes those separately: NaN in either interior control exits with Windows status `0xC00000FD` (stack overflow), while positive infinity in control 1 and negative infinity in control 2 did not return within three seconds. No C# call was made for these non-returning source cases. This is source behavior characterization, not a Rust/C# parity result.
 
 ## Phase 2 acceptance
 
@@ -21,3 +21,7 @@ Inventory offset-specific source branches not reached by current fixtures, then 
 **Dependencies:** direct offset APIs and adaptive offset subdivision feed path stroking in 0.8.0. Any implementation change must test direct offset, scaling, LMS sampling/subdivision, and the relevant stroke suite without collapsing the two baseline algorithms.
 
 See [the 0.3.1 offset audit](../API_AUDIT_V031_OFFSET.md) and [the 0.8.0 offset audit](../API_AUDIT_V080_OFFSET.md).
+
+## Phase 2 progress
+
+Added two finite 0.3.1 cases with near-zero start or end endpoint tangents (`1e-9` tangent scale), varying offsets, and complete ordered output comparisons. The exact tag returns one segment for each case; `OffsetEdgeInputsRustOracleV031Tests.NearStationaryEndpointTangentsMatchPinnedRustOutputs` passes. The non-finite-control probes above are recorded as source termination observations only. FLO-007 remains open for additional pathological inputs and native macOS output.
