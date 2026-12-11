@@ -132,7 +132,12 @@ public class OffsetEdgeInputsRustOracleV031Tests
         {
             ("near_stationary_1e-3", 1e-3d),
             ("near_stationary_1e-6", 1e-6d),
-            ("near_stationary_1e-9", 1e-9d)
+            ("near_stationary_1e-9", 1e-9d),
+            ("near_stationary_1e-10", 1e-10d),
+            ("near_stationary_1e-12", 1e-12d),
+            ("near_stationary_1e-14", 1e-14d),
+            ("near_stationary_1e-15", 1e-15d),
+            ("near_stationary_2p220446049250313e-16", 2.220446049250313e-16d)
         };
 
         Assert.Equal(cases.Length, expected.Count);
