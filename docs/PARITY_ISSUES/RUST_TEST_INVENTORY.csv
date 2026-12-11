@@ -505,9 +505,9 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/intersection.rs,461,collinear_lines_2,active,API_AUDIT_V080_LINE_RAY.md:59
 0.8.0,tests/bezier/length.rs,16,measure_point_length,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:26
 0.8.0,tests/bezier/length.rs,26,measure_length_1,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:27
-0.8.0,tests/bezier/length.rs,35,measure_length_2,active,
-0.8.0,tests/bezier/length.rs,44,measure_length_3,active,
-0.8.0,tests/bezier/length.rs,53,measure_length_4,active,
+0.8.0,tests/bezier/length.rs,35,measure_length_2,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:27
+0.8.0,tests/bezier/length.rs,44,measure_length_3,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:27
+0.8.0,tests/bezier/length.rs,53,measure_length_4,active,API_AUDIT_CURVE_LENGTH_VERSIONED.md:27
 0.8.0,tests/bezier/mod.rs,37,read_curve_control_points,active,
 0.8.0,tests/bezier/mod.rs,46,read_curve_points,active,
 0.8.0,tests/bezier/nearest_point_tests.rs,109,nearest_point_on_straight_line_newton_raphson,active,API_AUDIT_V080_NEAREST_POINT.md:30
@@ -830,9 +830,9 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/section.rs,53,recover_original_t_values,active,API_AUDIT_V080_CURVE_CORE.md:96
 0.8.0,tests/bezier/section.rs,61,map_t_values_back_to_section,active,API_AUDIT_V080_CURVE_CORE.md:96
 0.8.0,tests/bezier/section.rs,71,recover_original_t_values_from_subsection,active,API_AUDIT_V080_CURVE_CORE.md:97
-0.8.0,tests/bezier/self_intersection.rs,4,find_simple_self_intersection,active,
-0.8.0,tests/bezier/self_intersection.rs,17,whole_curve_is_a_loop,active,
-0.8.0,tests/bezier/self_intersection.rs,32,narrow_loop,active,
+0.8.0,tests/bezier/self_intersection.rs,4,find_simple_self_intersection,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:112
+0.8.0,tests/bezier/self_intersection.rs,17,whole_curve_is_a_loop,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:112
+0.8.0,tests/bezier/self_intersection.rs,32,narrow_loop,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:112
 0.8.0,tests/bezier/solve.rs,3,basis_solve_middle,active,API_AUDIT_V080_CURVE_CORE.md:125
 0.8.0,tests/bezier/solve.rs,9,basis_solve_many,active,API_AUDIT_V080_CURVE_CORE.md:126
 0.8.0,tests/bezier/solve.rs,34,solve_t_for_pos,active,API_AUDIT_V080_CURVE_CORE.md:127
