@@ -1454,9 +1454,16 @@ Fixtures were generated with Rust 1.100.1 from the checksum-pinned published `fl
 
 ## flo_curves 0.8.0 concave C-shape with three irregular holes
 
-`concave_three_lobe_holes_oracle_080.rs` fills a C-shaped outer contour with a 48-unit stem, a narrow gap from that stem's irregular hole, and separate irregular holes in the upper and lower lobes. The seed is `(22,55)`. The exact Rust output has five ordered paths with 46, 10, 10, 3, and 10 curves. The fixture also records the complete ordered `GraphPath::from_merged_paths` result (79 points and 79 directed edges, including labels, cubic controls, and edge kinds), plus eleven `PathContour` point-query results. The C# test compares every path curve, graph point and edge field, and query result.
+`concave_three_lobe_holes_oracle_080.rs` fills a C-shaped outer contour with a 48-unit stem, a narrow gap from that stem's irregular hole, and separate irregular holes in the upper and lower lobes. The original seed is `(22,55)`. The exact Rust output has five ordered paths with 46, 10, 10, 3, and 10 curves. The fixture also records the complete ordered `GraphPath::from_merged_paths` result (79 points and 79 directed edges, including labels, cubic controls, and edge kinds), plus eleven `PathContour` point-query results. The C# test compares every path curve, graph point and edge field, and query result.
+
+`concave_three_lobe_holes_seed_matrix_oracle_080.rs` reuses the same loops and tests twenty seeds: twelve in the stem and upper/lower lobes, including near-hole and near-contour inputs; six exact outer/reflex or hole vertices; one seed in the open notch; and one beyond the outer contour. All twenty Rust calls return `Some`, with six empty path sets. The per-seed path counts are `5,12,4,5,5,12,8,8,12,7,3,2,0,0,0,0,0,0,1,3`. Across the matrix the fixture records 87 paths, 1,098 ordered cubics, 1,098 graph points/edges, and eleven contour queries per seed. `PathConcaveFillIrregularV080Tests.ConcaveCShapeWithThreeLobeHolesMatchesPinnedRustForSeedMatrix` checks the complete path, graph, and contour outputs. The Windows/MSVC generator reruns byte-for-byte from the published 0.8.0 archive; Linux/macOS output is unverified.
 
 The host-specific fixtures were generated with Rust 1.100.1 from the checksum-pinned published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; `.cargo_vcs_info.json` source commit `59e235e20cf1d2de919d257a9eead53f49671128`), whose manifest pins `roots` 0.0.8. The Windows/MSVC and offline Linux runs both produced five paths, 79 graph points/edges, and identical topology queries. Seven curve/graph coordinate records differ by floating-point rounding, with maximum absolute delta `5.684341886080802e-14`; the C# test selects the matching host fixture and compares geometry within `1e-6`. Both runs used disposable source copies; the upstream archive and checkout were not modified. The focused C# differential passes on both hosts. Fixture SHA-256: Windows `58E824F58A64E6BEA2448000C030311329F8C58A5A2A5CF2A986A783BE747C71`; Linux `37A009DB1055A5ABDD5ECE8248C0C14234817E745CD40DEDBDFFF7E60F74B6EE`.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `concave_three_lobe_holes_seed_matrix_oracle_080.rs` | `64D3F4EB0D7FA3985FB95D0488C7E3D0496FA0E936CCA8B77B3BA7043DF3CDE6` |
+| `concave-three-lobe-hole-seed-matrix-0.8.0-windows.csv` | `17F2804E1CAE067DFD49A6990BAFC31908AE4D89DC3114447FA42F77D7303442` |
 
 ## flo_curves 0.8.0 concave-fill `min_gap` boundary
 

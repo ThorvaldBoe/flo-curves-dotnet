@@ -549,6 +549,46 @@ public class PathConcaveFillIrregularV080Tests
         }
     }
 
+    [Fact]
+    public void ConcaveCShapeWithThreeLobeHolesMatchesPinnedRustForSeedMatrix()
+    {
+        Coord2[][] loops =
+        [
+            [new(0d, 0d), new(220d, 0d), new(220d, 42d), new(48d, 42d),
+             new(48d, 128d), new(220d, 128d), new(220d, 170d), new(0d, 170d)],
+            [new(155d, 10d), new(173d, 8d), new(184d, 17d), new(180d, 31d), new(162d, 35d), new(149d, 24d)],
+            [new(119d, 137d), new(132d, 134d), new(143d, 143d), new(138d, 157d), new(122d, 162d), new(109d, 151d)],
+            [new(12d, 70d), new(27d, 67d), new(36d, 78d), new(32d, 94d), new(18d, 99d), new(9d, 85d)]
+        ];
+        Coord2[] seeds =
+        [
+            new(22d, 55d), new(22d, 115d), new(47d, 120d), new(5d, 85d),
+            new(60d, 20d), new(100d, 20d), new(210d, 20d), new(160d, 39d),
+            new(120d, 130d), new(200d, 150d), new(20d, 150d), new(40d, 68d),
+            new(48d, 42d), new(48d, 128d), new(220d, 42d), new(220d, 128d),
+            new(0d, 0d), new(155d, 10d), new(100d, 80d), new(230d, 80d)
+        ];
+
+        var fixtureName = "concave-three-lobe-hole-seed-matrix-0.8.0-windows.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var caseRows = fixture.Where(line => line.StartsWith("case,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(seeds.Length, caseRows.Length);
+
+        for (var seedIndex = 0; seedIndex < seeds.Length; seedIndex++)
+        {
+            var caseKey = $"seed-{seedIndex:D2}";
+            var caseFields = Assert.Single(caseRows.Where(fields => fields[1] == caseKey));
+            Assert.Equal(seeds[seedIndex].X, double.Parse(caseFields[3], System.Globalization.CultureInfo.InvariantCulture));
+            Assert.Equal(seeds[seedIndex].Y, double.Parse(caseFields[4], System.Globalization.CultureInfo.InvariantCulture));
+
+            var paths = PathConcaveFillAlgorithms.FloodFillConcave(seeds[seedIndex],
+                new FillSettings(), MultiLoopRayCast(loops));
+            Assert.NotNull(paths);
+            AssertFillMatchesPinnedRustOutput(caseKey, paths!, fixture, new ContourSize(231, 171), 11);
+        }
+    }
+
     [Theory]
     [InlineData("ab")]
     [InlineData("ba")]

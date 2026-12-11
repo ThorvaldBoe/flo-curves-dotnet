@@ -39,3 +39,9 @@ Generator `concave_asymmetric_plus_seed_oracle_080.rs` (LF-normalized) SHA-256: 
 ## Three-lobe asymmetric radial boundary
 
 `ConcaveFillSeedMatrixV080Tests.SeedsAcrossAsymmetricThreeLobeBoundaryAndReflexVerticesMatchPinnedRust` adds a six-vertex radial boundary with three unequal lobes and three reflex vertices. The 15-seed matrix covers interior lobes, exact reflexes, near-reflex inside/outside pairs, an exterior location, and a boundary vertex. Rust returns empty paths for all three exact reflex seeds and the outer east vertex; the near/outside cases vary from one to seven paths. C# matches all ordered output curves and 225 contour queries against the exact published archive fixture. Windows/MSVC Rust fixture regeneration is byte-identical. Native Linux output remains unverified.
+
+## C-shape with three irregular holes
+
+The existing C-shaped contour with three irregular holes has a 23-seed matrix: twelve seeds in the filled stem and lobes or near the holes/inner contour; six exact outer, reflex, or hole vertices; two in the open notch or beyond the boundary; and three inside individual holes. Each exact-baseline call returns `Some`; six produce empty path sets. The three hole-interior seeds return one path with 10, 10, and 11 curves. C# compares all ordered output curves, the merged graph, and eleven contour queries per seed. The matrix contains 3,776 fixture rows and its exact-archive generator regenerates byte-for-byte. Native Linux output for this expanded matrix remains unverified.
+
+Generator SHA-256: `7359770BCA4801AB5D9C0AEEF8E19D05EF5A4BC56C623CDFADFA79FCF9A3618F`; Windows fixture SHA-256: `5F2F3CEB58EF817AEDD95E970E8695241BD662820E382CF064C7BAAC8467A437`.
