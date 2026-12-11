@@ -15,7 +15,7 @@ The chronological notes below are historical progress entries. Their blank-point
 | ID | Scope | Triage | Current state |
 | --- | --- | --- | --- |
 | [FLO-001](FLO-001-v080-stroke-zero-width.md) | 0.8.0 nonempty stroke at zero/negative width | Unresolved termination/output | Windows and Linux Rust zero-width arch probes hit five-second limits; no output comparison. |
-| [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | Curved existing-vertex case is characterized on an unmerged topic branch; two 0.3.1 simple path_add_chain output cases lack exact-operation assertions; broader distributions and the 0.8.0 affine successor-link assertions remain open. |
+| [FLO-003](FLO-003-graphpath-residual-matrices.md) | GraphPath random distributions, arithmetic, and collision source-test inventory | Coverage gap | The curved existing-vertex case is characterized on an unmerged topic branch; the exact 0.3.1 chain-add cases are closed; broader distributions and the 0.8.0 affine successor-link assertions remain open. |
 | [FLO-004](FLO-004-v080-concave-fill-boundaries.md) | 0.8.0 additional concave-fill seeds and boundary geometries | Coverage gap | L/C/S, irregular holes and several boundaries are covered; further seed/shape families remain open. |
 | [FLO-006](FLO-006-v031-classifier-stress.md) | 0.3.1 curve characteristic classifier | Coverage gap | Pinned cases cover named categories and reversed-collinearity; broader randomized classification remains open. |
 | [FLO-007](FLO-007-pathological-offsets.md) | Both baselines' pathological curve offsets | Coverage gap | Existing finite/cusp/scale cases pass; additional pathological families remain open. |
@@ -171,3 +171,7 @@ Completed inventory-link slice: all 27 active source-commit 0.8.0 `arithmetic_su
 
 
 Completed private-test disposition: all six active 0.8.0 inline tests in private `src/bezier/rasterize/marching_parabolas.rs` now link to the [rasterization audit](../API_AUDIT_V080_RASTERIZATION.md). The note classifies them as implementation-helper tests rather than public Rust exports and maps their parabola intersection and lower-envelope behavior to supplemental C# helpers. No new public parity issue was identified. Active blank pointers are now 20 for 0.3.1 and 37 for 0.8.0; Phase 1 remains roughly 98% complete with 13 issue notes.
+
+## Phase 2 checkpoint — 2026-12-11
+
+FLO-003's two exact 0.3.1 `PathAddChain` ordered-output gaps are now covered for overlapping circles and rectangles. The exact release generator was built from a disposable archive of tag `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6); both focused C# checks and all 1,752 Windows tests pass. The rectangle release oracle has not been regenerated natively on Linux; broader GraphPath distributions and 0.8.0 affine successor references remain open. The issue-note count is unchanged at 13 (3 resolved, 10 open).

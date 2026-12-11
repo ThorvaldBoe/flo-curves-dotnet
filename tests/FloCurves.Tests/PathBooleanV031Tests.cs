@@ -338,6 +338,22 @@ public class PathBooleanV031Tests
     }
 
     [Fact]
+    public void PathAddChainForOverlappingCirclesMatchesPinnedV031Output()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Circle(5d, 5d, 4d) },
+            new IBezierPath<Coord2>[] { Circle(7d, 5d, 4d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+        AssertPathsMatchPinnedOracle(result, OperatingSystem.IsWindows()
+            ? "path-add-circles-0.3.1-windows.csv"
+            : "path-add-circles-0.3.1-linux.csv");
+    }
+    [Fact]
     public void OverlappingCircleUnionWithOneReversedKeepsPinnedArcCounts()
     {
         IBezierPath<Coord2>[] first = [Circle(5d, 5d, 4d)];
@@ -596,6 +612,21 @@ public class PathBooleanV031Tests
         Assert.Equal(8, result[0].Segments.Count);
     }
 
+    [Fact]
+    public void PathAddChainForOverlappingRectanglesMatchesPinnedV031BoundaryOrder()
+    {
+        IEnumerable<IBezierPath<Coord2>>[] pathSets =
+        [
+            new IBezierPath<Coord2>[] { Rectangle(1d, 1d, 5d, 5d) },
+            new IBezierPath<Coord2>[] { Rectangle(3d, 3d, 7d, 7d) }
+        ];
+
+        var result = PathBooleanOperations.PathAddChain<Coord2>(pathSets, 0.01d);
+
+        Assert.Single(result);
+        Assert.Equal(8, result[0].Segments.Count);
+        AssertPathsMatchPinnedOracle(result, "path-add-chain-overlapping-rectangles-0.3.1.csv");
+    }
     [Fact]
     public void RemoveInteriorPointsPreservesAnIsolatedCircle()
     {

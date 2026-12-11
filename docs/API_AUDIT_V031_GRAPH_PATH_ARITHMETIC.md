@@ -56,11 +56,11 @@ The exact 0.3.1 file has 27 active `#[test]` functions. The following table maps
 The exact `rectangle_add_graph_path` assertions compare 4 input edges and 12 post-collision edges; the named C# regression checks the same counts. `self_collide_is_stable` and its C# counterpart use the same seven-point polygon and accuracy `0.1`, then verify point and edge counts are unchanged by the second call. The six shared-point Rust functions are exercised as six cases by the C# matrix. This table maps test-level intent; it does not claim line-for-line assertion equivalence for every output, which remains governed by the pinned oracle fixtures and focused behavioral audits.
 ## Source-test crosswalk: `tests/bezier/path/arithmetic_chain_add.rs`
 
-The exact 0.3.1 module has 14 active tests and is declared by `tests/bezier/path/mod.rs`. The two material ordered-output coverage gaps are the two-overlapping-circle case and `rectangle_add`, where current C# coverage does not call `PathAddChain` on the same exact inputs. The other chain-add cases have direct operation or fixture mappings below.
+The exact 0.3.1 module has 14 active tests and is declared by `tests/bezier/path/mod.rs`. The two ordered-output gaps for the overlapping-circle and rectangle cases have now been closed by exact-input `PathAddChain` comparisons; the other chain-add cases retain their direct operation or fixture mappings below.
 
 | Active Rust test | C# evidence |
 | --- | --- |
-| `add_two_overlapping_circles` | `PathBooleanV031Tests.OverlappingCircleUnionKeepsOnlyTheSourceCircleArcs` uses the same circles and pins union geometry through `PathAdd`; it does not call `PathAddChain` on this exact input. Tracked as a bounded operation-specific coverage gap in FLO-003. |
+| `add_two_overlapping_circles` | `PathBooleanV031Tests.PathAddChainForOverlappingCirclesMatchesPinnedV031Output` calls `PathAddChain` with the exact Rust inputs and checks the complete ordered output against the pinned source fixture. |
 | `add_circle_inside_circle` | `PathBooleanV031Tests.PathAddChainMatchesPinnedOracleForNestedWideAndDisjointCircles` calls `PathAddChain` on the same concentric circles and checks pinned output. |
 | `add_two_overlapping_circles_further_apart` | The same method calls `PathAddChain` on the same circle centers/radii and checks the pinned wide-overlap output. |
 | `add_two_overlapping_circles_with_one_reversed` | `PathBooleanV031Tests.PathAddChainWithOneReversedCircleMatchesPinnedOracle` calls the operation with the same reversed input and compares the pinned output. |
@@ -68,7 +68,7 @@ The exact 0.3.1 module has 14 active tests and is declared by `tests/bezier/path
 | `add_two_doughnuts` | `PathBooleanV031Tests.PathAddChainMatchesPinnedOracleForTwoDoughnuts` uses the same inputs and compares the pinned platform fixture. |
 | `remove_interior_points_basic` | `PathBooleanV031Tests.RemoveInteriorPointsBasicMatchesPinnedOracle` uses the same concave polygon and compares the pinned output. |
 | `rectangle_add_graph_path` | `GraphPathV031Tests.CollidingPinnedOverlappingRectanglesProducesTwelveGraphEdges` uses the same rectangles and checks the graph fixture, including the 4-edge input and 12-edge collided graph. |
-| `rectangle_add` | `PathBooleanV031Tests.OverlappingRectangleUnionIsStableAcrossBothInputWindings` uses the same rectangle coordinates through `PathAdd` and checks loop/segment counts, but the source calls `PathAddChain` and checks the ordered boundary endpoints. No exact-input ordered-output assertion for `PathAddChain` was found; tracked with the circle case in FLO-003. |
+| `rectangle_add` | `PathBooleanV031Tests.PathAddChainForOverlappingRectanglesMatchesPinnedV031BoundaryOrder` calls `PathAddChain` with the exact Rust rectangles and checks all eight ordered segments against the pinned release output. |
 | `rectangle_add_with_shared_point` | Case A in `PathBooleanV031Tests.SharedPointUnionsMatchAllSixPinnedWindingAndSegmentationVariants`; calls `PathAddChain` and checks ordered boundary points. |
 | `rectangle_add_with_shared_point_2` | Case B in the same method; direct chain call and ordered-point checks. |
 | `rectangle_add_with_shared_point_3` | Case C in the same method; direct chain call and ordered-point checks. |
@@ -76,7 +76,7 @@ The exact 0.3.1 module has 14 active tests and is declared by `tests/bezier/path
 | `rectangle_add_with_shared_point_5` | Reversed-first/C case in the same method; direct chain call and reversed ordered-point checks. |
 | `rectangle_add_with_shared_point_6` | Reversed-first/simple-rectangle case in the same method; direct chain call and ordered-point checks. |
 
-The shared-point C# matrix also checks both `PathAdd` and `PathAddChain` and includes the additional winding/segmentation variant from `arithmetic_add.rs`. Circle and doughnut oracle fixtures are described in the [fixture generator README](../tests/FloCurves.Tests/Fixtures/Generators/README.md). This crosswalk confirms two missing exact-operation output assertions, not a runtime mismatch.
+The shared-point C# matrix also checks both `PathAdd` and `PathAddChain` and includes the additional winding/segmentation variant from `arithmetic_add.rs`. Circle and doughnut oracle fixtures are described in the [fixture generator README](../tests/FloCurves.Tests/Fixtures/Generators/README.md). The exact-operation output assertions are covered by the focused Windows Rust differential; no runtime mismatch was found. The rectangle fixture uses a single Windows source capture with `1e-6` C# coordinate tolerance; native Linux chain-add output remains unverified.
 ## Source-test crosswalk: tests/bezier/path/arithmetic_complicated_paths.rs
 
 The exact 0.3.1 file has six active tests and is declared by tests/bezier/path/mod.rs. Their intent maps as follows:

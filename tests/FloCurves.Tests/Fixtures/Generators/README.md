@@ -403,6 +403,15 @@ graph_self_collide_removes_shared_point_oracle_080.rs translates self_collide_re
 | `path-add-circles-0.3.1-linux.csv` | `23633BAF23F59A7CBAAD528182D855669E31BB4462215DA8FD3EAFCAE5996750` |
 | `path-add-identical-circles-0.3.1-windows.csv` | `51FF8FE9B679A147F2257ADDE806BD4D6AE1C1CA3064A803C080072FAF0AF534` |
 | `path-add-identical-circles-0.3.1-linux.csv` | `5482A9A37F3F7F927842613E5BAA2BECEF5B5243E7E85496DBFD50325B66AE4E` |
+## 0.3.1 exact PathAddChain outputs for overlapping circles and rectangles
+
+`path_add_chain_residual_cases_oracle_031.rs` reproduces the exact inputs from `tests/bezier/path/arithmetic_chain_add.rs::add_two_overlapping_circles` and `rectangle_add` at tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. The oracle records every returned path and ordered segment coordinate. On Windows/MSVC Rust 1.100.1, the circle chain output is byte-identical to the existing `path-add-circles-0.3.1-windows.csv` direct-add fixture; the rectangle chain output has eight ordered segments. `PathBooleanV031Tests.PathAddChainForOverlappingCirclesMatchesPinnedV031Output` and `PathAddChainForOverlappingRectanglesMatchesPinnedV031BoundaryOrder` assert these exact chain operation outputs. The circle test uses the existing host-specific direct-add fixture; the new rectangle fixture is from the exact chain call. The oracle ran from a disposable `git archive` of the exact source tag; the upstream clone was not modified. This Windows source oracle has not been rerun on Linux.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `path-add-chain-overlapping-rectangles-0.3.1.csv` | 48EB83C9F048EEA16E807814B75081B0DBAB31706E4177CFD9919617BC7A19B6 |
+| LF-normalized `path_add_chain_residual_cases_oracle_031.rs` | 00B53B35CB206A9646037EF426100CC410C21AAA4BA0C8069193E3660F650891 |
+
 ## 0.3.1 subtraction of overlapping circles
 
 `path_subtract_circles_oracle_031.rs` translates `tests/bezier/path/arithmetic_sub.rs::subtract_circles` from flo_curves tag 0.3.1, commit `fccd933942532562557be2a61a706ebc0a1f1888`, with roots 0.0.6. It subtracts a radius-4 circle centered at `(7,5)` from the radius-4 circle centered at `(5,5)` at tolerance `0.01`. The fixtures record the full ordered output path and segment coordinates.
