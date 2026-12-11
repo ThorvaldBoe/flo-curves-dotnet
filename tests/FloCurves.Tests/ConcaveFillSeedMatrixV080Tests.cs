@@ -333,6 +333,36 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 13, sharedFixture: true);
     }
 
+    [Fact]
+    public void SeedsAcrossAsymmetricThreeLobeBoundaryAndReflexVerticesMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["center"] = new(50d, 50d),
+            ["east_lobe"] = new(84d, 50d),
+            ["northwest_lobe"] = new(41d, 69d),
+            ["southwest_lobe"] = new(30d, 20d),
+            ["reflex_northeast"] = new(60d, 68d),
+            ["reflex_west"] = new(33d, 50d),
+            ["reflex_southeast"] = new(60d, 32d),
+            ["near_ne_inside"] = new(58d, 63d),
+            ["near_ne_outside"] = new(62d, 72d),
+            ["near_west_inside"] = new(36d, 50d),
+            ["near_west_outside"] = new(31d, 50d),
+            ["near_se_inside"] = new(57d, 36d),
+            ["near_se_outside"] = new(63d, 28d),
+            ["outside_east"] = new(101d, 50d),
+            ["outer_vertex_east"] = new(100d, 50d)
+        };
+        Coord2[] vertices =
+        [
+            new(100d, 50d), new(60d, 68d), new(30d, 88d),
+            new(33d, 50d), new(18d, 3d), new(60d, 32d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-three-lobe-seeds-0.8.0",
+            expectedSeeds, vertices, 15, sharedFixture: true);
+    }
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null)
