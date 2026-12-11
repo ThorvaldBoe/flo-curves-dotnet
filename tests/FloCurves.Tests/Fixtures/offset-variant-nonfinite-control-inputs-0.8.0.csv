@@ -1,0 +1,4 @@
+nan_control1,1,0,0,1,2,0,0,NaN,1,1,1,2,0
+nan_control2,1,0,0,1,2,0,0,1,1,NaN,1,2,0
+positive_infinity_control1,1,0,0,1,2,0,0,Infinity,1,1,1,2,0
+negative_infinity_control2,1,0,0,1,2,0,0,1,1,-Infinity,1,2,0

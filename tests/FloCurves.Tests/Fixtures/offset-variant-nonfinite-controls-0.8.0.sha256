@@ -1,0 +1,3 @@
+59FE76590DD3AD39A6148D3B2AED647DFE761DF58D4ED668CAD395A58D6C8B29  tests/FloCurves.Tests/Fixtures/Generators/offset_nonfinite_controls_oracle_080.rs
+F2A105AB298439A78DA9BFEDBF4BAD56FCBD95619DEE1A4DA8436C0B44617FFA  tests/FloCurves.Tests/Fixtures/offset-variant-nonfinite-control-inputs-0.8.0.csv
+4426AD2424A5795CB4C4A43E222075D20EEB38F6A256D6899889F4CB8F644D6B  tests/FloCurves.Tests/Fixtures/offset-variant-nonfinite-controls-0.8.0.csv

@@ -40,3 +40,7 @@ The pinned source commit declares 20 active tests in `tests/bezier/offset.rs`. T
 | `offset_lms_subdivision_sampling_arc_start_tangent`, `_end_tangent`, `_end_point` | `CurveOffsetV080Tests.AdaptiveSubdivisionOffsetPreservesArcTangentAndOffsetsEndpoint` checks both endpoint tangents and the offset endpoint for the source quarter-circle and max error 0.01. |
 
 The similarly named `offset_lms_subdivision_sampling_arc_fit_single_curve` is inside a block comment in the source and is not an active Cargo test; it is not counted as a required active assertion. The crosswalk found no missing active assertion or confirmed mismatch in this module. The known pathological offset breadth and macOS checks remain separately tracked under FLO-007 and FLO-008.
+
+## Supplemental non-finite-control differential
+
+`CurveOffsetVariantsStressV080Tests.ScalingAndLmsVariantsMatchPinnedRustOnNonfiniteControlCoordinates` adds four controls-with-NaN/infinity cases beyond the active source assertions. All three public offset variants return `Some` with one all-NaN cubic for each case, and C# matches the full ordered output. The bounded exact-archive probe and fixture provenance are recorded in the [generator notes](../tests/FloCurves.Tests/Fixtures/Generators/README.md). This supplemental coverage does not imply that non-finite inputs have useful geometry semantics.
