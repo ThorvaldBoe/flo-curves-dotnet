@@ -44,3 +44,7 @@ The similarly named `offset_lms_subdivision_sampling_arc_fit_single_curve` is in
 ## Supplemental non-finite-control differential
 
 `CurveOffsetVariantsStressV080Tests.ScalingAndLmsVariantsMatchPinnedRustOnNonfiniteControlCoordinates` adds four controls-with-NaN/infinity cases beyond the active source assertions. All three public offset variants return `Some` with one all-NaN cubic for each case, and C# matches the full ordered output. The bounded exact-archive probe and fixture provenance are recorded in the [generator notes](../tests/FloCurves.Tests/Fixtures/Generators/README.md). This supplemental coverage does not imply that non-finite inputs have useful geometry semantics.
+
+## Nonzero tangent-offset callbacks
+
+The public `offset_lms_sampling` and `offset_lms_subdivisions` APIs accept independent normal- and tangent-offset callbacks. `OffsetTangentOracleV080Tests.LmsOffsetVariantsMatchPinnedRustWithVaryingNormalAndTangentCallbacks` now exercises both with the same finite S-shaped inflection curve, normal offset `1+2t`, and tangent offset `-2+4t`. The exact published archive returns six ordered cubics for sampling and four for adaptive subdivisions; C# compares all eight coordinates per cubic against separate Rust outputs. This verifies nonzero tangential behavior on this bounded input, not arbitrary callbacks or geometries. The exact-source generator and fixture hashes are recorded in the generator notes.

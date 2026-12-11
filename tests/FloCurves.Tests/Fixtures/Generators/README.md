@@ -1708,3 +1708,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | `offset_large_translation_oracle.rs` (LF-normalized) | `E01A949F2DFF3D3E159A9BC7789FDF40975E1A3A76C2536DB8A11B0999D9B3D8` |
 | `offset-large-translation-0.3.1-rust.csv` | `54BF762AA4D52304EDDA8828AEC6EEB2229D1B9C1226C851CE198C809A903D43` |
 | `offset-large-translation-0.8.0-rust.csv` | `882C8168AFD563AF4F6CCA69D6674C23D0E35FA27CB6BB60CAC133197E8FA3FB` |
+
+## flo_curves 0.8.0 nonzero tangent-offset callbacks
+
+`offset_tangent_callbacks_oracle_080.rs` applies both public LMS fitting variants to the cubic `(0,0), (0,10), (10,-10), (10,0)`, using normal offset `1+2t` and tangent offset `-2+4t`. It uses `offset_lms_sampling` with 32 subdivisions and error 0.1, and `offset_lms_subdivisions` with the source defaults. Rust 1.100.1/MSVC output from the published archive source commit `59e235e20cf1d2de919d257a9eead53f49671128` (`roots` 0.0.8) contains six sampling cubics and four subdivision cubics. Re-running the generator reproduces the fixture byte-for-byte. No native Linux oracle was generated.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_tangent_callbacks_oracle_080.rs` | `6E250C2BAC0DD00AA4424C46F60BE2CD446D380316A1816857854450C882BE60` |
+| `offset-tangent-callbacks-0.8.0.csv` | `AF46A3B2DE184B561FA98E8A100B785533E5C14DBD0F18411D3DF54E4878C8F2` |

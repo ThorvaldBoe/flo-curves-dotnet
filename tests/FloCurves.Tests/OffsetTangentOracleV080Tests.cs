@@ -1,0 +1,84 @@
+using System.Globalization;
+using FloCurves.Geometry;
+using V080 = FloCurves.V0_8_0.Bezier;
+
+namespace FloCurves.Tests;
+
+public sealed class OffsetTangentOracleV080Tests
+{
+    [Fact]
+    public void LmsOffsetVariantsMatchPinnedRustWithVaryingNormalAndTangentCallbacks()
+    {
+        var curve = V080.Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
+            (new Coord2(0d, 10d), new Coord2(10d, -10d)), new Coord2(10d, 0d));
+        var expected = LoadFixture();
+        var actual = new Dictionary<string, IReadOnlyList<V080.Curve<Coord2>>?>
+        {
+            ["sampling"] = V080.CurveOffset.OffsetLmsSampling(curve,
+                t => 1d + 2d * t, t => -2d + 4d * t, 32, 0.1d),
+            ["subdivisions"] = V080.CurveOffset.OffsetLmsSubdivisions(curve,
+                t => 1d + 2d * t, t => -2d + 4d * t,
+                new V080.SubdivisionOffsetOptions())
+        };
+
+        Assert.Equal(new[] { "sampling", "subdivisions" }, actual.Keys.Order());
+        foreach (var (variant, outputs) in actual)
+        {
+            var oracle = expected[variant];
+            Assert.Equal(oracle.Count, outputs?.Count);
+            Assert.NotNull(outputs);
+            for (var index = 0; index < oracle.Curves.Count; index++)
+            {
+                var actualPoints = AllPoints(outputs![index]);
+                Assert.Equal(index, oracle.Curves[index].Index);
+                for (var coordinate = 0; coordinate < actualPoints.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actualPoints[coordinate] - oracle.Curves[index].Points[coordinate]),
+                        0d, 1e-7d);
+            }
+        }
+    }
+
+    private static Dictionary<string, OracleResult> LoadFixture()
+    {
+        var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "offset-tangent-callbacks-0.8.0.csv");
+        var results = new Dictionary<string, OracleResult>(StringComparer.Ordinal);
+        foreach (var line in File.ReadLines(path))
+        {
+            var fields = line.Split(',');
+            if (fields[0] == "result")
+            {
+                Assert.Equal(4, fields.Length);
+                Assert.Equal("some", fields[2]);
+                results.Add(fields[1], new OracleResult(int.Parse(fields[3], CultureInfo.InvariantCulture)));
+            }
+            else if (fields[0] == "curve")
+            {
+                Assert.Equal(11, fields.Length);
+                var variant = results[fields[1]];
+                variant.Curves.Add(new OracleCurve(int.Parse(fields[2], CultureInfo.InvariantCulture),
+                    fields.Skip(3).Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray()));
+            }
+            else
+            {
+                throw new InvalidDataException($"Unknown tangent-offset fixture row: {line}");
+            }
+        }
+        return results;
+    }
+
+    private static double[] AllPoints(V080.Curve<Coord2> curve)
+    {
+        var (start, controls, end) = curve.AllPoints();
+        return [start.X, start.Y, controls.Control1.X, controls.Control1.Y,
+            controls.Control2.X, controls.Control2.Y, end.X, end.Y];
+    }
+
+    private sealed class OracleResult(int count)
+    {
+        public int Count { get; } = count;
+        public List<OracleCurve> Curves { get; } = [];
+    }
+
+    private sealed record OracleCurve(int Index, double[] Points);
+}
