@@ -185,14 +185,14 @@ The companion `offset_zero_endpoint_variants_oracle_080.rs` applies `offset_scal
 
 ## Zero-to-near-zero endpoint-tangent sweep
 
-`offset_endpoint_tangent_sweep_oracle_031.rs` and `offset_endpoint_tangent_sweep_oracle_080.rs` use the same two curve families as the exact-zero fixtures and vary the endpoint control displacement through ε = `0`, `1e-2`, `1e-3`, `1e-4`, `1e-5`, `1e-6`, `1e-7`, `1e-8`, and `1e-9`. The other three controls stay fixed, and offsets are `0.25→1.5`. For both start- and end-tangent families, 0.3.1 returns counts `1,2,2,2,2,2,2,1,1` in that order. The 0.8.0 start-family counts are `3,3,3,3,3,3,3,4,4`; end-family counts are `2,3,3,3,4,4,4,4,4`. C# compares full ordered segment geometry against the exact baseline output; these are individual observations rather than a claimed continuous or monotone trend. Rust 1.100.1 generated the fixtures on Windows/MSVC from the exact 0.3.1 tag and 0.8.0 archive. Linux/macOS output is unverified.
+`offset_endpoint_tangent_sweep_oracle_031.rs` and `offset_endpoint_tangent_sweep_oracle_080.rs` use the same two curve families as the exact-zero fixtures and vary the endpoint control displacement through ε = `0`, `1e-2`, `1e-3`, `1e-4`, `8e-5`, `5e-5`, `2e-5`, `1e-5`, `1e-6`, `1e-7`, `8e-8`, `5e-8`, `2e-8`, `1e-8`, and `1e-9`. The other three controls stay fixed, and offsets are `0.25→1.5`. For both start- and end-tangent families, 0.3.1 returns counts `1,2,2,2,2,2,2,2,2,2,2,2,1,1,1` in that order. The 0.8.0 start-family counts are `3,3,3,3,3,3,3,3,3,3,3,3,4,4,4`; end-family counts are `2,3,3,3,5,4,4,4,4,4,4,4,4,4,4`. C# compares full ordered segment geometry against the exact baseline output; these are individual observations rather than a claimed continuous or monotone trend. Rust 1.100.1 generated the fixtures on Windows/MSVC from the exact 0.3.1 tag and 0.8.0 archive. Linux/macOS output is unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `offset_endpoint_tangent_sweep_oracle_031.rs` | `DC819555737876DC65256A560C8D32355E85C8FA6714D6E084684CC632F9104D` |
-| `offset-endpoint-tangent-sweep-0.3.1.csv` | `224219E865C6BB4B47E9E8BA11E07312A710A0F05F869453CBF751C24243D290` |
-| `offset_endpoint_tangent_sweep_oracle_080.rs` | `DC819555737876DC65256A560C8D32355E85C8FA6714D6E084684CC632F9104D` |
-| `offset-endpoint-tangent-sweep-0.8.0.csv` | `550261BFB32A993AB615494D2D09D2907EA044BD656CA6508E0128A2DDDF10B7` |
+| `offset_endpoint_tangent_sweep_oracle_031.rs` | `D7C203B189EC6CFB331791214ECFC816AE385A6458F649792EFE0A27873F7470` |
+| `offset-endpoint-tangent-sweep-0.3.1.csv` | `A618F032C5F9654662EE4EB5CF68910941E72616396A539925C94808AC88330E` |
+| `offset_endpoint_tangent_sweep_oracle_080.rs` | `D7C203B189EC6CFB331791214ECFC816AE385A6458F649792EFE0A27873F7470` |
+| `offset-endpoint-tangent-sweep-0.8.0.csv` | `298B448B7A97994FBC59157C61190CBA3F6F8FDAD5321B9E61EB9F58D4E4122D` |
 
 `offset_edge_oracle_031.rs` and `offset-edge-0.3.1-windows.csv` add nine bounded 0.3.1 cases: zero and negative offsets on a straight cubic, NaN and both signed infinities independently at the initial/final offset, and a constant point curve with zero offsets. The Rust generator ran with Rust 1.100.1 from a disposable `git archive` of tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the tag manifest pins roots 0.0.6. The upstream checkout was not modified. Fixture SHA-256: `68D907B96F94164D9E55C474119A2AE93C7DBDF0A686F350CD617CDA87AE5478`. C# compares segment order and all eight coordinates, explicitly matching NaN and signed infinity.
 
