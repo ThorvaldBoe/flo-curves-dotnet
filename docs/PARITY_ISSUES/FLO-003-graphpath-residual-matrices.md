@@ -10,7 +10,7 @@
 
 ## Gap
 
-The affine-scale matrix has a specific assertion gap: graphpath-affine-circle-0.8.0 and graphpath-affine-irregular-cubic-0.8.0 fixtures record counts, ordered points, edge endpoints, labels, controls, and kinds, but omit following-edge references; their C# affine tests likewise do not assert continuation mappings. The 0.8.0 affine audit previously claimed those references were included. Phase 2 should add successor indices to both generators/fixtures and compare them in the affine tests, then keep the audit wording aligned with the actual assertions.
+The 0.8.0 affine successor-link assertion gap is now closed: both Rust generators serialize each edge successor ordinal, both affine C# matrices check all mappings, and both host fixtures include the mapping. Exact-source Windows output and verified host-topology equality support the indices; native Linux Rust successor output was not independently rerun. The two focused affine tests and full Windows suite pass. Broader GraphPath distributions and reversed curved traversal remain open.
 
 The exact 0.3.1 `arithmetic_chain_add.rs` gaps for `add_two_overlapping_circles` and `rectangle_add` are now covered by `PathBooleanV031Tests.PathAddChainForOverlappingCirclesMatchesPinnedV031Output` and `PathAddChainForOverlappingRectanglesMatchesPinnedV031BoundaryOrder`. The circle chain oracle output matches the existing direct-add fixture on Windows; the rectangle test checks all eight ordered segments against its exact release chain output. The focused tests pass 2/2. No runtime mismatch was found.
 
