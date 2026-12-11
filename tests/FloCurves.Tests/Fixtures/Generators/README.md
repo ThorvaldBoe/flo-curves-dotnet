@@ -1717,3 +1717,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `offset_tangent_callbacks_oracle_080.rs` | `6E250C2BAC0DD00AA4424C46F60BE2CD446D380316A1816857854450C882BE60` |
 | `offset-tangent-callbacks-0.8.0.csv` | `AF46A3B2DE184B561FA98E8A100B785533E5C14DBD0F18411D3DF54E4878C8F2` |
+
+## flo_curves 0.3.1 endpoint-normal intersection offset
+
+`offset_normal_intersection_oracle_031.rs` runs the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 under Windows/MSVC Rust 1.100.1. The quarter-arc endpoint tangents are perpendicular, so their normal rays intersect; constant, varying, and sign-crossing offset profiles each produce one cubic. The fixture stores all eight cubic coordinates for each case and is consumed by `OffsetNormalIntersectionOracleV031Tests`. This is source-derived coverage for the private normal-intersection branch, not an upstream Rust test. Native Linux/macOS output is unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_normal_intersection_oracle_031.rs` | `46EF574996C3EC9D93B6EBE05250263B8B1585AB154DF0D3EA80543C33E539CA` |
+| `offset-normal-intersection-0.3.1-windows.csv` | `84684F332AF724AF519F754A7AA3DBC80B2644360C781FA53E7343F35C8F7241` |
