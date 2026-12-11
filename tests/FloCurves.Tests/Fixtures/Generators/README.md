@@ -2005,3 +2005,12 @@ Generator LF SHA-256: `1FEE429EA76AD56EA7A7A274D7F23AAE79E7577D2B75392FDAB7E119B
 | `curve-fit-near-cusp-profile-inputs.csv` | `3FD5A9EEB6CC372137A0FB9B0063C41B575F1F385E976B82FA8153143BBC0A7D` |
 | `curve-fit-near-cusp-profile-0.3.1-rust.csv` | `25BC6971A1D75915883B8918D4FB8D234ECCB31F9E4EF42037AC47635950727B` |
 | `curve-fit-near-cusp-profile-0.8.0-rust.csv` | `5C6D69944806CB2E41C8DA66958E186FA765A01817A043223EA45C602870E25D` |
+
+## flo_curves 0.8.0 three-way concurrent cubic GraphPath collisions
+
+`graphpath_three_cubic_concurrent_oracle_080.rs` collides three open cubic paths in all six insertion orders. Each cubic runs from `-10u` to `10u`, with controls `-3u+1.5n` and `3u-1.5n`, where the three direction vectors are `(1,0)`, `(-0.5,0.8660254037844386)`, and `(-0.5,-0.8660254037844386)` and `n=(-u_y,u_x)`. All three source cubics pass through the origin at `t=0.5`. The exact published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8) produces 12 points/12 edges for five insertion orders and 13 points/12 edges for the order `(1,2,0)`. The C# regression compares complete point slots, edge order/metadata/controls/kinds, and successor links for all six cases; it passes without a mismatch. Windows/MSVC Rust 1.100.1 output is pinned; native Linux/macOS output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_three_cubic_concurrent_oracle_080.rs` (LF-normalized) | `D04F9F21F8A4655F042D3FC16B0577CDC3437BBF705A29662D25A4561AF509AA` |
+| `graphpath-three-cubic-concurrent-0.8.0.csv` | `8EFFD514D411F9F7D41ECD0B9369EECAA8EB0609D82B72AF126497C2BFF07003` |
