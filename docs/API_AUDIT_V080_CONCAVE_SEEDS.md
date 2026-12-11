@@ -18,6 +18,12 @@ The exact published 0.8.0 archive was used to compare 19 seeds on a simple x-mon
 
 The Windows/MSVC oracle was generated with Rust 1.100.1 from published source commit `59e235e20cf1d2de919d257a9eead53f49671128` and roots 0.0.8. Windows C# comparisons pass. Native Linux Rust output for this geometry has not been generated, so the fixture is host-specific and cross-host floating-point behavior remains unverified.
 
+## Opposing-notch neck width scale sweep
+
+The opposing-notch polygon with an open central neck was tested at widths `0.005`, `0.00005`, and `0.0000005`. At each width, seven seeds probe the center, near-edge interior positions, exact left/right neck edges, and the two reflex vertices. The exact published 0.8.0 archive produces 37 paths and 202 ordered cubics across the 21 calls, plus 168 `PathContour` queries. Path counts change with both seed and neck width; they are pinned case outcomes and do not establish a monotonic scale law. The C# test compares each complete ordered curve and all eight contour samples.
+
+The Windows/MSVC Rust 1.100.1 oracle uses published archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. The exact Rust generator was rerun and reproduced the checked-in fixture. Native Linux Rust output remains unverified.
+
 ## Asymmetric S-shape seed positions
 
 A third outline probes twelve seeds across the top band, left stem, middle channel, lower stem, bottom band, three open notches, and both sides of two reflex corners. All twelve Rust calls return one path. The fitted curve counts in seed order are 36, 38, 32, 37, 31, 22, 19, 20, 12, 22, 33, and 24. The C# differential compares every ordered cubic coordinate and twelve topology samples for each seed, including the source's separate traces for near-corner inputs on opposite sides of a reflex point.

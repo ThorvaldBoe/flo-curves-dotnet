@@ -155,6 +155,44 @@ public sealed class ConcaveFillSeedMatrixV080Tests
     }
 
     [Fact]
+    public void SeedsAcrossOpposingNotchNeckScaleSweepMatchPinnedRust()
+    {
+        var widths = new (string Id, double Width)[]
+        {
+            ("w5e-3", 0.005d), ("w5e-5", 0.00005d), ("w5e-7", 0.0000005d)
+        };
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal);
+        var widthBySeedName = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var (id, width) in widths)
+        {
+            var left = 50d - width / 2d;
+            var right = 50d + width / 2d;
+            var delta = width * 0.2d;
+            var seeds = new (string Name, Coord2 Position)[]
+            {
+                ("center", new(50d, 30d)),
+                ("near_left", new(50d - delta, 30d)),
+                ("near_right", new(50d + delta, 30d)),
+                ("edge_left", new(left, 30d)),
+                ("edge_right", new(right, 30d)),
+                ("reflex_left", new(left, 22d)),
+                ("reflex_right", new(right, 38d))
+            };
+            foreach (var (name, position) in seeds)
+            {
+                var key = $"{id}_{name}";
+                expectedSeeds.Add(key, position);
+                widthBySeedName.Add(key, width);
+            }
+        }
+
+        var placeholderVertices = CreateOpposingNotchNeckPolygon(0.005d);
+        AssertSeedMatrixMatchesPinnedRust("concave-subunit-neck-scale-sweep-0.8.0",
+            expectedSeeds, placeholderVertices, 8, sharedFixture: true,
+            verticesForSeed: name => CreateOpposingNotchNeckPolygon(widthBySeedName[name]));
+    }
+
+    [Fact]
     public void SeedsAcrossThreeArmECombAndReflexVerticesMatchPinnedRust()
     {
         var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
@@ -262,7 +300,7 @@ public sealed class ConcaveFillSeedMatrixV080Tests
 
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
-        bool sharedFixture = false)
+        bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null)
     {
         var fixtureName = sharedFixture
             ? fixtureBaseName + ".csv"
@@ -274,8 +312,9 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         foreach (var expected in cases.Values)
         {
             Assert.Equal(expectedSeeds[expected.Name], expected.Seed);
+            var caseVertices = verticesForSeed?.Invoke(expected.Name) ?? vertices;
             var paths = PathConcaveFillAlgorithms.FloodFillConcave(expected.Seed,
-                new FillSettings(), PolygonRayCast(vertices));
+                new FillSettings(), PolygonRayCast(caseVertices));
             Assert.NotNull(paths);
             Assert.Equal(expected.PathCount, paths!.Count);
             Assert.Equal(expected.Paths.Count, paths.Count);
@@ -376,6 +415,18 @@ public sealed class ConcaveFillSeedMatrixV080Tests
 
             return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
         };
+
+    private static Coord2[] CreateOpposingNotchNeckPolygon(double neckWidth)
+    {
+        var left = 50d - neckWidth / 2d;
+        var right = 50d + neckWidth / 2d;
+        return
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 19d), new(right, 19d),
+            new(right, 38d), new(100d, 38d), new(100d, 60d), new(0d, 60d),
+            new(0d, 40d), new(left, 40d), new(left, 22d), new(0d, 22d)
+        ];
+    }
 
     private sealed class OracleCase(string name, Coord2 seed, int pathCount)
     {
