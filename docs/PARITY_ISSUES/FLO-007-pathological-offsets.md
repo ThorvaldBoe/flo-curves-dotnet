@@ -1,6 +1,6 @@
 # FLO-007: additional pathological offset families
 
-**Triage:** bounded coverage gap; the existing finite matrices report no mismatch.  
+**Triage:** bounded finite coverage gap plus an observed 0.3.1 terminal-behavior divergence for non-finite control coordinates.
 **Phase:** Phase 2 in progress.
 
 ## Baselines and current coverage
@@ -12,7 +12,9 @@ Both baselines have seeded offset matrices, scale/translation cases, and bounded
 
 ## Gap
 
-Additional pathological families and macOS output remain open. The 0.3.1 offset tests already cover NaN and signed-infinite offset distances, but not non-finite control coordinates. A bounded Windows release probe characterizes those separately: NaN in either interior control exits with Windows status `0xC00000FD` (stack overflow), while positive infinity in control 1 and negative infinity in control 2 did not return within three seconds. No C# call was made for these non-returning source cases. In 0.8.0, separate three-second probes of the same four control-coordinate classes return one all-NaN cubic for each of the three offset variants; C# matches all twelve cases. These are version-specific source outcomes, not behavior to unify across baselines.
+Additional pathological families and macOS output remain open. The 0.3.1 offset tests already cover NaN and signed-infinite offset distances. A bounded Windows release probe of non-finite control coordinates found that NaN in either interior control exits with status `0xC00000FD` (stack overflow), while positive infinity in control 1 and negative infinity in control 2 did not return within three seconds. Isolated .NET 8 child-process probes using the same inputs did not return within three seconds for any of the four cases; `nan_control1` was extended to a 15-second watchdog and still did not return. Thus NaN controls have an observed terminal-behavior divergence; no C# output can be compared because neither side produced geometry. The probes were killed by their parent watchdogs, not run in-process.
+
+In 0.8.0, separate three-second probes of the same four control-coordinate classes return one all-NaN cubic for each of the three offset variants; C# matches all twelve cases. These are version-specific source outcomes, not behavior to unify across baselines. The 0.3.1 non-finite-control divergence remains unresolved; avoid treating these unsupported geometry inputs as a finite-output regression.
 
 The 0.8.0 direct-offset oracle now also covers a near-stationary start tangent: a `1e-9` first control displacement on a curve with ordinary-sized remaining controls. The exact archive returns three ordered cubics for offsets 0.25 to 1.5, and the C# result matches every coordinate. This is distinct from the existing tiny-scale and repeated-control cases.
 
@@ -26,7 +28,7 @@ These new fixtures were generated with Windows Rust 1.100.1. Native Linux reruns
 
 ## Phase 2 acceptance
 
-Inventory offset-specific source branches not reached by current fixtures, then choose bounded cases for non-finite controls, cusp-adjacent normals, degenerate curves, and large/small translated coordinates. For each case, run the exact versioned Rust oracle under a time limit before invoking C#. Record non-returning source cases separately. Compare full ordered output segments and coordinates; preserve separate fixtures if host results differ.
+Inventory offset-specific source branches not reached by current fixtures, then choose bounded cases for cusp-adjacent normals, degenerate curves, and large/small translated coordinates. For each case, run the exact versioned Rust oracle under a time limit before invoking C#. Record source crashes and non-returning calls separately. Compare full ordered output segments and coordinates; preserve separate fixtures if host results differ. Decide explicitly whether to exclude or safely normalize the confirmed 0.3.1 non-finite-control terminal divergence; do not emulate an unbounded loop or process crash without a deliberate compatibility decision.
 
 **Dependencies:** direct offset APIs and adaptive offset subdivision feed path stroking in 0.8.0. Any implementation change must test direct offset, scaling, LMS sampling/subdivision, and the relevant stroke suite without collapsing the two baseline algorithms.
 
@@ -41,3 +43,5 @@ Added `OffsetLargeTranslationRustOracleTests.V031OffsetAtLargeTranslationMatches
 Added `OffsetTangentOracleV080Tests.LmsOffsetVariantsMatchPinnedRustWithVaryingNormalAndTangentCallbacks` for the 0.8.0 public LMS sampling and adaptive subdivision APIs. Both use the same finite S-shaped inflection curve with normal callback `1+2t` and nonzero tangent callback `-2+4t`; the exact archive returns six sampling cubics and four subdivision cubics. C# compares every ordered segment and coordinate against separate pinned Rust outputs. The oracle rerun reproduced the Windows fixture byte-for-byte. This closes the explicit zero-tangent-only coverage limitation for these callback APIs on one bounded curve; broader callback profiles and native Linux/macOS output remain open.
 
 Added a 0.3.1 finite concave cubic whose endpoint finite unit-normal segments cross at `(0.4,0.3)`, inside both segments, covering the source branch that scales a simple offset around that intersection. Constant (`2→2`), varying (`2→6`), and sign-crossing (`-2→3`) offset profiles each return one ordered cubic from the exact tag; the C# test compares all eight coordinates against the Windows/MSVC Rust 1.100.1 fixture and passes. This closes coverage for that specific branch/input family only. Native Linux/macOS output and other pathological offset families remain open.
+
+Isolated .NET 8 Release probes now exercise the four exact 0.3.1 non-finite-control inputs under parent-process timeouts. All four C# calls exceeded three seconds; the first NaN-control case also exceeded 15 seconds. Rerunning the exact Rust 1.100.1 generator confirmed both NaN cases exit with status `0xC00000FD`, while both infinity cases exceed three seconds. This confirms a terminal-behavior divergence for NaN controls. No normal C# test asserts an infinite loop or process crash; the finding remains open for an explicit invalid-input policy decision. The matching 0.8.0 behavior remains separately covered.
