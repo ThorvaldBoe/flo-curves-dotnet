@@ -228,6 +228,11 @@ public class CircularDistanceFieldV080Tests
     }
 
     [Fact]
+    public void PinnedRadiusThirtyTwoOffsetUsesTheSourceRasterInput()
+        => AssertRasterMatchesRoundedSpans(
+            CircularDistanceField.WithRadius(32d).WithCenterOffset(0.1d, 0.2d));
+
+    [Fact]
     public void PinnedLargeCircleMatchesItsRoundedSpanRaster()
         => AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(2345.1234d));
 
