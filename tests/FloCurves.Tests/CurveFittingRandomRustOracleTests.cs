@@ -145,8 +145,11 @@ public class CurveFittingRandomRustOracleTests
     [Fact]
     public void V080ClosedClockwiseLoopMatchesPinnedRustOutput()
     {
+        var fixtureName = OperatingSystem.IsLinux()
+            ? "curve-fit-closed-clockwise-loop-0.8.0-linux.csv"
+            : "curve-fit-closed-clockwise-loop-0.8.0.csv";
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "curve-fit-closed-clockwise-loop-0.8.0.csv");
+            fixtureName);
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var inputRows = rows.Where(row => row[0] == "input").ToArray();
         var outputRows = rows.Where(row => row[0] == "curve").ToArray();
