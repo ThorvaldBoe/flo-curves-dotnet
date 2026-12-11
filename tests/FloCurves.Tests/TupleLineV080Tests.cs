@@ -27,7 +27,12 @@ public class TupleLineV080Tests
     {
         var horizontal = (Start: new Coord2(0d, 0d), End: new Coord2(10d, 0d));
         var vertical = (Start: new Coord2(5d, -5d), End: new Coord2(5d, 5d));
+        var horizontalLine = new Line<Coord2>(horizontal.Start, horizontal.End);
 
+        Assert.Equal(horizontalLine.Coefficients(), Line2DExtensions.Coefficients(horizontal));
+        Assert.Equal(horizontalLine.UnnormalizedCoefficients(), Line2DExtensions.UnnormalizedCoefficients(horizontal));
+        Assert.Equal(horizontalLine.Coefficients(), LineOperations.Coefficients(horizontal.Start, horizontal.End));
+        Assert.Equal(horizontalLine.UnnormalizedCoefficients(), LineOperations.UnnormalizedCoefficients(horizontal.Start, horizontal.End));
         Assert.Equal(0d, horizontal.Angle(), 8);
         Assert.Equal(1.5d * Math.PI, horizontal.AngleTo(vertical), 8);
         Assert.Equal(-1, horizontal.WhichSide(new Coord2(0d, 1d)));

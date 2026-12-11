@@ -55,6 +55,8 @@ At the exact tag, `tests/line/coefficients.rs` is declared by the line test modu
 
 The source module's direct coefficient and signed-distance assertions are all represented. Degenerate normalized coefficients and additional signed-distance cases are supplemental C# regressions.
 
+`TupleLineV031Tests.TupleLineSupportsTwoDimensionalOperationsAndConversion` now exercises tuple `Coefficients` and `UnnormalizedCoefficients` adapters directly and calls both endpoint-based static `LineOperations` coefficient overloads. It compares their results with the versioned `Line<TPoint>` instance for identical endpoints. These supplemental C# call shapes are now directly covered; the Rust source module exposes no named endpoint-based static overload.
+
 Recheck the inventory against the exact tag whenever the target line API changes.
 
 ## Line-to-cubic source-test crosswalk
