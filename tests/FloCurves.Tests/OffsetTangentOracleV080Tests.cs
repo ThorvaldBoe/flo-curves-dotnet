@@ -38,10 +38,40 @@ public sealed class OffsetTangentOracleV080Tests
         }
     }
 
-    private static Dictionary<string, OracleResult> LoadFixture()
+    [Fact]
+    public void LmsOffsetVariantsMatchPinnedRustWithNonlinearSignChangingCallbacks()
+    {
+        var curve = V080.Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
+            (new Coord2(0d, 10d), new Coord2(10d, -10d)), new Coord2(10d, 0d));
+        var expected = LoadFixture("offset-nonlinear-callbacks-0.8.0.csv");
+        var normalOffset = (double t) => 0.5d + 6d * t * (1d - t);
+        var tangentOffset = (double t) => 3d * Math.Sin(2d * Math.PI * t) + 1.5d * Math.Sin(6d * Math.PI * t);
+        var options = new V080.SubdivisionOffsetOptions().WithMaxDistance(10d).WithMaxError(0.25d);
+        var actual = new Dictionary<string, IReadOnlyList<V080.Curve<Coord2>>?>
+        {
+            ["sampling"] = V080.CurveOffset.OffsetLmsSampling(curve, normalOffset, tangentOffset, 48, 0.1d),
+            ["subdivisions"] = V080.CurveOffset.OffsetLmsSubdivisions(curve, normalOffset, tangentOffset, options)
+        };
+
+        foreach (var (variant, outputs) in actual)
+        {
+            var oracle = expected[variant];
+            Assert.Equal(oracle.Count, outputs?.Count);
+            Assert.NotNull(outputs);
+            for (var index = 0; index < oracle.Curves.Count; index++)
+            {
+                var points = AllPoints(outputs![index]);
+                Assert.Equal(index, oracle.Curves[index].Index);
+                for (var coordinate = 0; coordinate < points.Length; coordinate++)
+                    Assert.InRange(Math.Abs(points[coordinate] - oracle.Curves[index].Points[coordinate]), 0d, 1e-7d);
+            }
+        }
+    }
+
+    private static Dictionary<string, OracleResult> LoadFixture(string filename = "offset-tangent-callbacks-0.8.0.csv")
     {
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "offset-tangent-callbacks-0.8.0.csv");
+            filename);
         var results = new Dictionary<string, OracleResult>(StringComparer.Ordinal);
         foreach (var line in File.ReadLines(path))
         {
