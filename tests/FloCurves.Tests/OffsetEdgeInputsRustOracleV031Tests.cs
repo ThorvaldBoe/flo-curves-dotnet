@@ -93,6 +93,34 @@ public class OffsetEdgeInputsRustOracleV031Tests
         }
     }
 
+    [Fact]
+    public void InteriorStationaryTangentMatchesPinnedRustOutput()
+    {
+        var expected = File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+                "offset-stationary-tangent-0.3.1.csv"))
+            .Select(Parse).ToArray();
+        var source = Curve<Coord2>.FromPoints(new(0d, 0d),
+            (new(1d, 0d), new(0d, 0d)), new(1d, 0d));
+
+        var actual = CurveOffset.Offset(source, 0.25d, 1.5d);
+        Assert.Equal(expected.Length, actual.Count);
+        for (var segment = 0; segment < actual.Count; segment++)
+        {
+            Assert.Equal(segment, expected[segment].Segment);
+            var points = actual[segment].AllPoints();
+            var coordinates = new[]
+            {
+                points.Start.X, points.Start.Y,
+                points.Controls.Control1.X, points.Controls.Control1.Y,
+                points.Controls.Control2.X, points.Controls.Control2.Y,
+                points.End.X, points.End.Y
+            };
+            for (var coordinate = 0; coordinate < coordinates.Length; coordinate++)
+                AssertCoordinate("interior_stationary_tangent", segment, coordinate,
+                    coordinates[coordinate], expected[segment].Coordinates[coordinate]);
+        }
+    }
+
     private static void AssertCoordinate(string name, int segment, int coordinate, double actual, double expected)
     {
         if (double.IsNaN(expected))

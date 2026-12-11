@@ -182,6 +182,10 @@ The C# differential maps Rust's `NaN`, `inf`, and `-inf` output spellings to IEE
 | `offset-variant-interior-stationary-inputs-0.8.0.csv` | `59E52641F3478232918DC347D0307E0A57C1133FB561D583B8639C8CA4BC8540` |
 | `offset-variant-interior-stationary-0.8.0.csv` | `DE313D9C3208CC6A3AFA58E156EF9F2241345FAA5E28CB13C313198A01579296` |
 
+## 0.3.1 interior stationary tangent
+
+`offset_stationary_tangent_oracle_031.rs` invokes `offset` from exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with the same stationary cubic and offsets as the 0.8.0 matrix. The 0.3.1 implementation returns one curve. The C# test compares all eight coordinates against this version-specific result; it passes on Windows. The source archive was exported from the tag into a disposable directory and left unmodified. Generator SHA-256: `F37B9A2F8ADE714DA42F58E6D2F1D6247B6253CD3AFACFC2A9AB863C7E9046A4`; fixture SHA-256: `840D9EEAF4ADEDFBD1E1B767A0CFD2FD89F3C0FC2F51FDB902769D8705262146`.
+
 ## Seeded randomized offset differential
 
 `curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seeds `260612`, `260613`, and `261210`; regenerating the file yields the same SHA-256. The 96 inputs preserve the original 48-case corpus (16 each of independently random cubic controls, broad arches, and S-curves, with endpoint offsets in [-10, 10]), append 16 scale/translation cases, and add 32 independently seeded cases. The 32-case addition varies scales 0.001, 0.1, 10, and 1,000; coordinates translated by up to one million times the shape scale; near-linear, repeated-control, closed-loop, and high-curvature patterns; and signed endpoint offsets from 1% through 400% of the shape scale.
