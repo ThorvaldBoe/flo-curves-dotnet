@@ -154,6 +154,37 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 8, sharedFixture: true);
     }
 
+    [Fact]
+    public void SeedsAcrossThreeArmECombAndReflexVerticesMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["left_spine"] = new(10d, 50d),
+            ["bottom_arm_tip"] = new(90d, 10d),
+            ["middle_arm_tip"] = new(90d, 50d),
+            ["top_arm_tip"] = new(90d, 90d),
+            ["lower_gap"] = new(50d, 30d),
+            ["upper_gap"] = new(50d, 70d),
+            ["reflex_1"] = new(20d, 20d),
+            ["reflex_2"] = new(20d, 40d),
+            ["reflex_3"] = new(20d, 60d),
+            ["reflex_4"] = new(20d, 80d),
+            ["near_reflex_1_inside"] = new(19.999d, 20.001d),
+            ["near_reflex_1_outside"] = new(20.001d, 20.001d),
+            ["left_edge"] = new(0d, 50d),
+            ["outside_right"] = new(101d, 50d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 20d), new(20d, 20d),
+            new(20d, 40d), new(100d, 40d), new(100d, 60d), new(20d, 60d),
+            new(20d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-e-comb-seeds-0.8.0",
+            expectedSeeds, vertices, 12, sharedFixture: true);
+    }
+
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false)
