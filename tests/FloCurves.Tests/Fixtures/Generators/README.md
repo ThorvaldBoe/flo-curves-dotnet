@@ -86,6 +86,10 @@ Windows runs used the exact flo_curves 0.3.1 tag source and exact published 0.8.
 
 The long 201-point case pins the baselines' different batch boundaries and output topology. C# comparisons are verified on Windows; macOS has not been run.
 
+## 0.8.0 closed endpoint-clustered curve fitting
+
+`curve_fit_closed_endpoint_clustered_loop_oracle_080.rs` exercises the 0.8.0-only `fit_curve_loop` API with 257 samples from a three-lobed radial loop. Cosine-spaced parameters cluster samples at both sides of the closed seam, leaving the opposite arc more sparsely sampled; the final input point is set exactly equal to the first, and `max_error` is `0.2`. The generator records the full input and all ordered fitted cubic endpoints and controls. Rust 1.100.1/MSVC ran it against the published archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8) in a disposable copy, with a 120-second process bound. It returns nine cubics, and the focused C# differential matches all 36 endpoint/control points. This does not apply to 0.3.1, which has no loop-fitting API. Native Linux Rust output is unverified. Generator SHA-256: `B4222C813F5DC66285C322A45A2E8973BDA96358B1032C9CF1D59B7A0DFEFF63`; fixture SHA-256: `01E3E4A51EBBAE03D21DAEF74239FEE09314AA2B14E8F8FFCB868B9D7C486AAF`.
+
 ## flo_curves 0.3.1 direct cubic fitting
 
 `curve_fit_cubic_oracle_031.rs` calls the public `fit_curve_cubic` API with explicit endpoint tangent vectors for three cases: a two-point line (the source ignores the supplied tangents), a smooth five-sample fit, and a seven-sample zigzag that recursively splits into five output curves. It records the full ordered start/control/end coordinates. The C# test compares all 24 coordinates per output curve.
