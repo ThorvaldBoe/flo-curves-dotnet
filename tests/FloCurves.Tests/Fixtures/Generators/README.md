@@ -1916,6 +1916,13 @@ The Windows/MSVC Rust 1.100.1 oracle uses the published 0.8.0 archive (SHA-256 `
 | `offset_subdivision_distance_threshold_oracle_080.rs` | `FB6ED1758C68546CFA6535AB1658CD60AAD26936838DEF07345D3AF21E3DE7ED` |
 | `offset-subdivision-distance-threshold-0.8.0.csv` | `394D7556F814454B03E1CFFE47A6AED08E0A30D77E31D92E087461E5AD0086CA` |
 
+`offset_subdivision_min_error_threshold_oracle_080.rs` uses the same arch and callback settings to pin the adaptive `min_distance` and `max_error` comparisons at the threshold and adjacent floating-point values. The Rust-computed min-distance threshold is `9.01387818865997303`; the midpoint deviation threshold is `2.09631372890605272`. Each suite records the predecessor, exact value, and successor. Every case returns one or two fitted cubics with threshold-dependent ordered controls, so the fixture checks the full fitted geometry rather than only the segment count.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_subdivision_min_error_threshold_oracle_080.rs` | `0E28C504B01FF673336D5F893B9B087F7C2B674484C21A2754FD5CEA0DFBC282` |
+| `offset-subdivision-min-error-threshold-0.8.0.csv` | `EF058E65821D2C0CA0691B75BD46CEA6E21D988B2557027866EC0E09E3B0C791` |
+
 ## FLO-007 finite offset recursion branches
 
 Four standalone generators probe finite source branches not previously pinned by a dedicated full-output comparison. Windows/MSVC Rust 1.100.1 ran the two 0.3.1 generators against exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6), and the two 0.8.0 generators against the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8). Each generator rerun reproduced its checked-in fixture byte-for-byte. The four focused C# comparisons pass; the full Windows .NET 8 Release suite passes 1,838/1,838. Native Linux/macOS output for these cases is not verified.
