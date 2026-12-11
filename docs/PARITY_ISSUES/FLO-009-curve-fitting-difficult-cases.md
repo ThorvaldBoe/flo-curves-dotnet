@@ -63,3 +63,6 @@ Added a deterministic reverse-traversal version of all 48 existing randomized fi
 ### Reversed adversarial-scale follow-up — 2026-12-11
 
 Added reversed traversal for all 60 scale-and-translation fit cases (1,770 samples). Exact Windows/MSVC Rust 1.100.1 Release outputs contain 802 curves for tag 0.3.1 and 799 for the published 0.8.0 archive. The two C# tests compare all ordered starts, controls, and endpoints using the existing scale-aware tolerance and pass 2/2. The deterministic input generator reruns successfully, and each exact Rust oracle reproduces its checked-in output byte-for-byte. No C# mismatch was found; Linux/macOS validation of this matrix remains open.
+### Closed-loop seam rotations — 2026-12-11
+
+Added four cyclic rotations of the existing 0.8.0 closed radial loop to exercise the `fit_curve_loop` wrapped-tangent path at different seam locations. Each 257-sample case includes a repeated closing point. Exact archive outputs contain 9, 10, 8, and 10 ordered cubics for seam offsets 1, 31, 64, and 127; the C# test compares all ordered curve coordinates and passes. Rust generator rerun is byte-identical. No 0.3.1 counterpart exists for this API; Linux/macOS output remains unverified.

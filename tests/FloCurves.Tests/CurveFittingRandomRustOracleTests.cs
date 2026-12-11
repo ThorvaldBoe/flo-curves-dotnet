@@ -145,6 +145,50 @@ public class CurveFittingRandomRustOracleTests
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
             inputFixture: "curve-fit-dual-feature-reversed-inputs.csv", expectedSampleCount: 257);
     [Fact]
+    public void V080ClosedLoopSeamRotationsMatchPinnedRustOutputs()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "curve-fit-loop-seam-rotations-0.8.0.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var rotationRows = rows.Where(row => row[0] == "rotation").ToArray();
+        Assert.Equal(new[] { 1, 31, 64, 127 }, rotationRows.Select(row => int.Parse(row[1], CultureInfo.InvariantCulture)));
+
+        foreach (var rotationRow in rotationRows)
+        {
+            var rotation = int.Parse(rotationRow[1], CultureInfo.InvariantCulture);
+            var inputRows = rows.Where(row => row[0] == "input" && int.Parse(row[1], CultureInfo.InvariantCulture) == rotation)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(257, inputRows.Length);
+            Assert.All(inputRows.Select((row, index) => (row, index)), item =>
+                Assert.Equal(item.index, int.Parse(item.row[2], CultureInfo.InvariantCulture)));
+            var samples = inputRows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            Assert.Equal(samples[0], samples[^1]);
+            Assert.NotEqual(samples[0], samples[1]);
+
+            var countRow = Assert.Single(rows.Where(row => row[0] == "fit_counts"
+                && int.Parse(row[1], CultureInfo.InvariantCulture) == rotation));
+            var expectedRows = rows.Where(row => row[0] == "curve"
+                && int.Parse(row[1], CultureInfo.InvariantCulture) == rotation)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            var expectedCount = int.Parse(countRow[2], CultureInfo.InvariantCulture);
+            Assert.Equal(expectedCount, expectedRows.Length);
+            var fitted = Assert.IsAssignableFrom<IReadOnlyList<Curve080>>(
+                Fit080.FitCurveLoop<Coord2>(samples, 0.2d));
+            Assert.Equal(expectedRows.Length, fitted.Count);
+
+            for (var index = 0; index < fitted.Count; index++)
+            {
+                var row = expectedRows[index];
+                Assert.Equal(index, int.Parse(row[2], CultureInfo.InvariantCulture));
+                var curve = fitted[index];
+                AssertPoint(ParsePoint(row, 3), curve.StartPoint, rotation, index, "start");
+                AssertPoint(ParsePoint(row, 5), curve.ControlPoints.Control1, rotation, index, "control1");
+                AssertPoint(ParsePoint(row, 7), curve.ControlPoints.Control2, rotation, index, "control2");
+                AssertPoint(ParsePoint(row, 9), curve.EndPoint, rotation, index, "end");
+            }
+        }
+    }
+    [Fact]
     public void V080ClosedEndpointClusteredLoopMatchesPinnedRustOutput()
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
