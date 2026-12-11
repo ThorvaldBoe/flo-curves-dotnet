@@ -1,3 +1,4 @@
+using System.Globalization;
 using FloCurves;
 using FloCurves.Geometry;
 using Bezier = FloCurves.V0_8_0.Bezier;
@@ -91,6 +92,34 @@ public class CurveFittingV0_8_0Tests
         Assert.Equal(points[0], fitted.StartPoint);
         Assert.Equal(points[1], fitted.EndPoint);
         Assert.InRange(fitted.PointAtPos(0.5d).DistanceTo(new Coord2(5d, 6d)), 0d, 0.05d);
+    }
+
+    [Fact]
+    public void ClosedCurveFitMatchesPinnedRustForInsufficientAndTwoPointInputs()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "fit-curve-loop-degenerate-0.8.0.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var results = rows.Where(row => row[0] == "result").ToDictionary(row => row[1]);
+        Assert.Equal("none", results["empty"][2]);
+        Assert.Equal("none", results["one"][2]);
+        Assert.Null(Fitting.FitCurveLoop<Coord2>(Array.Empty<Coord2>(), 0.01d));
+        Assert.Null(Fitting.FitCurveLoop<Coord2>([new Coord2(2d, 3d)], 0.01d));
+
+        var points = new[] { new Coord2(2d, 3d), new Coord2(8d, 9d) };
+        Assert.Equal("1", results["two"][2]);
+        var expected = Assert.Single(rows.Where(row => row[0] == "curve" && row[1] == "two"));
+        var fitted = Assert.Single(Fitting.FitCurveLoop<Coord2>(points, 0.01d)!);
+        AssertPointNear(expected, 3, fitted.StartPoint);
+        AssertPointNear(expected, 5, fitted.ControlPoints.Control1);
+        AssertPointNear(expected, 7, fitted.ControlPoints.Control2);
+        AssertPointNear(expected, 9, fitted.EndPoint);
+
+        static void AssertPointNear(string[] row, int offset, Coord2 actual)
+        {
+            Assert.InRange(Math.Abs(double.Parse(row[offset], CultureInfo.InvariantCulture) - actual.X), 0d, 1e-12d);
+            Assert.InRange(Math.Abs(double.Parse(row[offset + 1], CultureInfo.InvariantCulture) - actual.Y), 0d, 1e-12d);
+        }
     }
 
     [Fact]
