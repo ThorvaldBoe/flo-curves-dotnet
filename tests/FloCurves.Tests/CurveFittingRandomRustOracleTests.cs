@@ -147,8 +147,11 @@ public class CurveFittingRandomRustOracleTests
     [Fact]
     public void V080ClosedLoopSeamRotationsMatchPinnedRustOutputs()
     {
+        var fixtureName = OperatingSystem.IsLinux()
+            ? "curve-fit-loop-seam-rotations-0.8.0-linux.csv"
+            : "curve-fit-loop-seam-rotations-0.8.0.csv";
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "curve-fit-loop-seam-rotations-0.8.0.csv");
+            fixtureName);
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var rotationRows = rows.Where(row => row[0] == "rotation").ToArray();
         var expectedRotations = Enumerable.Range(0, 32).Select(index => index * 8).Concat(new[] { 1, 31, 127 }).Order().ToArray();

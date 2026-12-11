@@ -66,3 +66,6 @@ Added reversed traversal for all 60 scale-and-translation fit cases (1,770 sampl
 ### Closed-loop seam rotations — 2026-12-11
 
 Expanded the 0.8.0 closed radial loop seam audit to 35 cyclic rotations: every eighth position from 0 through 248 plus offsets 1, 31, and 127. The 8,995 input rows yield 346 ordered cubics; the original offsets 1, 31, 64, and 127 return 9, 10, 8, and 10 curves. The C# test compares every ordered curve coordinate across all 35 positions and passes; rerunning the Rust generator reproduces the fixture byte-for-byte. No 0.3.1 counterpart exists for this API; Linux/macOS output remains unverified.
+### Native Linux reversed profiles and loop-seam rotations — 2026-12-12
+
+Rust 1.100.1 Release oracles from the exact 0.3.1 tag and published 0.8.0 archive were run on Linux for the reversed dual-feature profile, all 48 reversed randomized fit cases, and all 60 reversed scale-and-translation cases. Their 16/17, 1,936/1,863, and 803/800 output rows respectively match the Windows fixtures exactly, including ordered curve counts and every coordinate. The 35-position 0.8.0 loop-seam run preserves all 9,412 rows and curve counts; 707 numeric fields differ from Windows by at most `4.2632564145606e-14`. Its Linux output is pinned separately and the C# test selects it on Linux. Native macOS and broader fitting families remain open.
