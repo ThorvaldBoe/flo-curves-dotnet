@@ -91,6 +91,21 @@ public class LineV080Tests
     }
 
     [Fact]
+    public void SourceOriginCrossingAndHorizontalClippingInputsMatchRust()
+    {
+        Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryLineIntersection(
+            new Coord2(-1d, 0d), new Coord2(1d, 0d),
+            new Coord2(0d, 1d), new Coord2(0d, -1d), out var intersection));
+        Assert.True(intersection.DistanceTo(new Coord2(0d, 0d)) < 0.01d);
+
+        Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryClipToBounds(
+            new Coord2(-10d, 4d), new Coord2(20d, 4d),
+            new Coord2(1d, 1d), new Coord2(10d, 10d), out var clipped));
+        Assert.True(clipped.Start.DistanceTo(new Coord2(1d, 4d)) < 0.01d);
+        Assert.True(clipped.End.DistanceTo(new Coord2(10d, 4d)) < 0.01d);
+    }
+
+    [Fact]
     public void RectangleClippingMatchesRustFloatBoundsWhenOneEndpointIsNaN()
     {
         Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryClipToBounds(

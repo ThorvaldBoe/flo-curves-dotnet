@@ -66,18 +66,18 @@ The pinned 0.8.0 source commit has 13 active tests in `tests/line/intersection.r
 
 | Rust test | C# evidence and disposition |
 | --- | --- |
-| `intersection_at_0_0` | `LineV080Tests.LineIntersectionAndRectangleClippingRespectBounds` verifies an interior line-line crossing, and the oracle suite verifies an intersection at `(0,0)`, but the Rust source's exact two segments crossing at the origin in both segment interiors are not directly reused. Bounded exact-input gap; tracked under FLO-012. |
+| `intersection_at_0_0` | `LineV080Tests.SourceOriginCrossingAndHorizontalClippingInputsMatchRust` uses the exact two source segments and verifies their intersection is within `0.01` of the origin. |
 | `intersection_at_other_point` | `LineExtendedV0_8_0Tests.LineAndRayIntersectionsMatchPinnedFixtures` checks the source segments and `(30,40)` point within `0.01`. |
 | `ray_intersects_line`, `two_rays_intersect` | The same `LineAndRayIntersectionsMatchPinnedFixtures` method calls line-ray and ray-ray with the exact source segments and checks `(30,40)` within `0.01`. |
 | `no_intersection` | `LineAndRayIntersectionsMatchPinnedFixtures` checks the exact source segments return false. |
 | `line_in_bounds` | `LineExtendedV0_8_0Tests.ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` checks the exact segment is preserved within `0.01`. |
-| `horizontal_clipped_line` | Both-end clipping is covered by `LineV080Tests.LineIntersectionAndRectangleClippingRespectBounds` with a different horizontal segment; `ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` uses the source segment but reversed bound corners. The exact source segment with normally ordered bounds is a bounded input-shape gap under FLO-012. |
+| `horizontal_clipped_line` | `LineV080Tests.SourceOriginCrossingAndHorizontalClippingInputsMatchRust` uses the exact source segment and normally ordered bounds, and checks both clipped endpoints within `0.01`. |
 | `horizontal_clipped_line_inside_to_outside` | `ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` checks the exact input and clipped endpoint positions. |
 | `horizontal_clipped_line_inside_to_outside_reverse` | The same C# method checks the exact reversed input and preserves output endpoint order. |
 | `vertical_clipped_line_inside_to_outside` | The same C# method checks the exact vertical input and clipped endpoint positions. |
 | `line_out_of_bounds_right`, `line_out_of_bounds_left`, `line_out_of_bounds_crossing` | The same C# method checks the exact three source inputs all return false. |
 
-The two recorded deltas are exact-input coverage gaps, not evidence of a behavior mismatch. No new issue ID was needed. The source test rows link here; the separate curve-line/ray intersection module is crosswalked below.
+The origin-crossing and horizontal-clipping exact-input gaps are now closed by `LineV080Tests.SourceOriginCrossingAndHorizontalClippingInputsMatchRust`. All active assertions in this source file have direct C# coverage; no behavior mismatch or new issue was identified. The source test rows link here; the separate curve-line/ray intersection module is crosswalked below.
 
 ## Active line-nearest tests
 
