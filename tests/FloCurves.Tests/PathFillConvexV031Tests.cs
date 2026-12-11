@@ -115,7 +115,7 @@ public class PathFillConvexV031Tests
     public void ConvexCircleFloodFillMatchesPinnedV031RadiusTolerance()
     {
         var center = new Coord2(10d, 10d);
-        const double radius = 5d;
+        const double radius = 100d;
 
         var path = FloCurves.V0_3_1.Bezier.Path.PathFillAlgorithms.FloodFillConvex(
             center, new FloCurves.V0_3_1.Bezier.Path.FillOptions(), CircleRayCast(center, radius));
@@ -128,7 +128,7 @@ public class PathFillConvexV031Tests
             var curve = FloCurves.V0_3_1.Bezier.Curve<Coord2>.FromPoints(start,
                 (segment.Control1, segment.Control2), segment.EndPoint);
             for (var sample = 0; sample < 100; sample++)
-                Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, 1d);
+                Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < 1d);
             start = segment.EndPoint;
         }
     }
