@@ -1560,6 +1560,15 @@ The oracle was built with Rust 1.100.1 in offline mode from a disposable extract
 
 The Rust generator was built offline with Rust 1.100.1 from a disposable extraction of the published `flo_curves-0.8.0.crate` archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8). Only unused dev-dependencies and the generator's bin registration were changed in the disposable copy; the archive and upstream checkout were not modified. The Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs have identical row structure, case order, and topology; 324 numeric fields differ, with a maximum absolute difference of `1.77635683940025e-12`, so the C# test selects a host-specific fixture and compares coordinates within `1e-6`. Generator SHA-256: `3AF156C06928A7A798F808A171FE77014D3C5CF464688C0D2A81B8F19A34D5DA`; Windows fixture SHA-256: `BFC129CD67B559A91E0E483FEB63121DFAEE20B070A0998801063699FD29EF98`; Linux fixture SHA-256: `71DD6FD40C133B0CF35E500E0F7975CE63EC877319AA9DB6E32293450F36C9CE`. The six focused C# cases pass on both hosts.
 
+The companion `concave_near_equal_holes_seeds_oracle_080.rs` extends only the narrowest gap (`0.00001`) and both hole insertion orders across seven seeds: the filled region, each hole interior, the gap between holes, each corresponding hole vertex, and the filled area above the pair. The exact published 0.8.0 archive returned 22 paths and 394 ordered cubics across 14 calls. The gap seed yields four paths in either insertion order; each exact hole-vertex seed yields no paths. The C# test compares every ordered curve, the merged graph, and six contour queries per seed; all 14 cases pass. This records per-seed source behavior and does not imply a polygon containment rule.
+
+Windows/MSVC Rust 1.100.1 used the same published archive, embedded source commit, and roots 0.0.8 dependency listed above. The generator rerun reproduces the fixture byte-for-byte; native Linux Rust output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `concave_near_equal_holes_seeds_oracle_080.rs` | `E712CD838B8C296C362A458AB41FD667A56D51AA5B611FD32C78A67D322599DA` |
+| `concave-near-equal-holes-seeds-0.8.0-windows.csv` | `E4553CC7A180F8B66BDB4B8D58E459C3788F46C3982DC99A93845A89B2BEA870` |
+
 ## flo_curves 0.8.0 GraphPath merge accuracy edge cases
 
 `graphpath_merge_accuracy_oracle_080.rs` calls `GraphPath::combine_overlapping_points` with positive and negative finite accuracy, zero, NaN, and both infinities. The complete resulting graph and the returned change flag are recorded in `graphpath-merge-accuracy-0.8.0.csv`. Negative finite accuracy behaves like its positive magnitude because the Rust distance check squares it; zero and NaN produce no merge in this geometry, while either infinity merges the graph. The C# regression checks all ordered points, edges, labels, controls, and following-edge mappings.

@@ -9,6 +9,11 @@ namespace FloCurves.Tests;
 
 public class PathConcaveFillIrregularV080Tests
 {
+    public static IEnumerable<object[]> NearEqualHoleSeedCases =>
+        from order in new[] { "ab", "ba" }
+        from seed in new[] { "filled-left", "hole-a", "hole-b", "between-holes", "hole-a-vertex", "hole-b-vertex", "above-holes" }
+        select new object[] { order, seed };
+
     [Fact]
     public void FloodFillOfAsymmetricCShapePreservesItsInteriorTopology()
     {
@@ -689,6 +694,41 @@ public class PathConcaveFillIrregularV080Tests
         var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
             $"concave-near-equal-holes-0.8.0-{platform}.csv"));
+        AssertFillMatchesPinnedRustOutput(caseKey, paths!, fixture, new ContourSize(191, 151), 6);
+    }
+
+    [Theory]
+    [MemberData(nameof(NearEqualHoleSeedCases))]
+    public void NearEqualConcaveHoleSeedsMatchPinnedRustOutput(string order, string seedName)
+    {
+        const double gap = 0.00001d;
+        Coord2[] outer =
+        [
+            new(0d, 0d), new(190d, 0d), new(190d, 145d), new(155d, 142d),
+            new(152d, 90d), new(129d, 88d), new(126d, 143d), new(82d, 146d),
+            new(79d, 78d), new(52d, 75d), new(49d, 147d), new(0d, 150d)
+        ];
+        Coord2[] holeA =
+        [new(89d, 23d), new(104d, 25d), new(108d, 35d), new(99d, 42d), new(88d, 37d)];
+        var holeB = holeA.Select(point => new Coord2(point.X + 20d + gap, point.Y)).ToArray();
+        Coord2[][] loops = order == "ab" ? [outer, holeA, holeB] : [outer, holeB, holeA];
+        var seed = seedName switch
+        {
+            "filled-left" => new Coord2(25d, 50d),
+            "hole-a" => new Coord2(98d, 32d),
+            "hole-b" => new Coord2(118d + gap, 32d),
+            "between-holes" => new Coord2(107.4d + gap / 2d, 32d),
+            "hole-a-vertex" => new Coord2(108d, 35d),
+            "hole-b-vertex" => new Coord2(128d + gap, 35d),
+            "above-holes" => new Coord2(108d + gap / 2d, 48d),
+            _ => throw new ArgumentOutOfRangeException(nameof(seedName))
+        };
+        var caseKey = $"gap-1e-5-{order}-{seedName}";
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(seed, new FillSettings(), MultiLoopRayCast(loops));
+        Assert.NotNull(paths);
+
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "concave-near-equal-holes-seeds-0.8.0-windows.csv"));
         AssertFillMatchesPinnedRustOutput(caseKey, paths!, fixture, new ContourSize(191, 151), 6);
     }
 
