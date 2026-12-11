@@ -154,7 +154,7 @@ The 0.3.1 fixture has 9 output rows; its closed-loop input produces matching NaN
 
 ## Reversed double-inflection offset spans
 
-`offset_feature_span_direction_oracle_031.rs` applies exact 0.3.1 `offset` and `offset_feature_span_direction_oracle_080.rs` applies exact 0.8.0 `offset_scaling` to the double-inflection cubic `(0,0), (-4,0), (-3,0), (-5,-2)` and its reversed traversal, with offsets `0.25→1.5`. The 0.3.1 source returns 2 segments forward and 3 reversed; its reversed feature-span branch repeats the final span, and the resulting output duplicates a segment. The 0.8.0 source returns 7 segments in both directions. `OffsetFeatureSpanDirectionTests` checks the feature kind/order and all segment coordinates against each version's own Windows/MSVC Rust 1.100.1 fixture. These are source-version differences; both C# implementations match their baseline. Native Linux/macOS results are unverified.
+`offset_feature_span_direction_oracle_031.rs` applies exact 0.3.1 `offset` and `offset_feature_span_direction_oracle_080.rs` applies exact 0.8.0 `offset_scaling` to the double-inflection cubic `(0,0), (-4,0), (-3,0), (-5,-2)` and its reversed traversal, with offsets `0.25→1.5`. The 0.3.1 source returns 2 segments forward and 3 reversed; its reversed feature-span branch repeats the final span, and the resulting output duplicates a segment. The 0.8.0 source returns 7 segments in both directions. `OffsetFeatureSpanDirectionTests` checks the feature kind/order and all segment coordinates against each version's own Windows/MSVC Rust 1.100.1 fixture. These are source-version differences; both C# implementations match their baseline. Native Linux Rust 1.100.1 produced the same 5 and 14 ordered rows, keys, and every coordinate as the Windows fixtures (maximum absolute delta 0). Native macOS remains unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -165,7 +165,7 @@ The 0.3.1 fixture has 9 output rows; its closed-loop input produces matching NaN
 
 ## Loop-feature offset direction
 
-`offset_loop_span_direction_oracle_031.rs` applies exact 0.3.1 `offset` and `offset_loop_span_direction_oracle_080.rs` applies exact 0.8.0 `offset_scaling` to the loop cubic `(148,151), (292,199), (73,221), (249,136)` and its reversed traversal, with offsets `0.25→1.5`. Rust returns 6 and 7 segments in 0.3.1, and 25 and 28 in 0.8.0. The corresponding C# tests match every ordered endpoint and control against each version's Windows/MSVC Rust 1.100.1 output. Both generators regenerate their fixtures byte-for-byte; native Linux/macOS output is unverified.
+`offset_loop_span_direction_oracle_031.rs` applies exact 0.3.1 `offset` and `offset_loop_span_direction_oracle_080.rs` applies exact 0.8.0 `offset_scaling` to the loop cubic `(148,151), (292,199), (73,221), (249,136)` and its reversed traversal, with offsets `0.25→1.5`. Rust returns 6 and 7 segments in 0.3.1, and 25 and 28 in 0.8.0. The corresponding C# tests match every ordered endpoint and control against each version's Windows/MSVC Rust 1.100.1 output. Both generators regenerate their fixtures byte-for-byte. Native Linux Rust 1.100.1 produced the same 13 and 53 ordered rows, keys, and every coordinate as the Windows fixtures (maximum absolute delta 0); native macOS remains unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
