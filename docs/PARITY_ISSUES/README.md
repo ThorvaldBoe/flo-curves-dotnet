@@ -4,7 +4,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 
 ## Phase 1 status
 
-- **Issue notes:** 13 total, beginning with FLO-001 on 2026-12-10; 8 remain open and FLO-002/FLO-005/FLO-006/FLO-010/FLO-013 are resolved.
+- **Issue notes:** 13 total, beginning with FLO-001 on 2026-12-10; 7 remain open and FLO-002/FLO-005/FLO-006/FLO-010/FLO-012/FLO-013 are resolved.
 - **Phase 1 estimate:** complete (100%) as of 2026-12-11. The two-baseline public declaration delta found no untracked public symbol or generic call shape; all 1,018 source-test inventory rows have valid navigation pointers, and both baseline reviews found every active source-test group mapped to C# assertion evidence or explicitly classified as a follow-up or non-actionable case. All material residual coverage, environment, and call-shape gaps are assigned among the 13 issue notes. This closes the audit and issue-triage milestone; it does not claim complete C# behavioral parity.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
@@ -21,7 +21,6 @@ The chronological notes below are historical progress entries. Their blank-point
 | [FLO-008](FLO-008-macos-native-parity.md) | Native macOS Rust/C# oracle validation | Environment gap | macOS output is not validated; requires a native runner. |
 | [FLO-009](FLO-009-curve-fitting-difficult-cases.md) | Difficult curve-fitting differentials | Coverage gap | Existing pinned and randomized corpora are broad; 257-sample quadratic, endpoint-clustered, and interior-clustered profiles match each baseline; wider difficult profiles and native Linux output remain open. |
 | [FLO-011](FLO-011-v080-path-foundation-adversarial.md) | Adversarial 0.8.0 path construction | Coverage gap | Three adversarial profiles now cover repeated/near-coincident segments at large translation, a one-ULP segment at 1e15, and 1e-150-scale geometry near the origin through conversion, reversal, exact/fast bounds, and winding; broader cases and Linux oracle validation remain open. |
-| [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) | Two-baseline API call-shape and assertion-coverage follow-ups | Follow-up coverage gaps | Phase 1 declaration/assertion crosswalk is complete; bounded direct-input and adapter gaps remain listed for Phase 2. |
 
 ## Resolved follow-up entries
 
@@ -32,6 +31,7 @@ The chronological notes below are historical progress entries. Their blank-point
 | [FLO-006](FLO-006-v031-classifier-stress.md) | 0.3.1 classifier distribution | Existing 4,096-case corpus plus 128 exact-tag reversed cases cover scale/translation, near-collinear, repeated controls, and reversed inputs; no mismatch found. New reversed Rust fixture is Windows-generated; native Linux regeneration is not claimed. |
 | [FLO-010](FLO-010-v080-stroke-broader-differentials.md) | Bounded 0.8.0 path-stroke output coverage | The 24-case exact-release hairpin matrix spans four positive widths, three joins, cleanup on/off, and complete ordered output geometry; focused suite passes 25/25. Zero/negative width behavior remains under FLO-001. |
 | [FLO-013](FLO-013-versioned-curve-section-assertions.md) | CurveSection assertion gaps across 0.3.1 and 0.8.0 | Exact source tuples and nested subsection samples added; 8 focused tests and all 1,745 project tests pass. |
+| [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) | Two-baseline API call-shape and assertion-coverage reconciliation | All specifically listed test and adapter follow-ups now have C# evidence; stale audit claims are reconciled. This closes the audit follow-up only, not overall behavioral parity. |
 
 ## Counting rules
 
@@ -58,8 +58,8 @@ The initial sweep of explicit open statements maps as follows:
 | `API_AUDIT_V031_GRAPH_PATH_AFFINE_SCALE.md`; curve solve/fit/offset and GraphPath audit notes that name macOS as unvalidated | [FLO-008](FLO-008-macos-native-parity.md) |
 | `API_AUDIT_V031_CURVE_FITTING.md`; `API_AUDIT_V080_CURVE_FITTING.md`; path-stroking section of `API_DIFFERENCES.md` | [FLO-009](FLO-009-curve-fitting-difficult-cases.md), [FLO-010](FLO-010-v080-stroke-broader-differentials.md) |
 | `API_AUDIT_V031_CURVE_CLIP_TEST_CROSSWALK.md`; `API_AUDIT_V080_CURVE_CLIP_TEST_CROSSWALK.md` | Direct static-solver endpoint assertions at `t=1` map to [FLO-005](FLO-005-curve-solver-stress.md); wider solver distributions are also tracked there |
-| `API_AUDIT_V031_CURVE_SECTION.md`; `API_AUDIT_V080_CURVE_CORE.md` section-test maps | The three versioned CurveSection assertion gaps map to [FLO-013](FLO-013-versioned-curve-section-assertions.md); the broader declaration/assertion inventory remains [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) |
-| `API_AUDIT_V031_LINE_API.md`; `API_AUDIT_V080_LINE_RAY.md` | Missing direct tuple-line coefficient adapter call-shape assertions remain under [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md); no runtime mismatch is established |
+| `API_AUDIT_V031_CURVE_SECTION.md`; `API_AUDIT_V080_CURVE_CORE.md` section-test maps | The three versioned CurveSection assertion gaps map to [FLO-013](FLO-013-versioned-curve-section-assertions.md); the crate-wide declaration/assertion reconciliation is complete under resolved [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) |
+| `API_AUDIT_V031_LINE_API.md`; `API_AUDIT_V080_LINE_RAY.md` | Tuple-line coefficient adapter call shapes are directly exercised in both versions; the former FLO-012 follow-up is resolved |
 | `API_AUDIT_V031_OVERLAPS.md`; `API_AUDIT_V080_OVERLAPS.md` | Ten 0.3.1 and 22 0.8.0 source tests are mapped; no additional overlap issue was found. Residual GraphPath matrices remain under [FLO-003](FLO-003-graphpath-residual-matrices.md) |
 | API_AUDIT_V080_VECTORIZE.md | 0.8.0 vectorization API and 92 active tests crosswalked; no distinct follow-up issue identified |
 | API_AUDIT_V031_GRAPH_PATH.md | 0.3.1 GraphPath public declarations mapped; no missing named symbol found; broader behavior remains in FLO-003 |
@@ -74,23 +74,23 @@ The initial sweep of explicit open statements maps as follows:
 | API_AUDIT_V080_GRAPH_PATH_TEST_CROSSWALK.md | 0.8.0 GraphPath source file: 51 active tests mapped; no distinct issue; broader FLO-003 remains open |
 | `API_AUDIT_V080_PATH_STROKING.md` | [FLO-001](FLO-001-v080-stroke-zero-width.md) for zero/negative widths; FLO-010 for bounded positive-width breadth |
 
-The source/API mapping is still not a complete crate-wide inventory. FLO-012 tracks the remaining declaration/assertion-level reconciliation before Phase 1 can be declared complete.
+The source/API mapping is recorded in the completed Phase 1 inventory. FLO-012 was the Phase 2 follow-up for reconciling declaration and assertion call shapes; its specifically named gaps have since been closed, while broader behavioral and platform work remains in other open notes.
 
 ## Phase 1 checkpoint — 2026-12-10
 
 Recent exact-source crosswalks added the characteristics integration tests (three per baseline), coordinate tests (seven in 0.3.1 and nine in 0.8.0), the nine 0.8.0 sweep tests, seven bounds tests per baseline, line-coefficient tests (eight in 0.3.1 and 17 in 0.8.0), line-intersection tests (11 in 0.3.1 and 13 in 0.8.0), overlap tests (10 in 0.3.1 and 22 in 0.8.0), and 47 0.8.0 rasterization tests. The declared path SVG helper is classified as zero-test support; the Rust README version smoke test is classified as package metadata rather than library behavior.
 
-The source-tree comparison now links all 40 exact-tag 0.3.1 and all 67 source-commit 0.8.0 Rust integration-test files to a focused audit or an explicit harness/support disposition. This path-level inventory does not mean every assertion has been mapped: FLO-012's assertion-level reconciliation and the crate-wide public declaration/signature audit remain open.
+At this Phase 1 checkpoint, the source-tree comparison linked all 40 exact-tag 0.3.1 and all 67 source-commit 0.8.0 Rust integration-test files to a focused audit or explicit harness/support disposition. Assertion-level reconciliation was still open then; the specifically recorded FLO-012 follow-ups were later closed in Phase 2.
 
 Bounded coverage follow-ups now recorded under FLO-006/FLO-012 include the 0.3.1 integration loop input, 0.8.0 unit-vector-at-zero and double self-sweep inputs, tuple-bounds containment/overlap call shapes, and tuple-line unnormalized-coefficient adapters. These findings do not establish runtime mismatches. The rough Phase 1 estimate is about 98%; the public declaration/signature and assertion-level audit is still in progress. The issue-note count remains 13; no new issue file was added.
 
-The latest targeted final sweep reconciled the aggregate GraphPath arithmetic wording with the focused versioned audits: active 0.8.0 arithmetic cases are mapped, while two exact 0.3.1 `PathAddChain` cases remain operation-specific coverage gaps under FLO-003. The audit crosswalk links the versioned CurveSection assertions to FLO-013, direct solver endpoint assertions to FLO-005, and tuple-line coefficient adapter gaps to FLO-012. This reconciliation adds no issue note.
+At this Phase 1 checkpoint, the latest targeted sweep assigned two exact 0.3.1 `PathAddChain` gaps to FLO-003 and linked CurveSection assertions to FLO-013, solver endpoint assertions to FLO-005, and tuple-line adapter gaps to FLO-012. Those named FLO-005, FLO-012, and FLO-013 follow-ups have since closed; FLO-003 remains open for broader GraphPath distributions. This reconciliation added no issue note.
 
 ## Phase 1 checkpoint — 2026-12-10 (continued)
 
 The exact-source inline unit-test name scan found 58 `#[test]` attributes in 0.3.1 `src/` and 77 in 0.8.0 `src/`; the remaining names are grouped under their focused assertion-family crosswalks. FLO-012 now records the private GraphPath and ray helper limitations, the 18 fat-line helper assertions per baseline, and the 0.8.0 marching-parabola private-test mappings. The issue register was reviewed for Phase 2 acceptance criteria: all 13 entries remain individually documented, while FLO-001 still requires bounded Rust termination/output evidence and FLO-008 still requires a native macOS runner. These open items remain distinct; the estimate is not a claim of parity completion. No new issue ID was added.
 
-The 0.8.0 `Coord2` and `Coord3` declaration audit compared their Rust float/double tuple `From`/`Into` implementations with the C# adapters. The members exist, but the four tuple call shapes on each type lack direct tests; these bounded API-call-shape gaps are recorded under FLO-012. `Coord3` and the `Coord2` tuple conversions are not upstream 0.3.1 APIs. Issue count remains 13.
+At this Phase 1 checkpoint, the 0.8.0 `Coord2` and `Coord3` audit found their Rust float/double tuple conversions lacked direct tests, and recorded those call shapes under FLO-012. The call-shape reconciliation has since been completed. `Coord3` and the `Coord2` tuple conversions are not upstream 0.3.1 APIs. Issue count remains 13.
 
 An independent final delta pass over both pinned public API inventories found no new uncovered export or untracked call-shape gap; all focused audit links resolve. The assertion-level pass found one additional 0.3.1 `CurveSection` tuple assertion gap, now grouped with the two 0.8.0 cases under FLO-013. The Phase 1 estimate remains about 98%, with 13 issue notes; assertion-level source-test reconciliation is still open.
 

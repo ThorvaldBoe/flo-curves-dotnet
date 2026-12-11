@@ -20,4 +20,4 @@ This inventory uses the exact flo_curves 0.3.1 tag commit fccd933942532562557be2
 
 ## Disposition
 
-The 46 active tests in this source file have corresponding C# test families or stronger fixture-backed matrices. This source-file inventory did not reveal a distinct confirmed behavior mismatch. The broader GraphPath follow-up in FLO-003 remains open for residual distributions, expanded curved operand-order cases, and any remaining cross-file arithmetic/collision assertions; this document does not close FLO-003 or the crate-wide FLO-012 audit.
+The 46 active tests in this source file have corresponding C# test families or stronger fixture-backed matrices. This source-file inventory did not reveal a distinct confirmed behavior mismatch. The broader GraphPath follow-up in FLO-003 remains open for residual distributions, expanded curved operand-order cases, and any remaining cross-file arithmetic/collision assertions; the crate-wide FLO-012 source-test crosswalk is resolved.

@@ -90,7 +90,7 @@ The exact 0.3.1 file has six active tests and is declared by tests/bezier/path/m
 | remove_interior_points_3 | PathComplicatedArithmeticV031Tests.RemoveInteriorPointsThreeMatchesPinnedV031CleanupGeometry and RemoveInteriorPointsThreeMatchesPinnedV031ExteriorPaths. |
 | remove_interior_points_4 | PathComplicatedArithmeticV031Tests.RemoveInteriorPointsFourMatchesPinnedV031AndKeepsVersionSpecificCurveCount. |
 
-These source fixtures target difficult curve cleanup and path-following behavior. Their C# counterparts compare the pinned output geometry, exterior path structure, and—where the Rust test exposes GraphPath state—ordered points and edge topology. No distinct uncovered behavior was established by this file-level crosswalk. The remaining arithmetic module inventory and broader GraphPath distributions remain open under FLO-003 and FLO-012.
+These source fixtures target difficult curve cleanup and path-following behavior. Their C# counterparts compare the pinned output geometry, exterior path structure, and—where the Rust test exposes GraphPath state—ordered points and edge topology. No distinct uncovered behavior was established by this file-level crosswalk. Broader GraphPath distributions remain open under FLO-003; the crate-wide source-test crosswalk under FLO-012 is resolved.
 
 ## Source-test crosswalk: tests/bezier/path/arithmetic_sub.rs
 
