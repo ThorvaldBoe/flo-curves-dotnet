@@ -59,3 +59,6 @@ The exact 0.3.1 offset algorithm has a branch that rescales a simple offset arou
 ## Feature-span endpoint clamps
 
 `OffsetFeatureClampOracleV031Tests.LmsFeatureSplitBoundariesMatchPinnedTag` calls the 0.3.1 public `offset` API, which uses LMS sampling, at the exact predecessor/equality/successor values for both single-inflection clamps. The lower outputs have 14, 14, and 10 cubics; the upper outputs have 2, 1, and 1. C# matches every ordered segment and asserts exact binary64 feature parameters. This behavior is version-specific: the matching 0.8.0 inputs go through `offset_scaling`, whose outputs have 1/1/2 cubics around the lower cutoff and 9/17/8 around the upper cutoff. Keep each baseline and algorithm separate.
+## Double-inflection parameter near the lower feature clamp
+
+The exact 0.3.1 `offset` oracle exercises two `DoubleInflectionPoint` cases with the second parameter on opposite sides of `0.0001` and the other at `0.5`. The source reports `9.899999999998799e-5` and `0.00010100000000001774`; output changes from 7 to 8 ordered cubics. C# matches both full outputs. This extends the single-inflection cutoff audit to the separate double-feature branch.

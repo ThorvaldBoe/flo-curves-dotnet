@@ -86,3 +86,6 @@ The 0.8.0 feature-clamp oracle now pins the immediate predecessor, equality, and
 
 
 The exact 0.3.1 tag now has a separate feature-clamp differential for the public LMS `offset` API. Immediate predecessor/equality/successor inputs at `0.0001` return 14/14/10 cubics; at `0.9999` they return 2/1/1. C# matches each exact feature value and all ordered geometry. These counts differ from 0.8.0 `offset_scaling` on the same canonical inputs (1/1/2 and 9/17/8), so the two algorithms remain version-specific. The 0.3.1 source files used by the oracle match the exact release tag; fixture regeneration is byte-identical. Native Linux/macOS oracle output is unverified.
+
+
+The lower feature-clamp audit now also covers `DoubleInflectionPoint` in both source baselines, with a second inflection at `0.5`. The smaller source feature moves from `9.899999999998799e-5` to `0.00010100000000001774`. Exact 0.3.1 `offset` changes from 7 to 8 segments; 0.8.0 `offset` and `offset_scaling` retain counts 11 and 12 while their complete outputs are separately compared. This covers the per-parameter clamp branch beyond the single-inflection case; the wider finite/pathological gap remains open.
