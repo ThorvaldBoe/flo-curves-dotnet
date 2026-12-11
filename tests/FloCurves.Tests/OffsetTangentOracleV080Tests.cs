@@ -133,8 +133,12 @@ public sealed class OffsetTangentOracleV080Tests
 
     private static Dictionary<string, OracleResult> LoadFixture(string filename = "offset-tangent-callbacks-0.8.0.csv")
     {
-        var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            filename);
+        var fixtureDirectory = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures");
+        var path = System.IO.Path.Combine(fixtureDirectory, filename);
+        var linuxPath = System.IO.Path.Combine(fixtureDirectory,
+            System.IO.Path.GetFileNameWithoutExtension(filename) + "-linux.csv");
+        if (OperatingSystem.IsLinux() && File.Exists(linuxPath))
+            path = linuxPath;
         var results = new Dictionary<string, OracleResult>(StringComparer.Ordinal);
         foreach (var line in File.ReadLines(path))
         {

@@ -8,7 +8,7 @@
 - 0.3.1: exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, `roots` 0.0.6.
 - 0.8.0: published crate SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8.
 
-Both baselines have seeded offset matrices, scale/translation cases, and bounded cusp or repeated-control profiles. Native Linux Rust 1.100.1 outputs match Windows for the tested offset scale sweep, tiny-scale cusp/asymmetric families, large translation, endpoint-tangent and degenerate-curve cases, and single/double feature-clamp matrices. One separate 0.8.0 opposing-notch neck-width fill matrix is host-sensitive and now has a Linux fixture; other offset families and macOS output remain open. Their offset implementations differ by version.
+Both baselines have seeded offset matrices, scale/translation cases, and bounded cusp or repeated-control profiles. Native Linux Rust 1.100.1 outputs match Windows for the tested offset scale sweep, tiny-scale cusp/asymmetric families, large translation, endpoint-tangent and degenerate-curve cases, and single/double feature-clamp matrices. The 0.8.0 opposing-notch neck-width fill matrix is host-sensitive and has a Linux fixture. Nonlinear and repeated-sign-change callback matrices preserve segment counts and callback parameter traces across Windows/Linux, but trigonometric libm differences shift some coordinates by at most 1.3e-14 and 6.8e-13; host-specific Linux fixtures now capture these outputs. Native macOS output and other offset families remain open. Their offset implementations differ by version.
 
 ## Gap
 
