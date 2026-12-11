@@ -124,6 +124,36 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 12);
     }
 
+    [Fact]
+    public void SeedsAcrossSubUnitOpposingNotchNeckAndBoundaryMatchPinnedRust()
+    {
+        const double neckWidth = 0.05d;
+        var leftNeck = 50d - neckWidth / 2d;
+        var rightNeck = 50d + neckWidth / 2d;
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["neck_center"] = new(50d, 30d),
+            ["neck_near_left"] = new(49.976d, 30d),
+            ["neck_near_right"] = new(50.024d, 30d),
+            ["exact_left_edge"] = new(leftNeck, 30d),
+            ["exact_right_edge"] = new(rightNeck, 30d),
+            ["reflex_left"] = new(leftNeck, 22d),
+            ["right_notch"] = new(75d, 30d),
+            ["left_notch"] = new(25d, 30d),
+            ["upper_body"] = new(50d, 50d),
+            ["outside_right"] = new(101d, 30d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 19d), new(rightNeck, 19d),
+            new(rightNeck, 38d), new(100d, 38d), new(100d, 60d), new(0d, 60d),
+            new(0d, 40d), new(leftNeck, 40d), new(leftNeck, 22d), new(0d, 22d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-subunit-opposed-notch-seeds-0.8.0",
+            expectedSeeds, vertices, 8, sharedFixture: true);
+    }
+
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false)
