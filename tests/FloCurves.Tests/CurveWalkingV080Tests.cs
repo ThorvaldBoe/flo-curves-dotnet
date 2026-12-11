@@ -60,12 +60,16 @@ public class CurveWalkingV080Tests
         var curve = FixtureOne();
         var sections = CurveWalking.WalkCurveEvenly(curve, 1d, 0.1d).VaryBy(Enumerable.Range(0, 10000).Select(index => new[] { 1d, 2d, 3d }[index % 3])).ToArray();
         Assert.True(sections.Length > 3);
+        var totalChordLength = 0d;
         for (var index = 0; index < sections.Length - 1; index++)
         {
             var expectedDistance = new[] { 1d, 2d, 3d }[index % 3];
-            Assert.InRange(Math.Abs(sections[index].ChordLength() - expectedDistance), 0d, 0.1d);
+            var chordLength = sections[index].ChordLength();
+            Assert.InRange(Math.Abs(chordLength - expectedDistance), 0d, 0.1d);
+            totalChordLength += chordLength;
         }
         Assert.Equal(1d, sections[^1].OriginalCurveTValues().Max);
+        Assert.True(Math.Abs(totalChordLength - curve.CurveLength(0.1d)) < 4d);
     }
 
     [Theory]

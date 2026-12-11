@@ -98,11 +98,11 @@ The pinned source commit has six active tests in `tests/line/angle.rs`:
 
 | Rust test | Assertion and C# mapping |
 | --- | --- |
-| `angle_on_x_axis_is_0` | Asserts `Line2D::angle()` is within `0.01` of zero. The C# public `Angle()` method exists, but no C# test directly checks this cardinal result. |
-| `angle_on_x_axis_reversed_is_pi` | Asserts `Angle()` is within `0.01` of π. No direct C# cardinal-angle assertion covers this result. |
-| `angle_on_y_axis_is_half_pi` | Asserts `Angle()` is within `0.01` of π/2. No direct C# cardinal-angle assertion covers this result. |
-| `angle_on_y_axis_reversed_is_three_halfs_pi` | Asserts `Angle()` is within `0.01` of 3π/2. No direct C# cardinal-angle assertion covers this result. |
-| `angle_between_45_degree_lines_1` | Asserts `angle_to` is within `0.01` of π/2 for two 45-degree diagonals. `GenericLineApiParityTests` tests `AngleTo` for an axis-aligned pair only, with the opposite orientation result 3π/2. The source's π/2 diagonal fixture and complementary output are not directly tested. |
-| `angle_between_45_degree_lines_2` | Asserts `angle_to` is within `0.01` of 3π/2 for the reversed diagonal argument order. `GenericLineApiParityTests` checks 3π/2 using horizontal/vertical axes, not this exact diagonal fixture. |
+| `angle_on_x_axis_is_0` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of zero. |
+| `angle_on_x_axis_reversed_is_pi` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of π. |
+| `angle_on_y_axis_is_half_pi` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of π/2. |
+| `angle_on_y_axis_reversed_is_three_halfs_pi` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of 3π/2. |
+| `angle_between_45_degree_lines_1` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the exact diagonal line endpoints and checks `AngleTo` is within `0.01` of π/2. |
+| `angle_between_45_degree_lines_2` | The same method reverses the diagonal argument order and checks `AngleTo` is within `0.01` of 3π/2. |
 
-Track the missing cardinal `Angle()` assertions and the untested complementary/diagonal `AngleTo` cases under FLO-012 as bounded test-coverage gaps. The existing C# call and output demonstrate one orientation only; no runtime mismatch is established.
+All six source-shaped angle assertions map to `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention`; its focused test passes. The earlier FLO-012 crosswalk entry had overlooked these committed assertions and the resulting gap claim is stale. No runtime mismatch was found in this slice.

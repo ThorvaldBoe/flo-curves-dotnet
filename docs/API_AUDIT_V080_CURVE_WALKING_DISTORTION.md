@@ -40,6 +40,6 @@ The pinned source commit has nine active functions in `tests/bezier/walk.rs`; th
 | `even_walk_5` | The same theory uses the exact fifth source curve and asserts the same conditions. |
 | `even_walk_6` | The same theory uses the exact sixth source curve, distance `2`, max error `0.5`, and total-length error `<16`. |
 | `even_walk_point` | `CurveWalkingV080Tests.PointWalkReturnsOneFinalSection` checks the degenerate point curve yields one section spanning `[0,1]`. |
-| `varying_walk_1` | `CurveWalkingV080Tests.VaryingWalkUsesEachRequestedStepAndThenKeepsTheLastOne` uses the same curve and repeating `[1,2,3]` step sequence, checking each non-final chord and final `t=1`. **Gap:** C# does not assert the source's total chord-length difference from `curve_length` is `<4`; track this missing bound under FLO-012. |
+| `varying_walk_1` | `CurveWalkingV080Tests.VaryingWalkUsesEachRequestedStepAndThenKeepsTheLastOne` uses the same curve and repeating `[1,2,3]` step sequence, checks each non-final chord and final `t=1`, and now sums the non-final chord lengths and asserts the difference from `curve.CurveLength(0.1)` is `<4`, matching the source bound. |
 
-No runtime mismatch is established. The documented finite-sequence exhaustion probe is supplemental and does not replace the missing `varying_walk_1` total-length assertion.
+No runtime mismatch is established. The supplemental finite-sequence exhaustion probe remains separate from the source's cyclic `varying_walk_1` case.
