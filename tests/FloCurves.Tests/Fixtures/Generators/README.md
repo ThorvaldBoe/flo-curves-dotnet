@@ -2034,3 +2034,25 @@ The paired `graphpath_near_concurrent_cubic_matrix_oracle_031.rs` and `_080.rs` 
 | `graphpath_near_concurrent_cubic_matrix_oracle_080.rs` (LF-normalized) | `00AA4437A339877A5AD9D88C955036BD60B332A51DE0DC8837015925F9567E90` |
 | `graphpath-near-concurrent-cubic-matrix-0.3.1.csv` | `5D306931CD407BBD3CDC4A3DD8894EE982605057AA05AB80D9FC98F626ADD6CC` |
 | `graphpath-near-concurrent-cubic-matrix-0.8.0.csv` | `CF1133CF753277E77C1B9BA02190ABEE0C8F8F18D0E75DBA95ADE10BC0943C9B` |
+
+## Native Linux host fixtures for GraphPath and concave-fill matrices
+
+These Rust 1.100.1 outputs were generated with networking disabled in the cached `rust:1.100.1` Linux container from the exact 0.3.1 source checkout or published 0.8.0 archive. The target tests now select host-specific Rust output where available. The Linux fixtures preserve all 24 mixed circle/rectangle insertion orders in each version, all 24 four-circle 0.8.0 orders, all 120 five-irregular-circle 0.8.0 orders, six 0.3.1 three-circle orders, and three 0.8.0 concave seed matrices. For the paired near-concurrent cubic sweep, Linux and Windows Rust have identical counts and non-coordinate graph fields; coordinate deltas are bounded by `7.11e-15` for 0.3.1 and `1.08e-14` for 0.8.0. Both C# target matrices match the corresponding Linux Rust fixtures. The complete Linux and Windows .NET 8 Release suites pass 1,877/1,877.
+
+| Linux fixture | SHA-256 |
+| --- | --- |
+| `graphpath-mixed-circle-rectangle-permutations-0.3.1-linux.csv` | `36F35BA7748ABE7C066A16B9CABF5817E379572ED200B3A6277ADB6FF99FBA34` |
+| `graphpath-mixed-circle-rectangle-permutations-0.8.0-linux.csv` | `0CD70F040E6CA0E647B78DA664C658AF306D4AA99186CEAFBEB08F43AE5CE685` |
+| `graphpath-four-circle-permutations-0.8.0-linux.csv` | `15BDC09B8E5409F33B37D93C1D3B9CE1F0E4B2FBA5BD8063F868C85B255EDB84` |
+| `graphpath-five-irregular-circle-permutations-0.8.0-linux.csv` | `F3ADB8F9D73B04F24066FCA99F9283F81CC833333007D28D0BD001B975BE7017` |
+| `graphpath-three-circle-order-000-0.3.1-linux.csv` | `FCEEB87C3CB16043DCB5FA24A70CF5E470EEE6B12327EF68910965BFEBB1B47A` |
+| `graphpath-three-circle-order-001-0.3.1-linux.csv` | `1F3E6CC629B406661A45BEA18FE0A35FAFB0A21AFB634CB6298C6740E927EC0F` |
+| `graphpath-three-circle-order-002-0.3.1-linux.csv` | `F59BC497232A6380A0E8C29E69460FCBA4FB5F24AB07B3E89D66BB45E8A644B2` |
+| `graphpath-three-circle-order-003-0.3.1-linux.csv` | `B441452B2AC33CB97FD47A3EC75F68F8C8A925F8D7A53E6E2178CEBD30DC9998` |
+| `graphpath-three-circle-order-004-0.3.1-linux.csv` | `F2143FE661BFFDF38373F292765347F6A5C8461962CADAD72E97B8F4D16A36C3` |
+| `graphpath-three-circle-order-005-0.3.1-linux.csv` | `5E794D12F6A06342AE956DDF31A875C6A80042895A3B8C488C0901F5D47E3A20` |
+| `concave-three-asymmetric-notches-seeds-0.8.0-linux.csv` | `5D710CA52418BE6DD5734CFE7EA9D4546C893A251392BEAF2A1D26778CE73605` |
+| `concave-asymmetric-plus-seeds-0.8.0-linux.csv` | `5EDC4B4278D57AD357B64FB340D20E51DDB22DBC43D63301675956870306DD51` |
+| `concave-subunit-opposed-notch-seeds-0.8.0-linux.csv` | `FADC5FB686B517363A647D91DBA413AE0AFB73A696F155FB3B9E7374DF104AB4` |
+| `graphpath-near-concurrent-cubic-matrix-0.3.1-linux.csv` | `2533F2B6F81EDEC1F524730A4F90CD557512F6CAFFCCC477D88675B365F2380E` |
+| `graphpath-near-concurrent-cubic-matrix-0.8.0-linux.csv` | `26EB3C12DFAA06208C72DC1B50B5BB6BE67616FBDD646DEF0429EA70A52E365B` |

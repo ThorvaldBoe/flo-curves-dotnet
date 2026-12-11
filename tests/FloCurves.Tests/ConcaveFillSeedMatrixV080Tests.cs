@@ -367,9 +367,12 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
         bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null)
     {
-        var fixtureName = sharedFixture
-            ? fixtureBaseName + ".csv"
-            : OperatingSystem.IsWindows() ? fixtureBaseName + "-windows.csv" : fixtureBaseName + "-linux.csv";
+        var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var hostFixtureName = fixtureBaseName + $"-{platform}.csv";
+        var hostFixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", hostFixtureName);
+        var fixtureName = File.Exists(hostFixturePath)
+            ? hostFixtureName
+            : sharedFixture ? fixtureBaseName + ".csv" : hostFixtureName;
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
         var cases = ReadCases(fixturePath);
         Assert.Equal(expectedSeeds.Keys.OrderBy(name => name), cases.Keys.OrderBy(name => name));

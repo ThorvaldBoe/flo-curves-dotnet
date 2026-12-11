@@ -11,8 +11,9 @@ public sealed class GraphPathMixedCircleRectangleV080Tests
     [Fact]
     public void MixedCircleAndRectanglePathsMatchPinnedRustForEveryInsertionOrder()
     {
+        var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
         var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "graphpath-mixed-circle-rectangle-permutations-0.8.0-windows.csv");
+            $"graphpath-mixed-circle-rectangle-permutations-0.8.0-{platform}.csv");
         var cases = SplitCases(File.ReadAllLines(fixture));
         var orders = Permutations([0, 1, 2, 3]).ToArray();
         Assert.Equal(24, cases.Count);

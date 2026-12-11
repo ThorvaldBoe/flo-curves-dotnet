@@ -23,7 +23,10 @@ public class GraphPathNearConcurrentCubicMatrixV031Tests
     [Fact]
     public void ThirdCubicNearConcurrentOffsetsMatchPinnedRustGraphs()
     {
-        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "graphpath-near-concurrent-cubic-matrix-0.3.1.csv"));
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graphpath-near-concurrent-cubic-matrix-0.3.1.csv"
+            : "graphpath-near-concurrent-cubic-matrix-0.3.1-linux.csv";
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         for (var offsetIndex = 0; offsetIndex < Offsets.Length; offsetIndex++)
         {
             for (var orderIndex = 0; orderIndex < Orders.Length; orderIndex++)
