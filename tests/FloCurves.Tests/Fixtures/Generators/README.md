@@ -1694,6 +1694,15 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | `graphpath_five_irregular_circle_oracle_080.rs` | `5D3D528D72C868BF38F08D50F9DC47656EB27332441ECCCC4A73343AD9FF16FF` |
 | `graphpath-five-irregular-circle-permutations-0.8.0-windows.csv` | `7FEAD75BDDDC9114032F8977483CAD51F852F5F04A5D7A5622D441CFECE86838` |
 
+## flo_curves 0.8.0 mixed circle/rectangle GraphPath permutations
+
+`graphpath_mixed_circle_rectangle_oracle_080.rs` collides two circles (centers `(-1,0)` and `(2,1)`, radius `5`) and two overlapping axis-aligned rectangles in all 24 insertion orders. The fixture records each complete ordered graph: point slots/coordinates, outgoing edge order, endpoints, labels, controls, kinds, and following-edge indices. Rust 1.100.1 generated it on Windows/MSVC from the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). All 24 C# graph comparisons pass; Linux Rust output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_mixed_circle_rectangle_oracle_080.rs` | `86A7BC394F2C33A553E87144B5192A0035F1E9039B13EB4F365BA582E23C8E1C` |
+| `graphpath-mixed-circle-rectangle-permutations-0.8.0-windows.csv` | `86AF0E8F6B6C09CAD0905960EE1E75B3585971141F3E9DFB75F9A44DC6D19D1D` |
+
 ## flo_curves 0.8.0 angled radial-star concave-fill seed matrix
 
 `concave_radial_star_seed_oracle_080.rs` traces an asymmetric 16-vertex, eight-lobe radial concave boundary with 21 seeds: the center, seven lobe interiors, one additional southwest seed, all eight reflex vertices, two nearby points at one reflex, an exterior point, and an outer vertex. The published 0.8.0 archive returned 16 paths containing 349 ordered cubics total, including empty path lists for the exact reflex/outer-vertex seeds and distinct one- and three-path outputs for the two near-reflex seeds. The fixture records every cubic start/control/end and 19 `PathContour` samples per seed (399 topology results). Generated with Rust 1.100.1 on Windows/MSVC from archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and roots 0.0.8. The focused C# differential passes. Linux Rust output is unverified because the Docker Linux engine is unavailable and WSL access is denied; the shared fixture is a Windows-source oracle, not a cross-host Rust result.
