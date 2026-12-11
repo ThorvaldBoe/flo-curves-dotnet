@@ -1661,3 +1661,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `path_foundation_tiny_scale_oracle_080.rs` (LF-normalized) | `46D20101BD31ED66AC0D9B0BC32BAD69FBBED9E9A4167CF7F801A7DDB2F5AE48` |
 | `path-foundation-tiny-scale-0.8.0.csv` | `09B63616DBBFD009C0F2014AABB5B2E3B3614E7053FEEDF266EA0BA96BD4A9E3` |
+
+## flo_curves 0.8.0 five-circle irregular GraphPath permutations
+
+`graphpath_five_irregular_circle_oracle_080.rs` collides five closed circles (radius `6.5`) centered at `(-4,-1)`, `(1,5)`, `(6,0)`, `(1,-6)`, and `(-5,-5)` in all 120 insertion orders. Every pair of centers is less than one diameter apart, while the arrangement is asymmetric and has no common intersection shared by all five circles. The fixture records the complete ordered GraphPath state for each result: point slots and coordinates, outgoing-edge order, endpoints, labels, controls, kinds, and following-edge indices. Rust 1.100.1 generated it on Windows/MSVC from the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). All 120 cases completed and the focused C# differential passes. Linux Rust output is unverified because WSL access is denied and the Docker Linux engine is unavailable; this matrix found no Windows-host mismatch and does not establish broad GraphPath parity.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_five_irregular_circle_oracle_080.rs` | `5D3D528D72C868BF38F08D50F9DC47656EB27332441ECCCC4A73343AD9FF16FF` |
+| `graphpath-five-irregular-circle-permutations-0.8.0-windows.csv` | `7FEAD75BDDDC9114032F8977483CAD51F852F5F04A5D7A5622D441CFECE86838` |
