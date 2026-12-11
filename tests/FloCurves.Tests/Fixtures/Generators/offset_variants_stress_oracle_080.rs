@@ -9,7 +9,7 @@ fn emit(case: &str, method: &str, curves: Option<Vec<Curve<Coord2>>>) {
             println!("result,{case},{method},some,{}", curves.len());
             for (index, curve) in curves.iter().enumerate() {
                 let (p0, (p1, p2), p3) = curve.all_points();
-                println!("curve,{case},{method},{index},{:.17},{:.17},{:.17},{:.17},{:.17},{:.17},{:.17},{:.17}",
+                println!("curve,{case},{method},{index},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e}",
                     p0.0, p0.1, p1.0, p1.1, p2.0, p2.1, p3.0, p3.1);
             }
         }
@@ -53,3 +53,4 @@ fn main() {
         ));
     }
 }
+
