@@ -10,7 +10,7 @@
 
 ## Gap
 
-The 0.8.0 affine successor-link assertion gap is now closed: both Rust generators serialize each edge successor ordinal, both affine C# matrices check all mappings, and both host fixtures include the mapping. Exact-source Windows output and verified host-topology equality support the indices; native Linux Rust successor output was not independently rerun. The two focused affine tests and full Windows suite pass. Broader GraphPath distributions remain open; this does not establish traversal parity for all curve geometries.
+The 0.8.0 affine successor-link assertion gap is now closed: both Rust generators serialize each edge successor ordinal, both affine C# matrices check all mappings, and both host fixtures include the mapping. Linux Rust 1.100.1 reruns from the published archive exactly reproduce the checked-in Linux circle and irregular-cubic fixtures, including all 440 successor rows. The irregular generator uses the same rand 0.9.5 seed configuration as the checked-in inputs. The full 1,768-test .NET 8 Release suite passes on Windows and Linux. Broader GraphPath distributions remain open; this does not establish traversal parity for all curve geometries.
 
 The exact 0.3.1 `arithmetic_chain_add.rs` gaps for `add_two_overlapping_circles` and `rectangle_add` are now covered by `PathBooleanV031Tests.PathAddChainForOverlappingCirclesMatchesPinnedV031Output` and `PathAddChainForOverlappingRectanglesMatchesPinnedV031BoundaryOrder`. The circle chain oracle output matches the existing direct-add fixture on Windows; the rectangle test checks all eight ordered segments against its exact release chain output. The focused tests pass 2/2. No runtime mismatch was found.
 
