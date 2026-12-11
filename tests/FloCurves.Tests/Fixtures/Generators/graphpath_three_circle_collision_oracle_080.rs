@@ -1,0 +1,40 @@
+use flo_curves::*;
+use flo_curves::arc::Circle;
+use flo_curves::bezier::path::*;
+
+const CENTERS: [(f64, f64); 3] = [(-4.0, 0.0), (4.0, 0.0), (0.0, 7.0)];
+const RADIUS: f64 = 5.2;
+const LABELS: [i32; 3] = [11, 22, 33];
+const ORDERS: [[usize; 3]; 6] = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+
+fn circle(index: usize) -> SimpleBezierPath {
+    let (x, y) = CENTERS[index];
+    Circle::new(Coord2(x, y), RADIUS).to_path::<SimpleBezierPath>()
+}
+
+fn main() {
+    for (case_id, order) in ORDERS.iter().enumerate() {
+        let first = circle(order[0]);
+        let mut graph = GraphPath::from_path(&first, LABELS[order[0]])
+            .collide(GraphPath::from_path(&circle(order[1]), LABELS[order[1]]), 0.01);
+        graph = graph.collide(GraphPath::from_path(&circle(order[2]), LABELS[order[2]]), 0.01);
+        println!("counts,{},{}", graph.num_points(), graph.all_edges().count());
+        println!("case,{case_id},{},{},{}", LABELS[order[0]], LABELS[order[1]], LABELS[order[2]]);
+        for point_index in 0..graph.num_points() {
+            let point = graph.point_position(point_index);
+            println!("point,{point_index},{:.17},{:.17}", point.0, point.1);
+            for edge in graph.edges_for_point(point_index) {
+                let (control1, control2) = edge.control_points();
+                println!("edge,{point_index},{},{},{},{:.17},{:.17},{:.17},{:.17},{:?}",
+                    edge.start_point_index(), edge.end_point_index(), edge.label(),
+                    control1.0, control1.1, control2.0, control2.1, edge.kind());
+            }
+        }
+        let refs: Vec<_> = graph.all_edge_refs().collect();
+        for (edge_index, edge_ref) in refs.iter().enumerate() {
+            let next = graph.following_edge_ref(*edge_ref);
+            let following_index = refs.iter().position(|candidate| *candidate == next).unwrap();
+            println!("following,{edge_index},{following_index}");
+        }
+    }
+}
