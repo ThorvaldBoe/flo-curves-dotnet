@@ -1905,6 +1905,17 @@ Windows/MSVC Rust 1.100.1 generated the fixture from the published 0.8.0 archive
 | `path_foundation_huge_finite_translation_oracle_080.rs` | `D8B61E5C16B63B044AB6906B9F4B93F8FDB5E3E13D414FBD22250226CEE5EEDE` |
 | `path-foundation-huge-translation-0.8.0.csv` | `EE093151C041366D258F234D3EE6DA49FDC0C08346E438160A4E8F7A87C235FC` |
 
+## 0.8.0 adaptive offset max-distance boundary
+
+`offset_subdivision_distance_threshold_oracle_080.rs` uses the symmetric cubic arch `(0,0),(0,10),(10,10),(10,0)` with zero normal and tangent offsets, no initial subdivisions, minimum distance zero, and max error `1000`. It computes the Euclidean distance between the source samples at `t=0` and `t=0.5` (`9.01387818865997303`) and runs the exact threshold plus its adjacent representable values. The source returns one fitted cubic in every case, but the immediately-below case has different controls because the strict `distance > max_distance` branch subdivides.
+
+The Windows/MSVC Rust 1.100.1 oracle uses the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). C# compares the full ordered cubic output for the predecessor, exact value, and successor threshold. Linux Rust output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_subdivision_distance_threshold_oracle_080.rs` | `FB6ED1758C68546CFA6535AB1658CD60AAD26936838DEF07345D3AF21E3DE7ED` |
+| `offset-subdivision-distance-threshold-0.8.0.csv` | `394D7556F814454B03E1CFFE47A6AED08E0A30D77E31D92E087461E5AD0086CA` |
+
 ## FLO-007 finite offset recursion branches
 
 Four standalone generators probe finite source branches not previously pinned by a dedicated full-output comparison. Windows/MSVC Rust 1.100.1 ran the two 0.3.1 generators against exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6), and the two 0.8.0 generators against the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8). Each generator rerun reproduced its checked-in fixture byte-for-byte. The four focused C# comparisons pass; the full Windows .NET 8 Release suite passes 1,838/1,838. Native Linux/macOS output for these cases is not verified.
