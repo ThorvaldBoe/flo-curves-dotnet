@@ -74,7 +74,7 @@ public class OffsetUncoveredBranchesRustOracleTests
     }
 
     [Fact]
-    public void V080ScalingMatchesPinnedRustWhenRecursionReachesMaximumDepth()
+    public void V080ScalingMatchesPinnedRustAcrossMidpointAndMaximumDepthRecursion()
     {
         var curve = Curve080.FromPoints(new(0d, 0d),
             (new Coord2(-169.41907814268790844d, -198.53312184407135987d),
