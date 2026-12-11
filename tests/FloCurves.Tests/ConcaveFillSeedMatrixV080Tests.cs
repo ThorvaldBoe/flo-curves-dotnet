@@ -160,7 +160,9 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         var widths = new (string Id, double Width)[]
         {
             ("w5e-3", 0.005d), ("w5e-5", 0.00005d), ("w5e-7", 0.0000005d),
-            ("w5e-9", 0.000000005d), ("w5e-11", 0.00000000005d)
+            ("w5e-9", 0.000000005d), ("w5e-11", 0.00000000005d),
+            ("w5e-12", 0.000000000005d), ("w5e-13", 0.0000000000005d),
+            ("w5e-14", 0.00000000000005d), ("w5e-15", 0.000000000000005d)
         };
         var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal);
         var widthBySeedName = new Dictionary<string, double>(StringComparer.Ordinal);

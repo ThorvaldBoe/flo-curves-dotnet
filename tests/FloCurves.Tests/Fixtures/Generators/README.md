@@ -847,13 +847,12 @@ Generated with Rust 1.100.1 from the published 0.8.0 crate archive (SHA-256 `091
 
 ## flo_curves 0.8.0 opposing-notch neck-width scale sweep
 
-`concave_subunit_neck_scale_sweep_oracle_080.rs` repeats the opposing-notch neck geometry at widths `0.005`, `0.00005`, `0.0000005`, `0.000000005`, and `0.00000000005`. Each width uses seven seeds: neck center, two near-edge interior positions, both exact neck edges, and both opposing reflex vertices. The Windows/MSVC Rust 1.100.1 oracle from the published 0.8.0 archive returns 63 paths and 297 ordered cubics over 35 cases; eight `PathContour` samples per case are stored as well. The exact-source C# differential passes and compares every ordered cubic coordinate and topology sample. The counts vary non-monotonically with width and seed; this finite set records individual source behavior without asserting a general trend. Linux Rust output is unverified.
+`concave_subunit_neck_scale_sweep_oracle_080.rs` repeats the opposing-notch neck geometry at widths `0.005`, `0.00005`, `0.0000005`, `0.000000005`, `0.00000000005`, `0.000000000005`, `0.0000000000005`, `0.00000000000005`, and `0.000000000000005`. Each width uses seven seeds: neck center, two near-edge interior positions, both exact neck edges, and both opposing reflex vertices. The Windows/MSVC Rust 1.100.1 oracle from the published 0.8.0 archive returns 79 paths and 415 ordered cubics over 63 cases; eight `PathContour` samples per case are stored as well. The four newly added near-ULP widths contribute 28 cases, 16 paths, 118 ordered cubics, and 224 contour samples. The exact-source generator reruns byte-for-byte, and both focused and full Windows C# suites pass (1/1 focused test; 1906/1906 total). The counts vary non-monotonically with width and seed; this finite set records individual source behavior without asserting a general trend. Linux Rust output for these new widths is unverified.
 
-| Artifact | SHA-256 |
+| Artifact | SHA-256 (LF-normalized) |
 | --- | --- |
-| `concave_subunit_neck_scale_sweep_oracle_080.rs` | `C28F1B6E565BB1901B3846B2C190AA5F123F9394B8E4FFD77B75A398A62CEDB0` |
-| `concave-subunit-neck-scale-sweep-0.8.0.csv` | `254C1D0672AD1BE332697FF2F7BD65E57135F8C7B36647B29E21F67AB269152C` |
-
+| `concave_subunit_neck_scale_sweep_oracle_080.rs` | `1389E1358F458840EF4D779B6833E0E80CBB89C02BC092F1B0164FC6B79D2682` |
+| `concave-subunit-neck-scale-sweep-0.8.0.csv` | `5ACF01DDA5EA35721747DB934F5A62E28517BA261F0194E08A09DB352F582FBE` |
 ## 0.8.0 narrow-channel concave-fill GraphPath oracle
 
 `concave_narrow_channel_graphpath_oracle_080.rs` flood-fills a new orthogonal U-shaped polygon whose re-entrant channel is 10 units wide, then converts the returned contour to a labeled `GraphPath`. The fixture records fill contour count, all ordered graph point coordinates, and each ordered edge's endpoints, kind, label, and controls. The result has one contour, 14 graph points, and 14 edges. Generated from published archive commit `59e235e20cf1d2de919d257a9eead53f49671128` (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`) with roots 0.0.8 under Rust 1.100.1 on Windows/MSVC. Fixture SHA-256: `2953A75FDF81DEF3EAF4DE956BAAFC31CFA7CC51B575B61A53BBD92AF60E0CCA`.
