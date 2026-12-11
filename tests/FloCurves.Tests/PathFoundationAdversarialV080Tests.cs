@@ -91,8 +91,50 @@ public class PathFoundationAdversarialV080Tests
         Assert.Equal(bool.Parse(windingRow[1]), PathAlgorithms.IsClockwise(path));
     }
 
+    [Fact]
+    public void TinyScaleSegmentsPreservePathOperationsNearTheOrigin()
+    {
+        const double near = 1e-160d;
+        const double scale = 1e-150d;
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-foundation-tiny-scale-0.8.0.csv");
+        var rows = File.ReadAllLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var origin = Coord2.Origin;
+        var path = BezierPathBuilder<Coord2>.Start(origin)
+            .LineTo(origin)
+            .LineTo(new Coord2(near, 0d))
+            .CurveTo((new Coord2(-2d * scale, 8d * scale),
+                new Coord2(8d * scale, 10d * scale)),
+                new Coord2(6d * scale, 4d * scale))
+            .LineTo(new Coord2(6d * scale, 0d))
+            .LineTo(origin)
+            .Build();
+
+        Assert.Equal(5, path.Segments.Count);
+        Assert.Equal(near, path.Segments[1].EndPoint.X);
+        AssertCurveRows(rows, "original", path.ToCurves(), 1e-162d);
+        AssertCurveRows(rows, "reversed", path.Reversed().ToCurves(), 1e-162d);
+
+        var exact = path.BoundingBox();
+        var exactRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "exact"));
+        AssertTinyNear(Parse(exactRow[2]), exact.Min.X);
+        AssertTinyNear(Parse(exactRow[3]), exact.Min.Y);
+        AssertTinyNear(Parse(exactRow[4]), exact.Max.X);
+        AssertTinyNear(Parse(exactRow[5]), exact.Max.Y);
+
+        var fast = path.FastBoundingBox();
+        var fastRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "fast"));
+        AssertTinyNear(Parse(fastRow[2]), fast.Min.X);
+        AssertTinyNear(Parse(fastRow[3]), fast.Min.Y);
+        AssertTinyNear(Parse(fastRow[4]), fast.Max.X);
+        AssertTinyNear(Parse(fastRow[5]), fast.Max.Y);
+
+        var windingRow = Assert.Single(rows.Where(row => row[0] == "winding"));
+        Assert.Equal(bool.Parse(windingRow[1]), PathAlgorithms.IsClockwise(path));
+    }
+
     private static void AssertCurveRows(string[][] rows, string name,
-        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves)
+        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves, double tolerance = 1e-6d)
     {
         var expected = rows.Where(row => row[0] == "curve" && row[1] == name)
             .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
@@ -110,7 +152,7 @@ public class PathFoundationAdversarialV080Tests
                 curve.EndPoint.X, curve.EndPoint.Y
             };
             for (var coordinate = 0; coordinate < actual.Length; coordinate++)
-                AssertNear(Parse(expected[index][coordinate + 3]), actual[coordinate]);
+                Assert.InRange(Math.Abs(Parse(expected[index][coordinate + 3]) - actual[coordinate]), 0d, tolerance);
         }
     }
 
@@ -118,4 +160,7 @@ public class PathFoundationAdversarialV080Tests
 
     private static void AssertNear(double expected, double actual) =>
         Assert.InRange(Math.Abs(expected - actual), 0d, 1e-6d);
+
+    private static void AssertTinyNear(double expected, double actual) =>
+        Assert.InRange(Math.Abs(expected - actual), 0d, 1e-162d);
 }

@@ -1652,3 +1652,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `path_foundation_one_ulp_oracle_080.rs` (LF-normalized) | `D7C76630D175C883EF0058D147BBD8062924F420A1B0471FFAB603AF02D32560` |
 | `path-foundation-one-ulp-0.8.0.csv` | `2B674B4AFBF1C5926CA3D4BA604745F8F63A0D8114103C88F5096621FA5BFC9E` |
+
+## 0.8.0 tiny-scale path near the origin
+
+`path_foundation_tiny_scale_oracle_080.rs` builds a closed five-segment path at the origin with a zero-length line, a nonzero `1e-160` line, and a cubic whose controls/endpoints are on a `1e-150` scale. The fixture records every original and reversed curve, exact and fast bounds, and winding from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, roots 0.0.8), using Windows/MSVC Rust 1.100.1. Exact bounds are `(-2.65986323635981314e-151,0)` to `(6.26598632371098230e-150,7.48866632412744346e-150)`; fast control-hull bounds are `(-2e-150,0)` to `(8e-150,1e-149)`. Winding is clockwise. The C# comparison uses a `1e-162` coordinate tolerance and directly asserts that the `1e-160` segment endpoint remains nonzero. The focused test passes and the full suite passes 1,786/1,786. Linux Rust output is unverified because WSL access is denied and the Docker Linux engine is unavailable.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `path_foundation_tiny_scale_oracle_080.rs` (LF-normalized) | `46D20101BD31ED66AC0D9B0BC32BAD69FBBED9E9A4167CF7F801A7DDB2F5AE48` |
+| `path-foundation-tiny-scale-0.8.0.csv` | `09B63616DBBFD009C0F2014AABB5B2E3B3614E7053FEEDF266EA0BA96BD4A9E3` |
