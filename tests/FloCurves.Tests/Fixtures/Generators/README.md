@@ -1698,3 +1698,13 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | `curve-fit-nonuniform-profile-inputs.csv` | `E267E9948645A8185EECF85732BBFFB42249203AEB63A6F672DFE02F1B4009D3` |
 | `curve-fit-nonuniform-profile-0.3.1-rust.csv` | `3D855C0A683DE66105BBA04A5299FAF552A3D9A0531D599AC4CA22C70D0CCEAD` |
 | `curve-fit-nonuniform-profile-0.8.0-rust.csv` | `58E1C44E816333C9783EE62D77A2154DC479BF7EC76E2EE901DC380C7F9CAFAC` |
+
+## flo_curves 0.3.1 / 0.8.0 offset at a `2^48` translation
+
+`offset_large_translation_oracle.rs` applies the direct finite offset operation to a 16-unit cubic at `(2^48,-2^48)` with initial/final offsets `0.5` and `1.5`. The binary64 spacing at this origin is `0.0625`, so the curve shape spans 256 representable coordinate steps. Both exact Rust outputs complete under the generator's 15-second watchdog and contain one fitted segment, but the 0.3.1 and 0.8.0 control points differ; each C# version is checked against its own baseline. The Windows/MSVC oracles use exact tag `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 and the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). C# compares all eight coordinates within one representable step. The focused tests pass 2/2 and the output fixtures regenerate byte-for-byte. This is Windows-only evidence; it does not establish general translation invariance or cross-host Rust output.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_large_translation_oracle.rs` (LF-normalized) | `E01A949F2DFF3D3E159A9BC7789FDF40975E1A3A76C2536DB8A11B0999D9B3D8` |
+| `offset-large-translation-0.3.1-rust.csv` | `54BF762AA4D52304EDDA8828AEC6EEB2229D1B9C1226C851CE198C809A903D43` |
+| `offset-large-translation-0.8.0-rust.csv` | `882C8168AFD563AF4F6CCA69D6674C23D0E35FA27CB6BB60CAC133197E8FA3FB` |
