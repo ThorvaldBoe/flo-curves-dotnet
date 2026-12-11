@@ -229,13 +229,19 @@ public class VersionedApiBoundaryTests
 
         var original031 = new FloCurves.V0_3_1.Arc.Circle<Coord2>(new Coord2(2d, 3d), 4d);
         var copy031 = original031;
+        copy031.Center = new Coord2(7d, 9d);
         copy031.Radius = 8d;
+        Assert.Equal(new Coord2(2d, 3d), original031.Center);
+        Assert.Equal(new Coord2(7d, 9d), copy031.Center);
         Assert.Equal(4d, original031.Radius);
         Assert.Equal(8d, copy031.Radius);
 
         var original080 = new FloCurves.V0_8_0.Arc.Circle<Coord2>(new Coord2(2d, 3d), 4d);
         var copy080 = original080;
+        copy080.Center = new Coord2(7d, 9d);
         copy080.Radius = 8d;
+        Assert.Equal(new Coord2(2d, 3d), original080.Center);
+        Assert.Equal(new Coord2(7d, 9d), copy080.Center);
         Assert.Equal(4d, original080.Radius);
         Assert.Equal(8d, copy080.Radius);
     }

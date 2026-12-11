@@ -14,6 +14,13 @@ public class ArbitraryDegreeBezierV080Tests
         var expected = new[] { 0.1d, 0.2d, 0.3d, 0.4d, 0.5d };
         for (var index = 0; index < expected.Length; index++)
             Assert.Equal(expected[index], roots[index], precision: 3);
+
+        foreach (var t in expected)
+        {
+            var point = BezierAlgorithms.DeCasteljauN(t, controlPoints);
+            Assert.True(Math.Abs(point.Y) < 0.1d,
+                $"Polynomial conversion residual at t={t:R} was {point.Y:R}.");
+        }
     }
 
     [Theory]
