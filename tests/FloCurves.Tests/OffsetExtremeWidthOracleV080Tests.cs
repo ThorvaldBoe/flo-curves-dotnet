@@ -25,6 +25,23 @@ public class OffsetExtremeWidthOracleV080Tests
         }
     }
 
+    [Fact]
+    public void AdaptiveSubdivisionFailsFastWhenFiniteSampleDistanceOverflows()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(0d, 0d),
+            (new Coord2(0d, 0d), new Coord2(1d, 0d)), new(1d, 0d));
+        var options = new SubdivisionOffsetOptions();
+
+        var concrete = Assert.Throws<InvalidOperationException>(() =>
+            CurveOffset.OffsetLmsSubdivisions(curve, _ => 1.7e308d, _ => 0d, options));
+        Assert.Contains("overflowed", concrete.Message, StringComparison.Ordinal);
+
+        var generic = Assert.Throws<InvalidOperationException>(() =>
+            CurveOffset.OffsetLmsSubdivisions<Curve<Coord2>, Coord2>(curve,
+                _ => 1.7e308d, _ => 0d, options));
+        Assert.Contains("overflowed", generic.Message, StringComparison.Ordinal);
+    }
+
     private static void AssertMatches(string[][] rows, string id, string method,
         IReadOnlyList<Curve<Coord2>> actual)
     {

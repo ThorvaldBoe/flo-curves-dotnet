@@ -64,6 +64,7 @@ public static partial class CurveOffset
     }
 
     /// <summary>Samples a normal/tangential offset adaptively before fitting cubic curves.</summary>
+    /// <exception cref="InvalidOperationException">A required refinement metric overflows or the parameter interval cannot be split at binary64 precision.</exception>
     public static IReadOnlyList<Curve<TPoint>>? OffsetLmsSubdivisions<TPoint>(Curve<TPoint> curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         SubdivisionOffsetOptions options)
@@ -109,9 +110,12 @@ public static partial class CurveOffset
                 var (t2, point2) = samples[index + 1];
                 next.Add((t1, point1));
                 var distance = point1.DistanceTo(point2);
+                if (double.IsPositiveInfinity(distance) && distance > options.MaxDistance)
+                    throw new InvalidOperationException("Adaptive offset subdivision cannot refine a segment because its sample distance overflowed.");
                 if (distance > options.MaxDistance)
                 {
                     var midT = (t1 + t2) / 2d;
+                    EnsureSubdivisionMidpointProgress(t1, t2, midT);
                     next.Add((midT, CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, midT)));
                     changed = true;
                 }
@@ -120,8 +124,12 @@ public static partial class CurveOffset
                     var midT = (t1 + t2) / 2d;
                     var mid = CalcOffsetPoint(curve, normalOffsetForT, tangentOffsetForT, midT);
                     var estimate = (point1 + point2) * 0.5d;
-                    if (estimate.DistanceTo(mid) > options.MaxError)
+                    var midpointError = estimate.DistanceTo(mid);
+                    if (double.IsPositiveInfinity(midpointError) && midpointError > options.MaxError)
+                        throw new InvalidOperationException("Adaptive offset subdivision cannot refine a segment because its midpoint error overflowed.");
+                    if (midpointError > options.MaxError)
                     {
+                        EnsureSubdivisionMidpointProgress(t1, t2, midT);
                         next.Add((midT, mid));
                         changed = true;
                     }
@@ -149,6 +157,12 @@ public static partial class CurveOffset
         var startTangent = curve.TangentAtPos(0d).ToUnitVector();
         var endTangent = curve.TangentAtPos(1d).ToUnitVector() * -1d;
         return CurveFitting.FitCurveCubic(points, startTangent, endTangent, options.MaxError);
+    }
+
+    private static void EnsureSubdivisionMidpointProgress(double first, double second, double midpoint)
+    {
+        if (midpoint == first || midpoint == second)
+            throw new InvalidOperationException("Adaptive offset subdivision cannot refine further at binary64 parameter precision.");
     }
 
     private static TPoint CalcOffsetPoint<TPoint>(Curve<TPoint> curve,

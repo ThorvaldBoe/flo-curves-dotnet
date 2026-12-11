@@ -2202,3 +2202,7 @@ The generator was run offline in Release mode from a disposable copy of the chec
 ## flo_curves 0.8.0 asymmetric three-lobe concave-fill seeds — Linux follow-up
 
 The native Linux Rust 1.100.1 rerun of `concave_three_lobe_seed_oracle_080.rs` against the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8) reproduces the same 485-row topology as Windows. Five curve rows differ in 14 numeric fields, with a maximum absolute difference of `1.4210854715202e-14`. The focused C# test passes 1/1 using the Linux-specific fixture. Generator LF-normalized SHA-256: `FD3CDC7830CABCFE24D38BD96BECB1D06129BBB86363CFD18C3132E20B612BBC`; Windows fixture SHA-256: `3A2531F54825DF864CF5392121F6949D1650EC389DF4A97922BF040A59FD8B6D`; Linux fixture SHA-256: `FB60DB6061427CD1BA66BDCB6AF1326CFFA47ECC5582975F62165E819C00C13C`.
+
+## Adaptive subdivision overflow guard
+
+The finite constant-width +1.7e308 adaptive subdivision probe has no bounded Rust output: Rust 1.100.1/MSVC and .NET 8 previously exceeded five-second watchdogs. C# 0.8.0 now throws InvalidOperationException when its computed sample distance or midpoint error is positive infinity and requires further refinement, and when a binary64 midpoint no longer lies strictly inside the interval. The test exercises both concrete and generic overloads. This prevents the observed unbounded refinement; it deliberately does not claim Rust terminal-behavior parity.
