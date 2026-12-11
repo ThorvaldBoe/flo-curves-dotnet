@@ -175,6 +175,48 @@ public class PathFoundationAdversarialV080Tests
         Assert.Equal(bool.Parse(windingRow[1]), PathAlgorithms.IsClockwise(path));
     }
 
+    [Fact]
+    public void OneUlpSegmentPreservesPathOperationsNearMaximumFiniteCoordinates()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-foundation-near-max-finite-0.8.0.csv");
+        var rows = File.ReadAllLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var origin = new Coord2(1e308d, -1e308d);
+        var ulpX = Math.BitIncrement(origin.X) - origin.X;
+        var ulpY = origin.Y - Math.BitDecrement(origin.Y);
+        var path = BezierPathBuilder<Coord2>.Start(origin)
+            .LineTo(origin)
+            .LineTo(new Coord2(origin.X + ulpX, origin.Y))
+            .CurveTo((new Coord2(origin.X - 8d * ulpX, origin.Y + 12d * ulpY),
+                new Coord2(origin.X + 32d * ulpX, origin.Y + 24d * ulpY)),
+                new Coord2(origin.X + 40d * ulpX, origin.Y + 4d * ulpY))
+            .LineTo(new Coord2(origin.X + 32d * ulpX, origin.Y - 12d * ulpY))
+            .LineTo(origin)
+            .Build();
+
+        Assert.Equal(5, path.Segments.Count);
+        Assert.Equal(Math.BitIncrement(origin.X), path.Segments[1].EndPoint.X);
+        AssertHugeCurveRows(rows, "original", path.ToCurves());
+        AssertHugeCurveRows(rows, "reversed", path.Reversed().ToCurves());
+
+        var exact = path.BoundingBox();
+        var exactRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "exact"));
+        AssertHugeNear(Parse(exactRow[2]), exact.Min.X);
+        AssertHugeNear(Parse(exactRow[3]), exact.Min.Y);
+        AssertHugeNear(Parse(exactRow[4]), exact.Max.X);
+        AssertHugeNear(Parse(exactRow[5]), exact.Max.Y);
+
+        var fast = path.FastBoundingBox();
+        var fastRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "fast"));
+        AssertHugeNear(Parse(fastRow[2]), fast.Min.X);
+        AssertHugeNear(Parse(fastRow[3]), fast.Min.Y);
+        AssertHugeNear(Parse(fastRow[4]), fast.Max.X);
+        AssertHugeNear(Parse(fastRow[5]), fast.Max.Y);
+
+        var windingRow = Assert.Single(rows.Where(row => row[0] == "winding"));
+        Assert.Equal(bool.Parse(windingRow[1]), PathAlgorithms.IsClockwise(path));
+    }
+
     private static void AssertCurveRows(string[][] rows, string name,
         IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves, double tolerance = 1e-6d)
     {

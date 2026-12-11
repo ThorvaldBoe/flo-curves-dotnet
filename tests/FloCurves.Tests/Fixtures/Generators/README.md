@@ -1,5 +1,9 @@
 # Point-solver Rust oracle fixtures
 
+## 0.8.0 path operations near maximum finite coordinates
+
+`path_foundation_near_max_finite_oracle_080.rs` builds a closed five-segment path around `(1e308,-1e308)`. Its first nonzero line advances by one binary64 ULP; the remaining line and cubic coordinates stay finite. It records original and reversed curves, exact and fast bounds, and winding. The generator uses the published `flo_curves` 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`) with `roots` 0.0.8 and Rust 1.100.1/MSVC. The Rust oracle ran from a disposable archive extraction. The generator SHA-256 is `D6D778524B4EEE2C2EE94F5DF1DDB5C87B7A4BCC9E71029E0D9522F9F8D0C3F8`; fixture SHA-256 is `22A248474D7CB1FB1EC4115773ABF6BBB66EA20C80E7F2B6B7BDD2F761B9FF29`. Linux/macOS Rust outputs have not been checked.
+
 ## roots dependency version and exceptional filter case
 
 `root_filter_exception_oracle_080.rs` calls public `flo_curves::bezier::solve_basis_for_t` with a NaN first control and finite remaining controls. The Rust 1.100.1 release build prints zero roots because the 0.8.0 wrapper strictly retains only `0 < t < 1`. The source is the published flo_curves 0.8.0 archive, SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded commit `59e235e20cf1d2de919d257a9eead53f49671128`, and manifest dependency roots 0.0.8 (crate SHA-256 `082F11FFA03BBEF6C2C6EA6BEA1ACAFAADE2FD9050AE0234AB44A2153742B058`). The oracle was built offline from a disposable archive extraction; only unused dev-dependencies were omitted and an explicit bin target was added to that temporary copy. The checked-in archive and upstream checkout were not modified. Fixture SHA-256: `4423BDAB6B1549DE9CB60DDC79283E755682847194095D7377EB84FB930094D6`.
