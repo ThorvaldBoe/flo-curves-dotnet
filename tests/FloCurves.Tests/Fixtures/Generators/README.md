@@ -143,6 +143,17 @@ The 0.3.1 fixture has 9 output rows; its closed-loop input produces matching NaN
 | `offset_feature_span_direction_oracle_080.rs` | `8128ED464CD2F06F27663B70983FB0128815ED3440BDF20E8FBBE6BA448CB657` |
 | `offset-double-inflection-direction-0.8.0.csv` | `25A345065762FF6C81441A85F17DD0063B43DA2BBE2033D8A7596B3093C9CB3E` |
 
+## Loop-feature offset direction
+
+`offset_loop_span_direction_oracle_031.rs` applies exact 0.3.1 `offset` and `offset_loop_span_direction_oracle_080.rs` applies exact 0.8.0 `offset_scaling` to the loop cubic `(148,151), (292,199), (73,221), (249,136)` and its reversed traversal, with offsets `0.25→1.5`. Rust returns 6 and 7 segments in 0.3.1, and 25 and 28 in 0.8.0. The corresponding C# tests match every ordered endpoint and control against each version's Windows/MSVC Rust 1.100.1 output. Both generators regenerate their fixtures byte-for-byte; native Linux/macOS output is unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `offset_loop_span_direction_oracle_031.rs` | `1CDA4AC682DE5C5C70F032D8DE0DF8C06AF79CDF05D95DAF4669DB9024F9B2C9` |
+| `offset-loop-direction-0.3.1.csv` | `D34AEC111D0923B13DD2A769FE0ADF85BAC2220144519C095629008A74C938CB` |
+| `offset_loop_span_direction_oracle_080.rs` | `2A1CAD219831A1F2C557C5D10357387AA87C3657BBF3AA0821B06901D3852174` |
+| `offset-loop-direction-0.8.0.csv` | `AF27CE03F51DF4A93CC439C2F8C043ADCB312A815E7A3A82D53704500B64FA2E` |
+
 `offset_edge_oracle_031.rs` and `offset-edge-0.3.1-windows.csv` add nine bounded 0.3.1 cases: zero and negative offsets on a straight cubic, NaN and both signed infinities independently at the initial/final offset, and a constant point curve with zero offsets. The Rust generator ran with Rust 1.100.1 from a disposable `git archive` of tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the tag manifest pins roots 0.0.6. The upstream checkout was not modified. Fixture SHA-256: `68D907B96F94164D9E55C474119A2AE93C7DBDF0A686F350CD617CDA87AE5478`. C# compares segment order and all eight coordinates, explicitly matching NaN and signed infinity.
 
 `offset_nonfinite_controls_oracle_031.rs` probes the same exact 0.3.1 tag with NaN in either interior control and signed infinity in each control position. The NaN cases terminate with Windows status `0xC00000FD`; the positive-infinity first-control and negative-infinity second-control cases do not return within a 3-second release-process limit. Isolated .NET 8 child-process probes with the same inputs exceeded 3 seconds for all four cases; the first NaN case also exceeded a 15-second watchdog. This confirms a NaN-control terminal-behavior divergence, but neither runtime produces geometry to compare. The generator also emits two finite near-stationary endpoint-tangent cases with varying offsets; C# compares every ordered segment coordinate against the exact release output. Exact baseline: tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, roots 0.0.6. Generator SHA-256: `1A87FD0DCE84771D0A4AF97099C3F95C9DAACA27379EAE30F6E6740C12817D7D`; fixture SHA-256: `E360E569302C87485EA5A9F7E030D8A69907A14647F08E23F4989E759F2D2008`.

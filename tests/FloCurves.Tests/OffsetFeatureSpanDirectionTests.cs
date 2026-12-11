@@ -42,6 +42,40 @@ public sealed class OffsetFeatureSpanDirectionTests
         }
     }
 
+    [Fact]
+    public void V031LegacyOffsetMatchesPinnedForwardAndReversedLoopOutputs()
+    {
+        var expected = ReadFixture("offset-loop-direction-0.3.1.csv");
+        foreach (var (name, reverse) in new[] { ("forward", false), ("reverse", true) })
+        {
+            var curve = SourceLoop031(reverse);
+            var features = V031.BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+            Assert.Equal("Loop", features.Kind.ToString());
+            Assert.NotEqual(features.FirstT, features.SecondT);
+
+            var actual = V031.CurveOffset.Offset(curve, 0.25d, 1.5d);
+            AssertMatches(expected[name], actual.Select(item =>
+                (item.StartPoint, item.ControlPoints.Control1, item.ControlPoints.Control2, item.EndPoint)).ToArray(), name);
+        }
+    }
+
+    [Fact]
+    public void V080ScalingMatchesPinnedForwardAndReversedLoopOutputs()
+    {
+        var expected = ReadFixture("offset-loop-direction-0.8.0.csv");
+        foreach (var (name, reverse) in new[] { ("forward", false), ("reverse", true) })
+        {
+            var curve = SourceLoop080(reverse);
+            var features = V080.BezierAlgorithms.FeaturesForCurve(curve, 0.01d);
+            Assert.Equal("Loop", features.Kind.ToString());
+            Assert.NotEqual(features.FirstT, features.SecondT);
+
+            var actual = V080.CurveOffset.OffsetScaling(curve, 0.25d, 1.5d);
+            AssertMatches(expected[name], actual.Select(item =>
+                (item.StartPoint, item.ControlPoints.Control1, item.ControlPoints.Control2, item.EndPoint)).ToArray(), name);
+        }
+    }
+
     private static Dictionary<string, (int Segment, double[] Coordinates)[]> ReadFixture(string filename)
         => File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", filename))
             .Select(line => line.Split(','))
@@ -79,6 +113,16 @@ public sealed class OffsetFeatureSpanDirectionTests
         => reverse
             ? V080.Curve<Coord2>.FromPoints(new(-5d, -2d), (new(-3d, 0d), new(-4d, 0d)), new(0d, 0d))
             : V080.Curve<Coord2>.FromPoints(new(0d, 0d), (new(-4d, 0d), new(-3d, 0d)), new(-5d, -2d));
+
+    private static V031.Curve<Coord2> SourceLoop031(bool reverse)
+        => reverse
+            ? V031.Curve<Coord2>.FromPoints(new(249d, 136d), (new(73d, 221d), new(292d, 199d)), new(148d, 151d))
+            : V031.Curve<Coord2>.FromPoints(new(148d, 151d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
+
+    private static V080.Curve<Coord2> SourceLoop080(bool reverse)
+        => reverse
+            ? V080.Curve<Coord2>.FromPoints(new(249d, 136d), (new(73d, 221d), new(292d, 199d)), new(148d, 151d))
+            : V080.Curve<Coord2>.FromPoints(new(148d, 151d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
 
     private static void AssertNear(double expected, double actual, string field) =>
         Assert.True(Math.Abs(expected - actual) <= 1e-6d,
