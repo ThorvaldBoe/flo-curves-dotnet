@@ -39,6 +39,17 @@ public class CurveFittingRandomRustOracleTests
         => AssertAdditionalProfileMatches("curve-fit-two-frequency-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
+    [Fact]
+    public void V031QuadraticallyClusteredProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-nonuniform-profile-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-nonuniform-profile-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V080QuadraticallyClusteredProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-nonuniform-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-nonuniform-profile-inputs.csv", expectedSampleCount: 257);
     private static void AssertMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
         Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
@@ -121,11 +132,12 @@ public class CurveFittingRandomRustOracleTests
 
     private static void AssertAdditionalProfileMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
-        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
+        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points,
+        string inputFixture = "curve-fit-two-frequency-profile-inputs.csv", int expectedSampleCount = 257)
     {
-        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "curve-fit-two-frequency-profile-inputs.csv");
+        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", inputFixture);
         var rows = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(',')).ToArray();
-        Assert.Equal(257, rows.Length);
+        Assert.Equal(expectedSampleCount, rows.Length);
         Assert.All(rows.Select((row, index) => (row, index)), item =>
         {
             Assert.Equal(0, int.Parse(item.row[0], CultureInfo.InvariantCulture));

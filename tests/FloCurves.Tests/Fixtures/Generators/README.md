@@ -1687,3 +1687,14 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | Artifact | SHA-256 |
 | --- | --- |
 | `stroke_zero_width_bounded_probe_080.rs` (LF-normalized) | `43106994C3E0B4B2D1470597CD0DFE265A2F4EE85910208BFFC513568D0FABC5` |
+
+## Quadratically clustered high-frequency fit profile
+
+`curve_fit_nonuniform_profile_inputs.ps1` generates 257 samples of a high-frequency parametric trace using `u=(index/256)^2`, `x=100u+1.5sin(12πu)`, `y=25sin(2πu)+6sin(38πu)`, and `max_error=0.35`. Compared with the existing uniformly spaced two-frequency case, this concentrates samples near the start and increases spacing toward the end. The exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) produces 81 fitted cubics; published 0.8.0 archive source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, `roots` 0.0.8) produces 77. The shared exact-source `curve_fit_random_oracle.rs` was run separately against each baseline with a 120-second process limit. Each C# version test compares every ordered start point, both controls, and endpoint with its own Rust output. Both focused differentials pass; input and output fixture regenerations are byte-identical. Linux Rust output is unverified because WSL is denied and the Docker Linux engine is unavailable.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_nonuniform_profile_inputs.ps1` (LF-normalized) | `FADE60A25DCBA70060C212E3276E870D6DA88D8A4F89B223EE9BFBC077108446` |
+| `curve-fit-nonuniform-profile-inputs.csv` | `E267E9948645A8185EECF85732BBFFB42249203AEB63A6F672DFE02F1B4009D3` |
+| `curve-fit-nonuniform-profile-0.3.1-rust.csv` | `3D855C0A683DE66105BBA04A5299FAF552A3D9A0531D599AC4CA22C70D0CCEAD` |
+| `curve-fit-nonuniform-profile-0.8.0-rust.csv` | `58E1C44E816333C9783EE62D77A2154DC479BF7EC76E2EE901DC380C7F9CAFAC` |
