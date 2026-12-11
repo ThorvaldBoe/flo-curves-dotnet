@@ -1511,6 +1511,20 @@ The generator was compiled from the published crate archive (SHA-256 09185b48758
 | `graphpath-three-circle-order-004-0.8.0-windows.csv` | `CA0CF97A409C2F959061C94033CD512EB49B31CFF1A73FA9DCEE1AACB336EF86` |
 | `graphpath-three-circle-order-005-0.8.0-windows.csv` | `38F454BC87717E3A11B90E6226DA2B801C62C51751C04E2ABEAC97A37ADA204C` |
 
+## flo_curves 0.3.1 three-circle GraphPath collisions with a common overlap region
+
+`graphpath_three_circle_common_overlap_oracle_031.rs` uses circles centered at `(-2,0)`, `(2.5,0.5)`, and `(0.5,3)` with radii `4`, `4.2`, and `4.1`. All pairs overlap and `(0,1)` lies inside all three disks, providing a common triple-overlap region absent from the existing 0.3.1 asymmetric three-circle arrangement. It runs all six insertion orders and records complete ordered graph state: point coordinates, edge endpoints/labels/controls/kinds, and following-edge indices. Every exact-tag result has 18 point slots and 24 directed edges. The generator was run with Rust 1.100.1 on Windows/MSVC against exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6); no Linux Rust oracle is claimed. The C# test compares the Windows source fixtures on any host with `1e-6` coordinate tolerance.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_three_circle_common_overlap_oracle_031.rs` | `947D8642FA576B525E79B403E9829532413198C24DAC3E083C249D469AC0D35E` |
+| `graphpath-three-circle-common-order-000-0.3.1-windows.csv` | `25FA214E94A8307729F3270D54EDA4A8FADFB21754AC833BD3E0E09CECC94158` |
+| `graphpath-three-circle-common-order-001-0.3.1-windows.csv` | `D02255BF0819355E054A0B23163601B3B950E3BC689E47BAF9819D2A2773B07F` |
+| `graphpath-three-circle-common-order-002-0.3.1-windows.csv` | `E932D71371B1F43D78864C7A1CDCCB113D69617F3AB9F50B4B4CB2E73B89D65D` |
+| `graphpath-three-circle-common-order-003-0.3.1-windows.csv` | `A17557556764C2346815C74DE1BE66EF726D72EBA51400AF99CCE18D7984DEB4` |
+| `graphpath-three-circle-common-order-004-0.3.1-windows.csv` | `C3DC3CB34808B847FE40BB31F7FAE05BE75312DF1B6FF0991C9913EE662C7FEB` |
+| `graphpath-three-circle-common-order-005-0.3.1-windows.csv` | `B15AC80353C3A5D32500DB3826E3D258D58E9268940A56E8695D9DC7A9E3E847` |
+
 ## flo_curves 0.8.0 three-way curved GraphPath circle collisions
 
 graphpath_three_circle_collision_oracle_080.rs collides three overlapping circles centered at (-4,0), (4,0), and (0,7), each with radius 5.2, in all six insertion orders. Every exact-release graph has 18 point slots and 24 directed edges. The fixture compares points, ordered edge endpoints, labels, controls, edge kinds, and successor indices. It was generated with Rust 1.100.1 on Windows/MSVC and Linux from published flo_curves 0.8.0 source commit 59e235e20cf1d2de919d257a9eead53f49671128 (archive SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; roots 0.0.8). Graph structure, order, labels, kinds, and successor links match across hosts; 503 serialized coordinates differ by at most 6.21724893790087663e-15. The six focused C# comparisons pass on Windows; the full .NET Release suite passes 1,768/1,768 on Windows and Linux. Tests select host-specific fixtures. Generator SHA-256: F11DC2B4AC3E67C5427C75EB0FFBD68AA9883BE45C8A177628821C1A78A0FBEA.
