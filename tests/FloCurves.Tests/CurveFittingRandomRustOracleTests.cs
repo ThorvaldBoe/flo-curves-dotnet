@@ -41,6 +41,17 @@ public class CurveFittingRandomRustOracleTests
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
     [Fact]
+    public void V031ReversedAdversarialScaleAndTranslationCurvesMatchPinnedRustOutputs()
+        => AssertAdversarialMatches("curve-fit-adversarial-reversed-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-adversarial-reversed-inputs.csv");
+
+    [Fact]
+    public void V080ReversedAdversarialScaleAndTranslationCurvesMatchPinnedRustOutputs()
+        => AssertAdversarialMatches("curve-fit-adversarial-reversed-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-adversarial-reversed-inputs.csv");
+    [Fact]
     public void V031DenseTwoFrequencyProfileMatchesPinnedRustOutput()
         => AssertAdditionalProfileMatches("curve-fit-two-frequency-profile-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
@@ -330,9 +341,10 @@ public class CurveFittingRandomRustOracleTests
 
     private static void AssertAdversarialMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
-        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
+        Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points,
+        string inputFixture = "curve-fit-adversarial-inputs.csv")
     {
-        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "curve-fit-adversarial-inputs.csv");
+        var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", inputFixture);
         var inputs = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(','))
             .GroupBy(row => int.Parse(row[0], CultureInfo.InvariantCulture))
             .OrderBy(group => group.Key)

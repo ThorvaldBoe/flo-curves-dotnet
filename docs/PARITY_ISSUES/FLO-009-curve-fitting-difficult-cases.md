@@ -60,3 +60,6 @@ Added a deterministic reversed sample-order profile for the existing two-feature
 ### Reversed randomized corpus follow-up — 2026-12-11
 
 Added a deterministic reverse-traversal version of all 48 existing randomized fit inputs. The 2,532 sample rows are reversed within each case and reindexed so the exact Rust oracle and C# fitters consume the reversed point sequences. Windows/MSVC Rust 1.100.1 Release returns 1,935 curves from the exact 0.3.1 tag and 1,862 from the published 0.8.0 archive; the C# tests compare every ordered curve coordinate and pass 2/2. The generator reproduces the input fixture, and rerunning both exact Rust oracles reproduces their output fixture hashes byte-for-byte. No C# mismatch was found. Linux/macOS oracle output for this matrix remains open.
+### Reversed adversarial-scale follow-up — 2026-12-11
+
+Added reversed traversal for all 60 scale-and-translation fit cases (1,770 samples). Exact Windows/MSVC Rust 1.100.1 Release outputs contain 802 curves for tag 0.3.1 and 799 for the published 0.8.0 archive. The two C# tests compare all ordered starts, controls, and endpoints using the existing scale-aware tolerance and pass 2/2. The deterministic input generator reruns successfully, and each exact Rust oracle reproduces its checked-in output byte-for-byte. No C# mismatch was found; Linux/macOS validation of this matrix remains open.
