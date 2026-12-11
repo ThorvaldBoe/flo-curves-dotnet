@@ -13,7 +13,7 @@ public class PathStrokingZeroWidthUnderflowV080Tests
             "path-stroke-zero-width-underflow-0.8.0.csv"));
         var cases = fixture.Where(line => line.StartsWith("case,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).ToArray();
-        Assert.Equal(2, cases.Length);
+        Assert.Equal(4, cases.Length);
 
         foreach (var fields in cases)
         {

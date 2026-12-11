@@ -1837,12 +1837,12 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 
 ## flo_curves 0.8.0 tiny-scale zero-width stroke output
 
-`stroke_zero_width_underflow_oracle_080.rs` applies `stroke_path` at width zero to the standard cubic arch scaled by `1e-160` and `1e-162`. The exact published 0.8.0 archive returns one path with four ordered segments at both scales; two segments contain NaN controls. The .NET 8 differential compares every path/segment coordinate exactly, including the NaNs. At the same profile scaled by `1e-150`, the Rust process did not finish within a three-second watchdog, as it also does not for the ordinary 10-unit arch. These are scale-specific observations: the termination threshold has not been mapped, and the bounded tiny-scale output does not settle the ordinary-scale behavior. Generated on Windows/MSVC with Rust 1.100.1 from archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Native Linux/macOS output is unverified.
+`stroke_zero_width_underflow_oracle_080.rs` applies `stroke_path` at width zero to the standard cubic arch scaled by `2e-157`, `1e-157`, `1e-160`, and `1e-162`. The exact published 0.8.0 archive returns one path with four ordered segments at each scale; two segments contain NaN controls. The .NET 8 differential compares every path/segment coordinate exactly, including the NaNs. A separate Rust decade sweep exceeded two-second watchdogs from `1e-151` through `1e-156` and returned from `1e-157` through `1e-160`. The transition between `1e-156` and `1e-157` has not been narrowed further. These are scale-specific observations, and the bounded tiny-scale output does not settle the ordinary-scale behavior. Generated on Windows/MSVC with Rust 1.100.1 from archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Native Linux/macOS output is unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `stroke_zero_width_underflow_oracle_080.rs` | `239C2B9BEF3A9DFDCBB8E355BC7AF3EDD75F2EBFB57BF497AC7BFDBB53A3B081` |
-| `path-stroke-zero-width-underflow-0.8.0.csv` | `A4D26A5457D084D06E39435948923027F19A1566E35B94865326E6675BF24703` |
+| `stroke_zero_width_underflow_oracle_080.rs` | `0B08DBF26E001ECC49BB75622589B45563D932A8EA7F44D89075FDC3E54AD821` |
+| `path-stroke-zero-width-underflow-0.8.0.csv` | `0D7FBEFA89F7F13E4F2510C8241AFA7E1F69998546FA47C0CA330531E74C69EB` |
 
 ## Quadratically clustered high-frequency fit profile
 

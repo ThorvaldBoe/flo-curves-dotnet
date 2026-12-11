@@ -6,7 +6,7 @@ fn number(value: f64) -> String {
 }
 
 fn main() {
-    for scale in [1e-160_f64, 1e-162_f64] {
+    for scale in [2e-157_f64, 1e-157_f64, 1e-160_f64, 1e-162_f64] {
         let arch = (
             Coord2(0.0, 0.0),
             vec![(
