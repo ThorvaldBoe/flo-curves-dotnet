@@ -1994,3 +1994,14 @@ Generator LF SHA-256: `1FEE429EA76AD56EA7A7A274D7F23AAE79E7577D2B75392FDAB7E119B
 ## Three-lobe asymmetric concave-fill seed matrix
 
 `concave_three_lobe_seed_oracle_080.rs` probes the six-vertex boundary `(100,50),(60,68),(30,88),(33,50),(18,3),(60,32)`. Fifteen seeds cover the center, all three lobes, all three exact reflex vertices, inside/outside pairs near each reflex, an exterior seed, and an outer vertex. Each call records every ordered cubic and fifteen `PathContour` queries. The published 0.8.0 archive at source commit `59e235e20cf1d2de919d257a9eead53f49671128` (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, roots 0.0.8) generates 485 rows; rerunning Rust 1.100.1/MSVC reproduces the fixture byte-for-byte. The focused C# differential matches. This Windows fixture has no independent Linux Rust variant. Generator LF SHA-256: `FD3CDC7830CABCFE24D38BD96BECB1D06129BBB86363CFD18C3132E20B612BBC`; fixture SHA-256: `3A2531F54825DF864CF5392121F6949D1650EC389DF4A97922BF040A59FD8B6D`.
+
+## Near-cusp unevenly sampled fitting profile
+
+`curve_fit_near_cusp_profile_inputs.ps1` samples the semicubical cusp `x=100q², y=100q³` with `q=sign(s)|s|²` and uniformly spaced `s` from -1 to 1, producing dense samples near the cusp at the origin and sparse samples away from it. The 257-point input uses `max_error=0.15`; adjacent Euclidean sample steps range from `3.72529030540081e-7` to `5.53811404401108`, a ratio of about 14,866,262:1. Run `curve_fit_random_oracle.rs` separately against exact tag 0.3.1 with roots 0.0.6 and published archive 0.8.0 (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Rust returns 7 and 13 ordered curves respectively; the C# regressions compare each version against its own complete output. Input and both outputs regenerate exactly on Windows/MSVC Rust 1.100.1. Linux/macOS output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_near_cusp_profile_inputs.ps1` (LF-normalized) | `C6C53453E576959A389870BDD2C9D26CE230DA03DA751D7075309CDD13465740` |
+| `curve-fit-near-cusp-profile-inputs.csv` | `3FD5A9EEB6CC372137A0FB9B0063C41B575F1F385E976B82FA8153143BBC0A7D` |
+| `curve-fit-near-cusp-profile-0.3.1-rust.csv` | `25BC6971A1D75915883B8918D4FB8D234ECCB31F9E4EF42037AC47635950727B` |
+| `curve-fit-near-cusp-profile-0.8.0-rust.csv` | `5C6D69944806CB2E41C8DA66958E186FA765A01817A043223EA45C602870E25D` |

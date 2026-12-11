@@ -28,3 +28,5 @@ These exact-output tests use the Rust implementation as behavioral QA: segment c
 No missing 0.3.1 fitting symbol was found. Direct `fit_curve_cubic` outputs now have a pinned exact-tag differential; no production code change was required. Recheck these signatures and block semantics against the tag when changing this versioned surface.
 
 An additional source-derived differential covers 257 samples clustered symmetrically at both endpoints with a high-frequency parametric trace. The exact tag produces 108 ordered cubics; `CurveFittingRandomRustOracleTests.V031SymmetricallyEndpointClusteredProfileMatchesPinnedRustOutput` compares the complete output against the tag-specific fixture. This is supplementary numerical coverage, not an upstream test or a general interpolation-error guarantee.
+
+A 257-sample semicubical cusp profile `x=100q², y=100q³`, `q=sign(s)|s|²`, stresses uneven sample spacing near a zero tangent. At `max_error=0.15`, the exact tag returns seven ordered cubics; the C# oracle test compares every endpoint and control against the tag output. This supplement does not assert a global fitting-error bound. Native Linux/macOS Rust output is unverified.
