@@ -66,3 +66,7 @@ The exact 0.3.1 `offset` oracle exercises two `DoubleInflectionPoint` cases with
 ## Double-inflection parameter near the upper feature clamp
 
 The exact 0.3.1 `offset` oracle checks two `DoubleInflectionPoint` cases with first parameters `0.9998990000000001` and `0.9999009999999999`, around the `0.9999` endpoint clamp, and a second parameter near `0.5`. Both return 3 cubics; C# matches all ordered coordinates. This complements the lower-cutoff double-inflection cases.
+
+## Tiny-scale repeated-cusp differential
+
+`OffsetSmallScaleRustOracleTests` records the exact tag behavior for repeated-control cusps at scales from `1e-161` through the minimum positive binary64 value. Rust 0.3.1 returns one cubic throughout; between `1e-162` and `5e-163` its offset controls collapse to the cusp coordinates as intermediate products underflow. The fixture records every coordinate and is compared exactly by C#. This is a source-observed limit for this input family, not a generalized scale-invariance rule. Native Linux/macOS outputs are unverified.
