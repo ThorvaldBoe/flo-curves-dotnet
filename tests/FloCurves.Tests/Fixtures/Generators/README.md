@@ -173,6 +173,15 @@ The C# differential maps Rust's `NaN`, `inf`, and `-inf` output spellings to IEE
 
 `offset_nonfinite_controls_oracle_080.rs` adds four non-finite interior-control cases: NaN or signed infinity in each of the two controls. It probes all three public methods—`offset_scaling`, `offset_lms_sampling`, and `offset_lms_subdivisions`—as separate processes with a three-second limit. All twelve calls return `Some` with one cubic whose eight coordinates are NaN. `CurveOffsetVariantsStressV080Tests.ScalingAndLmsVariantsMatchPinnedRustOnNonfiniteControlCoordinates` compares each result and passes. The oracle uses the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). Generator SHA-256: `59FE76590DD3AD39A6148D3B2AED647DFE761DF58D4ED668CAD395A58D6C8B29`; input fixture SHA-256: `F2A105AB298439A78DA9BFEDBF4BAD56FCBD95619DEE1A4DA8436C0B44617FFA`; output fixture SHA-256: `4426AD2424A5795CB4C4A43E222075D20EEB38F6A256D6899889F4CB8F644D6B`.
 
+## 0.8.0 interior stationary tangent
+
+`offset_variants_stress_oracle_080.rs` also covers an exactly stationary interior tangent using control points `(0,0), (1,0), (0,0), (1,0)`, whose derivative is zero at `t=0.5`. With offsets 0.25 to 1.5, Rust 1.100.1 returns one scaling curve, seven LMS-sampled curves, and one LMS-subdivision curve. `CurveOffsetVariantsStressV080Tests.ScalingAndLmsVariantsMatchPinnedRustAtAnInteriorStationaryTangent` compares every ordered coordinate for all three public variants and passes on Windows. The oracle used the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8).
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `offset-variant-interior-stationary-inputs-0.8.0.csv` | `59E52641F3478232918DC347D0307E0A57C1133FB561D583B8639C8CA4BC8540` |
+| `offset-variant-interior-stationary-0.8.0.csv` | `DE313D9C3208CC6A3AFA58E156EF9F2241345FAA5E28CB13C313198A01579296` |
+
 ## Seeded randomized offset differential
 
 `curve-offset-random-inputs.csv` is produced by `curve_offset_random_inputs.ps1` using `System.Random` seeds `260612`, `260613`, and `261210`; regenerating the file yields the same SHA-256. The 96 inputs preserve the original 48-case corpus (16 each of independently random cubic controls, broad arches, and S-curves, with endpoint offsets in [-10, 10]), append 16 scale/translation cases, and add 32 independently seeded cases. The 32-case addition varies scales 0.001, 0.1, 10, and 1,000; coordinates translated by up to one million times the shape scale; near-linear, repeated-control, closed-loop, and high-curvature patterns; and signed endpoint offsets from 1% through 400% of the shape scale.
