@@ -121,7 +121,7 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         ];
 
         AssertSeedMatrixMatchesPinnedRust("concave-asymmetric-notch-seeds-0.8.0",
-            expectedSeeds, vertices, 12, sharedFixture: true);
+            expectedSeeds, vertices, 12);
     }
 
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
