@@ -30,3 +30,7 @@ The one active `permute.rs::permutation_matches_original` test verifies a test-o
 No missing named public path-foundation, builder, conversion, or winding operation was found in this bounded audit. The main API inventory still identifies the overall item-by-item API and behavior audit as incomplete; broader adversarial path construction and cross-platform numeric coverage remain separate work.
 
 Recheck this inventory against the published archive source when the versioned C# path surface changes.
+
+## Path reversal source-test crosswalk
+
+The pinned reverse_rectangle and reverse_unclosed_rectangle fixtures use the same four-corner builder paths as Path/BezierPathV080Tests.ReversesClosedAndOpenPathsAndSwapsControlPointOrder. For the closed rectangle, both retain start (1,1) and produce ordered segment endpoints (5,1), (5,5), (1,5), (1,1). For the open rectangle, both start the reversed path at (5,1) and produce ordered endpoints (5,5), (1,5), (1,1). The C# test also covers reversed cubic control ordering; these two Rust fixtures add no uncovered behavior.

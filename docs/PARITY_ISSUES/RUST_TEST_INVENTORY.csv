@@ -745,8 +745,8 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,tests/bezier/path/intersection.rs,100,circle_intersects_circle,active,API_AUDIT_V080_PATH_INTERSECTION.md:34
 0.8.0,tests/bezier/path/is_clockwise.rs,4,rectangle_is_clockwise,active,
 0.8.0,tests/bezier/path/is_clockwise.rs,16,rectangle_is_anticlockwise,active,
-0.8.0,tests/bezier/path/path.rs,4,reverse_rectangle,active,
-0.8.0,tests/bezier/path/path.rs,25,reverse_unclosed_rectangle,active,
+0.8.0,tests/bezier/path/path.rs,4,reverse_rectangle,active,API_AUDIT_V080_PATH_FOUNDATION.md:34
+0.8.0,tests/bezier/path/path.rs,25,reverse_unclosed_rectangle,active,API_AUDIT_V080_PATH_FOUNDATION.md:34
 0.8.0,tests/bezier/path/permute.rs,28,permutation_matches_original,active,API_AUDIT_V080_PATH_FOUNDATION.md:29
 0.8.0,tests/bezier/path/point.rs,5,simple_path_contains_point,active,API_AUDIT_V080_PATH_INTERSECTION.md:35
 0.8.0,tests/bezier/path/point.rs,20,circle_contains_point,active,API_AUDIT_V080_PATH_INTERSECTION.md:36
