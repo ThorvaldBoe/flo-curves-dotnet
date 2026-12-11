@@ -24,6 +24,7 @@ fn main() {
     let (scale, separation, reverse, offset_x, offset_y) = match case.as_str() {
         "mid-crossing" => (1.0, 8.0, false, 0.0, 0.0),
         "mid-crossing-reversed" => (1.0, 8.0, true, 0.0, 0.0),
+        "mid-crossing-first-reversed" | "mid-crossing-second-reversed" | "mid-crossing-both-reversed" => (1.0, 8.0, false, 0.0, 0.0),
         "shallow-crossing" => (1.0, 14.5, false, 0.0, 0.0),
         "shallow-crossing-reversed" => (1.0, 14.5, true, 0.0, 0.0),
         "near-tangent" => (1.0, 14.99, false, 0.0, 0.0),
@@ -47,6 +48,10 @@ fn main() {
     let second = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(offset_x, offset_y + separation * scale))
         .curve_to((Coord2(offset_x, offset_y + (separation - 10.0) * scale), Coord2(offset_x + 10.0 * scale, offset_y + (separation - 10.0) * scale)), Coord2(offset_x + 10.0 * scale, offset_y + separation * scale))
         .build();
+    let reverse_first_path = case == "mid-crossing-first-reversed" || case == "mid-crossing-both-reversed";
+    let reverse_second_path = case == "mid-crossing-second-reversed" || case == "mid-crossing-both-reversed";
+    let first = if reverse_first_path { first.reversed::<SimpleBezierPath>() } else { first };
+    let second = if reverse_second_path { second.reversed::<SimpleBezierPath>() } else { second };
     let first_graph = GraphPath::from_path(&first, 1);
     let second_graph = GraphPath::from_path(&second, 2);
     let accuracy = 0.01 * scale;

@@ -739,6 +739,9 @@ public class GraphPathV031Tests
     [Theory]
     [InlineData("mid-crossing", 1d, 8d, false, 0d, 0d)]
     [InlineData("mid-crossing-reversed", 1d, 8d, true, 0d, 0d)]
+    [InlineData("mid-crossing-first-reversed", 1d, 8d, false, 0d, 0d, true, false)]
+    [InlineData("mid-crossing-second-reversed", 1d, 8d, false, 0d, 0d, false, true)]
+    [InlineData("mid-crossing-both-reversed", 1d, 8d, false, 0d, 0d, true, true)]
     [InlineData("shallow-crossing", 1d, 14.5d, false, 0d, 0d)]
     [InlineData("shallow-crossing-reversed", 1d, 14.5d, true, 0d, 0d)]
     [InlineData("near-tangent", 1d, 14.99d, false, 0d, 0d)]
@@ -756,7 +759,7 @@ public class GraphPathV031Tests
     [InlineData("translated-mid-crossing-1e8", 1d, 8d, false, 1e8d, -1e8d)]
     public void CurvedCollisionTransitionMatrixMatchesPinnedRust031(
         string caseName, double scale, double separation, bool reverse,
-        double offsetX = 0d, double offsetY = 0d)
+        double offsetX = 0d, double offsetY = 0d, bool reverseFirstPath = false, bool reverseSecondPath = false)
     {
         var first = BezierPathBuilder<Coord2>.Start(new Coord2(offsetX, offsetY))
             .CurveTo((new Coord2(offsetX, offsetY + 10d * scale),
@@ -766,6 +769,8 @@ public class GraphPathV031Tests
             .CurveTo((new Coord2(offsetX, offsetY + (separation - 10d) * scale),
                     new Coord2(offsetX + 10d * scale, offsetY + (separation - 10d) * scale)),
                 new Coord2(offsetX + 10d * scale, offsetY + separation * scale)).Build();
+        if (reverseFirstPath) first = first.Reversed();
+        if (reverseSecondPath) second = second.Reversed();
         var firstGraph = GraphPath<Coord2, int>.FromPath(first, 1);
         var secondGraph = GraphPath<Coord2, int>.FromPath(second, 2);
         var accuracy = 0.01d * scale;
@@ -773,8 +778,11 @@ public class GraphPathV031Tests
             ? secondGraph.Collide(firstGraph, accuracy)
             : firstGraph.Collide(secondGraph, accuracy);
 
+        var reversedTraversal = caseName is "mid-crossing-first-reversed" or "mid-crossing-second-reversed" or "mid-crossing-both-reversed";
         var suffix = OperatingSystem.IsWindows() ? "windows" : "linux";
-        var fixture = $"graphpath-curved-matrix-{caseName}-0.3.1-{suffix}.csv";
+        var fixture = reversedTraversal
+            ? $"graphpath-curved-matrix-{caseName}-0.3.1.csv"
+            : $"graphpath-curved-matrix-{caseName}-0.3.1-{suffix}.csv";
         // At coordinates near 1e8, host-specific Rust ULP differences reach 1.49e-8.
         AssertGraphMatchesPinnedOracle(graph, fixture, fixture,
             caseName.EndsWith("1e8", StringComparison.Ordinal) ? 1e-7d : 1e-8d);
