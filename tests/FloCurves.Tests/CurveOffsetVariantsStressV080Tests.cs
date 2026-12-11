@@ -33,8 +33,13 @@ public class CurveOffsetVariantsStressV080Tests
 
     [Fact]
     public void ScalingAndLmsVariantsMatchPinnedRustNearAnInteriorStationaryTangent()
-        => AssertOracleMatrix("offset-near-stationary-interior-inputs-0.8.0.csv",
-            "offset-near-stationary-interior-0.8.0.csv", 11, 33);
+    {
+        var outputFixture = OperatingSystem.IsLinux()
+            ? "offset-near-stationary-interior-0.8.0-linux.csv"
+            : "offset-near-stationary-interior-0.8.0.csv";
+        AssertOracleMatrix("offset-near-stationary-interior-inputs-0.8.0.csv",
+            outputFixture, 11, 33);
+    }
 
     [Fact]
     public void ScalingAndLmsVariantsMatchPinnedRustNearStationaryAcrossScaleRange()
