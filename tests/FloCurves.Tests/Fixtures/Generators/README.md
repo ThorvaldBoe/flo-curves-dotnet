@@ -2014,3 +2014,12 @@ Generator LF SHA-256: `1FEE429EA76AD56EA7A7A274D7F23AAE79E7577D2B75392FDAB7E119B
 | --- | --- |
 | `graphpath_three_cubic_concurrent_oracle_080.rs` (LF-normalized) | `D04F9F21F8A4655F042D3FC16B0577CDC3437BBF705A29662D25A4561AF509AA` |
 | `graphpath-three-cubic-concurrent-0.8.0.csv` | `8EFFD514D411F9F7D41ECD0B9369EECAA8EB0609D82B72AF126497C2BFF07003` |
+
+## flo_curves 0.3.1 three-way concurrent cubic GraphPath collisions
+
+The same six concurrent interior-crossing inputs from the 0.8.0 matrix are generated against the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6. The source cubic controls and insertion orders are identical across the two oracle generators. All six 0.3.1 graphs contain 12 points and 12 edges; `GraphPathThreeConcurrentCubicV031Tests` compares the complete ordered graph state and matches all six exact-tag outputs. Windows/MSVC Rust 1.100.1 output regenerates byte-for-byte; native Linux/macOS output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_three_cubic_concurrent_oracle_031.rs` (LF-normalized) | `D04F9F21F8A4655F042D3FC16B0577CDC3437BBF705A29662D25A4561AF509AA` |
+| `graphpath-three-cubic-concurrent-0.3.1.csv` | `E53BE4A376C76B175EB70028E66D2B9EDC49B6025289409C5BB6D887BAE522FB` |
