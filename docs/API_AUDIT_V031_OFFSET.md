@@ -70,3 +70,5 @@ The exact 0.3.1 `offset` oracle checks two `DoubleInflectionPoint` cases with fi
 ## Tiny-scale repeated-cusp differential
 
 `OffsetSmallScaleRustOracleTests` records the exact tag behavior for repeated-control cusps at scales from `1e-161` through the minimum positive binary64 value. Rust 0.3.1 returns one cubic throughout; between `1e-162` and `5e-163` its offset controls collapse to the cusp coordinates as intermediate products underflow. The fixture records every coordinate and is compared exactly by C#. This is a source-observed limit for this input family, not a generalized scale-invariance rule. Native Linux/macOS outputs are unverified.
+
+The same versioned sweep also covers the asymmetric cubic `(0,0),(s,4s),(-s,3s),(2s,0)` with offsets `0.1s→0.5s`, extending through `s=5e-324`. The 0.3.1 output remains finite at every sampled scale, including the minimum positive binary64 input. Exact geometry is recorded by the companion oracle fixture; this remains an input-specific observation.

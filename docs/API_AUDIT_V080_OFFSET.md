@@ -73,3 +73,5 @@ The published 0.8.0 `offset` and `offset_scaling` APIs are checked on the same t
 ## Tiny-scale repeated-cusp differential
 
 `OffsetSmallScaleRustOracleTests` records the published 0.8.0 archive behavior for repeated-control cusps at scales from `1e-161` through the minimum positive binary64 value. Rust returns finite controls at `1e-162`, then returns NaN controls by `5e-163` as the geometry products underflow; it still returns one cubic. C# is checked against the exact complete output, including NaN positions. This preserves the 0.8.0 source behavior separately from 0.3.1. Native Linux/macOS outputs are unverified.
+
+For the asymmetric cubic `(0,0),(s,4s),(-s,3s),(2s,0)` with offsets `0.1s→0.5s`, the published 0.8.0 archive returns NaN controls at `s=1e-162` and smaller sampled scales, while retaining finite endpoints and one output cubic. The exact per-coordinate cases are preserved in the companion fixture.
