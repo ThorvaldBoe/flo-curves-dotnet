@@ -37,6 +37,16 @@ public class CircularDistanceFieldV080Tests
     }
 
     [Fact]
+    public void RadiusThreeHundredHasNegativeCenterDistanceWithinSourceTolerance()
+    {
+        var circle = CircularDistanceField.WithRadius(300d);
+        var centerDistance = circle.DistanceAtPoint(new ContourPosition(301, 301));
+
+        Assert.True(centerDistance < 0d);
+        Assert.True(Math.Abs(centerDistance + 300d) < 1d);
+    }
+
+    [Fact]
     public void RadiusDiameterPreservesNativeUnsignedWidthBeyondInt32()
     {
         var circle = CircularDistanceField.WithRadius(1_073_741_823d);
