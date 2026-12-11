@@ -1720,9 +1720,9 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 
 ## flo_curves 0.3.1 endpoint-normal intersection offset
 
-`offset_normal_intersection_oracle_031.rs` runs the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 under Windows/MSVC Rust 1.100.1. The quarter-arc endpoint tangents are perpendicular, so their normal rays intersect; constant, varying, and sign-crossing offset profiles each produce one cubic. The fixture stores all eight cubic coordinates for each case and is consumed by `OffsetNormalIntersectionOracleV031Tests`. This is source-derived coverage for the private normal-intersection branch, not an upstream Rust test. Native Linux/macOS output is unverified.
+`offset_normal_intersection_oracle_031.rs` runs the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6 under Windows/MSVC Rust 1.100.1. The safe concave cubic `(0,0), (0.18,-0.24), (0.62,-0.24), (0.8,0)` has endpoint finite unit-normal segments that cross at `(0.4,0.3)`, inside both segments; constant, varying, and sign-crossing offset profiles each produce one cubic. The fixture stores all eight cubic coordinates for each case and is consumed by `OffsetNormalIntersectionOracleV031Tests`. This is source-derived coverage for the private normal-intersection branch, not an upstream Rust test. Native Linux/macOS output is unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `offset_normal_intersection_oracle_031.rs` | `46EF574996C3EC9D93B6EBE05250263B8B1585AB154DF0D3EA80543C33E539CA` |
-| `offset-normal-intersection-0.3.1-windows.csv` | `84684F332AF724AF519F754A7AA3DBC80B2644360C781FA53E7343F35C8F7241` |
+| `offset_normal_intersection_oracle_031.rs` | `16B010AEC7FF9A25D8668EF2B6CE239A2A164DEDE66EF3D09C347E747C55BB51` |
+| `offset-normal-intersection-0.3.1-windows.csv` | `8F0596B9BF358F442DF5DAA409EB23E90F0449F2AA9C79BDF005EE2D98569B37` |

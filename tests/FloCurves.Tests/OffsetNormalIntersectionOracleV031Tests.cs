@@ -10,7 +10,7 @@ public sealed class OffsetNormalIntersectionOracleV031Tests
     public void SafeQuarterArcMatchesPinnedRustWhenEndpointNormalRaysIntersect()
     {
         var source = Curve<Coord2>.FromPoints(new Coord2(0d, 0d),
-            (new Coord2(0d, 5d), new Coord2(5d, 10d)), new Coord2(10d, 10d));
+            (new Coord2(0.18d, -0.24d), new Coord2(0.62d, -0.24d)), new Coord2(0.8d, 0d));
         var expected = LoadFixture();
         var cases = new (string Name, double Initial, double Final)[]
         {

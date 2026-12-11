@@ -3,7 +3,7 @@ use flo_curves::Coord2;
 
 fn main() {
     let curve = Curve::from_points(Coord2(0.0, 0.0),
-        (Coord2(0.0, 5.0), Coord2(5.0, 10.0)), Coord2(10.0, 10.0));
+        (Coord2(0.18, -0.24), Coord2(0.62, -0.24)), Coord2(0.8, 0.0));
     let cases = [
         ("constant", 2.0, 2.0),
         ("varying", 2.0, 6.0),
