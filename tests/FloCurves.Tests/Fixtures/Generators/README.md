@@ -1894,6 +1894,17 @@ The generic `curve_fit_random_oracle.rs` was run separately with Windows/MSVC Ru
 | `curve-fit-threshold-boundary-0.3.1-rust.csv` | `6185F54835720647E03F1FF7F381DF986B0B7315844DA9F168997DF201CB50F0` |
 | `curve-fit-threshold-boundary-0.8.0-rust.csv` | `BC80897402EFAC1D1B06D16DD604D839CED1F87E433B5C4C1A64181685FCC68D` |
 
+## 0.8.0 path at huge finite translation
+
+`path_foundation_huge_finite_translation_oracle_080.rs` builds the five-segment closed path used by `PathFoundationAdversarialV080Tests.OneUlpSegmentPreservesPathOperationsAtHugeFiniteTranslation`. Its origin is `(1e150,-1e150)`; the first nonzero line advances exactly one representable binary64 value in x, and subsequent cubic and closing segments span several dozen ULPs. The output records original and reversed curves, exact and fast bounds, and winding. C# compares ordered coordinates within eight ULPs and checks both bound variants and winding.
+
+Windows/MSVC Rust 1.100.1 generated the fixture from the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). Linux Rust output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `path_foundation_huge_finite_translation_oracle_080.rs` | `D8B61E5C16B63B044AB6906B9F4B93F8FDB5E3E13D414FBD22250226CEE5EEDE` |
+| `path-foundation-huge-translation-0.8.0.csv` | `EE093151C041366D258F234D3EE6DA49FDC0C08346E438160A4E8F7A87C235FC` |
+
 ## FLO-007 finite offset recursion branches
 
 Four standalone generators probe finite source branches not previously pinned by a dedicated full-output comparison. Windows/MSVC Rust 1.100.1 ran the two 0.3.1 generators against exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6), and the two 0.8.0 generators against the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8). Each generator rerun reproduced its checked-in fixture byte-for-byte. The four focused C# comparisons pass; the full Windows .NET 8 Release suite passes 1,838/1,838. Native Linux/macOS output for these cases is not verified.
