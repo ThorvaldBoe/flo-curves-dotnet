@@ -194,6 +194,43 @@ public sealed class ConcaveFillSeedMatrixV080Tests
     }
 
     [Fact]
+    public void SeedsAcrossDumbbellLobesNarrowNeckAndReflexCornersMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["left_lobe"] = new(20d, 50d),
+            ["right_lobe"] = new(80d, 40d),
+            ["neck_center"] = new(50d, 45d),
+            ["neck_upper_inside"] = new(50d, 40.001d),
+            ["neck_lower_inside"] = new(50d, 49.999d),
+            ["neck_upper_edge"] = new(50d, 40d),
+            ["neck_lower_edge"] = new(50d, 50d),
+            ["reflex_left_upper"] = new(35d, 40d),
+            ["reflex_right_upper"] = new(65d, 40d),
+            ["reflex_right_lower"] = new(65d, 50d),
+            ["reflex_left_lower"] = new(35d, 50d),
+            ["near_left_upper_inside"] = new(35.001d, 40.001d),
+            ["near_left_upper_outside"] = new(35.001d, 39.999d),
+            ["near_right_upper_inside"] = new(64.999d, 40.001d),
+            ["near_right_upper_outside"] = new(64.999d, 39.999d),
+            ["near_right_lower_inside"] = new(64.999d, 49.999d),
+            ["near_right_lower_outside"] = new(64.999d, 50.001d),
+            ["upper_notch"] = new(50d, 30d),
+            ["lower_notch"] = new(50d, 60d),
+            ["outside_left"] = new(-1d, 50d)
+        };
+        Coord2[] vertices =
+        [
+            new(5d, 20d), new(35d, 20d), new(35d, 40d), new(65d, 40d),
+            new(65d, 10d), new(95d, 10d), new(95d, 70d), new(65d, 70d),
+            new(65d, 50d), new(35d, 50d), new(35d, 80d), new(5d, 80d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-dumbbell-neck-seeds-0.8.0",
+            expectedSeeds, vertices, 17, sharedFixture: true);
+    }
+
+    [Fact]
     public void SeedsAcrossThreeArmECombAndReflexVerticesMatchPinnedRust()
     {
         var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
