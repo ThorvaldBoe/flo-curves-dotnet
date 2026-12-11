@@ -98,6 +98,18 @@ public class CurveFittingRandomRustOracleTests
         => AssertAdditionalProfileMatches("curve-fit-near-cusp-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
             inputFixture: "curve-fit-near-cusp-profile-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V031DualFeatureMixedDensityProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-dual-feature-mixed-density-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-dual-feature-mixed-density-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V080DualFeatureMixedDensityProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-dual-feature-mixed-density-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-dual-feature-mixed-density-inputs.csv", expectedSampleCount: 257);
     [Fact]
     public void V031ThresholdBoundaryProfileMatchesPinnedRustOutput()
         => AssertThresholdProfileMatches("curve-fit-threshold-boundary-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>

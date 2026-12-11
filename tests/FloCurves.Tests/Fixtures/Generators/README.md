@@ -2056,3 +2056,14 @@ These Rust 1.100.1 outputs were generated with networking disabled in the cached
 | `concave-subunit-opposed-notch-seeds-0.8.0-linux.csv` | `FADC5FB686B517363A647D91DBA413AE0AFB73A696F155FB3B9E7374DF104AB4` |
 | `graphpath-near-concurrent-cubic-matrix-0.3.1-linux.csv` | `2533F2B6F81EDEC1F524730A4F90CD557512F6CAFFCCC477D88675B365F2380E` |
 | `graphpath-near-concurrent-cubic-matrix-0.8.0-linux.csv` | `26EB3C12DFAA06208C72DC1B50B5BB6BE67616FBDD646DEF0429EA70A52E365B` |
+
+## Curve-fit dual-feature mixed-density profile
+
+`curve_fit_dual_feature_mixed_density_inputs.ps1` combines 85 interval-wide samples with two local parameter bands (86 samples each) centered at `u=0.30` and `u=0.70`. The fitted path is `x=200u`, `y=15 tanh(28(u-0.30)) - 9 tanh(36(u-0.70)) + 3 sin(12πu)`, with `max_error=0.25`. The profile tests fitting across two distinct localized transitions while retaining lower-density coverage between and outside them. The exact 0.3.1 tag `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) returns 15 cubics; the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8) returns 16. Each version's complete ordered starts, controls, and endpoints are compared against its own Windows/MSVC Rust 1.100.1 output.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_dual_feature_mixed_density_inputs.ps1` (LF-normalized) | `1FE0CA1089EB0A95A254A06D9AFC3AAED3A0191C4B1C1FABEDA71FEA690ACB71` |
+| `curve-fit-dual-feature-mixed-density-inputs.csv` | `E6257AC9F5215E822E3DB2403339ECE1A03AC79CE1B846C6CA521E547C21F43D` |
+| `curve-fit-dual-feature-mixed-density-0.3.1-rust.csv` | `58AA9326E2C40981B1C7D7002B3D0AEE95C319C40ADDC802BF5F901D4C634B67` |
+| `curve-fit-dual-feature-mixed-density-0.8.0-rust.csv` | `2E5287FD6BB1E9AE34A7C5998D7B9979E79E20A260A7FBC3031B19A68BF4E083` |
