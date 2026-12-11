@@ -112,6 +112,17 @@ public class CurveFittingRandomRustOracleTests
             inputFixture: "curve-fit-dual-feature-mixed-density-inputs.csv", expectedSampleCount: 257);
 
     [Fact]
+    public void V031ReversedDualFeatureMixedDensityProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-dual-feature-reversed-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-dual-feature-reversed-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V080ReversedDualFeatureMixedDensityProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-dual-feature-reversed-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-dual-feature-reversed-inputs.csv", expectedSampleCount: 257);
+    [Fact]
     public void V080ClosedEndpointClusteredLoopMatchesPinnedRustOutput()
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",

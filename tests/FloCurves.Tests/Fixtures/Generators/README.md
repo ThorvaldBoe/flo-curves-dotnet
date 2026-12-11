@@ -2139,6 +2139,16 @@ These Rust 1.100.1 outputs were generated with networking disabled in the cached
 | `curve-fit-dual-feature-mixed-density-0.3.1-rust.csv` | `58AA9326E2C40981B1C7D7002B3D0AEE95C319C40ADDC802BF5F901D4C634B67` |
 | `curve-fit-dual-feature-mixed-density-0.8.0-rust.csv` | `2E5287FD6BB1E9AE34A7C5998D7B9979E79E20A260A7FBC3031B19A68BF4E083` |
 
+## Reversed-order dual-feature mixed-density fitting profile
+
+`curve_fit_dual_feature_reversed_inputs.ps1` reads the 257-sample dual-feature mixed-density fixture, reverses the sample order, and renumbers point indices in ascending order so the Rust oracle consumes reversed geometry. `curve_fit_random_oracle.rs` was run separately with Windows/MSVC Rust 1.100.1 against exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) and the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8), with each invocation bounded to 120 seconds. The reversed input produces 15 and 16 ordered curves, respectively; both C# baselines match all endpoints and controls against their own Rust outputs. The focused tests pass 2/2 on Windows. Linux/macOS output is not verified for this profile.
+
+| Artifact | SHA-256 (LF-normalized) |
+| --- | --- |
+| `curve_fit_dual_feature_reversed_inputs.ps1` | `DC8627EE59A620C7CCE713DC6BB7A4FB45716CA7B37828DDB5050B02B38DACBD` |
+| `curve-fit-dual-feature-reversed-inputs.csv` | `CC9F54697ECB10B24961BD53D2B5C2D4C6CC0110021A3FCBA148498DCD8DFDF7` |
+| `curve-fit-dual-feature-reversed-0.3.1-rust.csv` | `F0D463DEA6D43BF3C3F6C76B1137DB9671480AEBC22582369AF2775EAE31295B` |
+| `curve-fit-dual-feature-reversed-0.8.0-rust.csv` | `5171C6EF09B1294082A710293FABA11F66E1671AB3E865BCBE701DDA78BC7B6F` |
 ## flo_curves 0.8.0 H-bridge concave-fill seeds
 
 `concave_h_bridge_seed_oracle_080.rs` probes eight seeds on an H-shaped polygon with two open slots and a connecting bridge. The exact archive returns eight paths and 148 ordered cubics across the eight calls; the reflex-vertex seed returns an empty path set. Each case records twelve `PathContour` classifications, for 96 queries total. The generator uses the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; roots 0.0.8), Rust 1.100.1/MSVC, and an offline Release run. The shared Windows fixture SHA-256 is `7A8B2115782BA70F6C8CA4870BB88A971C990526D2512A1974589ED504704A0A`; LF-normalized generator SHA-256 is `6061E69BF1A9D32E442029D5A2E865608B755D863C52CC13FFB5983285771C69`. Native Linux Rust 1.100.1 output contains the same 260 rows and topology as Windows; two curve rows differ in four numeric fields by at most `4.2632564145606e-14`. The focused Linux C# test passes 1/1 using the host-specific fixture. Linux fixture SHA-256: `208C11CE940DC90998C4D0824A4580031D7D841FCEE8FF983E0C1FD414CF1A2F`.
