@@ -19,4 +19,8 @@ Select one deterministic geometry and a small set of interior, edge, reflex-vert
 
 **Dependencies:** uses GraphPath collision and cleanup behavior; candidate discovery is independent, while a production fix may need regressions in both fill and GraphPath suites.
 
+## Progress
+
+Added `ConcaveFillSeedMatrixV080Tests.SeedsAcrossNarrowStaircaseCorridorsAndReflexVerticesMatchPinnedRust` with thirteen seeds across four corridors, four exact reflex vertices, and four nearby interior positions. The fixture records all ordered cubic coordinates and twelve contour queries per seed from the exact 0.8.0 archive. This extends seed-position evidence for a narrow, alternating channel; it does not establish general parity for arbitrary concave boundaries. The Windows target test has passed; an independent native Linux Rust oracle remains unverified.
+
 See [the concave-fill seed audit](../API_AUDIT_V080_CONCAVE_SEEDS.md), [source-test inventory](../API_AUDIT_V080_CONCAVE_FILL_SOURCE_TESTS.md), and [path-fill audit](../API_AUDIT_V080_PATH_FILL.md).

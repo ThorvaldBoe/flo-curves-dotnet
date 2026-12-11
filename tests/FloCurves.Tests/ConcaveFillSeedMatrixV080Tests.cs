@@ -58,12 +58,44 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         AssertSeedMatrixMatchesPinnedRust("concave-s-shape-seeds-0.8.0", expectedSeeds, vertices, 12);
     }
 
-    private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
-        IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount)
+    [Fact]
+    public void SeedsAcrossNarrowStaircaseCorridorsAndReflexVerticesMatchPinnedRust()
     {
-        var fixtureName = OperatingSystem.IsWindows()
-            ? fixtureBaseName + "-windows.csv"
-            : fixtureBaseName + "-linux.csv";
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["corridor_right"] = new(90d, 90d),
+            ["corridor_1"] = new(72d, 50d),
+            ["corridor_2"] = new(57d, 50d),
+            ["corridor_3"] = new(42d, 50d),
+            ["corridor_4"] = new(27d, 50d),
+            ["reflex_1"] = new(80d, 30d),
+            ["reflex_2"] = new(65d, 85d),
+            ["reflex_3"] = new(50d, 20d),
+            ["reflex_4"] = new(35d, 70d),
+            ["near_reflex_1_inside"] = new(79.999d, 30.001d),
+            ["near_reflex_2_inside"] = new(65.001d, 84.999d),
+            ["near_reflex_3_inside"] = new(50.001d, 20.001d),
+            ["near_reflex_4_inside"] = new(34.999d, 69.999d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 100d),
+            new(80d, 100d), new(80d, 30d), new(65d, 30d),
+            new(65d, 85d), new(50d, 85d), new(50d, 20d),
+            new(35d, 20d), new(35d, 70d), new(20d, 70d), new(20d, 0d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-staircase-seeds-0.8.0", expectedSeeds, vertices, 12,
+            sharedFixture: true);
+    }
+
+    private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
+        IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
+        bool sharedFixture = false)
+    {
+        var fixtureName = sharedFixture
+            ? fixtureBaseName + ".csv"
+            : OperatingSystem.IsWindows() ? fixtureBaseName + "-windows.csv" : fixtureBaseName + "-linux.csv";
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
         var cases = ReadCases(fixturePath);
         Assert.Equal(expectedSeeds.Keys.OrderBy(name => name), cases.Keys.OrderBy(name => name));
