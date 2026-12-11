@@ -3,7 +3,7 @@ use flo_curves::BezierCurveFactory;
 use flo_curves::Coord2;
 
 fn main() {
-    let epsilons = [0.0, 1e-2, 1e-3, 1e-4, 8e-5, 5e-5, 2e-5, 1e-5,
+    let epsilons = [0.0, 1e-2, 1e-3, 1e-4, 9e-5, 8e-5, 7e-5, 6e-5, 5e-5, 2e-5, 1e-5,
                     1e-6, 1e-7, 8e-8, 5e-8, 2e-8, 1e-8, 1e-9];
     for side in ["start", "end"] {
         for epsilon in epsilons {

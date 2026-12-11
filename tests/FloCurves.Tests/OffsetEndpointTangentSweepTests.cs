@@ -7,18 +7,18 @@ namespace FloCurves.Tests;
 
 public sealed class OffsetEndpointTangentSweepTests
 {
-    private static readonly double[] Epsilons = [0d, 1e-2d, 1e-3d, 1e-4d, 8e-5d, 5e-5d, 2e-5d, 1e-5d,
-        1e-6d, 1e-7d, 8e-8d, 5e-8d, 2e-8d, 1e-8d, 1e-9d];
-    private static readonly string[] EpsilonNames = ["0e0", "1e-2", "1e-3", "1e-4", "8e-5", "5e-5", "2e-5", "1e-5",
-        "1e-6", "1e-7", "8e-8", "5e-8", "2e-8", "1e-8", "1e-9"];
+    private static readonly double[] Epsilons = [0d, 1e-2d, 1e-3d, 1e-4d, 9e-5d, 8e-5d, 7e-5d, 6e-5d, 5e-5d,
+        2e-5d, 1e-5d, 1e-6d, 1e-7d, 8e-8d, 5e-8d, 2e-8d, 1e-8d, 1e-9d];
+    private static readonly string[] EpsilonNames = ["0e0", "1e-2", "1e-3", "1e-4", "9e-5", "8e-5", "7e-5", "6e-5", "5e-5",
+        "2e-5", "1e-5", "1e-6", "1e-7", "8e-8", "5e-8", "2e-8", "1e-8", "1e-9"];
 
     [Fact]
     public void V031OffsetMatchesPinnedTagAcrossZeroToNearZeroEndpointTangents()
     {
         var expected = ReadFixture("offset-endpoint-tangent-sweep-0.3.1.csv");
         Assert.Equal(ExpectedCounts(
-            ("start", [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1]),
-            ("end",   [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1])),
+            ("start", [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1]),
+            ("end",   [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1])),
             expected.ToDictionary(pair => pair.Key, pair => pair.Value.Segments.Length));
 
         foreach (var (name, input) in expected)
@@ -37,8 +37,8 @@ public sealed class OffsetEndpointTangentSweepTests
     {
         var expected = ReadFixture("offset-endpoint-tangent-sweep-0.8.0.csv");
         Assert.Equal(ExpectedCounts(
-            ("start", [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4]),
-            ("end",   [2, 3, 3, 3, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])),
+            ("start", [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4]),
+            ("end",   [2, 3, 3, 3, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])),
             expected.ToDictionary(pair => pair.Key, pair => pair.Value.Segments.Length));
 
         foreach (var (name, input) in expected)
