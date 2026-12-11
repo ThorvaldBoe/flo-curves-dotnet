@@ -48,3 +48,7 @@ The exact-tag inline test module contains 24 active tests. The direct source ass
 ## Audit result
 
 This is a source/API review with no implementation changes. No missing public symbol or confirmed behavior gap was found in this bounded module audit. Recheck against the pinned tag if the baseline or C# API changes.
+
+## Integration loop-feature source-test crosswalk
+
+The exact-tag tests/bezier/characteristics.rs::detect_loop_2_features uses the narrow-loop cubic start (549.2899780273438,889.4202270507813), controls (553.4288330078125,893.8638305664063)/(542.5203247070313,889.04931640625), and end (548.051025390625,891.1853637695313). CurveCharacteristicsV031Tests.FindsPinnedIntegrationLoopFeature uses the same points and feature tolerance 0.01, requires a Loop feature, then checks the two evaluated feature points are within 0.01. This covers the source case's feature-kind and point-proximity assertions.

@@ -8,9 +8,9 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,src/bezier/characteristics.rs,463,detect_loop_2,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
 0.3.1,src/bezier/characteristics.rs,473,detect_loop_3,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
 0.3.1,src/bezier/characteristics.rs,483,not_loop_1,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
-0.3.1,src/bezier/characteristics.rs,493,not_loop_2,active,
+0.3.1,src/bezier/characteristics.rs,493,not_loop_2,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
 0.3.1,src/bezier/characteristics.rs,503,not_loop_3,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
-0.3.1,src/bezier/characteristics.rs,513,not_loop_4,active,
+0.3.1,src/bezier/characteristics.rs,513,not_loop_4,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
 0.3.1,src/bezier/characteristics.rs,523,not_loop_5,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
 0.3.1,src/bezier/characteristics.rs,533,cusp_1,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:41
 0.3.1,src/bezier/characteristics.rs,543,single_inflection_1,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:42
@@ -65,7 +65,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/bezier/bounds.rs,15,get_curved_line_bounds,active,API_AUDIT_V031_CURVE_CORE.md:56
 0.3.1,tests/bezier/characteristics.rs,4,detect_loop_1,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
 0.3.1,tests/bezier/characteristics.rs,10,detect_loop_2,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:39
-0.3.1,tests/bezier/characteristics.rs,16,detect_loop_2_features,active,
+0.3.1,tests/bezier/characteristics.rs,16,detect_loop_2_features,active,API_AUDIT_V031_CURVE_CHARACTERISTICS.md:52
 0.3.1,tests/bezier/curve_intersection_clip.rs,5,find_intersection_on_straight_line_not_middle,active,API_AUDIT_V031_CURVE_CLIP_TEST_CROSSWALK.md:11
 0.3.1,tests/bezier/curve_intersection_clip.rs,24,find_intersection_on_straight_line_middle,active,API_AUDIT_V031_CURVE_CLIP_TEST_CROSSWALK.md:11
 0.3.1,tests/bezier/curve_intersection_clip.rs,43,find_intersection_on_straight_line_start,active,API_AUDIT_V031_CURVE_CLIP_TEST_CROSSWALK.md:12
@@ -98,7 +98,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/bezier/deform.rs,21,deform_curve_at_halfway_point,active,API_AUDIT_V031_OFFSET.md:30
 0.3.1,tests/bezier/deform.rs,38,deform_curve_at_other_point,active,API_AUDIT_V031_OFFSET.md:31
 0.3.1,tests/bezier/deform.rs,56,deform_curve_at_many_other_points,active,API_AUDIT_V031_OFFSET.md:32
-0.3.1,tests/bezier/derivative.rs,3,take_first_derivative,active,
+0.3.1,tests/bezier/derivative.rs,3,take_first_derivative,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:118
 0.3.1,tests/bezier/intersection.rs,5,find_intersection_on_straight_line,active,API_AUDIT_V031_BEZIER_LINE_RAY.md:31
 0.3.1,tests/bezier/intersection.rs,18,find_intersection_with_vertical_ray,active,API_AUDIT_V031_BEZIER_LINE_RAY.md:31
 0.3.1,tests/bezier/intersection.rs,31,find_intersection_with_horizontal_ray,active,API_AUDIT_V031_BEZIER_LINE_RAY.md:31
@@ -339,9 +339,9 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.8.0,src/bezier/characteristics.rs,488,detect_loop_2,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:37 | API_AUDIT_V080_CURVE_CORE.md:108
 0.8.0,src/bezier/characteristics.rs,498,detect_loop_3,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:37
 0.8.0,src/bezier/characteristics.rs,508,not_loop_1,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:38
-0.8.0,src/bezier/characteristics.rs,518,not_loop_2,active,
-0.8.0,src/bezier/characteristics.rs,528,not_loop_3,active,
-0.8.0,src/bezier/characteristics.rs,538,not_loop_4,active,
+0.8.0,src/bezier/characteristics.rs,518,not_loop_2,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:38
+0.8.0,src/bezier/characteristics.rs,528,not_loop_3,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:38
+0.8.0,src/bezier/characteristics.rs,538,not_loop_4,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:38
 0.8.0,src/bezier/characteristics.rs,548,not_loop_5,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:38
 0.8.0,src/bezier/characteristics.rs,558,cusp_1,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:39
 0.8.0,src/bezier/characteristics.rs,568,single_inflection_1,active,API_AUDIT_V080_CURVE_CHARACTERISTICS.md:39
