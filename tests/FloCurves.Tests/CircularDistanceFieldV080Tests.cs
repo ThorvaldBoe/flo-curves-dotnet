@@ -103,6 +103,17 @@ public class CircularDistanceFieldV080Tests
     }
 
     [Fact]
+    public void EvenAndOddCircleGridWidthsMatchSourceAssertions()
+    {
+        Assert.Equal((nuint)35, CircularDistanceField.WithRadius(16d).Size.Width);
+        Assert.Equal((nuint)35, CircularDistanceField.WithRadius(16d)
+            .WithCenterOffset(0.3d, 0.3d).Size.Width);
+        Assert.Equal((nuint)33, CircularDistanceField.WithRadius(15d).Size.Width);
+        Assert.Equal((nuint)33, CircularDistanceField.WithRadius(15d)
+            .WithCenterOffset(0.3d, 0.4d).Size.Width);
+    }
+
+    [Fact]
     public void CenterOffsetGridUsesRustFloatMaxWhenOneCenterIsNan()
     {
         var nanX = CircularDistanceField.WithRadius(16d).WithCenterOffset(double.NaN, 0.4d);
