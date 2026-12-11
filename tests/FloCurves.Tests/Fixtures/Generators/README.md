@@ -2004,12 +2004,12 @@ Four standalone generators probe finite source branches not previously pinned by
 
 ## flo_curves 0.8.0 focal-distance ratio cutoff for scaling offsets
 
-`offset_scaling_ratio_threshold_oracle_080.rs` evaluates two monotone arch cubics with no interior coordinate extrema and endpoint focal-distance ratios on opposite sides of the strict `0.995` scaling-recursion cutoff. The end tangent X components `0.005` and `0.0051` produce 1 and 10 ordered cubics for offsets 0.25 to 1.5; the pinned test confirms the ray intersection, absence of interior extrema after the source filter, and ratio side before comparing every coordinate. The generator ran with Rust 1.100.1 against a disposable extraction of the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8), with an explicit bin target registered and no library source changes. Native Linux/macOS output remains unverified.
+`offset_scaling_ratio_threshold_oracle_080.rs` evaluates three monotone arch cubics with no interior coordinate extrema and endpoint focal-distance ratios above, exactly equal to, and below the strict `0.995` scaling-recursion cutoff. The ratio cases produce 1, 1, and 10 ordered cubics for offsets 0.25 to 1.5. The pinned tests confirm the ray intersection, absence of interior extrema after the source filter, each ratio relation, and every output coordinate. The exact equality case uses end tangent X component 1 and endpoint Y `38.999999999999595`; binary64 Rust and C# calculations both give ratio `0.995`, so the strict less-than condition keeps one cubic. The generator ran with Rust 1.100.1 against a disposable extraction of the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8), with an explicit bin target registered and no library source changes. Native Linux/macOS output remains unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `offset_scaling_ratio_threshold_oracle_080.rs` | `1D04839AF281EBC22E6C12C1DDE58877A0BDA1899DA17D52A2B20793F8523334` |
-| `offset-scaling-ratio-threshold-0.8.0-rust.csv` | `0D8FB2E32CE3A7CFA30F8561AB330756940143BD2BB59640C5B72F84FCED200C` |
+| `offset_scaling_ratio_threshold_oracle_080.rs` | `7D09F932089E9888A64B24A24909C4C5001CE7C82B52BF2553DB743E3FE577FC` |
+| `offset-scaling-ratio-threshold-0.8.0-rust.csv` | `7FD5C621904DCA5292E01D91AC97ADBFC4758AA2BF1CD733F70212F16C63D3FF` |
 
 ## flo_curves 0.8.0 single-inflection offset split clamps
 

@@ -119,6 +119,31 @@ public class OffsetUncoveredBranchesRustOracleTests
         }
     }
 
+    [Fact]
+    public void V080ScalingUsesDirectOutputAtExactFocalRatioCutoff()
+    {
+        const double endY = 38.999999999999595d;
+        var curve = Curve080.FromPoints(new(0d, 0d),
+            (new Coord2(3d, 0d), new Coord2(119d, endY - 0.75d)), new(120d, endY));
+        Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(curve));
+        Assert.Empty(curve.FindExtremities().Where(t => t > 0.01d && t < 0.99d).ToArray());
+
+        var startNormal = curve.NormalAtPos(0d).ToUnitVector();
+        var endNormal = curve.NormalAtPos(1d).ToUnitVector();
+        Assert.True(Line080.TryRayIntersection(curve.StartPoint, curve.StartPoint + startNormal,
+            curve.EndPoint, curve.EndPoint + endNormal, out var intersection));
+        var startDistance = intersection.DistanceTo(curve.StartPoint);
+        var endDistance = intersection.DistanceTo(curve.EndPoint);
+        var ratio = Math.Min(startDistance, endDistance) / Math.Max(startDistance, endDistance);
+        Assert.Equal(0.995d, ratio);
+
+        var actual = Offset080.OffsetScaling(curve, 0.25d, 1.5d);
+        Assert.Single(actual);
+        AssertMatchesCase("offset-scaling-ratio-threshold-0.8.0-rust.csv", "equal",
+            actual.Select(item => (item.StartPoint, item.ControlPoints.Control1,
+                item.ControlPoints.Control2, item.EndPoint)).ToArray());
+    }
+
     private static void AssertMatchesCase(string fixtureName, string caseName,
         IReadOnlyList<(Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> actual)
     {

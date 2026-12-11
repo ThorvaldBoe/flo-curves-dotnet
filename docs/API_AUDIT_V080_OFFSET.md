@@ -61,7 +61,7 @@ The public `offset_lms_sampling` and `offset_lms_subdivisions` APIs accept indep
 
 ## Scaling focal-distance ratio cutoff
 
-`OffsetUncoveredBranchesRustOracleTests.V080ScalingMatchesPinnedRustAcrossFocalRatioCutoff` brackets the strict `0.995` endpoint focal-distance ratio used by `offset_scaling` on two monotone arch curves with no interior coordinate extrema. The ratios fall on opposite sides of the cutoff and produce one versus ten output cubics for offsets 0.25 to 1.5. The C# test verifies the ray intersection, extremity precondition, cutoff side, and every ordered coordinate against the published Rust 0.8.0 archive. This is a bounded threshold differential, not a general recursion guarantee; Linux/macOS output remains unverified.
+`OffsetUncoveredBranchesRustOracleTests.V080ScalingMatchesPinnedRustAcrossFocalRatioCutoff` brackets the strict `0.995` endpoint focal-distance ratio used by `offset_scaling` with monotone arch curves above, exactly equal to, and below the cutoff. The archive produces one, one, and ten output cubics for offsets `0.25→1.5`. The C# tests verify the ray intersection, absence of interior extrema under the source filter, each ratio relation, and every ordered coordinate. The equality case has a binary64 ratio exactly equal to `0.995`, which stays on the direct-scaling branch. This is a bounded threshold differential, not a general recursion guarantee; Linux/macOS output remains unverified.
 
 ## Feature-span endpoint clamps
 
