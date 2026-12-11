@@ -1860,3 +1860,16 @@ Generated with Rust 1.100.1 from exact tag commit `fccd933942532562557be2a61a706
 | --- | --- |
 | `offset_normal_intersection_oracle_031.rs` | `16B010AEC7FF9A25D8668EF2B6CE239A2A164DEDE66EF3D09C347E747C55BB51` |
 | `offset-normal-intersection-0.3.1-windows.csv` | `8F0596B9BF358F442DF5DAA409EB23E90F0449F2AA9C79BDF005EE2D98569B37` |
+
+## Localized inflection curve-fit profile
+
+`curve_fit_local_inflection_density_inputs.ps1` generates one smooth S-curve with 257 ordered samples and `max_error=0.15`. The geometry is `x=100u`, `y=40tanh(18(u-0.5))`; a smooth parameter warp locally concentrates samples at the sole inflection. The largest adjacent x step is 6.16 times the smallest, while the outer sampling density returns toward a near-uniform spacing. This isolates a local sample-density transition from the existing global two-frequency and whole-interval clustered profiles.
+
+The generic `curve_fit_random_oracle.rs` was run separately with Windows/MSVC Rust 1.100.1 against exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) and the published 0.8.0 crate archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8). Each process had a 120-second limit. The source outputs contain 7 and 8 fitted cubics, respectively; both focused C# tests compare every ordered segment endpoint and control against that baseline's own fixture and pass. Generator and Rust fixture reruns are byte-identical. Linux/macOS Rust output is unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_local_inflection_density_inputs.ps1` (LF-normalized) | `3CCFF123A19F1D01BF1ACEC0EB0DB17D2C7BBC881757323EFE723CED9EBAC261` |
+| `curve-fit-local-inflection-density-inputs.csv` | `E2696359E999B776E58A16AF9868C21D182092BDD592176D292CC87F51647E54` |
+| `curve-fit-local-inflection-density-0.3.1-rust.csv` | `5A2F684E82E9714A2AAE453B1B9D2EA9B871159FD89599B8FA33AE79686E4F5F` |
+| `curve-fit-local-inflection-density-0.8.0-rust.csv` | `E241919F591D28A3791ABDFF007B46567021144F1AB3BD3BBA223A62D781E5CE` |
