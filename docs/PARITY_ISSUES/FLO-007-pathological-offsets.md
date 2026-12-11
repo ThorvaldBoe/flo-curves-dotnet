@@ -8,7 +8,7 @@
 - 0.3.1: exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888`, `roots` 0.0.6.
 - 0.8.0: published crate SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, `roots` 0.0.8.
 
-Both baselines have seeded offset matrices, scale/translation cases, and bounded cusp or repeated-control profiles; Windows and Linux Rust outputs match on the covered rows. Their offset implementations differ by version.
+Both baselines have seeded offset matrices, scale/translation cases, and bounded cusp or repeated-control profiles. Native Linux Rust 1.100.1 outputs match Windows for the tested offset scale sweep and single/double feature-clamp matrices. One separate 0.8.0 opposing-notch neck-width fill matrix is host-sensitive and now has a Linux fixture; other offset families and macOS output remain open. Their offset implementations differ by version.
 
 ## Gap
 
@@ -124,3 +124,5 @@ Added a paired scale sweep for an interior near-stationary tangent at coordinate
 The new scale sweep has now been rerun with native Linux Rust 1.100.1 as well. Its 54 normalized 0.3.1 geometry rows and 114 0.8.0 result/geometry rows are text-identical to the Windows/MSVC oracle rows; the focused Linux .NET 8 Release offset suites pass 23/23 against those fixtures. This closes the host-parity check for these two scale profiles only. Native macOS results and broader finite pathological families remain open.
 
 Native Linux Rust 1.100.1 regeneration of the 0.8.0 opposing-notch neck-width matrix exposed a host-dependent source result: 69 paths/415 cubics on Windows versus 68 paths/412 cubics on Linux across the same 63 inputs. The `w5e-14_edge_right` seed returns two paths on Windows and one on Linux; all 504 raster topology samples agree, but ordered path geometry also differs on some cases. Added a separate Linux oracle fixture. The matrix test passes against both host outputs, and the full Linux .NET 8 Release suite passes 1909/1909. This is a Rust host-output distinction, not a confirmed C# mismatch; macOS output remains open.
+
+Native Linux Rust 1.100.1 also reproduces the Windows/MSVC output line-for-line for the 0.3.1 and 0.8.0 single-inflection feature-clamp matrices and both lower- and upper-cutoff double-inflection matrices. This includes the immediate binary64 predecessor/equality/successor boundary cases and every ordered offset cubic. The existing C# feature-clamp differentials pass on Linux and Windows. These checks narrow the known cross-host difference to the separately documented 0.8.0 opposing-notch fill sweep among the matrices checked here; they do not close broader pathological families or macOS validation.
