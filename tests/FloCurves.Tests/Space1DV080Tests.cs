@@ -5,6 +5,18 @@ namespace FloCurves.Tests;
 public class Space1DV080Tests
 {
     [Fact]
+    public void FromDataWithNoEntriesProducesAnEmptyIndex()
+    {
+        var space = Space1D<string>.FromData(Array.Empty<(Interval1D Range, string Data)>());
+
+        Assert.Empty(space.Data);
+        Assert.Empty(space.AllRegions());
+        Assert.Empty(space.DataAtPoint(0d));
+        Assert.Empty(space.DataInRegion(new Interval1D(-1d, 1d)));
+        Assert.Empty(space.RegionsInRange(new Interval1D(-1d, 1d)));
+    }
+
+    [Fact]
     public void OverlappingRangesAreSplitIntoNonOverlappingRegions()
     {
         var space = Space1D<string>.FromData(new[]

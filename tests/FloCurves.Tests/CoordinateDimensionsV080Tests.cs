@@ -55,6 +55,27 @@ public class CoordinateDimensionsV080Tests
     }
 
     [Fact]
+    public void Coord2AndCoord3TupleConversionsMatchTheV080CallShapes()
+    {
+        var doubleTuple2 = (1.25d, -2.5d);
+        var floatTuple2 = (1.25f, -2.5f);
+        Assert.Equal(new FloCurves.Coord2(1.25d, -2.5d), Coord2Conversions.FromTuple(doubleTuple2));
+        Assert.Equal(new FloCurves.Coord2(1.25d, -2.5d), Coord2Conversions.FromTuple(floatTuple2));
+        Assert.Equal(doubleTuple2, new FloCurves.Coord2(1.25d, -2.5d).ToDoubleTuple());
+        Assert.Equal(floatTuple2, new FloCurves.Coord2(1.25d, -2.5d).ToSinglePrecisionTuple());
+
+        var doubleTuple3 = (1.25d, -2.5d, 3.75d);
+        var floatTuple3 = (1.25f, -2.5f, 3.75f);
+        Assert.Equal(new Coord3(1.25d, -2.5d, 3.75d), Coord3.FromTuple(doubleTuple3));
+        Assert.Equal(new Coord3(1.25d, -2.5d, 3.75d), Coord3.FromTuple(floatTuple3));
+        Assert.Equal(doubleTuple3, new Coord3(1.25d, -2.5d, 3.75d).ToDoubleTuple());
+        Assert.Equal(floatTuple3, new Coord3(1.25d, -2.5d, 3.75d).ToSinglePrecisionTuple());
+
+        Assert.Equal(new Coord3(1.25d, -2.5d, 3.75d),
+            new Coord3(new FloCurves.Coord2(1.25d, -2.5d), 3.75d));
+    }
+
+    [Fact]
     public void ComponentSelectionMatchesRustComparisonsForNaNOperands()
     {
         var nanFirst = new Coord1(double.NaN);
