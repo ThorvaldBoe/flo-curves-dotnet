@@ -56,3 +56,7 @@ At the exact tag, `tests/line/coefficients.rs` is declared by the line test modu
 The source module's direct coefficient and signed-distance assertions are all represented. Degenerate normalized coefficients and additional signed-distance cases are supplemental C# regressions.
 
 Recheck the inventory against the exact tag whenever the target line API changes.
+
+## Line-to-cubic source-test crosswalk
+
+The exact-tag tests/line/to_curve.rs::convert_line_to_bezier_curve uses endpoints (10,20) and (40,30), expects those endpoints on the cubic, and checks controls near (20,23.33) and (30,26.66) within 0.1. LineV031Tests.SegmentConvertsToCubicWithExpectedControls uses the same segment and endpoint values, with control expectations (19.999,23.333) and (29.998,26.666) within 0.00001. The tighter C# tolerances remain comfortably inside the source bounds; this fixture shows no behavior mismatch.

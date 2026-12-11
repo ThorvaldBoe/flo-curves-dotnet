@@ -263,8 +263,8 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/bezier/path/rays.rs,343,ray_hitting_tangent_at_point,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:41
 0.3.1,tests/bezier/path/rays.rs,359,ray_hitting_intersection_bad,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:42
 0.3.1,tests/bezier/path/rays.rs,378,ray_hitting_start_and_end_of_line_1,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:43
-0.3.1,tests/bezier/path/rays.rs,407,ray_hitting_start_and_end_of_line_2,active,
-0.3.1,tests/bezier/path/rays.rs,438,ray_hitting_start_and_end_of_line_3,active,
+0.3.1,tests/bezier/path/rays.rs,407,ray_hitting_start_and_end_of_line_2,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:43
+0.3.1,tests/bezier/path/rays.rs,438,ray_hitting_start_and_end_of_line_3,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:43
 0.3.1,tests/bezier/path/rays.rs,458,ray_hitting_start_and_end_of_line_4,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:43
 0.3.1,tests/bezier/path/rays.rs,478,ray_hitting_start_and_end_of_curve_1,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:44
 0.3.1,tests/bezier/path/rays.rs,496,ray_hitting_start_and_end_of_curve_2,active,API_AUDIT_V031_GRAPH_RAY_COLLISIONS.md:44
@@ -311,9 +311,9 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/coordinates.rs,33,round_to_units,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
 0.3.1,tests/coordinates.rs,38,round_up_to_units,active,PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md:135
 0.3.1,tests/line/coefficients.rs,3,points_on_line_are_on_line_1,active,API_AUDIT_V031_LINE_API.md:52
-0.3.1,tests/line/coefficients.rs,16,points_on_line_are_on_line_2,active,
-0.3.1,tests/line/coefficients.rs,29,points_on_line_are_on_line_3,active,
-0.3.1,tests/line/coefficients.rs,42,points_on_line_are_on_line_4,active,
+0.3.1,tests/line/coefficients.rs,16,points_on_line_are_on_line_2,active,API_AUDIT_V031_LINE_API.md:52
+0.3.1,tests/line/coefficients.rs,29,points_on_line_are_on_line_3,active,API_AUDIT_V031_LINE_API.md:52
+0.3.1,tests/line/coefficients.rs,42,points_on_line_are_on_line_4,active,API_AUDIT_V031_LINE_API.md:52
 0.3.1,tests/line/coefficients.rs,55,points_on_line_are_on_line_5,active,API_AUDIT_V031_LINE_API.md:53
 0.3.1,tests/line/coefficients.rs,68,distance_from_horizontal_line,active,API_AUDIT_V031_LINE_API.md:54
 0.3.1,tests/line/coefficients.rs,77,distance_from_vertical_line,active,API_AUDIT_V031_LINE_API.md:54
@@ -329,7 +329,7 @@ baseline,rust_path,attribute_line,rust_test,discovery,audit_name_candidates
 0.3.1,tests/line/intersection.rs,84,line_out_of_bounds_right,active,API_AUDIT_V031_LINE_API.md:42
 0.3.1,tests/line/intersection.rs,93,line_out_of_bounds_left,active,API_AUDIT_V031_LINE_API.md:42
 0.3.1,tests/line/intersection.rs,102,line_out_of_bounds_crossing,active,API_AUDIT_V031_LINE_API.md:42
-0.3.1,tests/line/to_curve.rs,5,convert_line_to_bezier_curve,active,
+0.3.1,tests/line/to_curve.rs,5,convert_line_to_bezier_curve,active,API_AUDIT_V031_LINE_API.md:60
 0.8.0,src/arc/circle.rs,152,can_convert_unit_arc,active,API_AUDIT_V080_ARC.md:25
 0.8.0,src/arc/circle.rs,162,circle_is_roughly_circular,active,API_AUDIT_V080_ARC.md:26
 0.8.0,src/arc/circle.rs,175,circle_path_is_roughly_circular,active,API_AUDIT_V080_ARC.md:27
