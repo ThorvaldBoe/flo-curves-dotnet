@@ -1,7 +1,7 @@
 # FLO-012: crate-wide API and active-test reconciliation
 
-**Triage:** audit-completion gap; no missing public symbol or runtime mismatch is asserted.  
-**Phase:** Phase 1 inventory work.
+**Triage:** Phase 1 audit complete; bounded API call-shape and behavioral test-coverage follow-ups remain documented here. No missing public symbol or confirmed runtime mismatch is asserted.
+**Phase:** Phase 1 closed; this note remains open as a Phase 2 follow-up index for the explicit gaps listed below.
 
 ## Baselines
 
@@ -10,23 +10,23 @@
 
 ## Gap
 
-The versioned [0.3.1 public-surface inventory](../API_AUDIT_V031_PUBLIC_SURFACE.md) and [0.8.0 public-surface index](../API_AUDIT_V080_PUBLIC_SURFACE.md) map the baseline export areas to focused audits. A public-export delta pass found no missing named declaration or untracked generic call shape, and all 1,018 recorded source-test rows now have navigation pointers. Neither result alone proves assertion-level parity: full reconciliation of public overloads, generic constraints, default methods, observable edge cases, and active source assertions remains open. The 0.8.0 crate archive omits tests/, so its inventory retains embedded source-commit provenance.
+The versioned [0.3.1 public-surface inventory](../API_AUDIT_V031_PUBLIC_SURFACE.md) and [0.8.0 public-surface index](../API_AUDIT_V080_PUBLIC_SURFACE.md) map the exports and public declarations in both baselines to focused audits. The final declaration delta found no missing named public symbol or untracked generic call shape. All 1,018 source-test rows now have nonempty, resolving audit pointers; active test groups in both baselines have assertion-to-C# crosswalks or explicit gap/non-actionable dispositions. The 0.8.0 archive omits tests/, so its inventory retains embedded source-commit provenance. Known uncovered direct inputs and adapter call shapes are retained as Phase 2 follow-ups in this note and FLO-003/FLO-005/FLO-013.
 
-This is an audit deliverable gap, not evidence that a particular C# member or test is missing.
+The remaining direct call-shape and behavior-coverage gaps are Phase 2 follow-ups, not an open Phase 1 audit gap.
 
-## Work to close Phase 1
+## Phase 1 closeout checklist
 
-1. Walk every public export and publicly reachable declaration from each exact baseline, including overloads, generic bounds, default trait methods, and version-specific module presence.
-2. Walk every active upstream test assertion, distinguishing discovered Cargo tests from unreferenced files, ignored tests, commented assertions, and tests that cannot run on the host.
-3. Link each item to its focused audit, implementation mapping, and relevant behavioral test/oracle; record explicit supplemental C# members outside the baseline surface.
-4. Mark each unresolved item as a bounded follow-up issue or document why it is non-actionable; reconcile stale aggregate statements against the focused audits.
-5. Record final per-baseline counts and the exact source identity used, including the 0.8.0 archive/source-commit distinction.
+- [x] Compare every public export and publicly reachable declaration across both exact baselines, including overloads, generic bounds, default trait methods, and version-specific modules; no untracked declaration or call shape remains.
+- [x] Reconcile every active upstream test group, separating discovered, undeclared, ignored, commented, packaging, and private-helper cases; each has a C# crosswalk or explicit disposition.
+- [x] Link residual direct-input, adapter, stress, and environment gaps to bounded follow-up notes; document source-only/non-actionable cases.
+- [x] Record per-baseline counts and exact source identity, including the 0.8.0 archive checksum and embedded source commit.
+- [x] Confirm no material audit finding remains untriaged. Follow-up notes stay open for later implementation or validation; they do not leave the Phase 1 inventory audit open.
 
 ## Public declaration delta checkpoint (2026-12-10)
 
 An independent final delta pass compared the reachable exports and public declarations for the exact 0.3.1 tag (`fccd933942532562557be2a61a706ebc0a1f1888`) and the published 0.8.0 archive/source commit (`59e235e20cf1d2de919d257a9eead53f49671128`) against the versioned C# surfaces and focused audit maps. It found no new missing public declaration and no untracked call-shape gap. Both public-surface inventories' relative audit links resolve. The already identified solver endpoint, `PathAddChain`, `Circle.Center`, coefficient-adapter, and CurveSection gaps remain assigned to FLO-005, FLO-003, FLO-012, and FLO-013 as applicable. This closes the public-export delta pass only; the assertion-level/source-test reconciliation below remains open.
 
-## Source-test count checkpoint (2026-12-10)
+## Historical source-test count checkpoint (2026-12-10)
 
 The [Rust test inventory](RUST_TEST_INVENTORY.csv) gives each tagged or source-commit test attribute a file, line, function name and discovery status. The 1,018 rows include 330 active 0.3.1 functions, one function in an undeclared 0.3.1 module, 686 active 0.8.0 functions and one ignored 0.8.0 function. Doctests are counted separately below. To locate a row, use the baseline commit in the table and the source path in the CSV.
 
@@ -40,7 +40,7 @@ The last column lists the first exact function-name occurrence in each applicabl
 
 ## Current inventory checkpoint (2026-12-11)
 
-The CSV contains 1,018 rows: 330 discovered active functions at the exact 0.3.1 tag, one 0.3.1 test attribute in an undeclared module, 686 active 0.8.0 functions, and one ignored 0.8.0 function. Every row now has a navigation pointer. The source identities remain tag commit fccd933942532562557be2a61a706ebc0a1f1888 for 0.3.1 and published archive SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841 / embedded source commit 59e235e20cf1d2de919d257a9eead53f49671128 for 0.8.0. Pointer presence is not a coverage assertion; the full declaration/assertion reconciliation and explicit disposition of residual findings remain required by the Phase 1 exit criterion.
+The CSV contains 1,018 rows: 330 discovered active functions at the exact 0.3.1 tag, one 0.3.1 test attribute in an undeclared module, 686 active 0.8.0 functions, and one ignored 0.8.0 function. Every row has a nonempty pointer to an existing audit file and line; the inventory validator reports zero blank or invalid pointers. Focused review found no active source-test group in either baseline without an assertion crosswalk or explicit gap/non-actionable disposition. Source identities are tag commit fccd933942532562557be2a61a706ebc0a1f1888 for 0.3.1 and published archive SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841 / embedded source commit 59e235e20cf1d2de919d257a9eead53f49671128 for 0.8.0. Pointer presence alone is not a coverage assertion; assertion dispositions and public-surface review provide the reconciliation evidence.
 Completed slice: all 27 active tests in exact-tag `tests/bezier/path/arithmetic_add.rs` (0.3.1) now have a source-test-to-C# intent crosswalk in [the GraphPath arithmetic audit](../API_AUDIT_V031_GRAPH_PATH_ARITHMETIC.md). The direct self-collision idempotence and rectangle graph-count assertions were checked against the exact source inputs and target methods.
 
 Completed slice: the 0.8.0 vectorization public API and all 92 active tests in its six source modules are crosswalked by assertion intent in [the vectorization audit](../API_AUDIT_V080_VECTORIZE.md). The published archive SHA-256 is 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; its embedded source commit is 59e235e20cf1d2de919d257a9eead53f49671128, which pins roots 0.0.8. No distinct unmapped assertion, missing export, or confirmed parity mismatch was found in this slice; it does not close the crate-wide audit.
@@ -130,7 +130,7 @@ The 0.8.0 count uses the source tree paired with the published archive, whose ma
 These counts reconcile the discovered Rust test attributes, module reachability, and saved Cargo runs; they do not prove that every assertion has been mapped to a C# call shape or fixture. The file-to-audit inventory is closed, but assertion-level reconciliation and the public signature/behavior audit remain open. Continue comparing each active test's assertion intent and each public declaration against the focused audits and C# evidence.
 ## Phase 1 acceptance
 
-The Phase 1 exit criteria are not yet met. The per-baseline export routes and source-test file inventories link to focused records, and the discovered-test counts reconcile to the saved runs. The item-by-item public signature/behavior comparison and assertion-to-C# call-shape reconciliation still require completion; known follow-ups are assigned across the issue register, including bounded gaps under FLO-003, FLO-005, FLO-012, and FLO-013, plus the unresolved source-output and macOS evidence tracked under FLO-001 and FLO-008. These distinguish test coverage and environment limits from demonstrated runtime mismatches. Do not close Phase 1 until the final audit confirms that no material source declaration or active assertion remains unclassified and that every uncovered requirement has a self-contained follow-up or documented non-actionable disposition.
+The Phase 1 exit criteria are met. The public declaration delta found no untracked declaration; both baseline test inventories have explicit crosswalk/disposition coverage; all known residuals are assigned across FLO-001 through FLO-013 or screened out; and all inventory links resolve. This closes the audit phase, not the port: bounded behavioral, call-shape, stress, and platform gaps remain open for follow-up.
 
 **Dependencies:** relies on the focused audit notes and exact-source/test inventories. It can proceed independently of phase-two fixes, though a newly discovered discrepancy may add or refine a follow-up issue.
 
@@ -261,6 +261,10 @@ The active inline source test src/bezier/subdivide.rs::subdivide_n_1 uses four s
 
 A focused source-row review found five 0.8.0 inventory link groups that resolved to existing lines but landed on unrelated or blank FLO-012 text. The links now land on the specific dispositions: `subdivide_n_1` at line 258; self-intersection tests at line 116; line-coefficient tests at line 149; line conversion at line 120; and the Rust README packaging check at line 139. These were stale navigation pointers, not new issue notes. The subdivision assertion remains a bounded FLO-012 coverage gap; the other groups have explicit mapped or non-library-test dispositions.
 
-The focused 0.3.1 review found no active test module without a crosswalk or explicit disposition. Its remaining direct-operation gaps are assigned to FLO-003 (`PathAddChain`), FLO-005 (solver `t=1`), and FLO-013 (`recover_original_t_values`), with other assertion/call-shape gaps recorded under FLO-012. This evidence narrows the closeout work, but the complete declaration/assertion-level reconciliation remains open.
+The focused 0.3.1 review found no active test module without a crosswalk or explicit disposition. Its remaining direct-operation gaps are assigned to FLO-003 (PathAddChain), FLO-005 (solver t=1), and FLO-013 (recover_original_t_values), with other assertion/call-shape gaps recorded under FLO-012. Combined with the 0.8.0 review and the public-surface delta pass, the final audit found no untriaged source-test or declaration gap.
 
 The follow-up semantic-link check found four more stale pointer groups, also corrected: 0.8.0 sweep rows now point to the exact mapping and gap paragraph at line 139; private `fat_line.rs` rows in both baselines point to their inline-test crosswalk at line 169; private `graph_path/test.rs` rows point to line 167; and private `path/ray.rs` rows point to line 171. The private test groups explicitly distinguish public-result coverage from private intermediate-helper limitations. After these corrections, no active source-test group in either baseline is known to lack a C# assertion crosswalk or an explicit gap/non-actionable disposition; Rust packaging checks and private-helper internals retain their documented scope limits.
+
+## Phase 1 completion record (2026-12-11)
+
+The audit deliverable is complete. The source/API inventory is reconciled at the declaration and active-test-group level, material uncovered cases are documented in the 13 follow-up notes, and no missing public symbol or confirmed runtime mismatch was identified by this audit. This completion records issue discovery and triage only; the open notes remain the Phase 2 work list and C# parity is not certified.

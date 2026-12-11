@@ -5,10 +5,12 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 ## Phase 1 status
 
 - **Issue notes:** 13, beginning with FLO-001 on 2026-12-10.
-- **Phase 1 estimate:** about 98% complete, non-binding. All 1,018 recorded Rust source-test inventory rows now have navigation pointers (330 active and one undeclared-module attribute at 0.3.1; 686 active and one ignored at 0.8.0). Remaining close-out work is full declaration/assertion-level reconciliation, confirming every residual gap is assigned or explicitly screened out, and a final stale-document review. Inventory pointers aid navigation and do not prove equivalent assertion coverage.
+- **Phase 1 estimate:** complete (100%) as of 2026-12-11. The two-baseline public declaration delta found no untracked public symbol or generic call shape; all 1,018 source-test inventory rows have valid navigation pointers, and both baseline reviews found every active source-test group mapped to C# assertion evidence or explicitly classified as a follow-up or non-actionable case. All material residual coverage, environment, and call-shape gaps are assigned among the 13 issue notes. This closes the audit and issue-triage milestone; it does not claim complete C# behavioral parity.
 - **Exit criterion:** every material open audit finding is either linked to a self-contained issue note or explicitly marked as non-actionable/out of scope; a final source/API audit sweep finds no untriaged explicit gaps. Phase 1 does not require implementing fixes.
 
-## Open entries
+## Open follow-up entries
+
+The chronological notes below are historical progress entries. Their blank-pointer counts and 98% estimates are snapshots from earlier checkpoints; current totals and Phase 1 status are stated above.
 
 | ID | Scope | Triage | Current state |
 | --- | --- | --- | --- |
@@ -23,7 +25,7 @@ This register tracks work discovered during Phase 1 of the flo_curves port. An e
 | [FLO-009](FLO-009-curve-fitting-difficult-cases.md) | Difficult curve-fitting differentials | Coverage gap | Existing pinned and randomized corpora are broad; additional difficult profiles remain open. |
 | [FLO-010](FLO-010-v080-stroke-broader-differentials.md) | Bounded 0.8.0 path-stroke output coverage | Coverage gap | Existing path shapes and settings are covered; broader positive-width cases remain open. |
 | [FLO-011](FLO-011-v080-path-foundation-adversarial.md) | Adversarial 0.8.0 path construction | Coverage gap | Public path APIs are mapped; adversarial segment and coordinate cases remain open. |
-| [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) | Two-baseline API and active-test inventory reconciliation | Audit gap | Public-surface indexes exist; the final declaration/assertion-level crosswalk is incomplete. |
+| [FLO-012](FLO-012-crate-wide-api-test-reconciliation.md) | Two-baseline API call-shape and assertion-coverage follow-ups | Follow-up coverage gaps | Phase 1 declaration/assertion crosswalk is complete; bounded direct-input and adapter gaps remain listed for Phase 2. |
 | [FLO-013](FLO-013-versioned-curve-section-assertions.md) | CurveSection assertion gaps across 0.3.1 and 0.8.0 | Coverage gap | The exact `(0.2,0.6)` original-parameter tuple is not directly asserted in either version; 0.8.0 also lacks nested-subsection point comparisons. |
 
 ## Counting rules
