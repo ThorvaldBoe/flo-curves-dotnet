@@ -92,11 +92,11 @@ The active assertions in `tests/bezier/section.rs` at the pinned source commit m
 | --- | --- |
 | `section_points_match`: sampled section positions correspond to the original parameter interval | `CurveSectionV080Tests.SectionParametersAndPointsMapToTheOriginalCurve` |
 | `generate_curve_from_section`: factory conversion preserves sampled geometry | `CurveSectionV080Tests.CurveFactoryConvertsASectionThroughItsFromCurveDefault` directly invokes `Curve<Coord2>.FromCurve(section)`; `SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` also checks the `ToCurve` convenience. |
-| `section_of_section`: subsection positions map to the composed original interval | `CurveSectionV080Tests.SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` checks the composed interval `(0.375,0.625)` but does not sample subsection points against the original curve; this assertion gap is tracked by FLO-013. |
-| `recover_original_t_values` and `map_t_values_back_to_section` | `CurveSectionV080Tests.SectionParametersAndPointsMapToTheOriginalCurve` checks original values `(0.25,0.75)`, not the source test's `(0.2,0.6)`; the separate `(0.2,0.6)` mapping test does not assert `OriginalCurveTValues`. This exact interval assertion gap is tracked by FLO-013. |
+| `section_of_section`: subsection positions map to the composed original interval | `CurveSectionV080Tests.SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` checks the composed interval `(0.375,0.625)` and samples subsection points against the original curve at 11 evenly spaced parameters within `1e-4`. |
+| `recover_original_t_values` and `map_t_values_back_to_section` | `CurveSectionV080Tests.SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` directly asserts `(0.2,0.6)` and checks mapping at `0.2`, `0.4`, and `0.6`; `SectionParametersAndPointsMapToTheOriginalCurve` separately checks `(0.25,0.75)`. |
 | `recover_original_t_values_from_subsection` | `CurveSectionV080Tests.SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` |
 
-The source has six active tests. Before this mapping, conversion geometry was covered through `ToCurve`, and the generic factory default was tested on a full curve, but no test passed a `CurveSection` to `Curve<TPoint>.FromCurve`. The added direct call closes that overload gap. The exact `(0.2,0.6)` `OriginalCurveTValues` assertion and nested-section point samples remain uncovered in C# and are tracked by FLO-013; no runtime mismatch is established.
+The source has six active tests. `CurveSectionV080Tests.CurveFactoryConvertsASectionThroughItsFromCurveDefault` directly calls `Curve<Coord2>.FromCurve(section)`; `SubsectionsAndConvertedCurvesRetainTheOriginalParameterRange` also checks `ToCurve`, the exact `(0.2,0.6)` original interval, and nested-section point samples. The assertion-coverage follow-up in FLO-013 is resolved; no runtime mismatch was found.
 
 ## Curve-characteristics source-test map
 
