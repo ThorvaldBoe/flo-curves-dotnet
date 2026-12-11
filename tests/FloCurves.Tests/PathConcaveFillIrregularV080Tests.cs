@@ -566,7 +566,8 @@ public class PathConcaveFillIrregularV080Tests
             new(60d, 20d), new(100d, 20d), new(210d, 20d), new(160d, 39d),
             new(120d, 130d), new(200d, 150d), new(20d, 150d), new(40d, 68d),
             new(48d, 42d), new(48d, 128d), new(220d, 42d), new(220d, 128d),
-            new(0d, 0d), new(155d, 10d), new(100d, 80d), new(230d, 80d)
+            new(0d, 0d), new(155d, 10d), new(100d, 80d), new(230d, 80d),
+            new(167d, 21d), new(127d, 148d), new(22d, 83d)
         ];
 
         var fixtureName = "concave-three-lobe-hole-seed-matrix-0.8.0-windows.csv";

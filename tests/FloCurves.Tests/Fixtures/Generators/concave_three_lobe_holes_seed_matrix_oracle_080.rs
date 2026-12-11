@@ -97,6 +97,9 @@ fn main() {
         Coord2(155.0,10.0),
         Coord2(100.0,80.0),
         Coord2(230.0,80.0),
+        Coord2(167.0,21.0),
+        Coord2(127.0,148.0),
+        Coord2(22.0,83.0),
     ];
     for (case_id, seed) in seeds.iter().copied().enumerate() {
         emit_case(case_id, seed, &loops);
