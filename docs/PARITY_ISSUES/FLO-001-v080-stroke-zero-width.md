@@ -56,3 +56,7 @@ Do not add this case to the normal test suite while the baseline has no bounded 
 ## Dependencies
 
 No prerequisite fix is known. The C# stroke and direct curve-offset APIs share the subdivision implementation, so a Phase 2 code change there has a broader regression surface. This investigation can proceed independently of the unrelated GraphPath, fill, and root-finder audit items.
+
+### Negative-width source control flow
+
+For the documented ordinary arch at width `-2`, `stroke_path` sets `max_distance` to `-40`. In the exact 0.8.0 `offset_subdivision_lms` loop, the arch's adjacent sample distances remain nonnegative and non-NaN, so `distance > max_distance` always holds. That branch inserts a midpoint and sets `subdivided = true` without checking `max_error`; consequently the loop cannot reach its normal `!subdivided` exit for this input. The C# 0.8.0 loop has the same predicate and midpoint/flag flow. This is a source-level proof of no normal algorithmic return for this bounded input, not a prediction of the process-level outcome under allocation exhaustion. The existing watchdog observations remain bounded observations. Ordinary-scale zero-width behavior is still unresolved.
