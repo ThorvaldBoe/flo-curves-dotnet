@@ -128,25 +128,28 @@ public class OffsetEdgeInputsRustOracleV031Tests
                 "offset-near-stationary-interior-0.3.1.csv"))
             .Select(Parse).GroupBy(row => row.Name)
             .ToDictionary(group => group.Key, group => group.OrderBy(row => row.Segment).ToArray());
-        var cases = new (string Name, double Epsilon)[]
+        var cases = new (string Name, double Epsilon, double Initial, double Final)[]
         {
-            ("near_stationary_1e-3", 1e-3d),
-            ("near_stationary_1e-6", 1e-6d),
-            ("near_stationary_1e-9", 1e-9d),
-            ("near_stationary_1e-10", 1e-10d),
-            ("near_stationary_1e-12", 1e-12d),
-            ("near_stationary_1e-14", 1e-14d),
-            ("near_stationary_1e-15", 1e-15d),
-            ("near_stationary_2p220446049250313e-16", 2.220446049250313e-16d)
+            ("near_stationary_1e-3", 1e-3d, 0.25d, 1.5d),
+            ("near_stationary_1e-6", 1e-6d, 0.25d, 1.5d),
+            ("near_stationary_1e-9", 1e-9d, 0.25d, 1.5d),
+            ("near_stationary_1e-10", 1e-10d, 0.25d, 1.5d),
+            ("near_stationary_1e-12", 1e-12d, 0.25d, 1.5d),
+            ("near_stationary_1e-14", 1e-14d, 0.25d, 1.5d),
+            ("near_stationary_1e-15", 1e-15d, 0.25d, 1.5d),
+            ("near_stationary_2p220446049250313e-16", 2.220446049250313e-16d, 0.25d, 1.5d),
+            ("signed_reverse_1e-9", 1e-9d, 1.5d, -0.25d),
+            ("signed_crossing_1e-12", 1e-12d, -0.25d, 1.5d),
+            ("signed_negative_ulp", 2.220446049250313e-16d, -1.5d, -0.25d)
         };
 
         Assert.Equal(cases.Length, expected.Count);
-        foreach (var (name, epsilon) in cases)
+        foreach (var (name, epsilon, initial, finalOffset) in cases)
         {
             Assert.True(expected.TryGetValue(name, out var rows), $"Missing Rust oracle case {name}");
             var source = Curve<Coord2>.FromPoints(new(0d, 0d),
                 (new(1d, 0d), new(0d, epsilon)), new(1d, 0d));
-            var actual = CurveOffset.Offset(source, 0.25d, 1.5d);
+            var actual = CurveOffset.Offset(source, initial, finalOffset);
             Assert.Equal(rows.Length, actual.Count);
             for (var segment = 0; segment < actual.Count; segment++)
             {
