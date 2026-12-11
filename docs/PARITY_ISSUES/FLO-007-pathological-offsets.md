@@ -26,7 +26,7 @@ A bounded near-stationary sweep perturbs the second control point's Y coordinate
 
 The near-stationary fixtures were generated with Windows Rust 1.100.1. Native Linux Rust 1.100.1 produces the same 0.3.1 numeric output exactly; the 0.8.0 output retains its Linux-specific fixture for the small host-dependent coordinate drift described above.
 
-The 0.8.0 scaling recursion cutoff now has a targeted three-input oracle: monotone arch cubics with no interior coordinate extrema place the endpoint focal-distance ratio above, exactly equal to, and below `0.995`. The exact archive returns 1, 1, and 10 ordered cubics respectively. Tests assert the ray intersection, absence of interior extrema under the source 0.01/0.99 filter, ratio relation, and complete output geometry. The equality case computes binary64 ratio exactly `0.995`, confirming the strict less-than branch leaves it unsplit. Native Linux/macOS output remains unverified.
+The 0.8.0 scaling recursion cutoff now has a targeted three-input oracle: monotone arch cubics with no interior coordinate extrema place the endpoint focal-distance ratio above, exactly equal to, and below `0.995`. The exact archive returns 1, 1, and 10 ordered cubics respectively. Tests assert the ray intersection, absence of interior extrema under the source 0.01/0.99 filter, ratio relation, and complete output geometry. The equality case computes binary64 ratio exactly `0.995`, confirming the strict less-than branch leaves it unsplit. Native Linux Rust 1.100.1 reproduces the same 13 output rows and numeric fields after newline normalization; macOS output remains unverified.
 
 ## Phase 2 acceptance
 
@@ -35,9 +35,9 @@ FLO-007 uses a fixed, finite exit checklist so the coverage gap does not expand 
 - [x] The finite version-specific branch and threshold set has exact Windows Rust output and full C# geometry assertions, including the seven focused offset-branch tests and the source-selected 0.3.1 fail-fast policy for non-finite curve coordinates.
 - [x] The full Windows Release suite passes 1912/1912 after the equality oracle was added.
 - [x] Native Linux Rust outputs for the 0.3.1 96-case random matrix and both baselines' feature-span/loop-span reversal matrices are recorded; the reversal outputs have identical numeric coordinates.
-- [ ] Native Linux Rust output for the 0.8.0 96-input/four-variant random matrix and the new above/equal/below `0.995` cutoff oracle is compared with Windows, with host-specific fixtures added if needed.
+- [x] Native Linux Rust 1.100.1 output for the 0.8.0 96-input/four-variant random matrix (3,689 segment rows) and the above/equal/below `0.995` cutoff oracle (13 rows) matches Windows exactly after newline normalization; no host-specific fixture is needed.
 
-Native macOS validation is tracked separately by [FLO-008](FLO-008-macos-native-parity.md). Once this checklist closes, newly discovered finite families or mismatches become separately scoped follow-ups with their own acceptance criteria; they do not silently extend FLO-007.
+All four FLO-007 exit gates are now complete. Native macOS validation is tracked separately by [FLO-008](FLO-008-macos-native-parity.md). Newly discovered finite families or mismatches become separately scoped follow-ups with their own acceptance criteria; they do not silently extend FLO-007.
 
 **Dependencies:** direct offset APIs and adaptive offset subdivision feed path stroking in 0.8.0. Any implementation change must test direct offset, scaling, LMS sampling/subdivision, and the relevant stroke suite without collapsing the two baseline algorithms.
 

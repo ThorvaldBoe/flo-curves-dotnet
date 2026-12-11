@@ -41,7 +41,7 @@ The pinned source commit declares 20 active tests in `tests/bezier/offset.rs`. T
 | `offset_lms_sampling_arc_fit_single_curve` | `CurveOffsetQualityV080Tests.LooseSamplingToleranceFitsQuarterCircleWithOneCubic` uses the exact quarter-circle, offset, sample count, and error 1, and requires one segment. |
 | `offset_lms_subdivision_sampling_arc_start_tangent`, `_end_tangent`, `_end_point` | `CurveOffsetV080Tests.AdaptiveSubdivisionOffsetPreservesArcTangentAndOffsetsEndpoint` checks both endpoint tangents and the offset endpoint for the source quarter-circle and max error 0.01. |
 
-The similarly named `offset_lms_subdivision_sampling_arc_fit_single_curve` is inside a block comment in the source and is not an active Cargo test; it is not counted as a required active assertion. The crosswalk found no missing active assertion or confirmed mismatch in this module. The known pathological offset breadth and macOS checks remain separately tracked under FLO-007 and FLO-008.
+The similarly named `offset_lms_subdivision_sampling_arc_fit_single_curve` is inside a block comment in the source and is not an active Cargo test; it is not counted as a required active assertion. The crosswalk found no missing active assertion or confirmed mismatch in this module. The bounded pathological-offset checklist is complete under FLO-007; native macOS checks remain tracked under FLO-008.
 
 ## Supplemental non-finite-control differential
 
@@ -61,7 +61,7 @@ The public `offset_lms_sampling` and `offset_lms_subdivisions` APIs accept indep
 
 ## Scaling focal-distance ratio cutoff
 
-`OffsetUncoveredBranchesRustOracleTests.V080ScalingMatchesPinnedRustAcrossFocalRatioCutoff` brackets the strict `0.995` endpoint focal-distance ratio used by `offset_scaling` with monotone arch curves above, exactly equal to, and below the cutoff. The archive produces one, one, and ten output cubics for offsets `0.25→1.5`. The C# tests verify the ray intersection, absence of interior extrema under the source filter, each ratio relation, and every ordered coordinate. The equality case has a binary64 ratio exactly equal to `0.995`, which stays on the direct-scaling branch. This is a bounded threshold differential, not a general recursion guarantee; Linux/macOS output remains unverified.
+`OffsetUncoveredBranchesRustOracleTests.V080ScalingMatchesPinnedRustAcrossFocalRatioCutoff` brackets the strict `0.995` endpoint focal-distance ratio used by `offset_scaling` with monotone arch curves above, exactly equal to, and below the cutoff. The archive produces one, one, and ten output cubics for offsets `0.25→1.5`. The C# tests verify the ray intersection, absence of interior extrema under the source filter, each ratio relation, and every ordered coordinate. The equality case has a binary64 ratio exactly equal to `0.995`, which stays on the direct-scaling branch. Native Linux Rust 1.100.1 reproduces all 13 rows and numeric fields exactly after newline normalization (canonical output SHA-256 `D23D5CEE874533357FE6A540391BD6280F8F684F6E99CC5934147E9DAC9A066A`); macOS output remains unverified. This is a bounded threshold differential, not a general recursion guarantee.
 
 ## Feature-span endpoint clamps
 
