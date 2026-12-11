@@ -1,7 +1,7 @@
 # FLO-003: residual GraphPath matrix coverage and audit reconciliation
 
 **Triage:** bounded distribution and operation-specific coverage gaps; the aggregate arithmetic wording is reconciled, and no C# mismatch is established by the remaining open items.
-**Phase:** Phase 2 in progress.
+**Phase:** The bounded Phase 2 distribution acceptance is met; wider coverage and native-host validation remain open.
 
 ## Baselines and current coverage
 
@@ -29,6 +29,10 @@ A new exact 0.8.0 four-circle interaction matrix collides four mutually overlapp
 2. Only classify a Phase 2 item as a defect if the pinned Rust and C# results differ on the same bounded input.
 
 **Dependencies:** graph collision, arithmetic classification, and ray tests share GraphPath behavior; any implementation change requires both versioned graph suites. Source inventory and fixture planning do not depend on a code fix.
+
+## Acceptance checkpoint
+
+The bounded Phase 2 acceptance is satisfied by the exact 0.8.0 four-circle permutation matrix and paired mixed-circle/rectangle matrices, with the 0.3.1 curved-ray and four-circle matrices providing corresponding version-specific evidence. These comparisons preserve complete ordered graph state, including successor references, and compare each target version only with its own Rust baseline. The focused GraphPath filter passed 6/6 on the active Windows branch, with no Rust/C# mismatch. This closes the documented one-layout distribution requirement, not arbitrary GraphPath coverage. Native Linux output remains unavailable for some newer matrices, so FLO-003 stays open for broader distributions and host-specific evidence.
 
 See the linked focused audits under `docs/API_AUDIT_V031_GRAPH_PATH*` and `docs/API_AUDIT_V080_GRAPH_PATH*`.
 
