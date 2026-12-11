@@ -331,6 +331,19 @@ public class PointSolverV080Tests
         Assert.Null(BezierAlgorithms.SolveCurveForTAlongAxis(curve, new Coord2(100d, -100d), 1e-8d));
     }
 
+    [Theory]
+    [InlineData(1d, 5d)]
+    [InlineData(5d, 1d)]
+    public void StaticAxisSolverFindsLineEndpointAtTOne(double startX, double startY)
+    {
+        var curve = new FloCurves.V0_8_0.Line.Line<Coord2>(new(startX, startY), new(3d, 3d)).ToBezierCurve();
+
+        var solved = BezierAlgorithms.SolveCurveForTAlongAxis(curve, new Coord2(3d, 3d), 0.01d);
+
+        Assert.NotNull(solved);
+        Assert.True(Math.Abs(solved!.Value - 1d) < 0.01d);
+    }
+
     private sealed class AlternateEvaluationCurve : FloCurves.V0_8_0.Bezier.IBezierCurve<AlternateEvaluationCurve, Coord2>
     {
         public AlternateEvaluationCurve(Coord2 startPoint, (Coord2 Control1, Coord2 Control2) controlPoints, Coord2 endPoint)

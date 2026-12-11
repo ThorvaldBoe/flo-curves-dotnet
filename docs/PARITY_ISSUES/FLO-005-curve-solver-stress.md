@@ -1,7 +1,7 @@
 # FLO-005: broader curve parameter-solver stress cases
 
 **Triage:** bounded numerical coverage gap; no mismatch is confirmed by the current host-specific corpora.  
-**Phase:** Phase 1 candidate discovery.
+**Phase:** Phase 2 in progress; direct endpoint assertion coverage is now added.
 
 ## Baselines and current coverage
 
@@ -22,4 +22,8 @@ Map source solver test families to the existing corpus, identify the uncovered i
 
 **Dependencies:** both solver APIs call into different declared `roots` versions and have distinct filtering rules. A change in shared arithmetic or root handling must rerun both versioned solver suites and nearest-point tests for 0.8.0.
 
-See [0.3.1 curve solving](../API_AUDIT_V031_CURVE_SOLVING.md), [0.8.0 curve core](../API_AUDIT_V080_CURVE_CORE.md), and [API differences](../API_DIFFERENCES.md#remaining-audit-work).
+See [0.3.1 curve solving](../API_AUDIT_V031_CURVE_SOLVING.md), [0.8.0 curve core](../API_AUDIT_V080_CURVE_CORE.md), and [API differences](../API_DIFFERENCES.md#remaining-parity-gaps-and-follow-ups).
+
+## Phase 2 progress (2026-12-11)
+
+The two exact source endpoint fixtures are now direct versioned regressions. The 0.3.1 tests construct the lines from (1,5) to (3,3) and (5,1) to (3,3), then call SolveCurveForT; the 0.8.0 tests use the same inputs and call SolveCurveForTAlongAxis with accuracy 0.01. Each asserts a non-null result strictly within 0.01 of t=1. The focused PointSolverV031Tests and PointSolverV080Tests filter passed: 29 passed, 0 failed. The remaining randomized distributions, broader numerical families, and macOS outputs remain open; this issue is not closed.
