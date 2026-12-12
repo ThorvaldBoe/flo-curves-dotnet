@@ -2226,3 +2226,13 @@ The native Linux Rust 1.100.1 rerun of `concave_three_lobe_seed_oracle_080.rs` a
 ## Adaptive subdivision overflow guard
 
 The finite constant-width +1.7e308 adaptive subdivision probe has no bounded Rust output: Rust 1.100.1/MSVC and .NET 8 previously exceeded five-second watchdogs. C# 0.8.0 now throws InvalidOperationException when its computed sample distance or midpoint error is positive infinity and requires further refinement, and when a binary64 midpoint no longer lies strictly inside the interval. The test exercises both concrete and generic overloads. This prevents the observed unbounded refinement; it deliberately does not claim Rust terminal-behavior parity.
+
+## flo_curves 0.8.0 self-intersecting closed-loop fitting
+
+`fit_curve_loop_figure_eight_oracle_080.rs` fits 257 samples from a closed parametric figure-eight, with the self-crossing exactly at the repeated seam coordinate and `max_error=0.2`. The exact published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) returns ten ordered cubics. Rust 1.100.1 generated Windows/MSVC and Linux outputs from disposable archive copies; both have 269 rows and the same topology, with six numeric fields differing by at most `1.4210854715202e-14`. The C# test verifies the exact closed crossing sample, all ten curves, and every ordered start/control/end coordinate against the host-native fixture. Native macOS remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `fit_curve_loop_figure_eight_oracle_080.rs` (LF-normalized) | `72DD3266B67F808C3ABD5CF0FA71F848EB95043B16A22884231546AB6E4C72F8` |
+| `curve-fit-loop-figure-eight-0.8.0.csv` | `E21C31BC044376DEE8EF3A62E33B19E77D0CED10B4B466F8E2EFFF677AA72C82` |
+| `curve-fit-loop-figure-eight-0.8.0-linux.csv` | `BCDBB4ED3878D028806B78F2A24D912A684EB842E30412566483D6D057516123` |
