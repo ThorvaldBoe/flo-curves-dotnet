@@ -2305,3 +2305,16 @@ SHA-256:
 | `curve-fit-frequency-chirp-reversed-0.3.1-linux.csv` | `F13814998F2652E1DE68184638E981423FC4EFCC3113EA5896872E9DCDC206C3` |
 | `curve-fit-frequency-chirp-reversed-0.8.0-windows.csv` | `C423106C7DA4F4F55BAB204716DA2D98A2EED356A86AEF23B8EB0DB1E7C555F2` |
 | `curve-fit-frequency-chirp-reversed-0.8.0-linux.csv` | `5C07DE27E8164BF16E035DA5541456AC06923FEE6B7ADD88E2AFDD0DC2A0C0E8` |
+
+## flo_curves 0.3.1/0.8.0 five-way concurrent cubic GraphPath matrix
+
+`graphpath_five_cubic_concurrent_oracle_031.rs` and `graphpath_five_cubic_concurrent_oracle_080.rs` use five curved paths whose interiors meet at the origin and serialize all 120 insertion permutations. Each output records point positions, ordered edge endpoints, labels, controls, kinds, and following-edge indices. The 0.3.1 generator runs against tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with roots 0.0.6; the 0.8.0 generator runs against the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8. Rust 1.100.1 Release outputs are pinned separately for Windows/MSVC and native Linux. The focused C# tests compare complete ordered graph state and pass on both hosts. In 0.8.0, one order differs in outgoing-edge order and successor references between hosts; do not merge those fixtures.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_five_cubic_concurrent_oracle_031.rs` | `29E0AB0436454D0D42C3106AA797D3F1B1B89BAF5996EE65716B064A37A8689F` |
+| `graphpath_five_cubic_concurrent_oracle_080.rs` | `29E0AB0436454D0D42C3106AA797D3F1B1B89BAF5996EE65716B064A37A8689F` |
+| `graphpath-five-cubic-concurrent-0.3.1-windows.csv` | `A41F7D4BD80E2E7075EB509F78EE34680AAE455EBDF2F482EC4C7DE13B575769` |
+| `graphpath-five-cubic-concurrent-0.3.1-linux.csv` | `59E0470EE27F8F54C7A11154D97B0A60C509C09EF9CB6F494400933904151762` |
+| `graphpath-five-cubic-concurrent-0.8.0-windows.csv` | `D4EC074BEAD42F3FA911DF6AB7F93E4E7670E77E4BE87EA47B4FBF1E085854D7` |
+| `graphpath-five-cubic-concurrent-0.8.0-linux.csv` | `1102F57336B2EB0AF5B4C2E1D251B9EC318E2B025E9652CAFF9482EA5D54BFD2` |
