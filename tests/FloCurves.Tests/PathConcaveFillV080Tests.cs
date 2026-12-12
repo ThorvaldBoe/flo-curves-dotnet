@@ -441,8 +441,7 @@ public class PathConcaveFillV080Tests
             new FillSettings(), LeaveVerticalGaps);
 
         var path = Assert.Single(paths!);
-        if (OperatingSystem.IsWindows())
-            AssertFillMatchesPinnedRust("concave-gap-omission-0.8.0-windows.csv", "circle-center", paths!);
+        AssertGapOmissionFillMatchesPinnedRust("circle-center", paths!);
         AssertCurveRadius(path, center, 100d, 5d);
     }
 
@@ -466,8 +465,7 @@ public class PathConcaveFillV080Tests
             new FillSettings(), LeaveVerticalGaps);
 
         var path = Assert.Single(paths!);
-        if (OperatingSystem.IsWindows())
-            AssertFillMatchesPinnedRust("concave-gap-omission-0.8.0-windows.csv", "circle-offset", paths!);
+        AssertGapOmissionFillMatchesPinnedRust("circle-offset", paths!);
         AssertCurveRadius(path, center, 100d, 5d);
     }
 
@@ -494,8 +492,7 @@ public class PathConcaveFillV080Tests
 
         Assert.NotNull(paths);
         Assert.Equal(2, paths!.Count);
-        if (OperatingSystem.IsWindows())
-            AssertFillMatchesPinnedRust("concave-gap-omission-0.8.0-windows.csv", "doughnut", paths);
+        AssertGapOmissionFillMatchesPinnedRust("doughnut", paths);
         AssertCurveRadius(paths[0], center, 100d, 5d);
         AssertCurveRadius(paths[1], center, 50d, 2d);
     }
@@ -594,6 +591,14 @@ public class PathConcaveFillV080Tests
     private static void AssertCircleFillMatchesPinnedRust(string caseName,
         IReadOnlyList<BezierPath<Coord2>> paths)
         => AssertFillMatchesPinnedRust("concave-circle-fills-0.8.0-windows.csv", caseName, paths);
+
+    private static void AssertGapOmissionFillMatchesPinnedRust(string caseName,
+        IReadOnlyList<BezierPath<Coord2>> paths)
+    {
+        var host = OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsLinux() ? "linux" : null;
+        if (host is not null)
+            AssertFillMatchesPinnedRust($"concave-gap-omission-0.8.0-{host}.csv", caseName, paths);
+    }
 
     private static void AssertFillMatchesPinnedRust(string fixtureName, string caseName,
         IReadOnlyList<BezierPath<Coord2>> paths)
