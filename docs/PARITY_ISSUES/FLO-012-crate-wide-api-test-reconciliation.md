@@ -300,3 +300,12 @@ Closed the 0.3.1 convex circle source-input and strict-boundary gaps in `PathFil
 ### FLO-012 adapter and exact-input claim reconciliation
 
 A review of the remaining call-shape notes against the current C# tests found that several historical “open” statements predated their closure entries. The Circle `Center` and `Radius` setters are both exercised for both baselines; empty 0.8.0 `Space1D.FromData` is tested; tuple and endpoint-based line coefficient adapters are called directly in both versions; and the two exact 0.8.0 line intersection/clipping inputs use their source coordinates and predicates. The public declaration/test inventories and focused audits identify no outstanding item in these specific slices. The stale open wording has been corrected above; no production behavior change or new issue ID resulted.
+
+### Exact Rust release-suite verification — 2026-12-12
+
+Ran both baselines offline with Rust/Cargo 1.100.1 on Windows/MSVC Release, from disposable source snapshots; the upstream working checkout was not changed.
+
+- `flo_curves` 0.3.1 used exact Git tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and resolved `roots` 0.0.6. `cargo test --release --offline` passed 330 tests across the library and integration binaries; `cargo test --release --offline --all-features` also passed 330. The source inventory has 331 `#[test]` entries, but one entry (`tests/bezier/path/arithmetic_intersect.rs::intersect_two_doughnuts`) is classified as an undeclared module in `RUST_TEST_INVENTORY.csv` and is not included by Cargo, which explains the one-test difference.
+- `flo_curves` 0.8.0 used the checksum-verified published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`) and resolved `roots` 0.0.8. `cargo test --release --offline` passed all 77 unit tests and 7 doctests (84 total).
+
+These runs confirm the Rust baselines and their default/all-feature release test gates execute successfully on this host. They supplement the earlier source-snapshot inventory and do not certify C# parity or native Linux/macOS behavior.
