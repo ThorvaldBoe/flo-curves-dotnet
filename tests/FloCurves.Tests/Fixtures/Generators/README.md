@@ -2206,6 +2206,15 @@ These Rust 1.100.1 outputs were generated with networking disabled in the cached
 | `curve_fit_loop_seam_rotation_oracle_080.rs` | `CE7BC3D38271C4D54E825AC66FC7534B22CE5B4B0257C6C3859BFBC18036A2BA` |
 | `curve-fit-loop-seam-rotations-0.8.0.csv` | `2EDB557C3A8629064E407E58FBAF16E65F2BB54AE02CD08780FE2044873A9BD5` |
 | `curve-fit-loop-seam-rotations-0.8.0-linux.csv` | `0AD3C50D5530B6C451C1D0CE416DE61FE0A5449EA43DA80C1C25139B3D123856` |
+
+### Exhaustive Windows seam sweep — 2026-12-12
+
+The generator now covers all 256 unique sample vertices. The Windows fixture contains 68,836 rows: 65,792 inputs, 2,531 fitted cubics, and 256 `fit_counts` plus 256 rotation records. Exact source is the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8), Rust 1.100.1/MSVC Release. The fixture was regenerated twice with identical bytes, and the focused Windows C# test passes. The Linux fixture above intentionally remains the prior 35-position run; the other 221 positions still need native Linux oracle output.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_loop_seam_rotation_oracle_080.rs` (LF-normalized) | `3E9129A84A15F4B257E5AC8EB1504AB1F14649FCEB6AD35A26BDFB4479999C7A` |
+| `curve-fit-loop-seam-rotations-0.8.0.csv` (Windows, exhaustive) | `3F0AF8CEFD006CDA15704285E98200EDED33477A6637113AF423452E388D70FC` |
 ## flo_curves 0.8.0 H-bridge concave-fill seeds
 
 `concave_h_bridge_seed_oracle_080.rs` probes eight seeds on an H-shaped polygon with two open slots and a connecting bridge. The exact archive returns eight paths and 148 ordered cubics across the eight calls; the reflex-vertex seed returns an empty path set. Each case records twelve `PathContour` classifications, for 96 queries total. The generator uses the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; roots 0.0.8), Rust 1.100.1/MSVC, and an offline Release run. The shared Windows fixture SHA-256 is `7A8B2115782BA70F6C8CA4870BB88A971C990526D2512A1974589ED504704A0A`; LF-normalized generator SHA-256 is `6061E69BF1A9D32E442029D5A2E865608B755D863C52CC13FFB5983285771C69`. Native Linux Rust 1.100.1 output contains the same 260 rows and topology as Windows; two curve rows differ in four numeric fields by at most `4.2632564145606e-14`. The focused Linux C# test passes 1/1 using the host-specific fixture. Linux fixture SHA-256: `208C11CE940DC90998C4D0824A4580031D7D841FCEE8FF983E0C1FD414CF1A2F`.

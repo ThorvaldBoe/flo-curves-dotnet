@@ -179,7 +179,9 @@ public class CurveFittingRandomRustOracleTests
             fixtureName);
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var rotationRows = rows.Where(row => row[0] == "rotation").ToArray();
-        var expectedRotations = Enumerable.Range(0, 32).Select(index => index * 8).Concat(new[] { 1, 31, 127 }).Order().ToArray();
+        var expectedRotations = OperatingSystem.IsLinux()
+            ? Enumerable.Range(0, 32).Select(index => index * 8).Concat(new[] { 1, 31, 127 }).Order().ToArray()
+            : Enumerable.Range(0, 256).ToArray();
         Assert.Equal(expectedRotations, rotationRows.Select(row => int.Parse(row[1], CultureInfo.InvariantCulture)));
 
         foreach (var rotationRow in rotationRows)
