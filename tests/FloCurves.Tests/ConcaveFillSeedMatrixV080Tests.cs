@@ -30,6 +30,30 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         AssertSeedMatrixMatchesPinnedRust("concave-c-shape-seeds-0.8.0", expectedSeeds, vertices, 9);
     }
 
+    [WindowsLinuxFact]
+    public void ReversedBoundaryWindingAcrossCShapeSeedsMatchesPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["left_stem"] = new(12d, 50d),
+            ["upper_arm"] = new(50d, 10d),
+            ["lower_arm"] = new(50d, 90d),
+            ["notch"] = new(50d, 50d),
+            ["reflex_vertex_top"] = new(25d, 20d),
+            ["near_reflex_inside"] = new(24.999d, 20.001d),
+            ["near_reflex_notch"] = new(25.001d, 20.001d),
+            ["left_exterior"] = new(-1d, 50d)
+        };
+        Coord2[] vertices =
+        [
+            new(0d, 0d), new(100d, 0d), new(100d, 20d), new(25d, 20d),
+            new(25d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-c-shape-reversed-seeds-0.8.0",
+            expectedSeeds, vertices.Reverse().ToArray(), 9, sharedFixture: true);
+    }
+
     [Fact]
     public void SeedsAcrossSShapeBandsNotchesAndReflexCornersMatchPinnedRust()
     {
