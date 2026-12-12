@@ -118,7 +118,7 @@ fn main() {
             cases.push((name, path));
         }
     }
-    for segment_count in [4, 5] {
+    for segment_count in [4, 5, 6] {
         let mut base = vec![0.0f64; 2 + 6 * segment_count];
         for segment in 0..segment_count {
             let offset = 2 + 6 * segment;

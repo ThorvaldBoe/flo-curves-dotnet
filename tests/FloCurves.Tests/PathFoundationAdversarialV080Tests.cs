@@ -104,7 +104,7 @@ public class PathFoundationAdversarialV080Tests
                     true));
             }
         }
-        foreach (var segmentCount in new[] { 4, 5 })
+        foreach (var segmentCount in new[] { 4, 5, 6 })
         {
             var coordinates = new double[2 + 6 * segmentCount];
             for (var segment = 0; segment < segmentCount; segment++)
@@ -137,8 +137,8 @@ public class PathFoundationAdversarialV080Tests
                 }
             }
         }
-        Assert.Equal(311, cases.Count);
-        Assert.Equal(3390, rows.Length);
+        Assert.Equal(425, cases.Count);
+        Assert.Equal(5214, rows.Length);
 
 
         foreach (var (name, start, segments, buildWithLine, addFinalLine) in cases)
