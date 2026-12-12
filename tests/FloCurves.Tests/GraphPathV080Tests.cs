@@ -2158,11 +2158,13 @@ public class GraphPathV080Tests
     [InlineData(true)]
     public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs(bool reverseOperands)
     {
-        var fixtureName = reverseOperands
-            ? "graphpath-irregular-cubic-matrix-0.8.0-reverse-windows.csv"
-            : OperatingSystem.IsWindows()
-                ? "graphpath-irregular-cubic-matrix-0.8.0-windows.csv"
-                : "graphpath-irregular-cubic-matrix-0.8.0-linux.csv";
+        var fixtureName = reverseOperands && OperatingSystem.IsLinux()
+            ? "graphpath-irregular-cubic-matrix-0.8.0-reverse-linux.csv"
+            : reverseOperands
+                ? "graphpath-irregular-cubic-matrix-0.8.0-reverse-windows.csv"
+                : OperatingSystem.IsWindows()
+                    ? "graphpath-irregular-cubic-matrix-0.8.0-windows.csv"
+                    : "graphpath-irregular-cubic-matrix-0.8.0-linux.csv";
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var records = new List<(string[] Header, List<string> Body)>();
         foreach (var line in fixture)

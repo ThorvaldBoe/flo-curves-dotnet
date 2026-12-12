@@ -1241,7 +1241,7 @@ C# compares the complete ordered GraphPath output: point slots, edge order, labe
 
 To regenerate, copy this generator into a temporary copy of the published 0.8.0 crate as `src/bin/graphpath_irregular_cubic_matrix_oracle.rs`, register the bin in the temporary manifest (the archive disables autobins), ensure `rand = "0.9.5"` is available to that binary, and run `cargo run --offline --release --bin graphpath_irregular_cubic_matrix_oracle` on Windows and Linux. No upstream checkout or crate archive was modified. LF-normalized generator SHA-256: `31A5FB668520A8A7AB2AD3E2CE71D460537DA0E55187182972DCEE5BB4AA0EA5`.
 
-`graphpath_irregular_cubic_reverse_order_matrix_oracle_080.rs` replays the same 240 inputs with the operands swapped, preserving each path's label and winding. It records the complete ordered graph and successor map from a disposable copy of the published 0.8.0 archive on Windows/MSVC Rust 1.100.1. The C# matrix compares all 240 swapped-order outputs against the Windows source fixture. Rust point/edge counts differ from the forward-order result in one case; this is an observed source-order sensitivity, not by itself a C# mismatch. Native Linux/macOS Rust output for this swapped matrix is not yet recorded. Reverse fixture SHA-256: `F56E600DBBE5A83C50372C6AB6F70E827B532FB8BC5B6890868E554629DC525A`; generator SHA-256: `3D4ADE68CA4EEB5CDED52DDD8CBEB49F25ED47CC2ECBD4BD50A60312F6AB856A`.
+`graphpath_irregular_cubic_reverse_order_matrix_oracle_080.rs` replays the same 240 inputs with the operands swapped, preserving each path's label and winding. It records the complete ordered graph and successor map from a disposable copy of the published 0.8.0 archive on Windows/MSVC Rust 1.100.1. The C# matrix compares all 240 swapped-order outputs against the Windows source fixture. Rust point/edge counts differ from the forward-order result in one case; this is an observed source-order sensitivity, not by itself a C# mismatch. Native Linux Rust 1.100.1 output for this swapped matrix is now recorded below; native macOS remains unverified. Reverse fixture SHA-256: `F56E600DBBE5A83C50372C6AB6F70E827B532FB8BC5B6890868E554629DC525A`; generator SHA-256: `3D4ADE68CA4EEB5CDED52DDD8CBEB49F25ED47CC2ECBD4BD50A60312F6AB856A`.
 
 ## flo_curves 0.3.1 replay of the irregular six-cubic GraphPath corpus
 
@@ -1252,7 +1252,7 @@ To regenerate, copy this generator into a temporary copy of the published 0.8.0 
 | `graphpath_irregular_cubic_matrix_oracle_031.rs` | `642DB07125F07152457204135BA94BB5BEE5D20896BF0321EAC51F9ACCA391BE` |
 | `graphpath-irregular-cubic-matrix-0.3.1-windows.csv` | `C9773B78D56ADAC3A4C2A52141A560687D53B25C3C2081D562BF8313893E6087` |
 
-`graphpath_irregular_cubic_reverse_order_matrix_oracle_031.rs` repeats the same 240 inputs with collision operands swapped, while preserving each path's label and winding. It records full ordered graphs and successor maps from tag `0.3.1` commit `fccd933942532562557be2a61a706ebc0a1f1888` with `roots` 0.0.6 on Windows/MSVC Rust 1.100.1. Rust point/edge counts match forward order for all 240 cases; the C# differential compares graph fields and successors independently. Native Linux/macOS Rust output is unverified. Reverse fixture SHA-256: `AAFED602E89DABA03A9FCC9AF8E29F5F06D11023A8408E4494C2429DCF3782B5`; generator SHA-256: `3E9C7F183CD525C0B345E26792BB0A736B4CE35E3DA4A3AD4072F0E19364C272`.
+`graphpath_irregular_cubic_reverse_order_matrix_oracle_031.rs` repeats the same 240 inputs with collision operands swapped, while preserving each path's label and winding. It records full ordered graphs and successor maps from tag `0.3.1` commit `fccd933942532562557be2a61a706ebc0a1f1888` with `roots` 0.0.6 on Windows/MSVC Rust 1.100.1. Rust point/edge counts match forward order for all 240 cases; the C# differential compares graph fields and successors independently. Native Linux Rust 1.100.1 output for this swapped matrix is now recorded below; native macOS remains unverified. Reverse fixture SHA-256: `AAFED602E89DABA03A9FCC9AF8E29F5F06D11023A8408E4494C2429DCF3782B5`; generator SHA-256: `3E9C7F183CD525C0B345E26792BB0A736B4CE35E3DA4A3AD4072F0E19364C272`.
 
 ## flo_curves 0.8.0 affine GraphPath collision oracle
 
@@ -2263,3 +2263,9 @@ The reverse-order matrix now also has a native Linux Rust 1.100.1 Release fixtur
 | Fixture | SHA-256 |
 | --- | --- |
 | `graphpath-irregular-cubic-matrix-0.3.1-reverse-linux.csv` | `$hash` |
+
+The analogous 0.8.0 reverse-order matrix now also has a native Linux Rust 1.100.1 Release fixture from the published source archive (source commit `59e235e20cf1d2de919d257aeead53f49671128`, `roots` 0.0.8, `rand` 0.9.5). All 10,770 rows preserve the same keys, graph counts, edge order, labels, kinds, and successor links as Windows. 329 coordinate fields differ, by at most `4.2632564145606e-14`; the focused forward/reverse matrix passes 2/2 on Windows and Linux and selects the host-specific reverse fixture.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-irregular-cubic-matrix-0.8.0-reverse-linux.csv` | `3FBA1F0A2CB01B38C2CA924832B5395A02B6D3DEFBE85F73669AAF4F2200CB21` |
