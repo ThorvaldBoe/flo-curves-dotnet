@@ -1,6 +1,6 @@
 # FLO-014: 0.8.0 six-way GraphPath insertion-order parity
 
-**Triage:** two bounded 0.8.0 mismatches remain (cases 90 and 617); case 82 is fixed and re-enabled in the exhaustive matrix.
+**Triage:** resolved for the six-way fixture: all 720 insertion orders now match the pinned 0.8.0 Rust output.
 **Phase:** Phase 2 behavior finding, discovered 2026-12-12 while extending FLO-003 collision-order coverage.
 
 ## Baseline and reproduction
@@ -10,18 +10,19 @@
 - The checked-in Rust generator builds six one-segment cubic paths. For each direction `u=(ux,uy)`, let `n=(-uy,ux)` and `P(a,b)=a*u+b*n`; use start `P(-10,0)`, controls `P(-3,1.5)` and `P(3,-1.5)`, and end `P(10,0)`. Directions are `(1,0)`, `(0.42261826174069944,0.9063077870366499)`, `(-0.8660254037844387,0.5)`, `(-0.5735764363510462,-0.8191520442889918)`, `(0.5,-0.8660254037844386)`, and `(0,1)`. Labels are 11, 22, 33, 44, 55, and 66; collision accuracy is 0.01.
 - Rust produces all 720 insertion permutations in `tests/FloCurves.Tests/Fixtures/graphpath-six-cubic-concurrent-0.8.0-windows.csv`. The C# test compares ordered point slots and coordinates, outgoing edge order and metadata, and every successor link.
 
-## Observed mismatches
+## Originally observed mismatches
 
-The remaining C# 0.8.0 mismatches against the pinned Rust output are:
+These three mismatches were found before the shared fat-line arithmetic correction; all now pass the complete fixture comparison:
 
 | Case | Insert order | Rust output | C# output |
 | --- | --- | --- | --- |
+| 82 | 11, 55, 33, 66, 22, 44 | 41 points | 43 points |
 | 90 | 11, 55, 66, 22, 33, 44 | Point 4 `(-0.00204422975480758, 0.00051543760138902)` | Point 4 `(-0.0019825586901915057, 0.0005000148814436624)` |
 | 617 | 66, 11, 44, 55, 33, 22 | Point 17 X `2.597678083093e-5` | Point 17 X `2.2103361329500793e-5` |
 
-For case 90, the Rust and C# collision event references have the same order, but some intersection parameters differ by a few ULPs near `t=0.5`. Their subsequent edge-split order changes. A blanket near-tie reorder also changed another permutation, so it was removed. Keep the exact parameter sort while the source/port arithmetic is investigated.
+For case 90, the original Rust and C# collision event references had the same order, but some intersection parameters differed by a few ULPs near `t=0.5`, changing their subsequent edge-split order. A blanket near-tie reorder changed another permutation and was reverted. Matching the fat-line convex-hull operation order resolves case 90 without changing the exact parameter sort.
 
-A separate six-way case 83 exposed a missing pair of outgoing edges under the earlier eager root-alias rewrite. The 0.8.0 remap implementation now retains pair-local remap links and resolves their chains when transferring edges, following Rust's operation order; case 83 passes. This change does not resolve the three cases listed above.
+A separate six-way case 83 exposed a missing pair of outgoing edges under the earlier eager root-alias rewrite. The 0.8.0 remap implementation now retains pair-local remap links and resolves their chains when transferring edges, following Rust's operation order; case 83 passes.
 
 ## Case 82 trace and resolution
 
@@ -31,12 +32,11 @@ On the final insertion, both implementations find 39 collision events in the sam
 
 Bit-level tracing confirms an upstream one-ULP difference while adding label 66, and explains why the collision event list initially appeared to attribute it to the wrong edge pair. Event 1 is produced by the intersection of source edge `2:0` and new edge `11:0`: its first parameter is `0.9999999999555923` in both implementations, then endpoint cleanup rounds it to `1.0` and remaps the source reference to following edge `4:0`. A distinct collision directly between `4:0` and `11:0` accounts for the other event with those references.
 
-The `2:0` and `11:0` input control points are bit-identical across Rust and C#. Their raw second-curve parameter differed by one ULP (`0x3fdffffffffffff4` in Rust, `0x3fdffffffffffff3` in C#). The first fat-line clip returned the same interval in both implementations (`[0.42740313461311413, 0.6206797180308601]`), and the resulting second-curve subsection was bit-identical. The next clip, of the first curve against that subsection, was the first observed divergence: Rust returned a minimum bound of `0.9989504986051789` (`0x3feff767093aa0de`), while C# returned `0.9989504986051787` (`0x3feff767093aa0dc`). Matching Rust's convex-hull operation order for the one-third slope term (`slope * (1/3)` rather than `slope / 3`) made the clip bound and raw collision parameter bit-identical. The corresponding curved-ray parameter then matched as well. This shared arithmetic correction re-enables case 82; the fix has not yet been generalized to the other two mismatches.
+The `2:0` and `11:0` input control points are bit-identical across Rust and C#. Their raw second-curve parameter differed by one ULP (`0x3fdffffffffffff4` in Rust, `0x3fdffffffffffff3` in C#). The first fat-line clip returned the same interval in both implementations (`[0.42740313461311413, 0.6206797180308601]`), and the resulting second-curve subsection was bit-identical. The next clip, of the first curve against that subsection, was the first observed divergence: Rust returned a minimum bound of `0.9989504986051789` (`0x3feff767093aa0de`), while C# returned `0.9989504986051787` (`0x3feff767093aa0dc`). Matching Rust's convex-hull operation order for the one-third slope term (`slope * (1/3)` rather than `slope / 3`) made the clip bound and raw collision parameter bit-identical. The corresponding curved-ray parameter then matched as well. Re-enabling the full graph comparison shows that the same shared arithmetic correction resolves cases 82, 90, and 617 for this six-way fixture.
 ## Current coverage and next work
 
-- The paired 0.3.1 six-way matrix matches all 720 insertion orders on Windows.
-- The 0.8.0 matrix matches 718 of 720; cases 90 and 617 remain excluded. Case 82 now compares complete ordered graph state as part of the matrix.
+- The 0.3.1 and 0.8.0 matrices each compare complete ordered graph state for all 720 insertion orders on Windows, with no exclusions.
 - Both Rust fixtures were generated on Windows/MSVC from their exact baselines. The 0.8.0 fixture has SHA-256 `46E7B7C5E93A618B9D4DFE3DCE7B0097EE602518596DF4E7B1EAFB12F2D0FC94`; native Linux output for this new matrix has not been generated.
-- Case 82 was re-enabled in the 720-order matrix and passes. The focused 0.8.0 matrix test passed, and the full Windows Release suite passed 1,935/1,935 tests after the shared arithmetic change. Continue isolating cases 90 and 617; rerun the full matrix and suite after each correction before removing the remaining exclusions.
+- The focused 0.8.0 matrix test passes all 720 orders after the shared arithmetic change. The full Windows Release suite passes 1,935/1,935 tests with all matrix cases enabled.
 
 This finding adds one issue note, not a general claim about all 0.8.0 GraphPath operations. The wider distribution and host gaps remain tracked in [FLO-003](FLO-003-graphpath-residual-matrices.md) and [FLO-008](FLO-008-macos-native-parity.md).
