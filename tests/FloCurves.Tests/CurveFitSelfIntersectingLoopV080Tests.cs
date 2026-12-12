@@ -78,5 +78,55 @@ public class CurveFitSelfIntersectingLoopV080Tests
             AssertPoint(Point(row, 8), actual[index].EndPoint, index, "end");
         }
     }
+
+    [WindowsOnlyFact]
+    public void FigureEightMatchesPinnedRustAcrossEverySeamRotation()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "curve-fit-loop-figure-eight-seam-rotations-0.8.0.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var rotationRows = rows.Where(row => row[0] == "rotation").ToArray();
+        Assert.Equal(Enumerable.Range(0, 256), rotationRows.Select(row => int.Parse(row[1], CultureInfo.InvariantCulture)));
+
+        foreach (var rotationRow in rotationRows)
+        {
+            var rotation = int.Parse(rotationRow[1], CultureInfo.InvariantCulture);
+            var inputRows = rows.Where(row => row[0] == "input" && int.Parse(row[1], CultureInfo.InvariantCulture) == rotation)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(257, inputRows.Length);
+            var samples = inputRows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            Assert.Equal(samples[0], samples[^1]);
+            Assert.Equal(new Coord2(50, 50), samples[(64 - rotation + 256) % 256]);
+            Assert.Equal(new Coord2(50, 50), samples[(192 - rotation + 256) % 256]);
+
+            var countRow = Assert.Single(rows.Where(row => row[0] == "fit_counts"
+                && int.Parse(row[1], CultureInfo.InvariantCulture) == rotation));
+            var expected = rows.Where(row => row[0] == "curve"
+                    && int.Parse(row[1], CultureInfo.InvariantCulture) == rotation)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(expected.Length, int.Parse(countRow[2], CultureInfo.InvariantCulture));
+            var actual = Assert.IsAssignableFrom<IReadOnlyList<Curve080>>(
+                Fit080.FitCurveLoop<Coord2>(samples, 0.2d));
+            Assert.Equal(expected.Length, actual.Count);
+            for (var index = 0; index < actual.Count; index++)
+            {
+                var row = expected[index];
+                Assert.Equal(index, int.Parse(row[2], CultureInfo.InvariantCulture));
+                AssertPoint(Point(row, 3), actual[index].StartPoint, index, "start");
+                AssertPoint(Point(row, 5), actual[index].ControlPoints.Control1, index, "control1");
+                AssertPoint(Point(row, 7), actual[index].ControlPoints.Control2, index, "control2");
+                AssertPoint(Point(row, 9), actual[index].EndPoint, index, "end");
+            }
+        }
+    }
+}
+
+public sealed class WindowsOnlyFactAttribute : FactAttribute
+{
+    public WindowsOnlyFactAttribute()
+    {
+        if (!OperatingSystem.IsWindows())
+            Skip = "The exhaustive 256-position figure-eight seam oracle currently has Windows Rust output only.";
+    }
 }
 

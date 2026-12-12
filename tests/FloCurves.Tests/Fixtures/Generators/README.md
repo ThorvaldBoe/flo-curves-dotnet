@@ -2215,6 +2215,15 @@ The generator now covers all 256 unique sample vertices. The Windows fixture con
 | --- | --- |
 | `curve_fit_loop_seam_rotation_oracle_080.rs` (LF-normalized) | `3E9129A84A15F4B257E5AC8EB1504AB1F14649FCEB6AD35A26BDFB4479999C7A` |
 | `curve-fit-loop-seam-rotations-0.8.0.csv` (Windows, exhaustive) | `3F0AF8CEFD006CDA15704285E98200EDED33477A6637113AF423452E388D70FC` |
+
+## 0.8.0 figure-eight closed-loop seam rotations
+
+`fit_curve_loop_figure_eight_seam_rotations_oracle_080.rs` rotates the starting vertex through all 256 unique positions of the 257-sample figure-eight. The curve crosses at two sample vertices; their positions relative to the seam vary over the sweep, including cases where a crossing is at the seam and cases where both are interior. The exact published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) with Rust 1.100.1/MSVC Release produces 68,905 rows: 65,792 inputs, 2,600 ordered cubics, and 256 fit counts plus 256 rotation records. The C# differential compares all ordered endpoints and controls for every rotation and passes 1/1 on Windows. The generator reproduced the fixture byte-for-byte on rerun. Native Linux output for this full matrix is unavailable, so the new exhaustive test is explicitly skipped on Linux; the two previously pinned Linux figure-eight cases remain covered.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `fit_curve_loop_figure_eight_seam_rotations_oracle_080.rs` (LF-normalized) | `5C42D91A6389EECC18363B8310954E1FFB607BD7E7A71B2B971D0098A959E0C1` |
+| `curve-fit-loop-figure-eight-seam-rotations-0.8.0.csv` (Windows) | `6633C445E771A219F75F2099F3AF0AAC03CF6BC743411D54B4FF6983A48ADA9B` |
 ## flo_curves 0.8.0 H-bridge concave-fill seeds
 
 `concave_h_bridge_seed_oracle_080.rs` probes eight seeds on an H-shaped polygon with two open slots and a connecting bridge. The exact archive returns eight paths and 148 ordered cubics across the eight calls; the reflex-vertex seed returns an empty path set. Each case records twelve `PathContour` classifications, for 96 queries total. The generator uses the published 0.8.0 source commit `59e235e20cf1d2de919d257a9eead53f49671128` (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; roots 0.0.8), Rust 1.100.1/MSVC, and an offline Release run. The shared Windows fixture SHA-256 is `7A8B2115782BA70F6C8CA4870BB88A971C990526D2512A1974589ED504704A0A`; LF-normalized generator SHA-256 is `6061E69BF1A9D32E442029D5A2E865608B755D863C52CC13FFB5983285771C69`. Native Linux Rust 1.100.1 output contains the same 260 rows and topology as Windows; two curve rows differ in four numeric fields by at most `4.2632564145606e-14`. The focused Linux C# test passes 1/1 using the host-specific fixture. Linux fixture SHA-256: `208C11CE940DC90998C4D0824A4580031D7D841FCEE8FF983E0C1FD414CF1A2F`.
