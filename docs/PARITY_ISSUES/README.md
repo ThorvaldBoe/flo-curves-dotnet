@@ -337,3 +337,7 @@ Ran all eight fit tolerances for both exact baselines twice on network-disabled 
 ### Increasing-frequency chirp Linux oracle - 2026-12-12
 
 Regenerated both baseline chirp outputs twice in network-disabled Linux Rust 1.100.1. Each matches its existing Windows fixture byte-for-byte (95 curves for 0.3.1 and 92 for 0.8.0), and both focused C# tests pass on Windows/Linux. Issue count remains 14 notes (6 open, 8 resolved), with rough parity about 95%.
+
+### Staircase corridor Linux oracle - 2026-12-12
+
+Pinned the 13-seed Linux staircase fixture. The 410-row matrix preserves path/curve order and all 156 contour answers; 20 numeric fields differ from Windows by at most `2.27e-13`. Its focused C# differential passes on both hosts. Issue count remains 14 notes (6 open, 8 resolved), with rough parity about 95%.

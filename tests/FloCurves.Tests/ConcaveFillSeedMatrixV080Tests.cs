@@ -58,7 +58,7 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         AssertSeedMatrixMatchesPinnedRust("concave-s-shape-seeds-0.8.0", expectedSeeds, vertices, 12);
     }
 
-    [Fact]
+    [WindowsLinuxFact]
     public void SeedsAcrossNarrowStaircaseCorridorsAndReflexVerticesMatchPinnedRust()
     {
         var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
