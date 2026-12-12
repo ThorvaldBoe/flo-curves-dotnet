@@ -134,6 +134,46 @@ public class PathFoundationAdversarialV080Tests
     }
 
     [Fact]
+    public void MixedAxisScalesPreservePathOperationsAcrossHundredsOfOrders()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-foundation-mixed-axis-scale-0.8.0.csv");
+        var rows = File.ReadAllLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var origin = Coord2.Origin;
+        const double tinyX = 1e-200d;
+        const double largeX = 1e150d;
+        const double tinyY = 1e-150d;
+        var path = BezierPathBuilder<Coord2>.Start(origin)
+            .LineTo(new Coord2(tinyX, 0d))
+            .CurveTo((new Coord2(tinyX, tinyY), new Coord2(largeX, 2d * tinyY)),
+                new Coord2(largeX, tinyY))
+            .LineTo(new Coord2(largeX, 0d))
+            .LineTo(origin)
+            .Build();
+
+        Assert.Equal(4, path.Segments.Count);
+        AssertHugeCurveRows(rows, "original", path.ToCurves(), expectedCount: 4);
+        AssertHugeCurveRows(rows, "reversed", path.Reversed().ToCurves(), expectedCount: 4);
+
+        var exact = path.BoundingBox();
+        var exactRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "exact"));
+        AssertHugeNear(Parse(exactRow[2]), exact.Min.X);
+        AssertHugeNear(Parse(exactRow[3]), exact.Min.Y);
+        AssertHugeNear(Parse(exactRow[4]), exact.Max.X);
+        AssertHugeNear(Parse(exactRow[5]), exact.Max.Y);
+
+        var fast = path.FastBoundingBox();
+        var fastRow = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == "fast"));
+        AssertHugeNear(Parse(fastRow[2]), fast.Min.X);
+        AssertHugeNear(Parse(fastRow[3]), fast.Min.Y);
+        AssertHugeNear(Parse(fastRow[4]), fast.Max.X);
+        AssertHugeNear(Parse(fastRow[5]), fast.Max.Y);
+
+        var windingRow = Assert.Single(rows.Where(row => row[0] == "winding"));
+        Assert.Equal(bool.Parse(windingRow[1]), PathAlgorithms.IsClockwise(path));
+    }
+
+    [Fact]
     public void OneUlpSegmentPreservesPathOperationsAtHugeFiniteTranslation()
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
@@ -284,11 +324,11 @@ public class PathFoundationAdversarialV080Tests
     }
 
     private static void AssertHugeCurveRows(string[][] rows, string name,
-        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves)
+        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves, int expectedCount = 5)
     {
         var expected = rows.Where(row => row[0] == "curve" && row[1] == name)
             .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
-        Assert.Equal(5, expected.Length);
+        Assert.Equal(expectedCount, expected.Length);
         Assert.Equal(expected.Length, curves.Count);
         for (var index = 0; index < curves.Count; index++)
         {
