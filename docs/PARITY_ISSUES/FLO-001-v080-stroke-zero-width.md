@@ -1,6 +1,6 @@
 # FLO-001: 0.8.0 nonempty stroke at zero width
 
-**Triage:** negative width on nonempty paths now fails fast in C#; ordinary-scale zero-width terminal behavior remains unresolved except for the pinned origin-centered constant cubic. Tiny-scale behavior matches Rust.
+**Triage:** negative width on nonempty paths now fails fast in C#. The ordinary-scale zero-width arch has a source-level nontermination proof for the Rust subdivision loop under an unbounded-memory model; process execution reaches resource exhaustion first. Other ordinary-scale shapes still lack terminal/output evidence. Tiny-scale behavior matches Rust.
 **Phase:** Phase 2 negative-width safeguard implemented and tested; zero-width terminal behavior remains unresolved. Do not treat a timeout alone as proof of nontermination.
 
 ## Baseline and scope
@@ -70,6 +70,12 @@ For the documented ordinary arch at width `-2`, `stroke_path` sets `max_distance
 ### Bounded subdivision-prefix comparison
 
 The post-`3f2f226` C# loop and a disposable exact-source Rust 0.8.0 copy were instrumented with the same cap after a completed subdivision round at 262,145 samples. On the standard arch at width zero, both reached the cap at round 15 without producing geometry. Their ordered sample counts and FNV-1a hashes over every `(t, x, y)` sample matched at round 1 (17; `64305F97F3AABB89`), round 2 (33; `A232EC28CBDC1B4C`), round 4 (129; `B4795FE9C5D0DD76`), round 8 (2,049; `EE71961D4E2243D2`), and capped round 15 (262,145; `A2DFCB954420138E`). The cap exists only in disposable probes. This verifies the sampled-state prefix for this input; it does not establish the unmodified call's eventual terminal behavior or output.
+
+### Exact-source right-endpoint stagnation proof for the standard arch
+
+The exact 0.8.0 archive's curve-extrema calculation for the standard arch yields `[1.0, 0.5]`; the subdivision code sorts the parameters and therefore begins with the rightmost interval `[0.5, 1.0]`. A probe against a disposable copy of the checksum-pinned source evaluated this interval's repeated right-half bisection with the crate's own `Curve::point_at_pos` and `distance_to` methods. Every one of the 53 tested intervals had strictly positive endpoint distance. On step 53, `t1` is `0.99999999999999989`, `t2` is `1.0`, the distance is `3.3306690738754692e-15`, and `(t1+t2)/2` rounds to `1.0`.
+
+In unmodified Rust, that positive distance is greater than the zero `max_distance`, so the subdivision branch inserts the midpoint (the existing endpoint) and sets `subdivided = true`. The original `[t1, 1.0]` pair remains in the next sample list. Each subsequent pass therefore encounters the same positive-distance pair, inserts another `1.0`, and again keeps `subdivided = true`; the normal loop exit is unreachable in the unbounded-memory algorithm model. This proves no normal algorithmic return for this specific arch/width/options profile, rather than inferring nontermination from a timeout. Real processes still exhaust finite resources before reaching this abstract recurrence; the observed OOM/guard results remain the process-level evidence. C# currently detects the unrepresentable midpoint and throws `InvalidOperationException` if execution reaches it, but this does not compare process behavior under finite memory and does not provide a stroke geometry oracle. The Rust probe and output are disposable diagnostics under `C:\Code\Temp\flo001-instrumented`; no fixture or upstream source was changed.
 
 ### Negative-width fail-fast policy
 
