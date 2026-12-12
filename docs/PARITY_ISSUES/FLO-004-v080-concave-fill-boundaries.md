@@ -90,3 +90,11 @@ Added a six-seed radial sweep around the exact inner and outer circles: just ins
 ### Nested alternating contours — 2026-12-12
 
 Added `ConcaveFillSeedMatrixV080Tests.SeedsAcrossFourNestedAlternatingContoursMatchPinnedRust` for four nested rectangular boundaries: an outer contour, a hole, an island inside that hole, and a second hole inside the island. Eight seeds exercise each region, one exact vertex, and edges at three nesting levels. The exact published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257aeead53f49671128`; `roots` 0.0.8) returns 12 paths and 138 ordered cubics over seven seeds; the exact inner-hole vertex returns no paths. The fixture also pins 72 `PathContour` queries. The Windows C# differential passes and compares all ordered cubic coordinates and contour answers. These are source outcomes for the supplied nested-loop ray caster, not an inferred even-odd fill contract. Native Linux output remains unavailable (Docker server unavailable; WSL access denied), so this case is explicitly Windows-only pending a Linux oracle.
+### Sparse-ray extra-hole doughnut source test — 2026-12-12
+
+Upgraded the C# translation of the upstream fill_doughnut_with_extra_holes case from path-count/radius assertions to a full ordered Rust differential. The exact callback returns both inner-circle intersections but deliberately omits outer-circle hits for rays matching the source slope predicates; it uses the source start point (70,10) and step 1.0. Rust 1.100.1/MSVC Release from the published 0.8.0 archive returns two paths with 14 and 9 ordered cubics and five contour-query results. C# matches every ordered cubic coordinate within 1e-6, path order/count, and all five contour answers. The oracle was repeated byte-for-byte. Native Linux/macOS Rust output is unavailable, so the full differential is Windows-only; broader concave arrangements remain open.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| concave_doughnut_sparse_rays_oracle_080.rs | ECC094EC218603158043DB5B165D94004779BA9835E16FF092AF49FFC9D3BD97 |
+| concave-doughnut-sparse-rays-0.8.0-windows.csv | 3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30 |
