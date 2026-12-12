@@ -6,7 +6,7 @@ namespace FloCurves.Tests;
 
 public class GraphPathThreeWayCircleV031Tests
 {
-    [Theory]
+    [WindowsLinuxTheory]
     [InlineData(0, 1, 2, 0)]
     [InlineData(0, 2, 1, 1)]
     [InlineData(1, 0, 2, 2)]

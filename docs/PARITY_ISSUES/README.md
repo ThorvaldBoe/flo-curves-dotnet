@@ -325,3 +325,7 @@ Added the regenerated Linux fixture for the 14-seed, 0.00001-gap hole matrix. Th
 ### Three-hole C-shape Linux oracle - 2026-12-12
 
 Pinned a reproducible Linux fixture for the 23-seed, three-hole C-shape matrix. Both hosts match all 253 contour results and path/graph ordering; 448 numeric geometry fields differ by at most `4.12e-13`. The full ordered path/graph C# differential passes on Windows and Linux. Issue count remains 14 notes (6 open, 8 resolved); rough parity remains about 95%.
+
+### Asymmetric three-circle 0.3.1 Linux recheck - 2026-12-12
+
+Confirmed the six existing Linux fixtures against their manifest hashes and ran all six insertion orders on both Windows and Linux. Each host-specific C# differential passes; the test now explicitly skips unsupported platforms rather than assuming Linux fixtures apply to macOS. The register remains 14 notes (6 open, 8 resolved), with rough overall parity about 95%.
