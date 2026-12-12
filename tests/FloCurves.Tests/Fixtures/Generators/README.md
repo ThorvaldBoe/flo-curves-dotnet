@@ -2452,3 +2452,12 @@ The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-s
 ## 0.8.0 straight-line zero-width endpoint stagnation diagnostic
 
 `stroke_zero_width_straight_line_stagnation_probe_080.rs` evaluates the exact 10-unit straight cubic used in FLO-001's zero-width `stroke_path` investigation. It records extrema and 60-or-fewer consecutive bisection steps on the interval `[0.6, 1.0]`; the interval reaches adjacent binary64 parameters while its evaluated endpoints retain positive distance. Windows and two native Linux Rust 1.100.1 Release runs were byte-identical (55 lines; SHA-256 `F1F86F72BE8CF58747F2E93A227A3E0FEBF111803798DEFC1505E5C2D38B5FF7`). This diagnostic does not serialize a stroke result. A separate exact-archive Linux `stroke_path` process printed `START` and was killed with exit 137 under a 512 MiB Docker memory cgroup before the 10-second timeout; no output oracle was obtained. See [FLO-001](../../../../docs/PARITY_ISSUES/FLO-001-v080-stroke-zero-width.md#straight-cubic-right-endpoint-stagnation).
+
+## 0.8.0 nested alternating concave-contour seed matrix
+
+`concave_nested_contours_seed_oracle_080.rs` runs eight seed positions against four nested axis-aligned rectangular loops (outer contour, hole, island, inner hole) using the exact published `flo_curves` 0.8.0 archive, embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`, `roots` 0.0.8, and Rust 1.100.1/MSVC Release. Seven seeds return 12 paths and 138 ordered cubics total; an exact inner-hole vertex returns no paths. The 72 contour queries are recorded as source behavior. The focused C# differential compares all ordered cubics and every query. Native Linux Rust output has not been generated because Docker is unavailable and WSL access is denied; the fixture is Windows-only until a Linux oracle is recorded.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `concave_nested_contours_seed_oracle_080.rs` | `4B22EEE7BCA93B80C2A39BD1B043B4948C98E6F0AC362E98194D65AFCED4B525` |
+| `concave-nested-contours-0.8.0-windows.csv` | `6B67ED23CB66448D3CC7F3C7BA5A70CBDE9A20F7B4ED2E5A65E6652D60D40CD5` |

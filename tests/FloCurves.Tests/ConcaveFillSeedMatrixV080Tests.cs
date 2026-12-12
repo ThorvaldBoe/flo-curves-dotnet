@@ -516,9 +516,35 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 13, contourSize: 121);
     }
 
+    [WindowsOnlyFact]
+    public void SeedsAcrossFourNestedAlternatingContoursMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["outer_shell"] = new(10d, 10d),
+            ["first_hole"] = new(30d, 30d),
+            ["island"] = new(45d, 45d),
+            ["inner_hole"] = new(60d, 60d),
+            ["outer_edge"] = new(0d, 60d),
+            ["hole_edge"] = new(20d, 30d),
+            ["island_edge"] = new(40d, 45d),
+            ["inner_hole_vertex"] = new(50d, 50d)
+        };
+        Coord2[][] loops =
+        [
+            [new(0d, 0d), new(120d, 0d), new(120d, 120d), new(0d, 120d)],
+            [new(20d, 20d), new(20d, 100d), new(100d, 100d), new(100d, 20d)],
+            [new(40d, 40d), new(80d, 40d), new(80d, 80d), new(40d, 80d)],
+            [new(50d, 50d), new(50d, 70d), new(70d, 70d), new(70d, 50d)]
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-nested-contours-0.8.0",
+            expectedSeeds, loops[0], 9, contourSize: 121, rayCast: MultiLoopRayCast(loops));
+    }
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
-        bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null, int contourSize = 101)
+        bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null, int contourSize = 101,
+        Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>>? rayCast = null)
     {
         var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
         var hostFixtureName = fixtureBaseName + $"-{platform}.csv";
@@ -535,7 +561,7 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             Assert.Equal(expectedSeeds[expected.Name], expected.Seed);
             var caseVertices = verticesForSeed?.Invoke(expected.Name) ?? vertices;
             var paths = PathConcaveFillAlgorithms.FloodFillConcave(expected.Seed,
-                new FillSettings(), PolygonRayCast(caseVertices));
+                new FillSettings(), rayCast ?? PolygonRayCast(caseVertices));
             Assert.NotNull(paths);
             Assert.Equal(expected.PathCount, paths!.Count);
             Assert.Equal(expected.Paths.Count, paths.Count);
@@ -637,6 +663,32 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
         };
 
+    private static Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>> MultiLoopRayCast(
+        IReadOnlyList<Coord2[]> loops)
+        => (from, to) =>
+        {
+            var ray = to - from;
+            var collisions = new List<(double Position, RayCollision<Coord2, int> Hit)>();
+            var edgeId = 0;
+            foreach (var vertices in loops)
+            {
+                for (var index = 0; index < vertices.Length; index++, edgeId++)
+                {
+                    var start = vertices[index];
+                    var edge = vertices[(index + 1) % vertices.Length] - start;
+                    var delta = start - from;
+                    var determinant = ray.X * edge.Y - ray.Y * edge.X;
+                    if (Math.Abs(determinant) < 1e-12d) continue;
+                    var rayPosition = (delta.X * edge.Y - delta.Y * edge.X) / determinant;
+                    var edgePosition = (delta.X * ray.Y - delta.Y * ray.X) / determinant;
+                    if (edgePosition < -1e-12d || edgePosition > 1d + 1e-12d) continue;
+                    collisions.Add((rayPosition,
+                        new RayCollision<Coord2, int>(from + ray * rayPosition, edgeId)));
+                }
+            }
+
+            return collisions.OrderBy(hit => hit.Position).Select(hit => hit.Hit);
+        };
     private static Coord2[] CreateOpposingNotchNeckPolygon(double neckWidth)
     {
         var left = 50d - neckWidth / 2d;
