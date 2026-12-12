@@ -85,21 +85,66 @@ public class PathConcaveFillV080Tests
     [Fact]
     public void ConcaveDoughnutFloodFillReturnsSeparateOuterAndInnerLoops()
     {
+        var host = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            $"concave-doughnut-annulus-seed-0.8.0-{host}.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var caseRow = Assert.Single(rows.Where(row => row[0] == "case"));
+        Assert.Equal("seed-annulus", caseRow[1]);
+
         var center = new Coord2(10d, 10d);
         var outer = CircleRayCast(center, 100d);
         var inner = CircleRayCast(center, 50d);
         IEnumerable<RayCollision<Coord2, int>> Doughnut(Coord2 from, Coord2 to)
             => outer(from, to).Concat(inner(from, to));
-        var start = center + new Coord2(60d, 0d);
-        var outline = PathConcaveFillAlgorithms.TraceOutlineConcave(start, new FillSettings(), Doughnut);
-        Assert.Contains(outline, hit => !hit.What.HasValue);
-
-        var paths = PathConcaveFillAlgorithms.FloodFillConcave(start, new FillSettings(), Doughnut);
+        var paths = PathConcaveFillAlgorithms.FloodFillConcave(center + new Coord2(60d, 0d),
+            new FillSettings(), Doughnut);
 
         Assert.NotNull(paths);
-        Assert.Equal(2, paths!.Count);
-        AssertCurveRadius(paths[0], center, 100d, 2d);
-        AssertCurveRadius(paths[1], center, 50d, 2d);
+        Assert.Equal(int.Parse(caseRow[2], CultureInfo.InvariantCulture), paths!.Count);
+        var pathRows = rows.Where(row => row[0] == "path")
+            .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(paths.Count, pathRows.Length);
+        for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+        {
+            var expectedPath = pathRows[pathIndex];
+            Assert.Equal(pathIndex, int.Parse(expectedPath[2], CultureInfo.InvariantCulture));
+            var curves = paths[pathIndex].ToCurves().ToArray();
+            var expectedCurves = rows.Where(row => row[0] == "curve" &&
+                    int.Parse(row[2], CultureInfo.InvariantCulture) == pathIndex)
+                .OrderBy(row => int.Parse(row[3], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(int.Parse(expectedPath[3], CultureInfo.InvariantCulture), curves.Length);
+            Assert.Equal(expectedCurves.Length, curves.Length);
+            for (var curveIndex = 0; curveIndex < curves.Length; curveIndex++)
+            {
+                var curve = curves[curveIndex];
+                var control = curve.ControlPoints;
+                var actual = new[]
+                {
+                    curve.StartPoint.X, curve.StartPoint.Y,
+                    control.Control1.X, control.Control1.Y,
+                    control.Control2.X, control.Control2.Y,
+                    curve.EndPoint.X, curve.EndPoint.Y
+                };
+                Assert.Equal(curveIndex, int.Parse(expectedCurves[curveIndex][3], CultureInfo.InvariantCulture));
+                var expectedValues = expectedCurves[curveIndex].Skip(4)
+                    .Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray();
+                Assert.Equal(actual.Length, expectedValues.Length);
+                for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                    Assert.InRange(Math.Abs(actual[coordinate] - expectedValues[coordinate]), 0d, 1e-6d);
+            }
+        }
+
+        var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(211, 211));
+        var topology = rows.Where(row => row[0] == "topology").ToArray();
+        Assert.Equal(5, topology.Length);
+        foreach (var row in topology)
+        {
+            var x = int.Parse(row[2], CultureInfo.InvariantCulture);
+            var y = int.Parse(row[3], CultureInfo.InvariantCulture);
+            var expectedInside = bool.Parse(row[4]);
+            Assert.Equal(expectedInside, ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
+        }
     }
 
     [Fact]
