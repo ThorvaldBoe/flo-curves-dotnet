@@ -72,3 +72,7 @@ Rust 1.100.1 Release oracles from the exact 0.3.1 tag and published 0.8.0 archiv
 ### Native Linux closed-loop endpoint and repeated-seam outputs — 2026-12-12
 
 The two remaining standalone 0.8.0 closed-loop profiles were regenerated with Rust 1.100.1 on Linux. Endpoint clustering returns 9 curves across 268 rows; 24 numeric fields differ from Windows by at most `2.8421709430404e-14`. The repeated-seam input returns 12 curves across 272 rows; 22 numeric fields differ by at most the same amount. Row structure and curve counts match. Linux-specific fixtures are pinned, and the full `CurveFittingRandomRustOracleTests` class passes 30/30 on Windows and Linux. Native macOS and broader fitting profiles remain open.
+
+### Full Linux C# Release suite — 2026-12-12
+
+Ran the current `FloCurves.Tests` project in the .NET 8 SDK Linux container after the tiny-constant stroke oracle was added. The complete suite passes 1,914/1,914; `CurveFittingRandomRustOracleTests` passes 30/30 separately. This verifies current C# test behavior on Linux against the pinned fixtures, including Linux-specific closed-loop outputs. It does not supply native Linux Rust output for every historical profile or close the macOS and broader-fitting gaps.
