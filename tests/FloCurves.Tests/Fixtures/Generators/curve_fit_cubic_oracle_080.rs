@@ -2,10 +2,22 @@ use flo_curves::Coord2;
 use flo_curves::bezier::{fit_curve_cubic, BezierCurve, Curve};
 
 fn inputs() -> Vec<(Vec<Coord2>, Coord2, Coord2, f64)> {
+    let zigzag = vec![
+        Coord2(0.0, 0.0), Coord2(2.0, 6.0), Coord2(4.0, 0.0),
+        Coord2(6.0, 6.0), Coord2(8.0, 0.0), Coord2(10.0, 6.0), Coord2(12.0, 0.0),
+    ];
     vec![
         (vec![Coord2(2.0, 3.0), Coord2(8.0, 9.0)], Coord2(0.0, 1.0), Coord2(1.0, 0.0), 0.1),
         (vec![Coord2(1.0, 2.0), Coord2(2.0, 8.0), Coord2(4.0, 10.0), Coord2(7.0, 7.0), Coord2(10.0, 3.0)], Coord2(0.15, 0.99), Coord2(0.85, -0.52), 0.25),
-        (vec![Coord2(0.0, 0.0), Coord2(2.0, 6.0), Coord2(4.0, 0.0), Coord2(6.0, 6.0), Coord2(8.0, 0.0), Coord2(10.0, 6.0), Coord2(12.0, 0.0)], Coord2(0.2, 0.98), Coord2(0.2, -0.98), 0.01),
+        (zigzag.clone(), Coord2(0.2, 0.98), Coord2(0.2, -0.98), 0.01),
+        (zigzag.clone(), Coord2(0.0, 0.0), Coord2(0.0, 0.0), 0.01),
+        (zigzag.clone(), Coord2(0.0, 0.0), Coord2(0.2, -0.98), 0.01),
+        (zigzag.clone(), Coord2(0.2, 0.98), Coord2(0.0, 0.0), 0.01),
+        (zigzag.clone(), Coord2(0.002, 0.0098), Coord2(0.002, -0.0098), 0.01),
+        (zigzag.clone(), Coord2(2.0, 9.8), Coord2(2.0, -9.8), 0.01),
+        (zigzag.clone(), Coord2(-0.2, -0.98), Coord2(-0.2, 0.98), 0.01),
+        (zigzag.clone(), Coord2(1.0, 0.0), Coord2(-1.0, 0.0), 0.01),
+        (zigzag, Coord2(0.0, 1.0), Coord2(0.0, -1.0), 0.01),
     ]
 }
 

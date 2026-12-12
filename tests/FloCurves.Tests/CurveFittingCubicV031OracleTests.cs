@@ -61,5 +61,17 @@ public class CurveFittingCubicV031OracleTests
             new[] { new Coord2(0d, 0d), new Coord2(2d, 6d), new Coord2(4d, 0d), new Coord2(6d, 6d), new Coord2(8d, 0d), new Coord2(10d, 6d), new Coord2(12d, 0d) },
             new Coord2(0.2d, 0.98d), new Coord2(0.2d, -0.98d), 0.01d
         };
+        yield return new object[] { 3, Zigzag(), new Coord2(0d, 0d), new Coord2(0d, 0d), 0.01d };
+        yield return new object[] { 4, Zigzag(), new Coord2(0d, 0d), new Coord2(0.2d, -0.98d), 0.01d };
+        yield return new object[] { 5, Zigzag(), new Coord2(0.2d, 0.98d), new Coord2(0d, 0d), 0.01d };
+        yield return new object[] { 6, Zigzag(), new Coord2(0.002d, 0.0098d), new Coord2(0.002d, -0.0098d), 0.01d };
+        yield return new object[] { 7, Zigzag(), new Coord2(2d, 9.8d), new Coord2(2d, -9.8d), 0.01d };
+        yield return new object[] { 8, Zigzag(), new Coord2(-0.2d, -0.98d), new Coord2(-0.2d, 0.98d), 0.01d };
+        yield return new object[] { 9, Zigzag(), new Coord2(1d, 0d), new Coord2(-1d, 0d), 0.01d };
+        yield return new object[] { 10, Zigzag(), new Coord2(0d, 1d), new Coord2(0d, -1d), 0.01d };
     }
+
+    private static Coord2[] Zigzag() => [
+        new(0d, 0d), new(2d, 6d), new(4d, 0d), new(6d, 6d), new(8d, 0d), new(10d, 6d), new(12d, 0d)
+    ];
 }

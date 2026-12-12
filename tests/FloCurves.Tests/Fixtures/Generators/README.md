@@ -108,21 +108,24 @@ The long 201-point case pins the baselines' different batch boundaries and outpu
 
 ## flo_curves 0.3.1 direct cubic fitting
 
-`curve_fit_cubic_oracle_031.rs` calls the public `fit_curve_cubic` API with explicit endpoint tangent vectors for three cases: a two-point line (the source ignores the supplied tangents), a smooth five-sample fit, and a seven-sample zigzag that recursively splits into five output curves. It records the full ordered start/control/end coordinates. The C# test compares all 24 coordinates per output curve.
+`curve_fit_cubic_oracle_031.rs` calls the public `fit_curve_cubic` API with explicit endpoint tangents for eleven cases: the two-point line, smooth five-sample fit, and recursive seven-sample zigzag, plus eight zigzag tangent variants covering zero at either or both endpoints, 0.01×/10× magnitude, reversed directions, chord-aligned vectors, and perpendicular vectors. The 0.3.1 oracle returns 54 ordered curves across 11 cases; the C# test compares every ordered segment and all eight start/control/end coordinates per segment. Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs are byte-identical.
 
 The generator was run with Rust 1.100.1 in offline release mode from a disposable `git archive` of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and roots 0.0.6. The upstream checkout was not modified.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| `fit-cubic-0.3.1-rust.csv` | `902804ADF938BAA9E75540251DCEF298C0022660B93E65A30FB992972A3D25AC` |
+| `curve_fit_cubic_oracle_031.rs` (LF-normalized) | `F8A209ADAF38536641E11B6B365C9BE01CF3BE3A4B0DD5E8A2523010AF9BEC52` |
+| `fit-cubic-0.3.1-rust.csv` | `C13B0676DCAAC4FFE1E03346AB89AD7132FDF14FF8345F432895F8A0B9B85DAF` |
+
 ## flo_curves 0.8.0 direct cubic fitting
 
-`curve_fit_cubic_oracle_080.rs` runs the public `fit_curve_cubic` API with explicit endpoint tangent vectors for the same three inputs used by the 0.3.1 oracle: a two-point line, a smooth five-sample curve, and a seven-sample zigzag that recursively splits. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) returns 1, 4, and 6 ordered curves. The Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs are byte-identical; the C# differential compares each segment count and all start/control/end coordinates and passes 1/1 on both hosts. Full .NET 8 Release suites pass 1,954/1,954 on Windows and Linux with no skips.
+`curve_fit_cubic_oracle_080.rs` uses the same eleven explicit-tangent cases as 0.3.1. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) returns 58 ordered curves across the cases. Segment counts differ from 0.3.1, so each release keeps its own fixture. The Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs are byte-identical; the C# differential compares all ordered segments and coordinates and passes on both hosts. Full .NET 8 Release suites pass 1,962/1,962 on Windows and Linux with no skips.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `curve_fit_cubic_oracle_080.rs` (LF-normalized) | `555F033E91567D5E4DD374B2FB5C6357B60CC1A400CADD5F7D81475C80947ED5` |
-| `fit-cubic-0.8.0-rust.csv` | `694A588433DD674993F8AB9770CBD24A250E7A87D358E0D63F843D428E401AD8` |
+| `curve_fit_cubic_oracle_080.rs` (LF-normalized) | `F8A209ADAF38536641E11B6B365C9BE01CF3BE3A4B0DD5E8A2523010AF9BEC52` |
+| `fit-cubic-0.8.0-rust.csv` | `3A87731578AFDFEA2C0040EEF87726B28ED244C0FE18923C8FF8BCC51379AFFB` |
+
 ## Self-intersection host check
 
 The pinned 0.8.0 Rust `find_self_intersection_point` oracle returns `(0.0, 1.0)` for `whole_curve_is_a_loop` on Windows and Linux. A C# Linux run exposed a clipper result containing only the shared split seam `(1.0, 0.0)`; C# now maps that seam-only result back to the closed curve's endpoint parameters. The focused test and complete 956-test C# suite pass on both Windows and Linux. The temporary oracle was run from an isolated exact-source archive; the upstream checkout was not modified. macOS remains unvalidated.
