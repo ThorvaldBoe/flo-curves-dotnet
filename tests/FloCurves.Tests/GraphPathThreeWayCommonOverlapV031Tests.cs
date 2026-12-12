@@ -6,7 +6,7 @@ namespace FloCurves.Tests;
 
 public sealed class GraphPathThreeWayCommonOverlapV031Tests
 {
-    [Theory]
+    [WindowsLinuxTheory]
     [InlineData(0, 1, 2, 0)]
     [InlineData(0, 2, 1, 1)]
     [InlineData(1, 0, 2, 2)]
@@ -21,8 +21,9 @@ public sealed class GraphPathThreeWayCommonOverlapV031Tests
             .Collide(GraphPath<Coord2, int>.FromPath(Circle(secondId), Label(secondId)), 0.01d)
             .Collide(GraphPath<Coord2, int>.FromPath(Circle(thirdId), Label(thirdId)), 0.01d);
 
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
         var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            $"graphpath-three-circle-common-order-{caseId:D3}-0.3.1-windows.csv");
+            $"graphpath-three-circle-common-order-{caseId:D3}-0.3.1-{platform}.csv");
         var lines = File.ReadAllLines(fixture);
         var counts = lines[0].Split(',');
         Assert.Equal("counts", counts[0]);

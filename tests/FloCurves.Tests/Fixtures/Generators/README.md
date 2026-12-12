@@ -1633,7 +1633,7 @@ The generator was compiled from the published crate archive (SHA-256 09185b48758
 
 ## flo_curves 0.3.1 three-circle GraphPath collisions with a common overlap region
 
-`graphpath_three_circle_common_overlap_oracle_031.rs` uses circles centered at `(-2,0)`, `(2.5,0.5)`, and `(0.5,3)` with radii `4`, `4.2`, and `4.1`. All pairs overlap and `(0,1)` lies inside all three disks, providing a common triple-overlap region absent from the existing 0.3.1 asymmetric three-circle arrangement. It runs all six insertion orders and records complete ordered graph state: point coordinates, edge endpoints/labels/controls/kinds, and following-edge indices. Every exact-tag result has 18 point slots and 24 directed edges. The generator was run with Rust 1.100.1 on Windows/MSVC against exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6); no Linux Rust oracle is claimed. The C# test compares the Windows source fixtures on any host with `1e-6` coordinate tolerance.
+`graphpath_three_circle_common_overlap_oracle_031.rs` uses circles centered at `(-2,0)`, `(2.5,0.5)`, and `(0.5,3)` with radii `4`, `4.2`, and `4.1`. All pairs overlap and `(0,1)` lies inside all three disks, providing a common triple-overlap region absent from the existing 0.3.1 asymmetric three-circle arrangement. It runs all six insertion orders and records complete ordered graph state: point coordinates, edge endpoints/labels/controls/kinds, and following-edge indices. Every exact-tag result has 18 point slots and 24 directed edges. The generator was also run with Rust 1.100.1 in the network-disabled Linux container from exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6). All six Linux outputs preserve the Windows point/edge structure; 575 coordinate fields differ by at most `1.3766765505351941e-14`. The C# test selects host-specific fixtures, passes on Windows and Linux, and keeps its `1e-6` tolerance.
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -1644,6 +1644,12 @@ The generator was compiled from the published crate archive (SHA-256 09185b48758
 | `graphpath-three-circle-common-order-003-0.3.1-windows.csv` | `A17557556764C2346815C74DE1BE66EF726D72EBA51400AF99CCE18D7984DEB4` |
 | `graphpath-three-circle-common-order-004-0.3.1-windows.csv` | `C3DC3CB34808B847FE40BB31F7FAE05BE75312DF1B6FF0991C9913EE662C7FEB` |
 | `graphpath-three-circle-common-order-005-0.3.1-windows.csv` | `B15AC80353C3A5D32500DB3826E3D258D58E9268940A56E8695D9DC7A9E3E847` |
+| `graphpath-three-circle-common-order-000-0.3.1-linux.csv` | `9B3DBA283C4CDECA892114191B5ABA4A89576F1CBEFE502EFD6FA27EA6F38702` |
+| `graphpath-three-circle-common-order-001-0.3.1-linux.csv` | `C7FBACD932BB9AB2066CBB608469C29E3678E3CC1C4EAB2D5FDCAD49F43DF2C7` |
+| `graphpath-three-circle-common-order-002-0.3.1-linux.csv` | `24377161B5EB1F7DD58772C7E14AB8CAEB1B1CA1B3E7E8B1DD5A4B79C5E4D511` |
+| `graphpath-three-circle-common-order-003-0.3.1-linux.csv` | `7F7A80A120EECB8D1DF2E6FA628068F59B82C6362ABD9ECA2CFADED7CE80AB3D` |
+| `graphpath-three-circle-common-order-004-0.3.1-linux.csv` | `8DF66755B53EE5C67D8D9562C84A1FDD55DA102199F507D5BD154F0E5DC35261` |
+| `graphpath-three-circle-common-order-005-0.3.1-linux.csv` | `EC86BA105D866A80060D278DA80D2C8F9733B8A2431F7C611388ADEFF6651C7F` |
 
 ## flo_curves 0.8.0 three-way curved GraphPath circle collisions
 

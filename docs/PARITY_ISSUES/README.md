@@ -304,3 +304,6 @@ Both versioned six-order generators reproduce the checked-in Windows fixture dat
 ### Near-concurrent cubic Linux oracle recheck - 2026-12-12
 
 Both 54-case versioned Linux Rust outputs were regenerated from the exact 0.3.1 tag and published 0.8.0 archive; checksums match the pinned fixtures. The two focused C# tests use host-specific output and pass on Windows/Linux. Issue count remains 14 (6 open, 8 resolved); rough parity remains about 95%. Native macOS and broader GraphPath cases remain open.
+### 0.3.1 common-overlap GraphPath Linux fixtures - 2026-12-12
+
+Added exact-tag Linux source fixtures for all six insertion orders of the common-triple-overlap circle arrangement. Ordered graph structure matches Windows; only tiny coordinate deltas remain, all within `1.38e-14`. The focused test passes on Windows/Linux. Issue count remains 14 (6 open, 8 resolved), with rough overall parity about 95%.
