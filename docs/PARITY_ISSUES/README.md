@@ -313,3 +313,7 @@ After the latest host-specific fixture and test-gate updates, the full .NET 8 Re
 ### Full Linux three-lobed seam sweep - 2026-12-12
 
 The 0.8.0 three-lobed loop now has Linux Rust output for all 256 seam positions. Windows/Linux preserve row structure and curve counts, but rotation 28 differs numerically by up to 0.7481, so the tests use separate fixtures. Full suite remains 1,938/1,938 on both hosts; issue register remains 14 notes (6 open, 8 resolved), rough parity about 95%.
+
+### Linux neck-width sweep recheck - 2026-12-12
+
+Reproduced the 63-case, nine-width opposing-notch neck oracle twice from the published 0.8.0 archive on Linux; both outputs match the pinned fixture SHA-256. Windows/Linux retain the same 504 contour-query results but differ in path topology at one near-ULP case, so the C# differential selects host-specific fixtures and passes on both. Issue count remains 14 notes (6 open, 8 resolved), and the rough overall parity estimate remains about 95%.
