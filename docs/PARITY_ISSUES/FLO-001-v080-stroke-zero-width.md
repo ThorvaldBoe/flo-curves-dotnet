@@ -50,6 +50,16 @@ Equivalent C# input is a `BezierPath<Coord2>` from `(0,0)` through controls `(0,
 
 The existing detailed source analysis is in [the 0.8.0 path-stroking audit](../API_AUDIT_V080_PATH_STROKING.md), and the bounded generator observations are in the [generator notes](../../tests/FloCurves.Tests/Fixtures/Generators/README.md#flo-curves-080-stroke-empty-path-and-sampling-boundaries).
 
+## Straight-cubic right-endpoint stagnation
+
+A second ordinary-scale input is the exactly linear 10-unit cubic from `(0,0)` to `(10,0)`, with controls `(10/3,0)` and `(20/3,0)`, stroked at width zero with default options. Against the exact published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`), `find_extremities()` returns `[1.0]`. The stroke subdivision setup adds the start parameter and fifth-step samples, so the rightmost initial interval is `[0.6, 1.0]`.
+
+The tracked diagnostic `stroke_zero_width_straight_line_stagnation_probe_080.rs` evaluates the exact curve at the interval endpoints and repeatedly bisects it. Windows/MSVC and native Linux Rust 1.100.1 Release output are byte-identical (55 CSV lines including the final newline; SHA-256 `F1F86F72BE8CF58747F2E93A227A3E0FEBF111803798DEFC1505E5C2D38B5FF7`). The Linux run was repeated and produced the same bytes. At step 53, `t1=0.999999999999999889`, `t2=1`, and the endpoint distance remains positive at `1.77635683940025046e-15`, while the midpoint rounds to `1` and equals `t2`.
+
+In the exact source loop, `stroke_path` sets the zero-width distance threshold to zero. A positive distance therefore requests another subdivision; at this adjacent-parameter pair the inserted midpoint is the existing endpoint, leaving the same positive-distance pair to be processed again. This establishes a local stagnation witness and, for this exact line, a source-level reason the normal no-subdivision exit is unreachable if memory is unbounded. It is not an output oracle and does not describe a finite Rust return value.
+
+A separate unmodified exact-archive `stroke_path` run for this line was built with Rust 1.100.1 on Linux and run in a 512 MiB Docker memory cgroup with a 10-second timeout. It printed `START`, produced no `DONE` or geometry, and was killed with exit 137 after about 2.4 seconds. This bounded process observation is consistent with rapid resource growth; it is not, by itself, proof of nontermination. The diagnostic generator and the bounded stroke harness are described in the generator notes. Do not add this case to the normal output-parity suite without a bounded baseline result.
+
 ## Phase 2 entry criteria and acceptance
 
 1. Run the exact minimal input in isolated Rust and C# processes with explicit time limits; preserve the process exit status and elapsed time. The minimal Linux Rust run is recorded above; extend the bound only if a concrete follow-up requires it.

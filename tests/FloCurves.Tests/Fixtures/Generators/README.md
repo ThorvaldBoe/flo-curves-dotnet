@@ -2448,3 +2448,7 @@ The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-s
 | `curve-fit-loop-figure-eight-seam-rotations-0.8.0-linux.csv` (68,905 rows) | `2B4A12A8BFF0E2993AC6C922FC43C414945A78D1376D272A173C2FA0796006DA` |
 | `curve-fit-loop-figure-eight-interior-duplicates-0.8.0-linux.csv` (1,077 rows) | `560DCE4EA269D8236E8CC4B2AAF50A991FEA13F6C8B4FAC098E97FCA5AEE6488` |
 | `curve-fit-loop-figure-eight-ulp-perturbations-0.8.0-linux.csv` (2,101 rows) | `8B95B564B76270FB41C14A92BF1E37E871F1A47EC0211348B4B436D0185946B6` |
+
+## 0.8.0 straight-line zero-width endpoint stagnation diagnostic
+
+`stroke_zero_width_straight_line_stagnation_probe_080.rs` evaluates the exact 10-unit straight cubic used in FLO-001's zero-width `stroke_path` investigation. It records extrema and 60-or-fewer consecutive bisection steps on the interval `[0.6, 1.0]`; the interval reaches adjacent binary64 parameters while its evaluated endpoints retain positive distance. Windows and two native Linux Rust 1.100.1 Release runs were byte-identical (55 lines; SHA-256 `F1F86F72BE8CF58747F2E93A227A3E0FEBF111803798DEFC1505E5C2D38B5FF7`). This diagnostic does not serialize a stroke result. A separate exact-archive Linux `stroke_path` process printed `START` and was killed with exit 137 under a 512 MiB Docker memory cgroup before the 10-second timeout; no output oracle was obtained. See [FLO-001](../../../../docs/PARITY_ISSUES/FLO-001-v080-stroke-zero-width.md#straight-cubic-right-endpoint-stagnation).
