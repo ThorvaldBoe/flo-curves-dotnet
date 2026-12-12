@@ -333,3 +333,7 @@ Confirmed the six existing Linux fixtures against their manifest hashes and ran 
 ### Threshold-fit Linux oracle - 2026-12-12
 
 Ran all eight fit tolerances for both exact baselines twice on network-disabled Linux Rust 1.100.1. Both outputs match the pinned Windows fixtures byte-for-byte (24 curves for 0.3.1 and 22 for 0.8.0); the focused C# tests now run on Windows/Linux and skip other hosts. Issue count remains 14 (6 open, 8 resolved), with rough overall parity about 95%.
+
+### Increasing-frequency chirp Linux oracle - 2026-12-12
+
+Regenerated both baseline chirp outputs twice in network-disabled Linux Rust 1.100.1. Each matches its existing Windows fixture byte-for-byte (95 curves for 0.3.1 and 92 for 0.8.0), and both focused C# tests pass on Windows/Linux. Issue count remains 14 notes (6 open, 8 resolved), with rough parity about 95%.
