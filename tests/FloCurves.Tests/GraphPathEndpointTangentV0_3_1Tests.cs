@@ -6,7 +6,7 @@ namespace FloCurves.Tests;
 
 public sealed class GraphPathEndpointTangentV0_3_1Tests
 {
-    [Fact]
+    [WindowsLinuxFact]
     public void CubicInteriorTangentAtLineEndpointMatchesPinnedRustAcrossOrientations()
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",

@@ -99,3 +99,7 @@ Generated and checksum-verified the exact-tag Linux Rust fixture for all 120 irr
 ### Mixed circle/rectangle Linux checkpoint — 2026-12-12
 
 The paired 24-order matrices already have native Linux Rust fixtures; their Windows/Linux topology varies by baseline. The 0.3.1 source changes graph counts in 8 orders and the 0.8.0 source in 5 orders. C# matches each host-specific source fixture, with focused tests passing 2/2 on Windows and Linux. This corrects the stale FLO-003 claim that Linux output was unverified. Broader geometries and native macOS remain open.
+
+### Linux cubic/line endpoint-tangency checkpoint - 2026-12-12
+
+Generated both eight-orientation matrices with Rust 1.100.1 in a network-disabled Linux container: 0.3.1 from exact tag commit fccd933942532562557be2a61a706ebc0a1f1888 and 0.8.0 from the published archive. Each Linux output is byte-for-byte identical to its Windows fixture (SHA-256 values DCD0C6E007328B50562B93444C1F188E93ACD463373D84D3CCED69B0B273C065 and 31AF471C3A7BAA5469EDD7CE82A4081D0C554A0CE81E435E11F56AA4D946D971). The focused C# tests pass 2/2 on Windows and 2/2 on Linux; native macOS and broader GraphPath coverage remain open.
