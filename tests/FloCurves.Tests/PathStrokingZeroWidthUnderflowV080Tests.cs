@@ -49,6 +49,59 @@ public class PathStrokingZeroWidthUnderflowV080Tests
     }
 
     [Fact]
+    public void ZeroWidthTinyTranslatedConstantScalesMatchPinnedRustOutputs()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-stroke-zero-width-tiny-constant-0.8.0.csv"));
+        var scales = new Dictionary<string, double>
+        {
+            ["tiny-146"] = 1e-146d,
+            ["tiny-147"] = 1e-147d,
+            ["tiny-150"] = 1e-150d,
+            ["tiny-160"] = 1e-160d,
+            ["tiny-162"] = 1e-162d
+        };
+
+        foreach (var (caseName, scale) in scales)
+        {
+            var caseRow = fixture.Single(line => line.StartsWith($"case,{caseName},", StringComparison.Ordinal)).Split(',');
+            Assert.Equal(1, int.Parse(caseRow[2], CultureInfo.InvariantCulture));
+            var path = BezierPath<Coord2>.FromPoints(new Coord2(scale, 0d),
+            [
+                new PathSegment<Coord2>(new Coord2(scale, 0d), new Coord2(scale, 0d), new Coord2(scale, 0d))
+            ]);
+            var actual = PathStroking.StrokePath(path, 0d, new StrokeOptions());
+            Assert.Single(actual);
+
+            var pathRow = fixture.Single(line => line.StartsWith($"path,{caseName},", StringComparison.Ordinal)).Split(',');
+            Assert.Equal(Number(pathRow[3]), actual[0].StartPoint.X);
+            Assert.Equal(Number(pathRow[4]), actual[0].StartPoint.Y);
+            var segmentRows = fixture.Where(line => line.StartsWith($"segment,{caseName},", StringComparison.Ordinal))
+                .Select(line => line.Split(',')).OrderBy(row => int.Parse(row[3], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(4, segmentRows.Length);
+            Assert.Equal(segmentRows.Length, actual[0].Segments.Count);
+
+            var start = actual[0].StartPoint;
+            for (var index = 0; index < segmentRows.Length; index++)
+            {
+                var segment = actual[0].Segments[index];
+                var expected = segmentRows[index].Skip(4).Select(Number).ToArray();
+                var observed = new[] { start.X, start.Y, segment.Control1.X, segment.Control1.Y,
+                    segment.Control2.X, segment.Control2.Y, segment.EndPoint.X, segment.EndPoint.Y };
+                Assert.Equal(8, expected.Length);
+                for (var coordinate = 0; coordinate < expected.Length; coordinate++)
+                {
+                    if (double.IsNaN(expected[coordinate]))
+                        Assert.True(double.IsNaN(observed[coordinate]), $"{caseName}, segment={index}, coordinate={coordinate}");
+                    else
+                        Assert.Equal(expected[coordinate], observed[coordinate]);
+                }
+                start = segment.EndPoint;
+            }
+        }
+    }
+
+    [Fact]
     public void NonemptyPathWithNegativeWidthFailsFast()
     {
         var path = BezierPath<Coord2>.FromPoints(new Coord2(0d, 0d),
