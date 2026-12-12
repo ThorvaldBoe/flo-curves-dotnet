@@ -21,7 +21,7 @@ Added `PathConcaveFillV080Tests.ConcaveDoughnutSeedInsideHoleMatchesPinnedRustOu
 
 ## Phase 2 acceptance
 
-Select one deterministic geometry and a small set of interior, edge, reflex-vertex, near-boundary, and exterior seeds that are not duplicates of current fixtures. Run the exact archive oracle with a bounded process; compare path/curve counts, every ordered cubic, and interior/exterior contour queries. If Rust returns empty output or does not return, record that behavior rather than inventing a polygon-based expectation.
+Each Phase 2 slice must name its finite geometry and seed set before oracle generation. The next source-test slice is the three 0.8.0 gap-omission examples `fill_circle_without_escaping_gaps`, `fill_circle_without_escaping_gaps_offset`, and `fill_doughnut_without_escaping_gaps`: one exact source seed/callback per example, three oracle calls total. For each returned result, record `None` versus `Some`, path count/order, every ordered cubic coordinate, and the same five fixed `PathContour` queries at `(10,10)`, `(10,60)`, `(10,110)`, `(10,160)`, and `(10,210)` (center, inner-radius boundary, outer-radius boundary, and two exterior samples). Run the exact archive in a bounded process and preserve empty paths or nontermination as observations rather than assuming polygon semantics. This finite slice does not claim general parity for arbitrary concave shapes; new geometry families require their own explicit acceptance matrix.
 
 **Dependencies:** uses GraphPath collision and cleanup behavior; candidate discovery is independent, while a production fix may need regressions in both fill and GraphPath suites.
 
