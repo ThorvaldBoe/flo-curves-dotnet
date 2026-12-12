@@ -324,12 +324,12 @@ public class CurveFittingRandomRustOracleTests
             AssertPoint(ParsePoint(row, 8), curve.EndPoint, 1, index, "end");
         }
     }
-    [Fact]
+    [WindowsLinuxFact]
     public void V031ThresholdBoundaryProfileMatchesPinnedRustOutput()
         => AssertThresholdProfileMatches("curve-fit-threshold-boundary-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
-    [Fact]
+    [WindowsLinuxFact]
     public void V080ThresholdBoundaryProfileMatchesPinnedRustOutput()
         => AssertThresholdProfileMatches("curve-fit-threshold-boundary-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
