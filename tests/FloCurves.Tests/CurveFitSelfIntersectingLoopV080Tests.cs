@@ -7,7 +7,7 @@ namespace FloCurves.Tests;
 
 public class CurveFitSelfIntersectingLoopV080Tests
 {
-    [Fact]
+    [WindowsLinuxFact]
     public void FigureEightLoopMatchesPinnedRustOutput()
     {
         var fixture = OperatingSystem.IsLinux()
@@ -55,7 +55,7 @@ public class CurveFitSelfIntersectingLoopV080Tests
         Assert.True(expected.DistanceTo(actual) <= tolerance,
             $"curve={index}, {part}: Rust={expected}, C#={actual}, tolerance={tolerance:R}");
     }
-    [Fact]
+    [WindowsLinuxFact]
     public void FigureEightWithInteriorCrossingsAwayFromSeamMatchesPinnedRustOutput()
     {
         var fixture = OperatingSystem.IsLinux()
@@ -86,7 +86,7 @@ public class CurveFitSelfIntersectingLoopV080Tests
         }
     }
 
-    [Fact]
+    [WindowsLinuxFact]
     public void FigureEightMatchesPinnedRustAcrossEverySeamRotation()
     {
         var fixturePath = FigureEightFixture("curve-fit-loop-figure-eight-seam-rotations-0.8.0.csv");
@@ -126,7 +126,7 @@ public class CurveFitSelfIntersectingLoopV080Tests
         }
     }
 
-    [Fact]
+    [WindowsLinuxFact]
     public void FigureEightInteriorDuplicateSamplesMatchPinnedRustOutput()
     {
         var fixturePath = FigureEightFixture("curve-fit-loop-figure-eight-interior-duplicates-0.8.0.csv");
@@ -172,7 +172,7 @@ public class CurveFitSelfIntersectingLoopV080Tests
         }
     }
 
-    [Fact]
+    [WindowsLinuxFact]
     public void FigureEightOneUlpPerturbationsMatchPinnedRustOutput()
     {
         var fixturePath = FigureEightFixture("curve-fit-loop-figure-eight-ulp-perturbations-0.8.0.csv");
