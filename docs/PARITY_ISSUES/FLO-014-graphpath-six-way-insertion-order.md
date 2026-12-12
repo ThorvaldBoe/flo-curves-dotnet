@@ -24,11 +24,18 @@ For case 90, the Rust and C# collision event references have the same order, but
 
 A separate six-way case 83 exposed a missing pair of outgoing edges under the earlier eager root-alias rewrite. The 0.8.0 remap implementation now retains pair-local remap links and resolves their chains when transferring edges, following Rust's operation order; case 83 passes. This change does not resolve the three cases listed above.
 
+## Case 82 follow-up trace
+
+A stage-by-stage Windows trace narrows case 82 to collision-point creation during the final insertion of label 44. Rust and C# have the same point/edge counts after each of the first five insertions (2/2, 8/8, 11/15, 21/19, and 30/26). The stage-five edge 4:5 controls agree to the printed precision; its endpoint 26 X coordinate differs by one ULP, so the entire intermediate graph is not claimed bit-identical.
+
+On the final insertion, both implementations find 39 collision events in the same reference order. Two events differ: edge 4:5 against 30:0 and edge 4:5 against 31:0. Rust's short-edge solver returns first-curve parameters about `2.170068349804416e-12` and `5.42517087451104e-13`; collision cleanup rounds each to zero. C#'s ray hit positions differ from Rust by only a few `1e-15`, but its strict scalar-root filtering finds no accepted parameter for the short edge. The existing short-section fallback then assigns `t=0.5` for each event. This creates 41 points in Rust and 43 in C# before graph cleanup; the count difference is already present at collision-point creation.
+
+The mismatch is therefore narrowed to numerical behavior in the curve/ray hit and short-edge parameter solve, with the midpoint fallback explaining the two extra points. The exact arithmetic step that moves the ray hit across the short edge's start remains unproven. A broad endpoint-snap experiment changed earlier insertion stages and was discarded. Next compare the source and C# ray-root inputs/results for these exact two edge pairs, then add a bounded regression before changing shared endpoint or fallback policy.
 ## Current coverage and next work
 
 - The paired 0.3.1 six-way matrix matches all 720 insertion orders on Windows.
 - The 0.8.0 matrix matches 717 of 720; the test explicitly excludes cases 82, 90, and 617 pending a targeted fix. Other cases compare complete ordered graph state.
 - Both Rust fixtures were generated on Windows/MSVC from their exact baselines. The 0.8.0 fixture has SHA-256 `46E7B7C5E93A618B9D4DFE3DCE7B0097EE602518596DF4E7B1EAFB12F2D0FC94`; native Linux output for this new matrix has not been generated.
-- Next isolate whether case 82 comes from collision-point creation or remap-chain resolution, and whether cases 90/617 diverge in curve-clip parameters or edge subdivision. Then rerun all 720 orders before removing any exclusions.
+- Next compare source and C# ray-root inputs/results for the two case 82 edge pairs, then add a bounded regression and correct the numeric path. Continue isolating cases 90 and 617, and rerun all 720 orders before removing any exclusions.
 
 This finding adds one issue note, not a general claim about all 0.8.0 GraphPath operations. The wider distribution and host gaps remain tracked in [FLO-003](FLO-003-graphpath-residual-matrices.md) and [FLO-008](FLO-008-macos-native-parity.md).
