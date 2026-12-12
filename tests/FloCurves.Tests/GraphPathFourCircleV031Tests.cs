@@ -22,19 +22,21 @@ public sealed class GraphPathFourCircleV031Tests
         new(1d, -6d)
     ];
 
-    [Fact]
+    [WindowsLinuxFact]
     public void FourOverlappingCurvedPathsMatchPinnedTagForEveryInsertionOrder()
     {
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
         var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "graphpath-four-circle-permutations-0.3.1-windows.csv");
+            $"graphpath-four-circle-permutations-0.3.1-{platform}.csv");
         AssertPermutationMatrix(fixture, SymmetricCenters, 6d);
     }
 
-    [Fact]
+    [WindowsLinuxFact]
     public void FourIrregularCurvedPathsMatchPinnedTagForEveryInsertionOrder()
     {
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
         var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "graphpath-four-circle-irregular-permutations-0.3.1-windows.csv");
+            $"graphpath-four-circle-irregular-permutations-0.3.1-{platform}.csv");
         AssertPermutationMatrix(fixture, IrregularCenters, 6.5d);
     }
 
