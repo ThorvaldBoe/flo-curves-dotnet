@@ -298,3 +298,6 @@ The exact published 0.8.0 archive generator reproduces the checked-in Linux fixt
 ### 0.3.1 curved-reversal Linux checkpoint - 2026-12-12
 
 All three mid-crossing traversal-reversal outputs were regenerated from the exact tag and match their Windows fixtures after newline normalization. The focused C# theory passes 20/20 on both Windows and Linux. No issue-count change; rough parity remains about 95%. Broader GraphPath coverage and native macOS remain open.
+### Three-way concurrent-cubic Linux oracle checkpoint - 2026-12-12
+
+Both versioned six-order generators reproduce the checked-in Windows fixture data from their exact Rust baselines on Linux. Focused C# tests pass on both hosts, with no host-specific graph differences in these small matrices. Issue count stays 14 (6 open, 8 resolved); rough overall parity remains about 95%. Native macOS and broader GraphPath cases remain open.

@@ -19,7 +19,7 @@ public class GraphPathThreeConcurrentCubicV080Tests
         [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]
     ];
 
-    [Fact]
+    [WindowsLinuxFact]
     public void ThreeCubicInteriorsConcurrentAtOnePointMatchPinnedRustPermutations()
     {
         var fixtureName = "graphpath-three-cubic-concurrent-0.8.0.csv";
