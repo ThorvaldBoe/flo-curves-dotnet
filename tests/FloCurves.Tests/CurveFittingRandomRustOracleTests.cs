@@ -108,6 +108,20 @@ public class CurveFittingRandomRustOracleTests
         => AssertAdditionalProfileMatches("curve-fit-frequency-chirp-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
             inputFixture: "curve-fit-frequency-chirp-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V031ReversedIncreasingFrequencyChirpProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-frequency-chirp-reversed-0.3.1", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-frequency-chirp-reversed-inputs.csv", expectedSampleCount: 257,
+            useHostSpecificOutputFixture: true);
+
+    [Fact]
+    public void V080ReversedIncreasingFrequencyChirpProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-frequency-chirp-reversed-0.8.0", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-frequency-chirp-reversed-inputs.csv", expectedSampleCount: 257,
+            useHostSpecificOutputFixture: true);
     [Fact]
     public void V031LocalizedInflectionDensityProfileMatchesPinnedRustOutput()
         => AssertAdditionalProfileMatches("curve-fit-local-inflection-density-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
@@ -449,7 +463,8 @@ public class CurveFittingRandomRustOracleTests
     private static void AssertAdditionalProfileMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
         Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points,
-        string inputFixture = "curve-fit-two-frequency-profile-inputs.csv", int expectedSampleCount = 257)
+        string inputFixture = "curve-fit-two-frequency-profile-inputs.csv", int expectedSampleCount = 257,
+        bool useHostSpecificOutputFixture = false)
     {
         var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", inputFixture);
         var rows = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(',')).ToArray();
@@ -465,7 +480,15 @@ public class CurveFittingRandomRustOracleTests
         var samples = rows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
         var actual = Assert.IsAssignableFrom<IReadOnlyList<TCurve>>(fit(samples, maxError));
 
-        var outputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", outputFixture);
+        if (useHostSpecificOutputFixture)
+        {
+            var host = OperatingSystem.IsWindows() ? "windows" : "linux";
+            var hostFixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", $"{outputFixture}-{host}.csv");
+            if (File.Exists(hostFixture)) outputFixture = System.IO.Path.GetFileNameWithoutExtension(hostFixture);
+        }
+
+        var outputFileName = useHostSpecificOutputFixture ? $"{outputFixture}.csv" : outputFixture;
+        var outputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", outputFileName);
         var expected = File.ReadLines(outputPath).Skip(1).Select(line => line.Split(',')).ToArray();
         Assert.NotEmpty(expected);
         Assert.Equal(expected.Length, actual.Count);

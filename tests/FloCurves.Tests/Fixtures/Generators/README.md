@@ -2290,3 +2290,18 @@ SHA-256:
 | `curve-fit-frequency-chirp-inputs.csv` | `762309D6E88A06F1D86E8BC970284D1BA7486A955D17997DF1D2B9F1C9B989D3` |
 | `curve-fit-frequency-chirp-0.3.1-rust.csv` | `6D7A5440D84EB8179407F3F0F1973C3142B38A6104904F1F0F8BF42A70D6CD16` |
 | `curve-fit-frequency-chirp-0.8.0-rust.csv` | `C7737EEAACF5CBCD972D08823CF5F8E168839A22712507A471A392448FB5C35E` |
+
+## Reversed increasing-frequency curve-fit profile
+
+`curve_fit_frequency_chirp_reversed_inputs.ps1` reverses the 257-point increasing-frequency chirp input and renumbers its samples from 0 to 256. The same `curve_fit_frequency_chirp_oracle.rs` generator is run against the exact 0.3.1 tag source (`fccd933942532562557be2a61a706ebc0a1f1888`, roots 0.0.6) and published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Rust 1.100.1 Release returns 88 curves for 0.3.1 and 89 for 0.8.0. Windows/MSVC and native Linux output are byte-identical within each baseline. The C# tests select host-specific output and compare all ordered starts, controls, and endpoints; both focused and full suites pass on both hosts. This is a finite reversed traversal case, not a general reversal-invariance claim.
+
+SHA-256:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_frequency_chirp_reversed_inputs.ps1` | `BFEECECF85EDABA8A3D722E9C10636665F4B74D013AB7D7FDCD17B1AE97A9166` |
+| `curve-fit-frequency-chirp-reversed-inputs.csv` | `7DD4CEC9101509EB893E7570C57C2111CE921C4257DD619EA13224410E14E21D` |
+| `curve-fit-frequency-chirp-reversed-0.3.1-windows.csv` | `D2D81816FA2C7CA8B95D993DE7FA38945142BCE609E23613EF24279AF53E126F` |
+| `curve-fit-frequency-chirp-reversed-0.3.1-linux.csv` | `F13814998F2652E1DE68184638E981423FC4EFCC3113EA5896872E9DCDC206C3` |
+| `curve-fit-frequency-chirp-reversed-0.8.0-windows.csv` | `C423106C7DA4F4F55BAB204716DA2D98A2EED356A86AEF23B8EB0DB1E7C555F2` |
+| `curve-fit-frequency-chirp-reversed-0.8.0-linux.csv` | `5C07DE27E8164BF16E035DA5541456AC06923FEE6B7ADD88E2AFDD0DC2A0C0E8` |
