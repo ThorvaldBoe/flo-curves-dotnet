@@ -336,6 +336,18 @@ public class CurveFittingRandomRustOracleTests
         => AssertThresholdProfileMatches("curve-fit-threshold-boundary-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
+    [Fact]
+    public void V031SampleCountsAroundHundredPointBlockBoundariesMatchPinnedRust()
+        => AssertMatches("curve-fit-block-boundary-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-block-boundary-inputs.csv", expectedCaseCount: 6);
+
+    [Fact]
+    public void V080SampleCountsAroundHundredPointBlockBoundariesMatchPinnedRust()
+        => AssertMatches("curve-fit-block-boundary-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-block-boundary-inputs.csv", expectedCaseCount: 6);
+
     private static void AssertThresholdProfileMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
         Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points)
@@ -383,14 +395,14 @@ public class CurveFittingRandomRustOracleTests
     private static void AssertMatches<TCurve>(string outputFixture,
         Func<IReadOnlyList<Coord2>, double, IReadOnlyList<TCurve>?> fit,
         Func<TCurve, (Coord2 Start, Coord2 Control1, Coord2 Control2, Coord2 End)> points,
-        string inputFixture = "curve-fit-random-inputs.csv")
+        string inputFixture = "curve-fit-random-inputs.csv", int expectedCaseCount = 48)
     {
         var inputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", inputFixture);
         var inputs = File.ReadLines(inputPath).Skip(1).Select(line => line.Split(','))
             .GroupBy(row => int.Parse(row[0], CultureInfo.InvariantCulture))
             .OrderBy(group => group.Key)
             .ToArray();
-        Assert.Equal(48, inputs.Length);
+        Assert.Equal(expectedCaseCount, inputs.Length);
 
         var outputPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", outputFixture);
         var outputRows = File.ReadLines(outputPath).Skip(1).Select(line => line.Split(',')).ToArray();

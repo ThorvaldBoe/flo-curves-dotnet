@@ -2395,3 +2395,15 @@ The 0.3.1 oracle uses tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with
 | --- | --- |
 | `concave_e_comb_reversed_seed_oracle_080.rs` | `1094AB5411771859AE0E2A70F51CDFF79BA7ABC3A4C389F079CA296E6523F803` |
 | `concave-e-comb-reversed-seeds-0.8.0.csv` | `2866D5BC1496CD13195A8B3CAB3AA69B97A4E2B288A6E6941393A11782478A98` |
+
+## Curve fitting around 100-point block boundaries
+
+`curve_fit_block_boundary_inputs.ps1` samples the same cubic polynomial at 99, 100, 101, 199, 200, and 201 points with `max_error=0.4`. `curve_fit_block_boundary_oracle.rs` consumes the generated CSV and emits every ordered fitted cubic. The Rust generator was run with Rust 1.100.1 Release against the exact 0.3.1 tag (`fccd933942532562557be2a61a706ebc0a1f1888`; roots 0.0.6) and the checksum-verified published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). The exact 0.3.1 baseline skips a one-point remainder block at 101 and 201 samples, ending at `x=99` and `x=99.5`; 0.8.0 reaches `x=100` in all cases. Both C# versioned fitters match every serialized output point within the existing strict curve-fit tolerance. Native Linux Rust output remains unverified in the current environment.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_block_boundary_inputs.ps1` | `6005923D77AB90EACB73AC62E4FD6EDD9FFF549B86B6DB325722E8CB06F767EB` |
+| `curve_fit_block_boundary_oracle.rs` | `17E43CDA8FE92A9A3C5ED483740A2552C22B133BF7D0F0E94C87BA2CA3574503` |
+| `curve-fit-block-boundary-inputs.csv` | `FEBC281BFC7F60EBE82B5F8393E3DD1EE2D9651D63F4C6C8EF3F08BE95C40AE2` |
+| `curve-fit-block-boundary-0.3.1-rust.csv` | `2D33A76F583E2275B6BF8FD5E530BDD9D491D33616D9223484A2F3AE9B736FF0` |
+| `curve-fit-block-boundary-0.8.0-rust.csv` | `CE09E9F451702BFF0A565915FD41FC9465C8A61B3E5361379BE62C2813ED447F` |
