@@ -20,7 +20,7 @@ public class GraphPathNearConcurrentCubicMatrixV080Tests
         [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]
     ];
 
-    [Fact]
+    [WindowsLinuxFact]
     public void ThirdCubicNearConcurrentOffsetsMatchPinnedRustGraphs()
     {
         var fixtureName = OperatingSystem.IsWindows()

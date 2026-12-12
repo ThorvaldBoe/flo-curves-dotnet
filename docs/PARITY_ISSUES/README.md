@@ -301,3 +301,6 @@ All three mid-crossing traversal-reversal outputs were regenerated from the exac
 ### Three-way concurrent-cubic Linux oracle checkpoint - 2026-12-12
 
 Both versioned six-order generators reproduce the checked-in Windows fixture data from their exact Rust baselines on Linux. Focused C# tests pass on both hosts, with no host-specific graph differences in these small matrices. Issue count stays 14 (6 open, 8 resolved); rough overall parity remains about 95%. Native macOS and broader GraphPath cases remain open.
+### Near-concurrent cubic Linux oracle recheck - 2026-12-12
+
+Both 54-case versioned Linux Rust outputs were regenerated from the exact 0.3.1 tag and published 0.8.0 archive; checksums match the pinned fixtures. The two focused C# tests use host-specific output and pass on Windows/Linux. Issue count remains 14 (6 open, 8 resolved); rough parity remains about 95%. Native macOS and broader GraphPath cases remain open.
