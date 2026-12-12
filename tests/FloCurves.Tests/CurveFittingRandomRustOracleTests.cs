@@ -158,17 +158,17 @@ public class CurveFittingRandomRustOracleTests
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
             inputFixture: "curve-fit-near-cusp-reversed-profile-inputs.csv", expectedSampleCount: 257, useHostSpecificOutputFixture: true);
 
-    [WindowsOnlyFact]
+    [WindowsLinuxFact]
     public void V031OffSampleCuspProfileMatchesPinnedRustOutput()
-        => AssertAdditionalProfileMatches("curve-fit-off-sample-cusp-profile-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+        => AssertAdditionalProfileMatches("curve-fit-off-sample-cusp-profile-0.3.1", Fit031.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
-            inputFixture: "curve-fit-off-sample-cusp-profile-inputs.csv", expectedSampleCount: 256);
+            inputFixture: "curve-fit-off-sample-cusp-profile-inputs.csv", expectedSampleCount: 256, useHostSpecificOutputFixture: true);
 
-    [WindowsOnlyFact]
+    [WindowsLinuxFact]
     public void V080OffSampleCuspProfileMatchesPinnedRustOutput()
-        => AssertAdditionalProfileMatches("curve-fit-off-sample-cusp-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+        => AssertAdditionalProfileMatches("curve-fit-off-sample-cusp-profile-0.8.0", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
-            inputFixture: "curve-fit-off-sample-cusp-profile-inputs.csv", expectedSampleCount: 256);
+            inputFixture: "curve-fit-off-sample-cusp-profile-inputs.csv", expectedSampleCount: 256, useHostSpecificOutputFixture: true);
 
     [Fact]
     public void V031DualFeatureMixedDensityProfileMatchesPinnedRustOutput()
