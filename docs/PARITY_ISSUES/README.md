@@ -341,3 +341,7 @@ Regenerated both baseline chirp outputs twice in network-disabled Linux Rust 1.1
 ### Staircase corridor Linux oracle - 2026-12-12
 
 Pinned the 13-seed Linux staircase fixture. The 410-row matrix preserves path/curve order and all 156 contour answers; 20 numeric fields differ from Windows by at most `2.27e-13`. Its focused C# differential passes on both hosts. Issue count remains 14 notes (6 open, 8 resolved), with rough parity about 95%.
+
+### Current Windows Release suite - 2026-12-12
+
+After restoring test dependencies from the local NuGet cache, the current worktree's full Windows .NET 8 Release suite passes 1,938/1,938, including the staircase case. The current Docker CLI cannot access its Linux engine, the Docker service is not available, and WSL reports `E_ACCESSDENIED`; the latest recorded Linux full-suite result therefore predates this fixture update. Issue count remains 14 notes (6 open, 8 resolved), with rough parity about 95%.
