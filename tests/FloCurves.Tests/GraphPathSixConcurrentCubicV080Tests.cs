@@ -31,7 +31,7 @@ public class GraphPathSixConcurrentCubicV080Tests
 
         for (var caseId = 0; caseId < Orders.Length; caseId++)
         {
-            if (caseId is 82 or 90 or 617) { excludedCaseCount++; continue; } // Tracked as FLO-014: 0.8.0 six-way GraphPath divergences.
+            if (caseId is 90 or 617) { excludedCaseCount++; continue; } // Tracked as FLO-014: 0.8.0 six-way GraphPath divergences.
             var order = Orders[caseId];
             var graph = GraphPath<Coord2, int>.FromPath(Curve(order[0]), Label(order[0]))
                 .Collide(GraphPath<Coord2, int>.FromPath(Curve(order[1]), Label(order[1])), 0.01d)
@@ -115,8 +115,8 @@ public class GraphPathSixConcurrentCubicV080Tests
                 && Math.Sqrt(Math.Pow(Number(line.Split(',')[2]), 2d) + Math.Pow(Number(line.Split(',')[3]), 2d)) < 0.001d);
         }
         Assert.True(pointCountMismatches.Count == 0, string.Join(Environment.NewLine, pointCountMismatches));
-        Assert.Equal(717, comparedCaseCount);
-        Assert.Equal(3, excludedCaseCount);
+        Assert.Equal(718, comparedCaseCount);
+        Assert.Equal(2, excludedCaseCount);
     }
 
     private static int[][] CreateOrders()

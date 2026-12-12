@@ -174,7 +174,7 @@ internal static class BezierCurveCurveIntersection
             var end = points[3];
             var slope = end.X - start.X;
             var intercept = start.X;
-            var dx1 = cp1.X - (slope / 3d + intercept);
+            var dx1 = cp1.X - (slope * (1d / 3d) + intercept);
             var dx2 = cp2.X - (slope * (2d / 3d) + intercept);
             if (dx1 * dx2 >= 0d)
             {
