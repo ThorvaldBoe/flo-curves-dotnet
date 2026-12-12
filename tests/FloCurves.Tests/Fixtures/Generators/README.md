@@ -2236,3 +2236,14 @@ The finite constant-width +1.7e308 adaptive subdivision probe has no bounded Rus
 | `fit_curve_loop_figure_eight_oracle_080.rs` (LF-normalized) | `72DD3266B67F808C3ABD5CF0FA71F848EB95043B16A22884231546AB6E4C72F8` |
 | `curve-fit-loop-figure-eight-0.8.0.csv` | `E21C31BC044376DEE8EF3A62E33B19E77D0CED10B4B466F8E2EFFF677AA72C82` |
 | `curve-fit-loop-figure-eight-0.8.0-linux.csv` | `BCDBB4ED3878D028806B78F2A24D912A684EB842E30412566483D6D057516123` |
+
+
+## flo_curves 0.8.0 self-intersecting loop with off-seam crossings
+
+`fit_curve_loop_figure_eight_offset_seam_oracle_080.rs` rotates the 257-sample figure-eight so its two exact crossing samples lie at indices 64 and 192, away from the repeated closing seam; `max_error=0.2`. The exact published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8) returns ten ordered cubics. Rust 1.100.1 Windows/MSVC and Linux outputs both have 269 rows; six numeric fields differ by at most `2.8421709430404e-14`. The focused C# test verifies the non-crossing seam, both exact interior crossings, and every ordered cubic coordinate against the host-native fixture. Native macOS remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `fit_curve_loop_figure_eight_offset_seam_oracle_080.rs` (LF-normalized) | `47DB4994965BE39701D7FF8B644AF0629ABCC512A742BAA160C9BED7BF97A90C` |
+| `curve-fit-loop-figure-eight-offset-seam-0.8.0.csv` | `6279A78D86FC5D906CA070FA36E77999DFB8AB5635E0494C331C17226342EBA5` |
+| `curve-fit-loop-figure-eight-offset-seam-0.8.0-linux.csv` | `CF7EEA7FBF2BC7857568DF8844911FF2E8AE8D05FBE5299B9B486D6BC0A2973D` |
