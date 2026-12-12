@@ -166,6 +166,67 @@ public class CurveFitSelfIntersectingLoopV080Tests
             }
         }
     }
+
+    [WindowsOnlyFact]
+    public void FigureEightOneUlpPerturbationsMatchPinnedRustOutput()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "curve-fit-loop-figure-eight-ulp-perturbations-0.8.0.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var perturbations = new Dictionary<string, (int Index, char Axis, bool Up)[]>(StringComparer.Ordinal)
+        {
+            ["smooth_point_x_up"] = [(31, 'x', true)],
+            ["first_crossing_x_up"] = [(64, 'x', true)],
+            ["second_crossing_y_down"] = [(192, 'y', false)],
+            ["both_crossings_split"] = [(64, 'x', true), (192, 'x', false)]
+        };
+        var cases = rows.Where(row => row[0] == "case").ToArray();
+        Assert.Equal(perturbations.Keys.Order(), cases.Select(row => row[1]).Order());
+
+        foreach (var (name, changes) in perturbations)
+        {
+            var caseRow = Assert.Single(cases.Where(row => row[1] == name));
+            var baseRows = rows.Where(row => row[0] == "base" && row[1] == name)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            var inputRows = rows.Where(row => row[0] == "input" && row[1] == name)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(256, baseRows.Length);
+            Assert.Equal(int.Parse(caseRow[2], CultureInfo.InvariantCulture), inputRows.Length);
+            Assert.Equal(257, inputRows.Length);
+            var baseSamples = baseRows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            var samples = inputRows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            Assert.Equal(samples[0], samples[^1]);
+
+            for (var index = 0; index < baseSamples.Length; index++)
+            {
+                var expected = baseSamples[index];
+                var change = changes.SingleOrDefault(item => item.Index == index);
+                if (change != default)
+                {
+                    expected = change.Axis == 'x'
+                        ? new Coord2(change.Up ? Math.BitIncrement(expected.X) : Math.BitDecrement(expected.X), expected.Y)
+                        : new Coord2(expected.X, change.Up ? Math.BitIncrement(expected.Y) : Math.BitDecrement(expected.Y));
+                }
+                Assert.Equal(expected, samples[index]);
+            }
+
+            var countRow = Assert.Single(rows.Where(row => row[0] == "fit_counts" && row[1] == name));
+            var expectedCurves = rows.Where(row => row[0] == "curve" && row[1] == name)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(expectedCurves.Length, int.Parse(countRow[2], CultureInfo.InvariantCulture));
+            var actual = Assert.IsAssignableFrom<IReadOnlyList<Curve080>>(
+                Fit080.FitCurveLoop<Coord2>(samples, 0.2d));
+            Assert.Equal(expectedCurves.Length, actual.Count);
+            for (var index = 0; index < actual.Count; index++)
+            {
+                Assert.Equal(index, int.Parse(expectedCurves[index][2], CultureInfo.InvariantCulture));
+                AssertPoint(Point(expectedCurves[index], 3), actual[index].StartPoint, index, "start");
+                AssertPoint(Point(expectedCurves[index], 5), actual[index].ControlPoints.Control1, index, "control1");
+                AssertPoint(Point(expectedCurves[index], 7), actual[index].ControlPoints.Control2, index, "control2");
+                AssertPoint(Point(expectedCurves[index], 9), actual[index].EndPoint, index, "end");
+            }
+        }
+    }
 }
 
 public sealed class WindowsOnlyFactAttribute : FactAttribute

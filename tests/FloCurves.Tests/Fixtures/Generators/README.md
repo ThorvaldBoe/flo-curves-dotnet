@@ -2365,3 +2365,11 @@ The separate host fixtures retain the tiny floating-point differences instead of
 | --- | --- |
 | `fit_curve_loop_figure_eight_interior_duplicates_oracle_080.rs` (LF-normalized) | `96CA35BB9690BCC9CB107965B854C22C353D9129A3223CC74888193DDA7DCD54` |
 | `curve-fit-loop-figure-eight-interior-duplicates-0.8.0.csv` (Windows) | `9614C9D6D8861774BECE5AEA6445EAEDEAA1A11330F03588EFB4A400FEB6CF3B` |
+## 0.8.0 figure-eight loop with one-ULP perturbations
+
+`fit_curve_loop_figure_eight_ulp_perturbations_oracle_080.rs` records four cases from the same 256-point base: one-ULP X increase at smooth index 31; one-ULP X increase at crossing 64; one-ULP Y decrease at crossing 192; and opposite one-ULP X adjustments at both crossings. Each case stores the exact Rust base samples and the perturbed 257-point closed input. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) with Rust 1.100.1/MSVC Release returns ten cubics per case. The focused C# differential verifies the exact sample perturbations and every ordered cubic, passing 1/1 on Windows. No native Linux output is available; the test is Windows-only.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `fit_curve_loop_figure_eight_ulp_perturbations_oracle_080.rs` (LF-normalized) | `ED4E543095A1C8398D02A3DACC98D31985580E852403132B2ACE420D218DCCCA` |
+| `curve-fit-loop-figure-eight-ulp-perturbations-0.8.0.csv` (Windows) | `26471AD3178543A627D7942C78E3365FDE9F019D1AFAB7D9F0BB26905A097BE0` |
