@@ -74,3 +74,7 @@ Re-ran the exact published 0.8.0 scale-sweep generator twice with Rust 1.100.1 R
 ### Near-equal-hole Linux oracle — 2026-12-12
 
 Generated the fourteen-seed matrix for the narrowest two-hole gap (`0.00001`) twice from the published 0.8.0 archive with Rust 1.100.1 Release in a network-disabled Linux container. Both outputs are byte-identical (SHA-256 `1F89702880579756DA8E9FBD1B92F2F7CA063798B625B6AED39B97915A6DDB00`). Windows and Linux fixtures have 1,316 rows each with matching case order, path and graph structure, and all 84 contour answers; twelve numeric fields differ by at most `2.842170943040401e-14`. The C# differential compares every ordered curve, merged graph field, and contour query and passes 14/14 on each host. This closes the Linux-oracle gap for this exact two-hole geometry only.
+
+### Three-hole C-shape Linux oracle — 2026-12-12
+
+Generated the 23-seed C-shape/three-irregular-hole matrix twice from the published 0.8.0 archive using Rust 1.100.1 Release in a network-disabled Linux container. Both 3,776-row outputs are byte-identical (SHA-256 `4A5F9C64B4112324FCAB049C4909D40C98937D8E8D6BC9CD8E723419878EB8AF`). Windows and Linux match case order, path and graph structure, and all 253 contour queries; 448 numeric fields differ by at most `4.121147867408581e-13`. The C# differential covers every path curve and merged graph field and passes on both hosts. Native macOS and broader fill arrangements remain open.

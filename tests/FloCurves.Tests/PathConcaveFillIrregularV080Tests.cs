@@ -549,7 +549,7 @@ public class PathConcaveFillIrregularV080Tests
         }
     }
 
-    [Fact]
+    [WindowsLinuxFact]
     public void ConcaveCShapeWithThreeLobeHolesMatchesPinnedRustForSeedMatrix()
     {
         Coord2[][] loops =
@@ -570,7 +570,8 @@ public class PathConcaveFillIrregularV080Tests
             new(167d, 21d), new(127d, 148d), new(22d, 83d)
         ];
 
-        var fixtureName = "concave-three-lobe-hole-seed-matrix-0.8.0-windows.csv";
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
+        var fixtureName = $"concave-three-lobe-hole-seed-matrix-0.8.0-{platform}.csv";
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var caseRows = fixture.Where(line => line.StartsWith("case,", StringComparison.Ordinal))
             .Select(line => line.Split(',')).ToArray();

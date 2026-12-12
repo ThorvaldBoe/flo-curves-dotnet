@@ -321,3 +321,7 @@ Reproduced the 63-case, nine-width opposing-notch neck oracle twice from the pub
 ### Near-equal-hole Linux oracle - 2026-12-12
 
 Added the regenerated Linux fixture for the 14-seed, 0.00001-gap hole matrix. The two host outputs match in row structure, graph counts/order, and 84 contour queries; twelve numeric fields differ by at most `2.84e-14`. The host-aware C# differential passes 14/14 on Windows and Linux. Issue count remains 14 notes (6 open, 8 resolved), and rough overall parity remains about 95%.
+
+### Three-hole C-shape Linux oracle - 2026-12-12
+
+Pinned a reproducible Linux fixture for the 23-seed, three-hole C-shape matrix. Both hosts match all 253 contour results and path/graph ordering; 448 numeric geometry fields differ by at most `4.12e-13`. The full ordered path/graph C# differential passes on Windows and Linux. Issue count remains 14 notes (6 open, 8 resolved); rough parity remains about 95%.
