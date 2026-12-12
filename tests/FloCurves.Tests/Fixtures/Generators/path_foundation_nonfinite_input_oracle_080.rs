@@ -102,5 +102,21 @@ fn main() {
             cases.push((name, path));
         }
     }
+    for slot in 0..12 {
+        for (label, value) in special {
+            let mut coordinates = [0.0, 0.0, 1.0, 2.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0];
+            coordinates[slot] = value;
+            let name = format!("builder-line-curve-line-slot-{slot}-{label}");
+            let path = BezierPathBuilder::<SimpleBezierPath>::start(Coord2(coordinates[0], coordinates[1]))
+                .line_to(Coord2(coordinates[2], coordinates[3]))
+                .curve_to(
+                    (Coord2(coordinates[4], coordinates[5]), Coord2(coordinates[6], coordinates[7])),
+                    Coord2(coordinates[8], coordinates[9]),
+                )
+                .line_to(Coord2(coordinates[10], coordinates[11]))
+                .build();
+            cases.push((name, path));
+        }
+    }
     for (name, path) in cases { emit_case(&name, &path); }
 }
