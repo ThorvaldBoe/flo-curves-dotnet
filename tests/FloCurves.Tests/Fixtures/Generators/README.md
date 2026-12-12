@@ -2318,3 +2318,15 @@ SHA-256:
 | `graphpath-five-cubic-concurrent-0.3.1-linux.csv` | `59E0470EE27F8F54C7A11154D97B0A60C509C09EF9CB6F494400933904151762` |
 | `graphpath-five-cubic-concurrent-0.8.0-windows.csv` | `D4EC074BEAD42F3FA911DF6AB7F93E4E7670E77E4BE87EA47B4FBF1E085854D7` |
 | `graphpath-five-cubic-concurrent-0.8.0-linux.csv` | `1102F57336B2EB0AF5B4C2E1D251B9EC318E2B025E9652CAFF9482EA5D54BFD2` |
+
+## 0.8.0 winding spiral concave-fill seed matrix
+
+`concave_spiral_seed_oracle_080.rs` pins the output for a simple winding spiral corridor boundary and fourteen seeds. The matrix includes the inner end, multiple channel arms and turns, reflex corners, near-wall inside/outside points, the start cap, and an exterior seed. Each seed serializes all ordered paths and cubics, merged GraphPath state, and thirteen contour queries. It runs against the published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`) with roots 0.0.8 and Rust 1.100.1 Release. Windows and Linux each produce 606 rows: twelve paths, 398 ordered cubics, and three empty path sets. Topology and contour results match; four coordinate fields differ by at most `3.552713678800501e-14`. Focused C# tests pass on both hosts; both full suites pass 1,929/1,929.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `concave_spiral_seed_oracle_080.rs` | `B91DBF01E84F6959DB947D0C07D4E99ABE9404D89C79E1DD86A43F7A34E81236` |
+| `concave-spiral-seeds-0.8.0-windows.csv` | `5A1CD20B6968CEDD338F23717F7529B0BCEC9697F06ADB12A82E504A81585440` |
+| `concave-spiral-seeds-0.8.0-linux.csv` | `C467E683D1AF3735982B90B7B4E7504D4BF81572B2A8556A41AE59262752B61D` |
+
+The separate host fixtures retain the tiny floating-point differences instead of averaging values.

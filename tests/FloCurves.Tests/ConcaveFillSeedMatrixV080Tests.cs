@@ -428,9 +428,42 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 12, sharedFixture: true);
     }
 
+    [Fact]
+    public void SeedsAcrossWindingSpiralCorridorAndReflexCornersMatchPinnedRust()
+    {
+        var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
+        {
+            ["inner_end"] = new(60d, 62d),
+            ["first_arm"] = new(60d, 75d),
+            ["inner_turn"] = new(45d, 90d),
+            ["left_leg"] = new(30d, 60d),
+            ["middle_arm"] = new(60d, 30d),
+            ["right_leg"] = new(90d, 70d),
+            ["outer_arm"] = new(50d, 110d),
+            ["outer_bottom_arm"] = new(60d, 10d),
+            ["reflex_inner"] = new(25d, 25d),
+            ["reflex_outer"] = new(85d, 35d),
+            ["near_wall_inside"] = new(29d, 60d),
+            ["near_wall_outside"] = new(24d, 60d),
+            ["start_cap"] = new(60d, 60d),
+            ["outside"] = new(121d, 60d)
+        };
+        Coord2[] vertices =
+        [
+            new(65d, 60d), new(65d, 95d), new(25d, 95d), new(25d, 25d),
+            new(95d, 25d), new(95d, 115d), new(5d, 115d), new(5d, 5d),
+            new(115d, 5d), new(115d, 15d), new(15d, 15d), new(15d, 105d),
+            new(85d, 105d), new(85d, 35d), new(35d, 35d), new(35d, 85d),
+            new(60d, 85d), new(60d, 60d)
+        ];
+
+        AssertSeedMatrixMatchesPinnedRust("concave-spiral-seeds-0.8.0",
+            expectedSeeds, vertices, 13, contourSize: 121);
+    }
+
     private static void AssertSeedMatrixMatchesPinnedRust(string fixtureBaseName,
         IReadOnlyDictionary<string, Coord2> expectedSeeds, Coord2[] vertices, int topologySampleCount,
-        bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null)
+        bool sharedFixture = false, Func<string, Coord2[]>? verticesForSeed = null, int contourSize = 101)
     {
         var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
         var hostFixtureName = fixtureBaseName + $"-{platform}.csv";
@@ -474,7 +507,7 @@ public sealed class ConcaveFillSeedMatrixV080Tests
                 }
             }
 
-            var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(101, 101));
+            var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(contourSize, contourSize));
             Assert.Equal(topologySampleCount, expected.Topology.Count);
             foreach (var (x, y, inside) in expected.Topology)
                 Assert.Equal(inside, ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
