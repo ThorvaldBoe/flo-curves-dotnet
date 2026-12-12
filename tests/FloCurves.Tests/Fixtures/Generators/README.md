@@ -2386,3 +2386,12 @@ The 0.3.1 oracle uses tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with
 | `graphpath_six_cubic_concurrent_oracle_080.rs` | `3999E863B6A794922FA8386E68478A44A43B97DC6D7DB7C2E4EE338442D51BF8` |
 | `graphpath-six-cubic-concurrent-0.3.1-windows.csv` | `171C9F9CE95DE61445FAA44F887B5CB7815446688E8BA636322C636416AA41FE` |
 | `graphpath-six-cubic-concurrent-0.8.0-windows.csv` | `46E7B7C5E93A618B9D4DFE3DCE7B0097EE602518596DF4E7B1EAFB12F2D0FC94` |
+
+## flo_curves 0.8.0 E-comb seed matrix with reversed polygon winding
+
+`concave_e_comb_reversed_seed_oracle_080.rs` reuses the 14 seed coordinates from the E-comb matrix, reverses the polygon vertex order, and records each filled path's ordered cubic coordinates plus 12 contour queries per seed. It runs against the exact published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8) with Rust 1.100.1 Release. All 14 calls return one path; the fixture has 425 rows, including 229 cubics and 168 topology queries. Re-running the tracked generator is byte-identical. The focused C# differential passes on Windows. Native Linux Rust execution is not available in the current environment (`docker` API permission denied; WSL returns `E_ACCESSDENIED`), so this fixture records the Windows/MSVC baseline only.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `concave_e_comb_reversed_seed_oracle_080.rs` | `1094AB5411771859AE0E2A70F51CDFF79BA7ABC3A4C389F079CA296E6523F803` |
+| `concave-e-comb-reversed-seeds-0.8.0.csv` | `2866D5BC1496CD13195A8B3CAB3AA69B97A4E2B288A6E6941393A11782478A98` |
