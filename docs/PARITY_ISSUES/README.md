@@ -317,3 +317,7 @@ The 0.8.0 three-lobed loop now has Linux Rust output for all 256 seam positions.
 ### Linux neck-width sweep recheck - 2026-12-12
 
 Reproduced the 63-case, nine-width opposing-notch neck oracle twice from the published 0.8.0 archive on Linux; both outputs match the pinned fixture SHA-256. Windows/Linux retain the same 504 contour-query results but differ in path topology at one near-ULP case, so the C# differential selects host-specific fixtures and passes on both. Issue count remains 14 notes (6 open, 8 resolved), and the rough overall parity estimate remains about 95%.
+
+### Near-equal-hole Linux oracle - 2026-12-12
+
+Added the regenerated Linux fixture for the 14-seed, 0.00001-gap hole matrix. The two host outputs match in row structure, graph counts/order, and 84 contour queries; twelve numeric fields differ by at most `2.84e-14`. The host-aware C# differential passes 14/14 on Windows and Linux. Issue count remains 14 notes (6 open, 8 resolved), and rough overall parity remains about 95%.

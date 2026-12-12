@@ -738,7 +738,7 @@ public class PathConcaveFillIrregularV080Tests
         AssertFillMatchesPinnedRustOutput(caseKey, paths!, fixture, new ContourSize(191, 151), 6);
     }
 
-    [Theory]
+    [WindowsLinuxTheory]
     [MemberData(nameof(NearEqualHoleSeedCases))]
     public void NearEqualConcaveHoleSeedsMatchPinnedRustOutput(string order, string seedName)
     {
@@ -768,8 +768,9 @@ public class PathConcaveFillIrregularV080Tests
         var paths = PathConcaveFillAlgorithms.FloodFillConcave(seed, new FillSettings(), MultiLoopRayCast(loops));
         Assert.NotNull(paths);
 
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-near-equal-holes-seeds-0.8.0-windows.csv"));
+            $"concave-near-equal-holes-seeds-0.8.0-{platform}.csv"));
         AssertFillMatchesPinnedRustOutput(caseKey, paths!, fixture, new ContourSize(191, 151), 6);
     }
 
