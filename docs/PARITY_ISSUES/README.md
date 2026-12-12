@@ -219,3 +219,7 @@ FLO-009 adds two exact 0.8.0 `fit_curve_loop` differentials for 257-sample close
 
 
 FLO-003 paired reversed-matrix checkpoint: both 0.3.1 and 0.8.0 now have native Linux Rust 1.100.1 output for the same 240 irregular six-cubic operand-reversal cases. All 10,770 rows per matrix preserve graph structure and successor maps; coordinate deltas from Windows stay below `4.27e-14`. The focused C# matrices pass on both hosts. Broader GraphPath distributions, operation sequences, and macOS remain open.
+
+### GraphPath concurrent-cubic checkpoint — 2026-12-12
+
+Both 0.3.1 and 0.8.0 now have exact Rust fixtures for four concurrent interior cubics in all 24 insertion orders; both C# matrices pass. The fix preserves the GraphPath version-specific edge-bound cache behavior and uses the `roots` 0.0.8 `2 * FRAC_PI_3` value for endpoint-sensitive cubic solving, while preserving 0.3.1 intersection semantics. A focused regression pins the formerly divergent 0.8.0 endpoint fallback. The full Windows .NET test suite passes 1,924/1,924. This resolves the bounded case without closing broader FLO-003 GraphPath coverage. The issue register remains 13 notes, 6 open and 7 resolved; rough overall parity estimate moves from about 88% to about 89%.
