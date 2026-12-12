@@ -19,10 +19,10 @@ public class GraphPathSixConcurrentCubicV031Tests
 
     private static readonly int[][] Orders = CreateOrders();
 
-    [WindowsOnlyFact]
+    [WindowsLinuxFact]
     public void SixCubicInteriorsConcurrentAtOnePointMatchPinnedRustPermutations()
     {
-        var host = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var host = OperatingSystem.IsLinux() ? "linux" : "windows";
         var fixtureName = $"graphpath-six-cubic-concurrent-0.3.1-{host}.csv";
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
 

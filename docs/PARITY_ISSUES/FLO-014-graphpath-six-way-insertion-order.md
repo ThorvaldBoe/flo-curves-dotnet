@@ -1,6 +1,6 @@
 # FLO-014: 0.8.0 six-way GraphPath insertion-order parity
 
-**Triage:** resolved for the six-way fixture: all 720 insertion orders now match the pinned 0.8.0 Rust output.
+**Triage:** resolved for per-host six-way parity: all 720 insertion orders match each host's pinned 0.8.0 Rust output. The upstream 0.8.0 output is structurally host-dependent in 20 orders; those Windows/Linux differences are recorded below.
 **Phase:** Phase 2 behavior finding, discovered 2026-12-12 while extending FLO-003 collision-order coverage.
 
 ## Baseline and reproduction
@@ -35,8 +35,9 @@ Bit-level tracing confirms an upstream one-ULP difference while adding label 66,
 The `2:0` and `11:0` input control points are bit-identical across Rust and C#. Their raw second-curve parameter differed by one ULP (`0x3fdffffffffffff4` in Rust, `0x3fdffffffffffff3` in C#). The first fat-line clip returned the same interval in both implementations (`[0.42740313461311413, 0.6206797180308601]`), and the resulting second-curve subsection was bit-identical. The next clip, of the first curve against that subsection, was the first observed divergence: Rust returned a minimum bound of `0.9989504986051789` (`0x3feff767093aa0de`), while C# returned `0.9989504986051787` (`0x3feff767093aa0dc`). Matching Rust's convex-hull operation order for the one-third slope term (`slope * (1/3)` rather than `slope / 3`) made the clip bound and raw collision parameter bit-identical. The corresponding curved-ray parameter then matched as well. Re-enabling the full graph comparison shows that the same shared arithmetic correction resolves cases 82, 90, and 617 for this six-way fixture.
 ## Current coverage and next work
 
-- The 0.3.1 and 0.8.0 matrices each compare complete ordered graph state for all 720 insertion orders on Windows, with no exclusions.
-- Both Rust fixtures were generated on Windows/MSVC from their exact baselines. The 0.8.0 fixture has SHA-256 `46E7B7C5E93A618B9D4DFE3DCE7B0097EE602518596DF4E7B1EAFB12F2D0FC94`; native Linux output for this new matrix has not been generated.
-- The focused 0.8.0 matrix test passes all 720 orders after the shared arithmetic change. The full Windows Release suite passes 1,935/1,935 tests with all matrix cases enabled.
+- The 0.3.1 and 0.8.0 matrices each compare complete ordered graph state for all 720 insertion orders on Windows and Linux, with no exclusions. Focused matrix tests pass 2/2 on both hosts.
+- The 0.3.1 Windows/MSVC and native Linux Rust 1.100.1 outputs have identical graph structure in all 720 orders; 2,368 coordinate fields differ by at most `3.41948691584548e-14`.
+- The 0.8.0 Windows and Linux Rust outputs differ structurally in 20 orders: 14 have different point or edge counts, and six more have the same counts but different ordered graph records. The remaining 700 orders have the same ordered graph structure; among those, 25,131 coordinate fields differ by at most `0.00213027095742153`. C# matches each host's corresponding Rust fixture, so these differences are upstream host behavior and must not be collapsed into one expected output.
+- The full .NET 8 Release suites pass 1,938/1,938 on Windows and Linux, with no skips or failures.
 
 This finding adds one issue note, not a general claim about all 0.8.0 GraphPath operations. The wider distribution and host gaps remain tracked in [FLO-003](FLO-003-graphpath-residual-matrices.md) and [FLO-008](FLO-008-macos-native-parity.md).

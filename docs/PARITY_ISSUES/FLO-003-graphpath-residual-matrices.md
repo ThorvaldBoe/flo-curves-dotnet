@@ -1,6 +1,6 @@
 # FLO-003: residual GraphPath matrix coverage and audit reconciliation
 
-**Triage:** broader distribution and native-host validation gaps remain; no six-way insertion-order mismatch is known. The complete 0.8.0 six-way matrix now passes all 720 cases; detailed trace and resolution are recorded in [FLO-014](FLO-014-graphpath-six-way-insertion-order.md).
+**Triage:** broader distribution and native-host validation gaps remain. Both C# six-way matrices match all 720 exact Rust cases on Windows and Linux; 0.8.0 Rust itself has host-dependent graph structure in 20 insertion orders. Details are recorded in [FLO-014](FLO-014-graphpath-six-way-insertion-order.md).
 **Phase:** The bounded Phase 2 distribution acceptance is met; wider coverage and native-host validation remain open.
 
 ## Baselines and current coverage
@@ -83,3 +83,7 @@ Added a fifth cubic direction to the same interior-concurrency arrangement and t
 ### Six-way concurrent-cubic matrix — initial result, 2026-12-12
 
 Added a sixth cubic direction and generated all 720 insertion orders independently from the exact 0.3.1 tag and published 0.8.0 archive. The initial C# run matched all 0.3.1 cases and 717 of 720 0.8.0 cases; cases 82, 90, and 617 were recorded in FLO-014. The follow-up changed the shared fat-line convex-hull calculation to preserve Rust's multiplication-by-one-third operation order, re-enabled every case, and now passes all 720 complete 0.8.0 graph comparisons. Case 83's earlier missing-edge mismatch was separately corrected by preserving the source's pair-local remap chain. Exact fixture and generator checksums are recorded in `tests/FloCurves.Tests/Fixtures/Generators/README.md`. Native Linux output and broader multi-path distributions remain open.
+
+### Six-way Windows/Linux source comparison — 2026-12-12
+
+Native Linux Rust 1.100.1 fixtures now cover all 720 insertion orders for each baseline. The C# matrices pass 2/2 focused tests on both hosts, and the full .NET 8 suites pass 1,938/1,938 on both. The 0.3.1 Windows/Linux fixtures have identical graph structure; 2,368 coordinate fields differ by at most `3.41948691584548e-14`. The 0.8.0 source outputs differ structurally in 20 orders: 14 change point or edge counts, and six more change ordered graph records while retaining counts. The other 700 orders retain structure, with 25,131 coordinate fields differing by at most `0.00213027095742153`. Host-specific fixtures preserve these upstream differences. This resolves the Linux six-way validation gap, not the wider distribution or native macOS gaps.

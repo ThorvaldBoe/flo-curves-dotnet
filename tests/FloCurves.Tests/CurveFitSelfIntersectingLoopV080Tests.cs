@@ -233,12 +233,12 @@ public class CurveFitSelfIntersectingLoopV080Tests
     }
 }
 
-public sealed class WindowsOnlyFactAttribute : FactAttribute
+public sealed class WindowsLinuxFactAttribute : FactAttribute
 {
-    public WindowsOnlyFactAttribute()
+    public WindowsLinuxFactAttribute()
     {
-        if (!OperatingSystem.IsWindows())
-            Skip = "The exhaustive 256-position figure-eight seam oracle currently has Windows Rust output only.";
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
+            Skip = "The exact GraphPath oracle fixtures are available for Windows and Linux.";
     }
 }
 
