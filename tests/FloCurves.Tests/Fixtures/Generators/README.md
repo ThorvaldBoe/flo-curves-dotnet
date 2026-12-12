@@ -2515,19 +2515,21 @@ curve_fit_off_sample_cusp_profile_inputs.ps1 emits 256 uniformly spaced paramete
 | curve-fit-off-sample-cusp-profile-0.3.1-rust.csv | 266C6620C29C0E40604B20DA5CAFF6E30F2DBD7286089D859418DD11E0E993B0 |
 | curve-fit-off-sample-cusp-profile-0.8.0-rust.csv | FBB501D0ECFC463369113A23AC0EFD2ED236BB0776DDC8353F32FB83C8897F42 |## flo_curves 0.8.0 sparse-ray extra-hole doughnut
 
-concave_doughnut_sparse_rays_oracle_080.rs reproduces the upstream fill_doughnut_with_extra_holes callback: concentric circles centered at (10,10), radii 100 and 50, start (70,10), step 1.0, inner-circle hits always retained, and outer-circle hits omitted for the source slope predicates. The published archive SHA-256 is 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841 (source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). Rust 1.100.1/MSVC Release returns two ordered paths with 14 and 9 cubics and five contour queries. The generator reproduces the Windows fixture byte-for-byte; C# compares complete ordered geometry and contour results. Native Linux/macOS Rust output is not available for this case.
+concave_doughnut_sparse_rays_oracle_080.rs reproduces the upstream fill_doughnut_with_extra_holes callback: concentric circles centered at (10,10), radii 100 and 50, start (70,10), step 1.0, inner-circle hits always retained, and outer-circle hits omitted for the source slope predicates. The published archive SHA-256 is 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841 (source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). Rust 1.100.1/MSVC Release returns two ordered paths with 14 and 9 cubics and five contour queries. Windows and network-disabled Linux Rust 1.100.1 Release outputs reproduce their host fixtures on repeat. The 31-row fixtures preserve path/curve order and all five topology queries; three coordinate fields differ by at most `2.842170943040401e-14`. C# compares complete ordered geometry and contour results against host-specific fixtures; native macOS output remains unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | concave_doughnut_sparse_rays_oracle_080.rs | ECC094EC218603158043DB5B165D94004779BA9835E16FF092AF49FFC9D3BD97 |
-| concave-doughnut-sparse-rays-0.8.0-windows.csv | 3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30 |## flo_curves 0.8.0 centered and offset circle fills
+| concave-doughnut-sparse-rays-0.8.0-windows.csv | 3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30 |
+| concave-doughnut-sparse-rays-0.8.0-linux.csv | EAA0B955B0E5D31D7234EC20AB25ABC846292AFAD81FDA4F29B733A762BA7C06 |## flo_curves 0.8.0 centered and offset circle fills
 
-concave_circle_fills_oracle_080.rs serializes the upstream fill_concave_circle and fill_concave_circle_offset cases using the exact published 0.8.0 archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). It records the centered seed and the one-unit offset seed, all ordered cubic coordinates, and five contour queries per fill. Each exact Rust 1.100.1/MSVC Release output has one path with five curves. The generator reproduces the checked-in Windows fixture on repeat; C# compares full geometry on Windows and retains the source radial checks on other hosts.
+concave_circle_fills_oracle_080.rs serializes the upstream fill_concave_circle and fill_concave_circle_offset cases using the exact published 0.8.0 archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). It records the centered seed and the one-unit offset seed, all ordered cubic coordinates, and five contour queries per fill. Each exact Rust 1.100.1/MSVC Release output has one path with five curves. Windows and network-disabled Linux Rust 1.100.1 Release outputs reproduce on repeat and are byte-identical; C# compares full geometry against each host fixture and retains the source radial checks on other hosts.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | concave_circle_fills_oracle_080.rs | CEA54F8CD545D31F55FD273E7D64A1E5ACCA7EEE8BB9B06DE6DE8EE9B3B02F56 |
 | concave-circle-fills-0.8.0-windows.csv | 54446D7BD80BB70916305A64A9FBCD91FE79486CA13245D89519A1E23C88F716 |
+| concave-circle-fills-0.8.0-linux.csv | 54446D7BD80BB70916305A64A9FBCD91FE79486CA13245D89519A1E23C88F716 |
 
 ## flo_curves 0.8.0 gap-omission circle and doughnut source tests
 

@@ -114,3 +114,8 @@ Completed the bounded three-case slice: centered circle, offset circle, and doug
 ### Nested-contour Linux oracle — 2026-12-12
 
 Generated the same eight-seed four-level nested-contour matrix twice in the network-disabled Rust 1.100.1 Linux container against the checksum-verified published 0.8.0 archive. The 230-row Linux fixture preserves case/path/curve ordering and all 72 topology answers from Windows; 30 curve coordinate fields differ by at most `5.684341886080801e-13`. The host-specific fixture is pinned, and the existing full-geometry C# test now runs on both Windows and Linux while remaining skipped on unsupported hosts. This removes the Linux validation gap for this finite nested-loop input set only.
+
+
+### Linux oracles for circular upstream source tests — 2026-12-12
+
+Generated and repeated network-disabled Linux Rust 1.100.1 Release outputs for the upstream `fill_doughnut_with_extra_holes`, `fill_concave_circle`, and `fill_concave_circle_offset` cases from the checksum-verified 0.8.0 archive. The 31-row sparse-ray doughnut fixture preserves path/curve order and all five contour results; three curve coordinates differ from Windows by at most `2.842170943040401e-14`. The centered and one-unit offset circle outputs are byte-identical to Windows across both paths, all ten cubics, and ten contour results. The C# tests now compare each platform against its own oracle; all three focused tests pass on Windows and Linux. Native macOS remains unverified.

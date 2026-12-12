@@ -40,7 +40,7 @@ public class PathConcaveFillV080Tests
         var paths = PathConcaveFillAlgorithms.FloodFillConcave(center, new FillSettings(), CircleRayCast(center, radius));
 
         var path = Assert.Single(paths!);
-        if (OperatingSystem.IsWindows()) AssertCircleFillMatchesPinnedRust("center", paths!);
+        AssertCircleFillMatchesPinnedRust("center", paths!);
         foreach (var curve in path.ToCurves())
         for (var sample = 0; sample < 100; sample++)
             Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < 1d);
@@ -78,7 +78,7 @@ public class PathConcaveFillV080Tests
         var paths = PathConcaveFillAlgorithms.FloodFillConcave(offsetCenter, new FillSettings(), CircleRayCast(center, radius));
 
         var path = Assert.Single(paths!);
-        if (OperatingSystem.IsWindows()) AssertCircleFillMatchesPinnedRust("offset", paths!);
+        AssertCircleFillMatchesPinnedRust("offset", paths!);
         foreach (var curve in path.ToCurves())
         for (var sample = 0; sample < 100; sample++)
             Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < 1d);
@@ -297,58 +297,7 @@ public class PathConcaveFillV080Tests
         Assert.Equal(2, paths!.Count);
         AssertCurveRadius(paths[0], center, 100d, 5d);
         AssertCurveRadius(paths[1], center, 50d, 2d);
-        if (OperatingSystem.IsWindows())
-        {
-            var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-                "concave-doughnut-sparse-rays-0.8.0-windows.csv");
-            var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
-            var caseRow = Assert.Single(rows.Where(row => row[0] == "case"));
-            Assert.Equal("sparse-doughnut", caseRow[1]);
-            Assert.Equal(paths.Count, int.Parse(caseRow[2], CultureInfo.InvariantCulture));
-
-            var pathRows = rows.Where(row => row[0] == "path")
-                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
-            Assert.Equal(paths.Count, pathRows.Length);
-            for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
-            {
-                var curves = paths[pathIndex].ToCurves().ToArray();
-                var expectedCurves = rows.Where(row => row[0] == "curve"
-                        && int.Parse(row[2], CultureInfo.InvariantCulture) == pathIndex)
-                    .OrderBy(row => int.Parse(row[3], CultureInfo.InvariantCulture)).ToArray();
-                Assert.Equal(pathIndex, int.Parse(pathRows[pathIndex][2], CultureInfo.InvariantCulture));
-                Assert.Equal(int.Parse(pathRows[pathIndex][3], CultureInfo.InvariantCulture), curves.Length);
-                Assert.Equal(expectedCurves.Length, curves.Length);
-                for (var curveIndex = 0; curveIndex < curves.Length; curveIndex++)
-                {
-                    var curve = curves[curveIndex];
-                    var control = curve.ControlPoints;
-                    var actual = new[]
-                    {
-                        curve.StartPoint.X, curve.StartPoint.Y,
-                        control.Control1.X, control.Control1.Y,
-                        control.Control2.X, control.Control2.Y,
-                        curve.EndPoint.X, curve.EndPoint.Y
-                    };
-                    Assert.Equal(curveIndex, int.Parse(expectedCurves[curveIndex][3], CultureInfo.InvariantCulture));
-                    var expected = expectedCurves[curveIndex].Skip(4)
-                        .Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray();
-                    Assert.Equal(actual.Length, expected.Length);
-                    for (var coordinate = 0; coordinate < actual.Length; coordinate++)
-                        Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-6d);
-                }
-            }
-
-            var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(211, 211));
-            var topology = rows.Where(row => row[0] == "topology").ToArray();
-            Assert.Equal(5, topology.Length);
-            foreach (var row in topology)
-            {
-                var x = int.Parse(row[2], CultureInfo.InvariantCulture);
-                var y = int.Parse(row[3], CultureInfo.InvariantCulture);
-                Assert.Equal(bool.Parse(row[4]),
-                    ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
-            }
-        }
+        AssertSparseDoughnutFillMatchesPinnedRust(paths);
     }
 
     [Fact]
@@ -590,7 +539,22 @@ public class PathConcaveFillV080Tests
 
     private static void AssertCircleFillMatchesPinnedRust(string caseName,
         IReadOnlyList<BezierPath<Coord2>> paths)
-        => AssertFillMatchesPinnedRust("concave-circle-fills-0.8.0-windows.csv", caseName, paths);
+    {
+        var host = RustFixtureHost();
+        if (host is not null)
+            AssertFillMatchesPinnedRust($"concave-circle-fills-0.8.0-{host}.csv", caseName, paths);
+    }
+
+    private static void AssertSparseDoughnutFillMatchesPinnedRust(
+        IReadOnlyList<BezierPath<Coord2>> paths)
+    {
+        var host = RustFixtureHost();
+        if (host is not null)
+            AssertFillMatchesPinnedRust($"concave-doughnut-sparse-rays-0.8.0-{host}.csv", "sparse-doughnut", paths);
+    }
+
+    private static string? RustFixtureHost()
+        => OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsLinux() ? "linux" : null;
 
     private static void AssertGapOmissionFillMatchesPinnedRust(string caseName,
         IReadOnlyList<BezierPath<Coord2>> paths)
