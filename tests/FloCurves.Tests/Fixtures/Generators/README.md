@@ -2527,3 +2527,12 @@ concave_circle_fills_oracle_080.rs serializes the upstream fill_concave_circle a
 | --- | --- |
 | concave_circle_fills_oracle_080.rs | CEA54F8CD545D31F55FD273E7D64A1E5ACCA7EEE8BB9B06DE6DE8EE9B3B02F56 |
 | concave-circle-fills-0.8.0-windows.csv | 54446D7BD80BB70916305A64A9FBCD91FE79486CA13245D89519A1E23C88F716 |
+
+## flo_curves 0.8.0 gap-omission circle and doughnut source tests
+
+`concave_gap_omission_oracle_080.rs` translates the three remaining upstream gap-omission callbacks: `fill_circle_without_escaping_gaps` at `(10,10)`, `fill_circle_without_escaping_gaps_offset` at `(60,80)`, and `fill_doughnut_without_escaping_gaps` at `(70,10)`. Each uses center `(10,10)`, enclosing radius 200, outer radius 100, and the exact source rule that omits outer-circle hits when `abs(ray.x/ray.y) < 0.01`; the doughnut additionally preserves inner radius 50 hits and their source ordering. The checksum-verified published 0.8.0 archive is SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257aeead53f49671128`; `roots` 0.0.8). Rust 1.100.1/MSVC Release returned one path with six cubics for each circle case and two paths with eight and six cubics for the doughnut case. The 48-row fixture records all 26 ordered cubics and five `PathContour` queries per case. The two circle cases classify the center and radius-50 point inside and the radius-100 boundary and farther samples outside; the doughnut classifies the center and inner boundary outside and the outer boundary inside. Both reruns reproduce the Windows fixture byte-for-byte. Native Linux/macOS Rust output remains unavailable for these three callbacks, so C# oracle comparisons are Windows-only; existing radial assertions continue to run on other hosts.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `concave_gap_omission_oracle_080.rs` (LF-normalized) | `4B1948B4B12E953BB0AD9D88157CB31D506182DC0883179C5C36A00A92930C7D` |
+| `concave-gap-omission-0.8.0-windows.csv` | `93D2DFEFF3787C000C1CC9F0E6475F88F328CA9F41915C5F5BC6B857DE4A00DD` |

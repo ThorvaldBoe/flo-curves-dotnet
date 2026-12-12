@@ -441,6 +441,8 @@ public class PathConcaveFillV080Tests
             new FillSettings(), LeaveVerticalGaps);
 
         var path = Assert.Single(paths!);
+        if (OperatingSystem.IsWindows())
+            AssertFillMatchesPinnedRust("concave-gap-omission-0.8.0-windows.csv", "circle-center", paths!);
         AssertCurveRadius(path, center, 100d, 5d);
     }
 
@@ -464,6 +466,8 @@ public class PathConcaveFillV080Tests
             new FillSettings(), LeaveVerticalGaps);
 
         var path = Assert.Single(paths!);
+        if (OperatingSystem.IsWindows())
+            AssertFillMatchesPinnedRust("concave-gap-omission-0.8.0-windows.csv", "circle-offset", paths!);
         AssertCurveRadius(path, center, 100d, 5d);
     }
 
@@ -490,6 +494,8 @@ public class PathConcaveFillV080Tests
 
         Assert.NotNull(paths);
         Assert.Equal(2, paths!.Count);
+        if (OperatingSystem.IsWindows())
+            AssertFillMatchesPinnedRust("concave-gap-omission-0.8.0-windows.csv", "doughnut", paths);
         AssertCurveRadius(paths[0], center, 100d, 5d);
         AssertCurveRadius(paths[1], center, 50d, 2d);
     }
@@ -587,9 +593,12 @@ public class PathConcaveFillV080Tests
 
     private static void AssertCircleFillMatchesPinnedRust(string caseName,
         IReadOnlyList<BezierPath<Coord2>> paths)
+        => AssertFillMatchesPinnedRust("concave-circle-fills-0.8.0-windows.csv", caseName, paths);
+
+    private static void AssertFillMatchesPinnedRust(string fixtureName, string caseName,
+        IReadOnlyList<BezierPath<Coord2>> paths)
     {
-        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-circle-fills-0.8.0-windows.csv");
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var caseRow = Assert.Single(rows.Where(row => row[0] == "case" && row[1] == caseName));
         Assert.Equal(paths.Count, int.Parse(caseRow[2], CultureInfo.InvariantCulture));
