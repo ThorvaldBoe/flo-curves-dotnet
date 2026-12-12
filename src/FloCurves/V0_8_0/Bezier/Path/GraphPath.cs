@@ -288,21 +288,16 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
             if ((firstMoved || secondMoved) && !PointIsNear(firstPos, secondPos, maxDistanceSquared)) continue;
 
             var root = Math.Min(firstRoot, secondRoot);
-            var other = Math.Max(firstRoot, secondRoot);
             var average = TPoint.FromComponents([(firstPos.X + secondPos.X) / 2d, (firstPos.Y + secondPos.Y) / 2d]);
 
-            // Keep each original slot's latest pairwise snap position. Rust uses these per-slot
-            // positions when a later sweep pair joins two slots that already share one root.
+            // Rust records each pair's remap links and follows the chains only when moving edges.
+            // Eagerly rewriting aliases here changes the immediate indices used by later pairs.
             roots[firstOriginal] = root;
             roots[secondOriginal] = root;
             remappedPositions[firstOriginal] = average;
             remappedPositions[secondOriginal] = average;
             hasRemappedPosition[firstOriginal] = true;
             hasRemappedPosition[secondOriginal] = true;
-
-            for (var index = 0; index < roots.Length; index++)
-                if (roots[index] == other || roots[index] == firstRoot || roots[index] == secondRoot)
-                    roots[index] = root;
             combined = true;
         }
         if (!combined) return false;
@@ -315,6 +310,11 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
 
             var target = roots[pointIndex];
             if (target == pointIndex) continue;
+            while (roots[target] != target)
+            {
+                target = roots[target];
+                roots[pointIndex] = target;
+            }
             offsets[pointIndex] = points[target].ForwardEdges.Count;
             points[target].ForwardEdges.AddRange(points[pointIndex].ForwardEdges);
             points[pointIndex].ForwardEdges.Clear();

@@ -2373,3 +2373,16 @@ The separate host fixtures retain the tiny floating-point differences instead of
 | --- | --- |
 | `fit_curve_loop_figure_eight_ulp_perturbations_oracle_080.rs` (LF-normalized) | `ED4E543095A1C8398D02A3DACC98D31985580E852403132B2ACE420D218DCCCA` |
 | `curve-fit-loop-figure-eight-ulp-perturbations-0.8.0.csv` (Windows) | `26471AD3178543A627D7942C78E3365FDE9F019D1AFAB7D9F0BB26905A097BE0` |
+
+## Six-way concurrent cubic GraphPath insertion orders
+
+`graphpath_six_cubic_concurrent_oracle_031.rs` and `graphpath_six_cubic_concurrent_oracle_080.rs` generate the same six one-segment cubic paths, accuracy `0.01`, labels 11 through 66, and all 720 lexicographic insertion permutations. Each row records graph point slots, ordered point coordinates, outgoing edges and controls, edge kinds, and following-edge ordinals. The curves share their interior crossing arrangement; the exact direction list and reproduction details are in [FLO-014](../../../../docs/PARITY_ISSUES/FLO-014-graphpath-six-way-insertion-order.md).
+
+The 0.3.1 oracle uses tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with `roots` 0.0.6. Its 720 cases range from 22–28 points and all have 24 edges; C# matches every case. The 0.8.0 oracle uses published crate SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`, and `roots` 0.0.8. Its graph sizes range from 25–167 points and 24–129 edges. C# matches 717 cases; cases 82, 90, and 617 remain excluded and are documented in FLO-014. Both fixtures are Windows/MSVC Rust 1.100.1 Release outputs; native Linux output is not yet available.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `graphpath_six_cubic_concurrent_oracle_031.rs` | `3999E863B6A794922FA8386E68478A44A43B97DC6D7DB7C2E4EE338442D51BF8` |
+| `graphpath_six_cubic_concurrent_oracle_080.rs` | `3999E863B6A794922FA8386E68478A44A43B97DC6D7DB7C2E4EE338442D51BF8` |
+| `graphpath-six-cubic-concurrent-0.3.1-windows.csv` | `171C9F9CE95DE61445FAA44F887B5CB7815446688E8BA636322C636416AA41FE` |
+| `graphpath-six-cubic-concurrent-0.8.0-windows.csv` | `46E7B7C5E93A618B9D4DFE3DCE7B0097EE602518596DF4E7B1EAFB12F2D0FC94` |
