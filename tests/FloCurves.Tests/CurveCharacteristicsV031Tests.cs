@@ -5,6 +5,15 @@ namespace FloCurves.Tests;
 public class CurveCharacteristicsV031Tests
 {
     [Fact]
+    public void ClassifiesTheExactIntegrationLoopFixture()
+    {
+        var curve = Curve<Coord2>.FromPoints(new(110d, 150d),
+            (new(287d, 227d), new(70d, 205d)), new(205d, 159d));
+
+        Assert.Equal(CurveCategory.Loop, BezierAlgorithms.CharacterizeCurve(curve));
+    }
+
+    [Fact]
     public void DetectsPinnedLoopAndFindsItsFeatureParameters()
     {
         var curve = Curve<Coord2>.FromPoints(new(148d, 151d), (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
@@ -95,6 +104,20 @@ public class CurveCharacteristicsV031Tests
         Assert.Equal(CurveFeatureKind.Linear, BezierAlgorithms.FeaturesForCurve(line, 0.01d).Kind);
     }
 
+    [Fact]
+    public void MatchesRemainingPinnedNotLoopAndArchInputs()
+    {
+        var notLoop1 = Curve<Coord2>.FromPoints(new(219d, 173d),
+            (new(292d, 199d), new(73d, 221d)), new(249d, 136d));
+        var notLoop3 = Curve<Coord2>.FromPoints(new(205d, 159d),
+            (new(81d, 219d), new(287d, 227d)), new(206d, 159d));
+        var arch1 = Curve<Coord2>.FromPoints(new(65d, 146d),
+            (new(95d, 213d), new(249d, 218d)), new(256d, 181d));
+
+        Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(notLoop1));
+        Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(notLoop3));
+        Assert.Equal(CurveCategory.Arch, BezierAlgorithms.CharacterizeCurve(arch1));
+    }
     [Fact]
     public void FindsPinnedSimpleSelfIntersection()
     {

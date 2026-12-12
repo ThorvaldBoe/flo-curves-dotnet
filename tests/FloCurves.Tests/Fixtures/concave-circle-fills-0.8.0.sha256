@@ -1,0 +1,4 @@
+# Generator and fixture SHA-256
+CEA54F8CD545D31F55FD273E7D64A1E5ACCA7EEE8BB9B06DE6DE8EE9B3B02F56  tests/FloCurves.Tests/Fixtures/Generators/concave_circle_fills_oracle_080.rs
+54446D7BD80BB70916305A64A9FBCD91FE79486CA13245D89519A1E23C88F716  tests/FloCurves.Tests/Fixtures/concave-circle-fills-0.8.0-windows.csv
+54446D7BD80BB70916305A64A9FBCD91FE79486CA13245D89519A1E23C88F716  tests/FloCurves.Tests/Fixtures/concave-circle-fills-0.8.0-linux.csv

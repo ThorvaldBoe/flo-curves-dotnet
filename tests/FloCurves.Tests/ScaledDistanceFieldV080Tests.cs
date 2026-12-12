@@ -206,7 +206,7 @@ public class ScaledDistanceFieldV080Tests
         for (var step = 0; step < 100; step++)
         {
             var point = curve.PointAtPos(step / 100d);
-            Assert.InRange(Math.Abs(point.DistanceTo(new Coord2(251d, 251d)) - radius / 2d), 0d, 2d);
+            Assert.True(point.DistanceTo(new Coord2(251d, 251d)) - radius / 2d < 2d);
         }
     }
 

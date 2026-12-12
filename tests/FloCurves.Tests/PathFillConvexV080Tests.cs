@@ -33,7 +33,7 @@ public class PathFillConvexV080Tests
         {
             var point = outline[index].Position;
             var next = outline[(index + 1) % outline.Count].Position;
-            Assert.InRange(Math.Abs(point.DistanceTo(center) - radius), 0d, 1d);
+            Assert.True(Math.Abs(point.DistanceTo(center) - radius) < 1d);
             Assert.True(point.DistanceTo(next) <= 4d);
         }
 
@@ -78,7 +78,7 @@ public class PathFillConvexV080Tests
         Assert.NotEmpty(path!.Segments);
         foreach (var curve in path.ToCurves())
         for (var sample = 0; sample < 100; sample++)
-            Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, 1d);
+            Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < 1d);
     }
 
     [Fact]
@@ -157,12 +157,7 @@ public class PathFillConvexV080Tests
     }
 
     private static Func<Coord2, Coord2, IEnumerable<RayCollision<Coord2, int>>> CircleRayCast(Coord2 center, double radius)
-        => (from, to) =>
-        {
-            var direction = (to - from).ToUnitVector();
-            var position = center + direction * radius;
-            return [new RayCollision<Coord2, int>(position, 0)];
-        };
+        => (from, to) => CircleLineHits(center, radius, 0, from, to);
 
     private sealed class RecordingPath : IBezierPathFactory<RecordingPath, Coord2>
     {

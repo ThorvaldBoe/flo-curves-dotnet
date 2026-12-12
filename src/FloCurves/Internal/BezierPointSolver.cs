@@ -140,11 +140,21 @@ internal static class RealPolynomialRoots
         {
             var radius = Math.Sqrt(-four * a1 / three);
             var angle = Math.Acos(-four * a0 / (radius * radius * radius)) / three;
-            return Normalize([
+            var roots = new[]
+            {
                 radius * Math.Cos(angle),
                 radius * Math.Cos(angle + TwoThirdsPi),
                 radius * Math.Cos(angle - TwoThirdsPi)
-            ]);
+            };
+            if (!useRoots006) return Normalize(roots);
+
+            // The 0.3.1 roots 0.0.6 path uses a different platform trig implementation than .NET.
+            // Refine once so endpoint intersections do not move just beyond the finite line by a few ULPs.
+            return Normalize(roots.Select(root =>
+            {
+                var derivative = three * root * root + a1;
+                return root - (root * root * root + a1 * root + a0) / derivative;
+            }));
         }
         var sqrt = Math.Sqrt(discriminant);
         var halfA0 = a0 / two;
@@ -181,7 +191,8 @@ internal static class RealPolynomialRoots
         return [s + t - shift];
     }
 
-    private const double TwoThirdsPi = 2d * (Math.PI / 3d);
+    // Match roots 0.0.8: 2 * FRAC_PI_3 rounds one ULP differently from 2 * (PI / 3).
+    private const double TwoThirdsPi = 2.0943951023931957d;
 
     private static double RustCbrt(double value)
     {

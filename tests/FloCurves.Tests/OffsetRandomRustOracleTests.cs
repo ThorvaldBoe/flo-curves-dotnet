@@ -13,7 +13,7 @@ public class OffsetRandomRustOracleTests
     {
         var fixtures = LoadInputs();
         var expected = LoadRows031();
-        Assert.Equal(48, fixtures.Length);
+        Assert.Equal(96, fixtures.Length);
         foreach (var input in fixtures)
         {
             var actual = V031.CurveOffset.Offset(Create031(input.Points), input.Initial, input.Final);
@@ -26,7 +26,7 @@ public class OffsetRandomRustOracleTests
     {
         var fixtures = LoadInputs();
         var expected = LoadRows080();
-        Assert.Equal(48, fixtures.Length);
+        Assert.Equal(96, fixtures.Length);
         foreach (var input in fixtures)
         {
             var source = Create080(input.Points);

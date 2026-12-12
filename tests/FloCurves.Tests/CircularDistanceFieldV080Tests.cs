@@ -37,6 +37,16 @@ public class CircularDistanceFieldV080Tests
     }
 
     [Fact]
+    public void RadiusThreeHundredHasNegativeCenterDistanceWithinSourceTolerance()
+    {
+        var circle = CircularDistanceField.WithRadius(300d);
+        var centerDistance = circle.DistanceAtPoint(new ContourPosition(301, 301));
+
+        Assert.True(centerDistance < 0d);
+        Assert.True(Math.Abs(centerDistance + 300d) < 1d);
+    }
+
+    [Fact]
     public void RadiusDiameterPreservesNativeUnsignedWidthBeyondInt32()
     {
         var circle = CircularDistanceField.WithRadius(1_073_741_823d);
@@ -90,6 +100,17 @@ public class CircularDistanceFieldV080Tests
         Assert.Equal(17.3d, circle.CenterX, 12);
         Assert.Equal(17.4d, circle.CenterY, 12);
         Assert.True(circle.DistanceAtPoint(new ContourPosition(17, 17)) < 0d);
+    }
+
+    [Fact]
+    public void EvenAndOddCircleGridWidthsMatchSourceAssertions()
+    {
+        Assert.Equal((nuint)35, CircularDistanceField.WithRadius(16d).Size.Width);
+        Assert.Equal((nuint)35, CircularDistanceField.WithRadius(16d)
+            .WithCenterOffset(0.3d, 0.3d).Size.Width);
+        Assert.Equal((nuint)33, CircularDistanceField.WithRadius(15d).Size.Width);
+        Assert.Equal((nuint)33, CircularDistanceField.WithRadius(15d)
+            .WithCenterOffset(0.3d, 0.4d).Size.Width);
     }
 
     [Fact]
@@ -216,6 +237,11 @@ public class CircularDistanceFieldV080Tests
         AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(16d).WithCenterOffset(0.3d, 0.4d));
         AssertRasterMatchesRoundedSpans(CircularDistanceField.WithRadius(15d).WithCenterOffset(0.3d, 0.4d));
     }
+
+    [Fact]
+    public void PinnedRadiusThirtyTwoOffsetUsesTheSourceRasterInput()
+        => AssertRasterMatchesRoundedSpans(
+            CircularDistanceField.WithRadius(32d).WithCenterOffset(0.1d, 0.2d));
 
     [Fact]
     public void PinnedLargeCircleMatchesItsRoundedSpanRaster()

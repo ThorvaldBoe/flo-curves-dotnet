@@ -9,6 +9,7 @@ public class PointSolverV080Tests
     public void SolvesMonotonicAndNonMonotonicScalarFixtures()
     {
         Assert.InRange(Math.Abs(BezierAlgorithms.SolveBasisForT(0d, 0.33d, 0.66d, 1d, 0.5d)[0] - 0.5d), 0d, 0.01d);
+        Assert.InRange(Math.Abs(BezierAlgorithms.SolveBasisForT(0d, 1d, 2d, 3d, 1.5d)[0] - 0.5d), 0d, 0.01d);
         var fixtures = new[] { (0d, 0.33d, 0.66d, 1d), (2d, 3d, 4d, 5d), (2d, -1d, 5d, 3d) };
         foreach (var (w1, w2, w3, w4) in fixtures)
         for (var index = 0; index <= 16; index++)
@@ -192,6 +193,7 @@ public class PointSolverV080Tests
             (new(544.3945922851563, 609.47509765625), new(565.159912109375, 598.8888549804688)),
             new(582.0244140625, 582.0244140625));
 
+        Assert.Equal(CurveCategory.Linear, BezierAlgorithms.CharacterizeCurve(fragment));
         var parameter = fragment.TForPoint(remaining.StartPoint);
         Assert.NotNull(parameter);
         Assert.True(fragment.PointAtPos(parameter!.Value).DistanceTo(remaining.StartPoint) < 0.02d);
@@ -327,6 +329,19 @@ public class PointSolverV080Tests
         Assert.NotNull(solved);
         Assert.InRange(Math.Abs(solved!.Value - expected), 0d, 1e-6d);
         Assert.Null(BezierAlgorithms.SolveCurveForTAlongAxis(curve, new Coord2(100d, -100d), 1e-8d));
+    }
+
+    [Theory]
+    [InlineData(1d, 5d)]
+    [InlineData(5d, 1d)]
+    public void StaticAxisSolverFindsLineEndpointAtTOne(double startX, double startY)
+    {
+        var curve = new FloCurves.V0_8_0.Line.Line<Coord2>(new(startX, startY), new(3d, 3d)).ToBezierCurve();
+
+        var solved = BezierAlgorithms.SolveCurveForTAlongAxis(curve, new Coord2(3d, 3d), 0.01d);
+
+        Assert.NotNull(solved);
+        Assert.True(Math.Abs(solved!.Value - 1d) < 0.01d);
     }
 
     private sealed class AlternateEvaluationCurve : FloCurves.V0_8_0.Bezier.IBezierCurve<AlternateEvaluationCurve, Coord2>

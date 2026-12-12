@@ -1,0 +1,4 @@
+# LF-normalized SHA-256
+CEB987AA501477A9CDBE3FF0CF65CF44BF247516A8F3F8673E2E00B738162902  tests/FloCurves.Tests/Fixtures/Generators/concave_doughnut_annulus_seed_oracle_080.rs
+249FF1F660B831278344E795A9431F26E6FBDE15C38421A497A453F411891B96  tests/FloCurves.Tests/Fixtures/concave-doughnut-annulus-seed-0.8.0-windows.csv
+4363E6D183A9B7F62181F99C845E4DEF1C257544C06AF6DA7A28ED9D78FC0DE7  tests/FloCurves.Tests/Fixtures/concave-doughnut-annulus-seed-0.8.0-linux.csv

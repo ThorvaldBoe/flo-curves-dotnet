@@ -90,41 +90,70 @@ fn irregular_loop(cx: f64, cy: f64, rx: f64, ry: f64, rng: &mut StdRng) -> LoopS
 }
 
 fn main() {
-    // One fixed irregular partial-overlap pair. Its 76 raw path components are
-    // serialized once in each case header; the transform is applied only to
-    // the inputs passed to the pinned GraphPath collision routine.
-    let mut rng = StdRng::from_seed([
-        208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
-        224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239,
-    ]);
-    let first = irregular_loop(0.0, 0.0, 30.0, 25.0, &mut rng);
-    let second = irregular_loop(18.0, 3.0, 25.0, 21.0, &mut rng);
+    // Three fixed irregular partial-overlap pairs, each generated from an
+    // independent seed. The 76 raw path components are serialized in every
+    // case header, and transforms apply only to the collision inputs.
+    let seeds = [
+        ([
+            208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
+            224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239,
+        ], 0),
+        ([
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+            16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+        ], 8),
+        ([
+            80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
+            96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111,
+        ], 16),
+    ];
     let cases = [
         (0, 1.0, 0.0, 0.0, 0.01),
         (1, 10.0, 0.0, 0.0, 0.1),
         (2, 0.001, 0.0, 0.0, 0.00001),
         (3, 1.0, 100_000_000.0, -100_000_000.0, 0.01),
+        (4, 0.000001, 0.0, 0.0, 0.00000001),
+        (5, 1_000_000.0, 0.0, 0.0, 10_000.0),
+        (6, 1.0, 1_000_000_000_000.0, -1_000_000_000_000.0, 0.01),
+        (7, 1_000.0, -1_000_000_000.0, 1_000_000_000.0, 10.0),
     ];
 
-    for (case_id, scale, offset_x, offset_y, accuracy) in cases {
-        let first_path = first.path(scale, offset_x, offset_y);
-        let second_path = second.path(scale, offset_x, offset_y);
-        let graph = GraphPath::from_path(&first_path, 1)
-            .collide(GraphPath::from_path(&second_path, 2), accuracy);
+    for (seed, case_offset) in seeds {
+        let mut rng = StdRng::from_seed(seed);
+        let first = irregular_loop(0.0, 0.0, 30.0, 25.0, &mut rng);
+        let second = irregular_loop(18.0, 3.0, 25.0, 21.0, &mut rng);
 
-        print!("case,{case_id},{scale:.17},{offset_x:.17},{offset_y:.17},{accuracy:.17},0,0");
-        first.write_input();
-        second.write_input();
-        println!();
-        println!("counts,{case_id},{},{}", graph.num_points(), graph.all_edges().count());
-        for point_index in 0..graph.num_points() {
-            let point = graph.point_position(point_index);
-            println!("point,{case_id},{point_index},{:.17},{:.17}", point.0, point.1);
-            for edge in graph.edges_for_point(point_index) {
-                let (control1, control2) = edge.control_points();
-                println!("edge,{case_id},{},{},{},{:.17},{:.17},{:.17},{:.17},{:?}",
-                    edge.start_point_index(), edge.end_point_index(), edge.label(),
-                    control1.0, control1.1, control2.0, control2.1, edge.kind());
+        for (case_id, scale, offset_x, offset_y, accuracy) in cases {
+            let case_id = case_offset + case_id;
+            let first_path = first.path(scale, offset_x, offset_y);
+            let second_path = second.path(scale, offset_x, offset_y);
+            let graph = GraphPath::from_path(&first_path, 1)
+                .collide(GraphPath::from_path(&second_path, 2), accuracy);
+
+            print!("case,{case_id},{scale:.17},{offset_x:.17},{offset_y:.17},{accuracy:.17},0,0");
+            first.write_input();
+            second.write_input();
+            println!();
+            println!("counts,{case_id},{},{}", graph.num_points(), graph.all_edges().count());
+            for point_index in 0..graph.num_points() {
+                let point = graph.point_position(point_index);
+                println!("point,{case_id},{point_index},{:.17},{:.17}", point.0, point.1);
+                for edge in graph.edges_for_point(point_index) {
+                    let (control1, control2) = edge.control_points();
+                    println!("edge,{case_id},{},{},{},{:.17},{:.17},{:.17},{:.17},{:?}",
+                        edge.start_point_index(), edge.end_point_index(), edge.label(),
+                        control1.0, control1.1, control2.0, control2.1, edge.kind());
+                }
+            }
+
+            let edge_refs = graph.all_edge_refs().collect::<Vec<_>>();
+            for (edge_index, edge_ref) in edge_refs.iter().enumerate() {
+                let following_ref = graph.following_edge_ref(*edge_ref);
+                let following_index = edge_refs.iter().position(|candidate| *candidate == following_ref);
+                match following_index {
+                    Some(index) => println!("following,{case_id},{edge_index},{index}"),
+                    None => println!("following,{case_id},{edge_index},none"),
+                }
             }
         }
     }

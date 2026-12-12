@@ -24,10 +24,85 @@ The ray functions preserve source semantics, including their direction checks an
 - `line_intersects_ray` restricts only the finite-line parameter, so it can return an intersection behind the ray origin.
 - `ray_intersects_ray` does not restrict either ray parameter. It returns the supporting-line intersection when the absolute divisor is strictly greater than `2e-12`, even when the point lies behind both origins.
 
+The adjacent-threshold oracle probes the determinant one representable `f64` below, exactly at, and one representable value above `2e-12`. It confirms the cutoff belongs only to ray-ray intersection: line-line and line-ray return the finite crossing for all three values, while ray-ray rejects the first two and accepts the last. This matches the Rust strict `abs(divisor) > RAY_DIVISOR_SMALLEST_VALUE` check; no C# behavior mismatch was found.
+
 For zero-length lines, the unnormalized coefficient function returns `(0,0,0)`; the normalized function divides by a zero norm and returns NaNs, matching the implementation rather than its doc comment. In 0.8.0, `pos_for_point` chooses the first component where both line and point deltas exceed `1e-6`; this differs from the 0.3.1 rule and is covered by `LineVersionBehaviorDifferencesTests`.
 
 ## Coverage and result
 
-`LineV080Tests`, `LineExtendedV0_8_0Tests`, `LineRustFixturesV080Tests`, `GenericLineApiParityTests`, and `TupleLineV080Tests` cover built-in, custom generic, and tuple lines, coefficients, clipping, curve conversion, and 2D operations. `LineIntersectionRustOracleV080Tests` compares line/ray results with the pinned Rust fixture; the added `ray-ray-behind-both-origins` row pins the source's lack of forward-parameter checks. `API_DIFFERENCES.md` contains the broader version comparison and links to this focused inventory.
+`LineV080Tests`, `LineExtendedV0_8_0Tests`, `LineRustFixturesV080Tests`, `GenericLineApiParityTests`, and `TupleLineV080Tests` cover built-in, custom generic, and tuple lines, coefficients, clipping, curve conversion, and 2D operations. The exact `coefficients.rs` matrix now samples all five source line configurations at 17 parameters each, exercises `x_for_y` and `y_for_x` at all 17 diagonal samples, and uses the source's strict `<0.001` residuals. Direct clipping regressions now include the source's in-bounds segment, forward horizontal and vertical inside-to-outside cases, and left-only out-of-bounds segment. Source-mapped coefficient, distance, nearest-point, parameter, and angle assertions use strict tolerances. `LineIntersectionRustOracleV080Tests` compares line/ray results with the pinned Rust fixture; the added `ray-ray-behind-both-origins` row pins the source's lack of forward-parameter checks. `API_DIFFERENCES.md` contains the broader version comparison and links to this focused inventory.
 
-All public line and ray operations in the published archive have C# counterparts. No missing public member or implementation behavior mismatch was found; the extra ray-ray regression records a source behavior that was previously documented but not directly tested.
+`TupleLineV080Tests.TupleLineExtensionsAndOperationsAcceptTuplesDirectly` now calls tuple `Coefficients` and `UnnormalizedCoefficients` directly and compares both results with the corresponding `Line<TPoint>` operations. It also invokes each endpoint-based static `LineOperations` overload directly. The 0.3.1 tuple test applies the same four-call check; its prior normalized tuple call remains covered. These supplemental adapter call shapes now have direct regression coverage under both baselines.
+
+The endpoint-based public static `LineOperations.Coefficients<TPoint>(start,end)` and `UnnormalizedCoefficients<TPoint>(start,end)` methods are now invoked directly in both tuple-line tests. Their results are checked against the versioned line instance for the exact same endpoints. This closes the documented direct-call-shape gap for these supplemental C# overloads; it does not add Rust API surface.
+
+The 0.8.0 `LineCoefficients` value shape has direct constructor coverage in `VersionedApiBoundaryTests` and both `ToTuple()` and implicit conversion to `(double,double,double)` are exercised in `LineV080Tests.CoefficientsProjectPointsAndReportDistance`. Its tuple field aliases are also read and assigned there. This closes the `LineCoefficients` representation/conversion call-shape slice; no additional gap was identified for that type.
+
+All public line and ray operations in the published archive have C# counterparts. The exact active source-test review found no production behavior mismatch; the direct coefficient samples and clipping cases close test-coverage gaps without production changes.
+
+## Active curve-line/ray intersection tests
+
+The pinned source commit has 27 active functions in `tests/bezier/intersection.rs`. Their assertion intent maps to these versioned C# checks:
+
+| Rust source tests | C# evidence and disposition |
+| --- | --- |
+| `find_intersection_on_straight_line` | `CurveLineIntersectionV080Tests.FindsCrossingOfTwoLineCurves` checks one crossing and the pinned `(5,5)` point. |
+| `find_intersection_with_vertical_ray`, `find_intersection_with_horizontal_ray` | `CurveLineIntersectionFixturesV080Tests.VerticalLineIntersectsPinnedStraightCurveAtCenter` and `.HorizontalLineIntersectsPinnedStraightCurveAtCenter` check one `(5,5)` hit for each orientation. |
+| `no_intersection_if_line_does_not_cross_curve`, `find_intersection_on_straight_line_against_ray`, `dot_intersects_nothing` | `CurveLineIntersectionV080Tests.RayCanHitOutsideTheFiniteLineAndRejectsADegenerateLine` checks the finite miss, supporting-ray hit, and zero-length line misses for both APIs. |
+| `find_intersection_on_curve`, `find_intersection_on_curve_short_line` | `CurveLineIntersectionV080Tests.FindsThreeIntersectionsAndCollinearEndpoints` checks the three ordered points; `CurveLineIntersectionFixturesV080Tests.ShortFiniteLineReturnsTheTwoPinnedCurveCrossings` checks the two points retained by the short finite segment. |
+| `lines_intersect_at_start`, `lines_intersect_at_end`, `lines_intersect_start_to_end` | `CurveRayIntersectionFixturesV080Tests.LineCurvesIntersectAtThePinnedStartAndEndParameters` checks one hit, the source's start/end parameter side, and the shared `(4,4)` point for all three orientations. |
+| `ray_intersects_collinear_line_1`, `_2`, `_3` | `CurveRayIntersectionFixturesV080Tests.CollinearRayReturnsBothEndpointsWithBacktrackingControlsAndReversedDirection` checks two ordered endpoint positions and strict `<0.001` parameter bounds for forward, backtracking-control, and reversed curves. |
+| `ray_intersects_curve_1`, `_1a`, `_1b`, `_1c`, `_1d` | The five source inputs map to the five rows in `CurveRayIntersectionFixturesV080Tests.PinnedNearVerticalAndHorizontalRaysFindOneCurveHit`, each requiring exactly one hit. |
+| `ray_intersects_curve_1e` | `CurveRayIntersectionFixturesV080Tests.ClippingRayVersionFindsTheSamePinnedSensitiveCurveHit` checks the clipping-based call returns one hit. |
+| `roots_library_does_not_have_missing_root_bug`, `ray_missing_root_2`, `ray_missing_root_3` | `IntersectionRootRetentionV080Tests.BernsteinSolverRetainsPinnedNearRootForSmallCubicCoefficient` checks all three exact coefficient sets, the `<0.001` polynomial residual, and a returned root within `<0.01`. |
+| `collide_close_to_circle_1`, `collide_close_to_circle_2` | `CurveLineIntersectionFixturesV080Tests.CloseToCircleIntersectionCountsStayWithinPinnedPerSegmentBounds` checks the at-most-one counts for case 1 and the zero clip results in both orders for case 2. In source case 2 the ray output is printed, but its proposed at-most-one assertion is commented out; the C# ray bound is supplemental. |
+| `collinear_lines_1`, `collinear_lines_2` | `CurveLineIntersectionFixturesV080Tests.PinnedLargeCollinearCurvesIntersectAtMatchingRayPositionsInBothOrders` checks both source argument orders, two hits, and the `<0.01` distance between the returned curve point and ray-position point. |
+
+The inventory contains all 27 source functions; the three rows already linked through the overlap/curve-clip audits remain linked there as well. This crosswalk classifies active assertions by their inputs and outputs; it does not claim every C# test is one-to-one with a Rust test. No additional unmatched active assertion or confirmed runtime mismatch was found in this module. The crate-wide declaration and assertion reconciliation in [FLO-012](PARITY_ISSUES/FLO-012-crate-wide-api-test-reconciliation.md) is complete.
+
+## Active line-line/ray and line-bounds tests
+
+The pinned 0.8.0 source commit has 13 active tests in `tests/line/intersection.rs`. Their assertion intent maps as follows:
+
+| Rust test | C# evidence and disposition |
+| --- | --- |
+| `intersection_at_0_0` | `LineV080Tests.SourceOriginCrossingAndHorizontalClippingInputsMatchRust` uses the exact two source segments and verifies their intersection is within `0.01` of the origin. |
+| `intersection_at_other_point` | `LineExtendedV0_8_0Tests.LineAndRayIntersectionsMatchPinnedFixtures` checks the source segments and `(30,40)` point within `0.01`. |
+| `ray_intersects_line`, `two_rays_intersect` | The same `LineAndRayIntersectionsMatchPinnedFixtures` method calls line-ray and ray-ray with the exact source segments and checks `(30,40)` within `0.01`. |
+| `no_intersection` | `LineAndRayIntersectionsMatchPinnedFixtures` checks the exact source segments return false. |
+| `line_in_bounds` | `LineExtendedV0_8_0Tests.ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` checks the exact segment is preserved within `0.01`. |
+| `horizontal_clipped_line` | `LineV080Tests.SourceOriginCrossingAndHorizontalClippingInputsMatchRust` uses the exact source segment and normally ordered bounds, and checks both clipped endpoints within `0.01`. |
+| `horizontal_clipped_line_inside_to_outside` | `ClippingSupportsReversedSegmentsAndBoundsAndRejectsOutsideSegments` checks the exact input and clipped endpoint positions. |
+| `horizontal_clipped_line_inside_to_outside_reverse` | The same C# method checks the exact reversed input and preserves output endpoint order. |
+| `vertical_clipped_line_inside_to_outside` | The same C# method checks the exact vertical input and clipped endpoint positions. |
+| `line_out_of_bounds_right`, `line_out_of_bounds_left`, `line_out_of_bounds_crossing` | The same C# method checks the exact three source inputs all return false. |
+
+The origin-crossing and horizontal-clipping exact-input gaps are now closed by `LineV080Tests.SourceOriginCrossingAndHorizontalClippingInputsMatchRust`. All active assertions in this source file have direct C# coverage; no behavior mismatch or new issue was identified. The source test rows link here; the separate curve-line/ray intersection module is crosswalked below.
+
+## Active line-nearest tests
+
+The pinned source commit has 10 active tests in `tests/line/nearest.rs`. Their assertion intent maps to the versioned C# suite:
+
+| Rust test(s) | C# evidence and mapping |
+| --- | --- |
+| `nearest_x_axis_aligned_1`, `nearest_x_axis_aligned_2`, `nearest_y_axis_aligned_1`, `nearest_y_axis_aligned_2` | `LineExtendedV0_8_0Tests.NearestPointAndParameterExtendBeyondSegmentEndpoints` uses the same four lines and query point, checking the expected infinite-line projections; it additionally checks the horizontal line parameter. |
+| `nearest_on_line`, `nearest_origin`, `nearest_origin_t` | The same method uses the exact diagonal and perpendicular construction; it checks the on-line projection, projection at the start point, and nearest parameter near zero. Rust's `nearest_origin` and `nearest_origin_t` also compare against a 0.01-step brute-force helper; the C# checks directly against the known expected start point and parameter instead. |
+| `nearest_1` | `LineExtendedV0_8_0Tests.NearestPointMatchesThePinnedDenseParameterScan` uses the same `(0,0)->(10,7)` line, `(1,5)` query, and inclusive `-2.0..=3.0` scan at 0.01 steps, then applies the source `<0.1` point-distance bound. |
+| `nearest_2`, `nearest_t_2` | `NearestPointAndParameterExtendBeyondSegmentEndpoints` uses the source line, exact `t=0.3` point, perpendicular query, and checks projected point and parameter within `0.01`. The Rust helper's separate sampled check that an on-line point is near `t=0.3` is replaced by this direct parameter assertion. |
+
+The full active-test set is mapped; these helper-oracle substitutions do not establish an uncovered public behavior case. No new issue note was added.
+
+## Active line-angle tests
+
+The pinned source commit has six active tests in `tests/line/angle.rs`:
+
+| Rust test | Assertion and C# mapping |
+| --- | --- |
+| `angle_on_x_axis_is_0` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of zero. |
+| `angle_on_x_axis_reversed_is_pi` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of π. |
+| `angle_on_y_axis_is_half_pi` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of π/2. |
+| `angle_on_y_axis_reversed_is_three_halfs_pi` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the source endpoints and checks the result is within `0.01` of 3π/2. |
+| `angle_between_45_degree_lines_1` | `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention` uses the exact diagonal line endpoints and checks `AngleTo` is within `0.01` of π/2. |
+| `angle_between_45_degree_lines_2` | The same method reverses the diagonal argument order and checks `AngleTo` is within `0.01` of 3π/2. |
+
+All six source-shaped angle assertions map to `LineRustFixturesV080Tests.AngleFixturesMatchThePinnedRustConvention`; its focused test passes. The earlier FLO-012 crosswalk entry had overlooked these committed assertions and the resulting gap claim is stale. No runtime mismatch was found in this slice.

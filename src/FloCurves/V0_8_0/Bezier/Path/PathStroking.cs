@@ -98,6 +98,8 @@ public static partial class PathStroking
         var resolvedOptions = options ?? new StrokeOptions();
         var source = ToCurves(path);
         if (source.Length == 0) return Array.Empty<BezierPath<TPoint>>();
+        if (width < 0d)
+            throw new ArgumentOutOfRangeException(nameof(width), width, "Stroke width must be non-negative.");
 
         var halfWidth = width / 2d;
         var join = GetJoin<TPoint>(resolvedOptions.Join);

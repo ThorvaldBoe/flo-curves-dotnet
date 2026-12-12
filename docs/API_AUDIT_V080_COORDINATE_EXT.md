@@ -20,3 +20,7 @@ The exact 0.3.1 tag `fccd933942532562557be2a61a706ebc0a1f1888` has no `coordinat
 ## Scope
 
 This audit confirms the two 0.8.0 extension-trait operations have C# mappings and records their cross-version surface difference. It does not audit every coordinate implementation or establish complete coordinate behavior parity.
+
+## Source-test coverage disposition
+
+The source-commit integration test `tests/coordinates.rs::unit_vector_0_degrees` directly calls `Coord2::unit_vector_at_angle(0.0)`. `CoordinateDimensionsV080Tests.CoordinateUnitVectorExtensionsMatchRustDefinitions` now directly calls `CoordinateOperations.UnitVectorAtAngle<Coord2>(0)` and checks distance from `(1,0)` is below the source's `0.001` bound, alongside the existing π/2 assertion for `unit_vector_90_degrees`. This closes the bounded input-coverage gap; no runtime mismatch was found.

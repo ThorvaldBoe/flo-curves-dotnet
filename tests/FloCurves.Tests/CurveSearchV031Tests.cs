@@ -33,7 +33,7 @@ public class CurveSearchV031Tests
     {
         var values = BezierAlgorithms.SearchBounds4(0.01d, 1d, -2d, 3d, 4d, (min, max) => min < 1.5d && max > 1.5d);
         Assert.Single(values);
-        Assert.InRange(Math.Abs(BezierAlgorithms.Basis(values[0], 1d, -2d, 3d, 4d) - 1.5d), 0d, 0.01d);
+        Assert.True(Math.Abs(BezierAlgorithms.Basis(values[0], 1d, -2d, 3d, 4d) - 1.5d) < 0.01d);
     }
 
     [Fact]
@@ -49,5 +49,22 @@ public class CurveSearchV031Tests
         var values = BezierAlgorithms.SearchBounds4(0.01d, new Coord2(1d, 0d), new Coord2(-2d, 0d), new Coord2(3d, 0d), new Coord2(4d, 0d),
             (min, max) => min.X < 1.5d && max.X > 1.5d);
         Assert.Single(values);
+    }
+
+    [Fact]
+    public void CurveSearchAndExtremityDefaultsMatchPinned031Results()
+    {
+        var curve = Curve<Coord2>.FromPoints(new Coord2(1d, 0d),
+            (new Coord2(-2d, 0d), new Coord2(3d, 0d)), new Coord2(4d, 0d));
+        IBezierCurve<Curve<Coord2>, Coord2> sourceCurve = curve;
+
+        var matches = sourceCurve.SearchWithBounds(0.01d, (min, max) => min.X < 0.5d && max.X > 0.5d);
+        Assert.Equal([0.4052734375d, 0.06689453125d], matches);
+
+        var extremities = sourceCurve.FindExtremities();
+        Assert.Equal(2, extremities.Count);
+        Assert.Equal(1d, extremities[0]);
+        var sourceInteriorRoot = (-48d + Math.Sqrt(1008d)) / -72d;
+        Assert.InRange(Math.Abs(extremities[1] - sourceInteriorRoot), 0d, 1e-15d);
     }
 }

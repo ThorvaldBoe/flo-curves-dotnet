@@ -18,8 +18,28 @@ The iterator's Rust `Iterator` and lending `CurveSection` are adapted to C# `IEn
 
 ## Existing behavioral QA
 
-The Rust integration suite has nine walk cases: uneven subdivision, six even-walk inputs, a point curve, and changing step sizes. `CurveWalkingV080Tests` covers those behaviors and adds pinned adaptive/subdivision length checks. Rust distortion has one line-to-sine integration case; `CurveDistortionV080Tests` ports it and checks path-start mapping and the empty-path result. The added `GenericDistortionOverloadsHonorCurveAndPathFactories` test compares generic and built-in curve outputs, verifies a caller-selected tuple-backed path factory, and checks the generic empty-path result. These Rust cases remain the behavioral oracle for algorithm changes.
+The Rust integration suite has nine walk cases: uneven subdivision, six even-walk inputs, a point curve, and changing step sizes. `CurveWalkingV080Tests` covers those behaviors and adds pinned adaptive/subdivision length checks. Its variable-step test cycles 10,000 values, so it does not reach the documented finite-iterator exhaustion behavior. Rust distortion has one line-to-sine integration case; `CurveDistortionV080Tests` ports it and checks path-start mapping and the empty-path result. The additional two-cubic oracle case below pins per-segment callback context, local parameter reset, and the complete fitted path output. The added `GenericDistortionOverloadsHonorCurveAndPathFactories` test compares generic and built-in curve outputs, verifies a caller-selected tuple-backed path factory, and checks the generic empty-path result. These Rust cases remain the behavioral oracle for algorithm changes.
+A disposable harness built from the published 0.8.0 archive (source commit `59e235e20cf1d2de919d257a9eead53f49671128`) uses the `even_walk_1` curve and finite distances `[1.0, 2.0]`. Rust yields 141 sections: the first two end at parameters `0.03763436431978988` and `0.06594890708816556`; each non-final section's chord is within 0.1 of 1 for the first section and 2 thereafter, then the last section ends at `t=1.0`. `CurveWalkingV080Tests.FiniteVariableStepSequenceKeepsTheLastStepForBothWalkerApis` pins this behavior for both built-in and generic C# overloads. Focused and complete Windows/Linux suites pass.
 
 ## Audit result
 
 This is a source/API review plus focused generic-factory QA; it makes no production implementation changes. No missing public API symbol or confirmed behavior gap was found in this bounded audit. Recheck against the pinned archive when changing these versioned APIs.
+A pinned two-cubic path uses `(0,0) -> (6,0)` with controls `(2,2),(4,2)`, followed by `(6,0) -> (12,0)` with controls `(8,-2),(10,-2)`. With step length 1, max error 0.25, and vertical displacement `0.1*t*(1-t)*(control1.y+control2.y)`, the original-curve callback receives the first curve for the start mapping plus its nine sample points, then the second curve for its nine points; each segment's local parameter begins at zero and ends at one. Rust returns two fitted segments: `(2.07559093519810611,1.95278449571902013),(3.87905444926826259,2.21180965731872936),(6,0)` and `(8.07559093519809856,-1.95278449571901036),(9.87905444926827236,-2.21180965731873869),(12,0)`. `DistortingEachCubicInAPathMatchesPinnedRustCallbackAndGeometry` compares the callback curve sequence, parameter resets, and all output controls/endpoints. The oracle generator is `distort_path_multisegment_080.rs`.
+
+## Active curve-walk source tests
+
+The pinned source commit has nine active functions in `tests/bezier/walk.rs`; their exact fixtures and assertion intent map as follows:
+
+| Rust test | C# evidence and disposition |
+| --- | --- |
+| `uneven_walk_1` | `CurveWalkingV080Tests.UnevenWalkDividesTheParameterIntervalAndSupportsMappedResults` uses the same curve and subdivision count, checks all ten parameter intervals, and exercises the mapped API. |
+| `even_walk_1` | `CurveWalkingV080Tests.EvenWalkKeepsChordStepsWithinTolerance` uses the exact `FixtureOne`, distance `1`, max error `0.1`, monotone end parameters, final `t=1`, per-chord bound, and total-length error `<4`. |
+| `even_walk_2` | The same theory uses the exact second source curve and asserts the same per-chord, endpoint, monotonicity, and total-length conditions. |
+| `even_walk_3` | The same theory uses the exact third source curve and asserts the same conditions. |
+| `even_walk_4` | The same theory uses the exact fourth source curve and asserts the same conditions. |
+| `even_walk_5` | The same theory uses the exact fifth source curve and asserts the same conditions. |
+| `even_walk_6` | The same theory uses the exact sixth source curve, distance `2`, max error `0.5`, and total-length error `<16`. |
+| `even_walk_point` | `CurveWalkingV080Tests.PointWalkReturnsOneFinalSection` checks the degenerate point curve yields one section spanning `[0,1]`. |
+| `varying_walk_1` | `CurveWalkingV080Tests.VaryingWalkUsesEachRequestedStepAndThenKeepsTheLastOne` uses the same curve and repeating `[1,2,3]` step sequence, checks each non-final chord and final `t=1`, and now sums the non-final chord lengths and asserts the difference from `curve.CurveLength(0.1)` is `<4`, matching the source bound. |
+
+No runtime mismatch is established. The supplemental finite-sequence exhaustion probe remains separate from the source's cyclic `varying_walk_1` case.

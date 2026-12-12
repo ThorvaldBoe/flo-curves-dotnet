@@ -51,6 +51,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
         public TLabel Label { get; set; } = label;
         public int FollowingEdgeIndex { get; set; } = followingEdgeIndex;
         public GraphPathEdgeKind Kind { get; set; } = GraphPathEdgeKind.Uncategorised;
+        public (TPoint Min, TPoint Max)? CachedBounds { get; set; }
     }
 
     public GraphPath() { }
@@ -118,7 +119,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
             point.ConnectedFrom.AddRange(sourcePoint.ConnectedFrom.Select(index => index + offset));
             foreach (var edge in sourcePoint.ForwardEdges)
                 point.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex + offset,
-                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind, CachedBounds = edge.CachedBounds });
             result.points.Add(point);
         }
         result.nextPathIndex += mergePath.nextPathIndex;
@@ -158,12 +159,12 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
     private GraphPathCollisionResult<TPoint, TLabel> CollideCore(GraphPath<TPoint, TLabel> collidePath, double accuracy)
     {
         ArgumentNullException.ThrowIfNull(collidePath);
-        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+
 
         var firstPointCount = points.Count;
         var merged = Merge(collidePath);
         var collisions = new List<CollisionEvent>();
-        var firstEdges = CreateEdgeCandidates(merged.AllEdgeRefs().Where(edge => edge.StartIndex < firstPointCount));
+        var firstEdges = CreateEdgeCandidates(merged.AllEdgeRefs().Where(edge => edge.StartIndex < firstPointCount), merged);
         var secondEdges = CreateEdgeCandidates(collidePath.AllEdgeRefs().Select(edge => edge with { StartIndex = edge.StartIndex + firstPointCount }), merged);
 
         foreach (var (firstCandidate, secondCandidate) in SweepAgainst(firstEdges, secondEdges))
@@ -202,7 +203,6 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
     /// <summary>Finds and splits crossings between edges in this graph, then joins nearby graph points.</summary>
     public void SelfCollide(double accuracy)
     {
-        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
         var edges = CreateEdgeCandidates(AllEdgeRefs());
         var collisions = new List<CollisionEvent>();
 
@@ -250,7 +250,6 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
     /// <summary>Snaps connected nearby endpoints and joins graph nodes closer than the supplied accuracy.</summary>
     public bool CombineOverlappingPoints(double accuracy)
     {
-        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
         for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
         {
             foreach (var edge in points[pointIndex].ForwardEdges)
@@ -289,21 +288,16 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
             if ((firstMoved || secondMoved) && !PointIsNear(firstPos, secondPos, maxDistanceSquared)) continue;
 
             var root = Math.Min(firstRoot, secondRoot);
-            var other = Math.Max(firstRoot, secondRoot);
             var average = TPoint.FromComponents([(firstPos.X + secondPos.X) / 2d, (firstPos.Y + secondPos.Y) / 2d]);
 
-            // Keep each original slot's latest pairwise snap position. Rust uses these per-slot
-            // positions when a later sweep pair joins two slots that already share one root.
+            // Rust records each pair's remap links and follows the chains only when moving edges.
+            // Eagerly rewriting aliases here changes the immediate indices used by later pairs.
             roots[firstOriginal] = root;
             roots[secondOriginal] = root;
             remappedPositions[firstOriginal] = average;
             remappedPositions[secondOriginal] = average;
             hasRemappedPosition[firstOriginal] = true;
             hasRemappedPosition[secondOriginal] = true;
-
-            for (var index = 0; index < roots.Length; index++)
-                if (roots[index] == other || roots[index] == firstRoot || roots[index] == secondRoot)
-                    roots[index] = root;
             combined = true;
         }
         if (!combined) return false;
@@ -316,6 +310,11 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
 
             var target = roots[pointIndex];
             if (target == pointIndex) continue;
+            while (roots[target] != target)
+            {
+                target = roots[target];
+                roots[pointIndex] = target;
+            }
             offsets[pointIndex] = points[target].ForwardEdges.Count;
             points[target].ForwardEdges.AddRange(points[pointIndex].ForwardEdges);
             points[pointIndex].ForwardEdges.Clear();
@@ -421,12 +420,23 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
         {
             var edge = graph.GetEdge(edgeRef);
             var controls = edge.ControlPoints;
-            var min = TPoint.FromSmallestComponents(edge.StartPoint, edge.EndPoint);
-            min = TPoint.FromSmallestComponents(min, controls.Control1);
-            min = TPoint.FromSmallestComponents(min, controls.Control2);
-            var max = TPoint.FromBiggestComponents(edge.StartPoint, edge.EndPoint);
-            max = TPoint.FromBiggestComponents(max, controls.Control1);
-            max = TPoint.FromBiggestComponents(max, controls.Control2);
+            var edgeData = graph.GetEdgeData(edgeRef);
+            TPoint min;
+            TPoint max;
+            if (edgeData.CachedBounds is { } cachedBounds)
+            {
+                (min, max) = cachedBounds;
+            }
+            else
+            {
+                min = TPoint.FromSmallestComponents(edge.StartPoint, edge.EndPoint);
+                min = TPoint.FromSmallestComponents(min, controls.Control1);
+                min = TPoint.FromSmallestComponents(min, controls.Control2);
+                max = TPoint.FromBiggestComponents(edge.StartPoint, edge.EndPoint);
+                max = TPoint.FromBiggestComponents(max, controls.Control1);
+                max = TPoint.FromBiggestComponents(max, controls.Control2);
+                edgeData.CachedBounds = (min, max);
+            }
             return new EdgeCandidate(edgeRef, edge.ToCurve(), min, max);
         }).OrderBy(candidate => candidate.Min.X,
             Comparer<double>.Create(FloCurves.Internal.RustFloatMath.PartialCompareOrEqual)).ToArray();
@@ -475,6 +485,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
                 int newEdgeIndex;
                 if (previousSegment is null)
                 {
+                    edgeData.CachedBounds = null;
                     edgeData.Control1 = controls.Control1;
                     edgeData.Control2 = controls.Control2;
                     edgeData.EndIndex = split.PointIndex;
@@ -753,7 +764,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
             point.ConnectedFrom.AddRange(sourcePoint.ConnectedFrom);
             foreach (var edge in sourcePoint.ForwardEdges)
                 point.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex,
-                    cloneLabel(edge.Label), edge.FollowingEdgeIndex) { Kind = edge.Kind });
+                    cloneLabel(edge.Label), edge.FollowingEdgeIndex) { Kind = edge.Kind, CachedBounds = edge.CachedBounds });
             clone.points.Add(point);
         }
         return clone;

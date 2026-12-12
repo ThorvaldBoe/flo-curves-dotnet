@@ -47,6 +47,10 @@ public class SweepOperationsV080Tests
         var single = Ordered((100, 200, 200, 300), (150, 250, 250, 350));
         Assert.Single(SweepOperations.SweepSelf(single, item => item.Bounds));
 
+        var doubleOverlap = Ordered((100, 200, 200, 300), (150, 250, 250, 350),
+            (220, 330, 350, 450));
+        Assert.Equal(2, SweepOperations.SweepSelf(doubleOverlap, item => item.Bounds).Count());
+
         var triple = Ordered((100, 200, 200, 300), (150, 250, 250, 350), (190, 290, 290, 390));
         Assert.Equal(3, SweepOperations.SweepSelf(triple, item => item.Bounds).Count());
 

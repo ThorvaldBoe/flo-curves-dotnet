@@ -27,8 +27,28 @@ The 0.3.1 classifier and feature algorithms remain versioned independently from 
 
 ## Existing behavioral QA
 
-The upstream unit cases cover loop classification and self-intersection parameters, both inflection kinds, cusps, arches, reversed and degenerate controls, and direct self-intersection queries. C# coverage is in `CurveCharacteristicsV031Tests`; `BezierV031Tests` exercises both direct cubic entry points against the corresponding curve overloads. `CurveCharacteristicsRustOracleTests` compares category, feature kind, and parameters for a deterministic 1,024-curve corpus generated against both pinned versions. Keep the exact 0.3.1 fixtures as behavioral QA when changing this module.
+The upstream unit cases cover loop classification and self-intersection parameters, both inflection kinds, cusps, arches, reversed and degenerate controls, and direct self-intersection queries. C# coverage is in `CurveCharacteristicsV031Tests`; `BezierV031Tests` exercises both direct cubic entry points against the corresponding curve overloads. `CurveCharacteristicsRustOracleTests` compares category, feature kind, and parameters for a deterministic 4,096-curve corpus per baseline generated against both pinned versions. Keep the exact 0.3.1 fixtures as behavioral QA when changing this module.
 
+## Active source-test mapping
+
+The exact-tag inline test module contains 24 active tests. The direct source assertion map is:
+
+| Rust 0.3.1 assertion | C# coverage |
+| --- | --- |
+| `canonical_curve_coeffs_are_valid_1` | The canonical transform is private and has no C# public-contract counterpart. Its observable categories/features are differentially covered by `CurveCharacteristicsRustOracleTests`; there is no direct C# assertion over the internal canonical control coordinates. |
+| Integration `detect_loop_1` (`(110,150)` through `(287,227)` and `(70,205)` to `(205,159)`); inline `detect_loop_1`, `detect_loop_2`, `detect_loop_3`; `not_loop_1` through `not_loop_5` | `ClassifiesTheExactIntegrationLoopFixture` uses the exact integration input and checks `Loop`. The distinct inline unit-test loop inputs map to `MatchesRemainingPinnedNotLoopAndArchInputs`, `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface`, `DetectsPinnedLoopAndFindsItsFeatureParameters`, and `MatchesPinnedReversedNonLoopAndDegenerateInflectionClassification`. |
+| `detect_loop_1_feature` | `DetectsPinnedLoopAndFindsItsFeatureParameters`, `FindsPinnedSimpleSelfIntersection`, and `FindsPinnedNarrowLoopSelfIntersection` check the returned parameters by evaluating the two points. |
+| `cusp_1` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` pins the cusp category. |
+| `single_inflection_1`, `single_inflection_1_feature` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` pins the category/kind; `PreservesPinnedReversedDegenerateInflectionClassification` and `ReversedCollinearityMapsInteriorDoubleInflectionParameterLike031` pin source-specific parameter results. |
+| `arch_1`, `arch_2` | `MatchesRemainingPinnedNotLoopAndArchInputs` explicitly pins `arch_1`; `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` pins the other arch result. |
+| `double_inflection_1`, `double_inflection_1_feature` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface` and `MatchesPinnedReversedNonLoopAndDegenerateInflectionClassification` pin the category and validate the returned inflection parameters geometrically. |
+| `degenerate_single_point`, `degenerate_horizontal_line`, `degenerate_horizontal_line_overlapping_control_points`, `degenerate_line_only_two_control_points`, `degenerate_cubic_curve`, `degenerate_cubic_curve_feature`, `degenerate_needs_reversal` | `MatchesPinnedCategoryAndFeatureCasesAcrossThe031Surface`, `MatchesPinnedReversedNonLoopAndDegenerateInflectionClassification`, and `PreservesPinnedReversedDegenerateInflectionClassification` cover point/line/cubic degeneracies, feature parameters, and reversal-sensitive classification. |
+
+`BezierV031Tests` also calls both public four-point entry points and compares them with their curve overloads. The 4,096-row-per-baseline deterministic C# Rust oracle additionally compares category, feature kind, and returned parameters. The private canonical-coordinate unit assertion is therefore covered indirectly through public outputs and the larger differential corpus, but its intermediate coordinates are not asserted directly.
 ## Audit result
 
 This is a source/API review with no implementation changes. No missing public symbol or confirmed behavior gap was found in this bounded module audit. Recheck against the pinned tag if the baseline or C# API changes.
+
+## Integration loop-feature source-test crosswalk
+
+The exact-tag tests/bezier/characteristics.rs::detect_loop_2_features uses the narrow-loop cubic start (549.2899780273438,889.4202270507813), controls (553.4288330078125,893.8638305664063)/(542.5203247070313,889.04931640625), and end (548.051025390625,891.1853637695313). CurveCharacteristicsV031Tests.FindsPinnedIntegrationLoopFeature uses the same points and feature tolerance 0.01, requires a Loop feature, then checks the two evaluated feature points are within 0.01. This covers the source case's feature-kind and point-proximity assertions.

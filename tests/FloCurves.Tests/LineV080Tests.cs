@@ -57,14 +57,14 @@ public class LineV080Tests
     {
         // Port of line/coefficients.rs::distance_from_horizontal_line and distance_from_vertical_line.
         var horizontal = new FloCurves.V0_8_0.Line.Line<Coord2>(new(2d, 3d), new(8d, 3d));
-        Assert.InRange(Math.Abs(horizontal.DistanceTo(new Coord2(4d, 3d))), 0d, 0.001d);
-        Assert.InRange(Math.Abs(horizontal.DistanceTo(new Coord2(5d, 4d)) - 1d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(horizontal.DistanceTo(new Coord2(3d, 0d)) + 3d), 0d, 0.001d);
+        Assert.True(Math.Abs(horizontal.DistanceTo(new Coord2(4d, 3d))) < 0.001d);
+        Assert.True(Math.Abs(horizontal.DistanceTo(new Coord2(5d, 4d)) - 1d) < 0.001d);
+        Assert.True(Math.Abs(horizontal.DistanceTo(new Coord2(3d, 0d)) + 3d) < 0.001d);
 
         var vertical = new FloCurves.V0_8_0.Line.Line<Coord2>(new(2d, 3d), new(2d, 9d));
-        Assert.InRange(Math.Abs(vertical.DistanceTo(new Coord2(2d, 5d))), 0d, 0.001d);
-        Assert.InRange(Math.Abs(vertical.DistanceTo(new Coord2(3d, 4d)) - 1d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(vertical.DistanceTo(new Coord2(0d, 0d)) + 2d), 0d, 0.001d);
+        Assert.True(Math.Abs(vertical.DistanceTo(new Coord2(2d, 5d))) < 0.001d);
+        Assert.True(Math.Abs(vertical.DistanceTo(new Coord2(3d, 4d)) - 1d) < 0.001d);
+        Assert.True(Math.Abs(vertical.DistanceTo(new Coord2(0d, 0d)) + 2d) < 0.001d);
     }
 
     [Fact]
@@ -88,6 +88,21 @@ public class LineV080Tests
             new Coord2(-1d, 2d), new Coord2(5d, 2d), new Coord2(0d, 0d), new Coord2(4d, 4d), out var clipped));
         Assert.Equal(new Coord2(0d, 2d), clipped.Start);
         Assert.Equal(new Coord2(4d, 2d), clipped.End);
+    }
+
+    [Fact]
+    public void SourceOriginCrossingAndHorizontalClippingInputsMatchRust()
+    {
+        Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryLineIntersection(
+            new Coord2(-1d, 0d), new Coord2(1d, 0d),
+            new Coord2(0d, 1d), new Coord2(0d, -1d), out var intersection));
+        Assert.True(intersection.DistanceTo(new Coord2(0d, 0d)) < 0.01d);
+
+        Assert.True(FloCurves.V0_8_0.Line.LineOperations.TryClipToBounds(
+            new Coord2(-10d, 4d), new Coord2(20d, 4d),
+            new Coord2(1d, 1d), new Coord2(10d, 10d), out var clipped));
+        Assert.True(clipped.Start.DistanceTo(new Coord2(1d, 4d)) < 0.01d);
+        Assert.True(clipped.End.DistanceTo(new Coord2(10d, 4d)) < 0.01d);
     }
 
     [Fact]

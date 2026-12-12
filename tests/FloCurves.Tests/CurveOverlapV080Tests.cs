@@ -31,8 +31,29 @@ public class CurveOverlapV080Tests
         var section = new CurveSection<Coord2>(curve, 0.3333d, 0.6666d).ToCurve();
         var overlap = BezierAlgorithms.OverlappingRegion(curve, section);
         Assert.NotNull(overlap);
-        Assert.InRange(Math.Abs(overlap.Value.First.Start - 0.3333d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(overlap.Value.First.End - 0.6666d), 0d, 0.001d);
+        Assert.True(Math.Abs(overlap.Value.First.Start - 0.3333d) < 0.001d);
+        Assert.True(Math.Abs(overlap.Value.First.End - 0.6666d) < 0.001d);
+    }
+
+    [Fact]
+    public void GenericOverlapAcceptsASectionAsADistinctCurveTypeInEitherOrder()
+    {
+        var curve = Fixture();
+        var section = curve.Section(0.3333d, 0.6666d);
+
+        var curveFirst = BezierAlgorithms.OverlappingRegion<Curve<Coord2>, CurveSection<Coord2>, Coord2>(curve, section);
+        Assert.NotNull(curveFirst);
+        Assert.True(Math.Abs(curveFirst.Value.First.Start - 0.3333d) < 0.001d);
+        Assert.True(Math.Abs(curveFirst.Value.First.End - 0.6666d) < 0.001d);
+        Assert.True(Math.Abs(curveFirst.Value.Second.Start) < 0.001d);
+        Assert.True(Math.Abs(curveFirst.Value.Second.End - 1d) < 0.001d);
+
+        var sectionFirst = BezierAlgorithms.OverlappingRegion<CurveSection<Coord2>, Curve<Coord2>, Coord2>(section, curve);
+        Assert.NotNull(sectionFirst);
+        Assert.True(Math.Abs(sectionFirst.Value.First.Start) < 0.001d);
+        Assert.True(Math.Abs(sectionFirst.Value.First.End - 1d) < 0.001d);
+        Assert.True(Math.Abs(sectionFirst.Value.Second.Start - 0.3333d) < 0.001d);
+        Assert.True(Math.Abs(sectionFirst.Value.Second.End - 0.6666d) < 0.001d);
     }
 
     [Fact]
@@ -42,16 +63,16 @@ public class CurveOverlapV080Tests
         var subsection = new CurveSection<Coord2>(curve, 0.3333d, 0.6666d).ToCurve();
         var reverseOrder = BezierAlgorithms.OverlappingRegion(subsection, curve);
         Assert.NotNull(reverseOrder);
-        Assert.InRange(Math.Abs(reverseOrder.Value.First.Start), 0d, 0.001d);
-        Assert.InRange(Math.Abs(reverseOrder.Value.First.End - 1d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(reverseOrder.Value.Second.Start - 0.3333d), 0d, 0.001d);
-        Assert.InRange(Math.Abs(reverseOrder.Value.Second.End - 0.6666d), 0d, 0.001d);
+        Assert.True(Math.Abs(reverseOrder.Value.First.Start) < 0.001d);
+        Assert.True(Math.Abs(reverseOrder.Value.First.End - 1d) < 0.001d);
+        Assert.True(Math.Abs(reverseOrder.Value.Second.Start - 0.3333d) < 0.001d);
+        Assert.True(Math.Abs(reverseOrder.Value.Second.End - 0.6666d) < 0.001d);
 
         var separatelyCreated = Fixture();
         var same = BezierAlgorithms.OverlappingRegion(curve, separatelyCreated);
         Assert.NotNull(same);
-        Assert.InRange(Math.Abs(same.Value.First.Start), 0d, 0.001d);
-        Assert.InRange(Math.Abs(same.Value.First.End - 1d), 0d, 0.001d);
+        Assert.True(Math.Abs(same.Value.First.Start) < 0.001d);
+        Assert.True(Math.Abs(same.Value.First.End - 1d) < 0.001d);
     }
 
     [Fact]
@@ -98,6 +119,27 @@ public class CurveOverlapV080Tests
     }
 
     [Fact]
+    public void DetectsPartialCollinearOverlapWhenBothStartsAreOutsideTheOtherCurve()
+    {
+        var first = Curve<Coord2>.FromPoints(new(0d, 0d), (new(4d / 3d, 0d), new(8d / 3d, 0d)), new(4d, 0d));
+        var second = Curve<Coord2>.FromPoints(new(5d, 0d), (new(4d, 0d), new(3d, 0d)), new(2d, 0d));
+
+        var forward = BezierAlgorithms.OverlappingRegion(first, second);
+        Assert.NotNull(forward);
+        Assert.InRange(Math.Abs(forward.Value.First.Start - 0.5d), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(forward.Value.First.End - 1d), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(forward.Value.Second.Start - 1d), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(forward.Value.Second.End - (1d / 3d)), 0d, 1e-10d);
+
+        var reverse = BezierAlgorithms.OverlappingRegion(second, first);
+        Assert.NotNull(reverse);
+        Assert.InRange(Math.Abs(reverse.Value.First.Start - (1d / 3d)), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(reverse.Value.First.End - 1d), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(reverse.Value.Second.Start - 1d), 0d, 1e-10d);
+        Assert.InRange(Math.Abs(reverse.Value.Second.End - 0.5d), 0d, 1e-10d);
+    }
+
+    [Fact]
     public void MatchesPinnedCollinearLineOverlapDirectionsAndReparameterizations()
     {
         var sourceDiagonal1 = Curve<Coord2>.FromPoints(new(522.6328510802869d, 613.7830260553299d),
@@ -132,12 +174,20 @@ public class CurveOverlapV080Tests
         var lineSection = new CurveSection<Coord2>(lineCurve, 0.3333d, 0.6666d).ToCurve();
         var lineOverlap = BezierAlgorithms.OverlappingRegion(lineCurve, lineSection);
         Assert.NotNull(lineOverlap);
+        Assert.True(Math.Abs(lineOverlap.Value.First.Start - 0.3333d) < 0.001d);
+        Assert.True(Math.Abs(lineOverlap.Value.First.End - 0.6666d) < 0.001d);
         var separatelyParameterized = LineCurve(new(10d, 100d), new(220d, 100d));
-        Assert.NotNull(BezierAlgorithms.OverlappingRegion(lineCurve, separatelyParameterized));
+        var sameLineOverlap = BezierAlgorithms.OverlappingRegion(lineCurve, separatelyParameterized);
+        Assert.NotNull(sameLineOverlap);
+        Assert.True(Math.Abs(sameLineOverlap.Value.First.Start) < 0.001d);
+        Assert.True(Math.Abs(sameLineOverlap.Value.First.End - 1d) < 0.001d);
 
         var differentParameters = Curve<Coord2>.FromPoints(new(10d, 100d),
             (new(50d, 100d), new(180d, 100d)), new(220d, 100d));
-        Assert.NotNull(BezierAlgorithms.OverlappingRegion(lineCurve, differentParameters));
+        var differentParameterOverlap = BezierAlgorithms.OverlappingRegion(lineCurve, differentParameters);
+        Assert.NotNull(differentParameterOverlap);
+        Assert.True(Math.Abs(differentParameterOverlap.Value.First.Start) < 0.001d);
+        Assert.True(Math.Abs(differentParameterOverlap.Value.First.End - 1d) < 0.001d);
     }
 
     [Fact]

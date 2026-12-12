@@ -1,0 +1,3 @@
+# LF-normalized SHA-256
+0CE74D9D3F268973011221D0404025066C2FFEF47E6F0E4461AF7DA7F6FFFA2B  tests/FloCurves.Tests/Fixtures/Generators/concave_doughnut_hole_seed_oracle_080.rs
+B458A7ADA865E3EF5EDEC8A017A4A5E5E7536283B547C5DF60EB02463949379C  tests/FloCurves.Tests/Fixtures/concave-doughnut-hole-seed-0.8.0.csv

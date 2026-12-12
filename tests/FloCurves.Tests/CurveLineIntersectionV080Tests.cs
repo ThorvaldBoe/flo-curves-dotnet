@@ -4,6 +4,24 @@ namespace FloCurves.Tests;
 
 public class CurveLineIntersectionV080Tests
 {
+    private readonly record struct GenericLine(Coord2 Start, Coord2 End)
+        : FloCurves.V0_8_0.Line.ILine<GenericLine, Coord2>
+    {
+        public (Coord2 Start, Coord2 End) Points => (Start, End);
+        public static GenericLine FromPoints(Coord2 startPoint, Coord2 endPoint) => new(startPoint, endPoint);
+    }
+
+    private readonly struct GenericCurve : IBezierCurve<GenericCurve, Coord2>
+    {
+        private readonly Curve<Coord2> curve;
+
+        public GenericCurve(Curve<Coord2> curve) => this.curve = curve;
+        public Coord2 StartPoint => curve.StartPoint;
+        public Coord2 EndPoint => curve.EndPoint;
+        public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
+        public GenericCurve Clone() => this;
+    }
+
     [Fact]
     public void FindsCrossingOfTwoLineCurves()
     {
@@ -52,5 +70,24 @@ public class CurveLineIntersectionV080Tests
         var hits = BezierAlgorithms.CurveIntersectsRay(curve, (new Coord2(-1d, 0d), new Coord2(2d, 0d)));
         Assert.Single(hits);
         Assert.Equal(0d, hits[0].CurveT);
+    }
+
+    [Fact]
+    public void GenericCurveAndLineContractsCanBePassedDirectly()
+    {
+        // The straight crossing mirrors tests/bezier/intersection.rs::find_intersection_on_straight_line;
+        // this version additionally exercises the caller-selected curve and line interface types.
+        var curve = new GenericCurve(Curve<Coord2>.FromPoints(
+            new Coord2(10d, 0d),
+            (new Coord2(20d / 3d, 10d / 3d), new Coord2(10d / 3d, 20d / 3d)),
+            new Coord2(0d, 10d)));
+        var line = new GenericLine(new(0d, 0d), new(10d, 10d));
+
+        var hits = BezierAlgorithms.CurveIntersectsLine<GenericCurve, GenericLine, Coord2>(curve, line);
+
+        var hit = Assert.Single(hits);
+        Assert.InRange(hit.CurveT, 0.49d, 0.51d);
+        Assert.InRange(hit.LineT, 0.49d, 0.51d);
+        Assert.InRange(hit.Point.DistanceTo(new Coord2(5d, 5d)), 0d, 0.01d);
     }
 }

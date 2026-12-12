@@ -34,4 +34,16 @@ fn main() {
     emit("ray-ray-near-parallel", ray_intersects_ray(
         &(Coord2(0.0, 0.0), Coord2(1.0, 0.0)),
         &(Coord2(0.0, 1e-12), Coord2(1.0, 0.0))));
+
+    for (name, delta) in [
+        ("below", f64::from_bits(2e-12f64.to_bits() - 1)),
+        ("equal", 2e-12),
+        ("above", f64::from_bits(2e-12f64.to_bits() + 1)),
+    ] {
+        let line = (Coord2(0.0, 0.0), Coord2(1.0, 0.0));
+        let shallow = (Coord2(0.0, delta / 2.0), Coord2(1.0, -delta / 2.0));
+        emit(&format!("line-line-divisor-{name}"), line_intersects_line(&line, &shallow));
+        emit(&format!("line-ray-divisor-{name}"), line_intersects_ray(&line, &shallow));
+        emit(&format!("ray-ray-divisor-{name}"), ray_intersects_ray(&line, &shallow));
+    }
 }

@@ -305,6 +305,44 @@ public class GraphPathV031Tests
             Assert.Equal(edge.StartPointIndex, following.EndPointIndex);
         }
     }
+
+    [Fact]
+    public void CombineOverlappingPointsMergesFivePointBucketsAndPreservesEdgeSuccessors()
+    {
+        const string fixture = "graphpath-five-point-bucket-merge-0.3.1.csv";
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var inputFields = lines.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
+        Assert.Equal(52, inputFields.Length);
+        var paths = Enumerable.Range(0, 10).Select(index =>
+        {
+            var offset = 2 + index * 5;
+            var start = new Coord2(
+                double.Parse(inputFields[offset], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 1], System.Globalization.CultureInfo.InvariantCulture));
+            var end = new Coord2(
+                double.Parse(inputFields[offset + 2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 3], System.Globalization.CultureInfo.InvariantCulture));
+            var label = int.Parse(inputFields[offset + 4], System.Globalization.CultureInfo.InvariantCulture);
+            var path = BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+            return ((FloCurves.V0_3_1.Bezier.Path.IBezierPath<Coord2>)path, label);
+        }).ToArray();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+
+        var changed = graph.CombineOverlappingPoints(0.1d);
+        var expectedChange = bool.Parse(lines.Single(line => line.StartsWith("changed,", StringComparison.Ordinal)).Split(',')[1]);
+        Assert.True(expectedChange);
+        Assert.Equal(expectedChange, changed);
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture);
+        AssertFollowingEdgesAreConsistent(graph);
+
+        Assert.Equal((nuint)20, graph.NumPoints);
+        Assert.Equal(20, graph.AllEdgeRefs().Count);
+        Assert.Equal(new Coord2(0d, 0d), graph.PointPosition(0));
+        Assert.Equal(new Coord2(10d, 0d), graph.PointPosition(10));
+        Assert.Equal(new[] { 11, 12, 13, 14, 15 }, graph.EdgesForPoint((nuint)0).Select(edge => edge.Label).ToArray());
+        Assert.Equal(new[] { 16, 17, 18, 19, 20 }, graph.EdgesForPoint((nuint)10).Select(edge => edge.Label).ToArray());
+    }
+
     [Fact]
     public void CombineOverlappingPointsUsesRustReciprocalBeforeRoundingAtHalfCell()
     {
@@ -319,6 +357,42 @@ public class GraphPathV031Tests
 
         Assert.False(graph.CombineOverlappingPoints(accuracy));
         Assert.Equal((nuint)4, graph.NumPoints);
+    }
+
+    [Theory]
+    [InlineData("straddle", false)]
+    [InlineData("ties-interleaved", true)]
+    [InlineData("ties-reversed", true)]
+    public void CombineOverlappingPointsNearGridBoundariesMatchesPinnedRust(string scenario, bool expectedChanged)
+    {
+        var fixtureName = $"graphpath-merge-boundaries-{scenario}-0.3.1";
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            fixtureName + (OperatingSystem.IsWindows() ? "-windows.csv" : "-linux.csv"));
+        var fixture = File.ReadAllLines(fixturePath);
+        var inputFields = fixture.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
+        Assert.Equal(21, inputFields.Length);
+        var paths = Enumerable.Range(0, 4).Select(index =>
+        {
+            var offset = 1 + index * 5;
+            var start = new Coord2(
+                double.Parse(inputFields[offset], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 1], System.Globalization.CultureInfo.InvariantCulture));
+            var end = new Coord2(
+                double.Parse(inputFields[offset + 2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 3], System.Globalization.CultureInfo.InvariantCulture));
+            var label = int.Parse(inputFields[offset + 4], System.Globalization.CultureInfo.InvariantCulture);
+            var path = BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+            return ((FloCurves.V0_3_1.Bezier.Path.IBezierPath<Coord2>)path, label);
+        }).ToArray();
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+
+        var changed = graph.CombineOverlappingPoints(0.1d);
+        var expectedChange = bool.Parse(fixture.Single(line => line.StartsWith("changed,", StringComparison.Ordinal)).Split(',')[1]);
+        Assert.Equal(expectedChanged, expectedChange);
+        Assert.Equal(expectedChange, changed);
+        AssertGraphMatchesPinnedOracle(graph,
+            fixtureName + "-windows.csv", fixtureName + "-linux.csv");
+        AssertFollowingEdgesAreConsistent(graph);
     }
 
     [Fact]
@@ -505,6 +579,13 @@ public class GraphPathV031Tests
             graph.EdgesForPoint(edge.EndPointIndex).Count() > 1).EndPointIndex;
         Assert.Contains(graph.EdgesForPoint(nextIntersection), edge => edge.EndPointIndex == intersectionPoint);
         AssertFollowingEdgesAreConsistent(graph);
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graph-collide-circles-0.3.1-windows.csv"
+            : "graph-collide-circles-0.3.1-linux.csv";
+        var edgeRows = File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName))
+            .Where(line => line.StartsWith("edge,", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(graph.AllEdgeRefs().Count, edgeRows.Length);
+        Assert.All(edgeRows, row => Assert.Equal(9, row.Split(',').Length));
         AssertGraphMatchesPinnedOracle(graph, "graph-collide-circles-0.3.1-windows.csv", "graph-collide-circles-0.3.1-linux.csv");
     }
 
@@ -640,9 +721,71 @@ public class GraphPathV031Tests
                 throw new ArgumentOutOfRangeException(nameof(caseName));
         }
 
-        AssertGraphMatchesPinnedOracle(graph,
-            $"graphpath-{caseName}-0.3.1.csv",
-            $"graphpath-{caseName}-0.3.1.csv");
+        var windowsFixture = $"graphpath-{caseName}-0.3.1.csv";
+        var linuxFixture = caseName is "cubic-cubic-crossing-reversed"
+            or "cubic-cubic-interior-crossing"
+            or "tangent-circles"
+            or "tangent-circles-reversed"
+            or "coincident-circles"
+            or "coincident-circles-reversed"
+            or "overlapping-circles-reversed"
+                ? $"graphpath-{caseName}-0.3.1-linux.csv"
+                : windowsFixture;
+        AssertGraphMatchesPinnedOracle(graph, windowsFixture, linuxFixture);
+        Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
+        AssertFollowingEdgesAreConsistent(graph);
+    }
+
+    [WindowsLinuxTheory]
+    [InlineData("mid-crossing", 1d, 8d, false, 0d, 0d)]
+    [InlineData("mid-crossing-reversed", 1d, 8d, true, 0d, 0d)]
+    [InlineData("mid-crossing-first-reversed", 1d, 8d, false, 0d, 0d, true, false)]
+    [InlineData("mid-crossing-second-reversed", 1d, 8d, false, 0d, 0d, false, true)]
+    [InlineData("mid-crossing-both-reversed", 1d, 8d, false, 0d, 0d, true, true)]
+    [InlineData("shallow-crossing", 1d, 14.5d, false, 0d, 0d)]
+    [InlineData("shallow-crossing-reversed", 1d, 14.5d, true, 0d, 0d)]
+    [InlineData("near-tangent", 1d, 14.99d, false, 0d, 0d)]
+    [InlineData("near-tangent-reversed", 1d, 14.99d, true, 0d, 0d)]
+    [InlineData("tangent", 1d, 15d, false, 0d, 0d)]
+    [InlineData("tangent-reversed", 1d, 15d, true, 0d, 0d)]
+    [InlineData("near-miss", 1d, 15.01d, false, 0d, 0d)]
+    [InlineData("near-miss-reversed", 1d, 15.01d, true, 0d, 0d)]
+    [InlineData("scaled-shallow-crossing", 0.001d, 14.5d, false, 0d, 0d)]
+    [InlineData("scaled-shallow-crossing-reversed", 0.001d, 14.5d, true, 0d, 0d)]
+    [InlineData("scaled-mid-crossing-0.1", 0.1d, 8d, false, 0d, 0d)]
+    [InlineData("scaled-mid-crossing-10", 10d, 8d, false, 0d, 0d)]
+    [InlineData("scaled-mid-crossing-1000", 1000d, 8d, false, 0d, 0d)]
+    [InlineData("translated-mid-crossing-1e6", 1d, 8d, false, 1e6d, -1e6d)]
+    [InlineData("translated-mid-crossing-1e8", 1d, 8d, false, 1e8d, -1e8d)]
+    public void CurvedCollisionTransitionMatrixMatchesPinnedRust031(
+        string caseName, double scale, double separation, bool reverse,
+        double offsetX = 0d, double offsetY = 0d, bool reverseFirstPath = false, bool reverseSecondPath = false)
+    {
+        var first = BezierPathBuilder<Coord2>.Start(new Coord2(offsetX, offsetY))
+            .CurveTo((new Coord2(offsetX, offsetY + 10d * scale),
+                    new Coord2(offsetX + 10d * scale, offsetY + 10d * scale)),
+                new Coord2(offsetX + 10d * scale, offsetY)).Build();
+        var second = BezierPathBuilder<Coord2>.Start(new Coord2(offsetX, offsetY + separation * scale))
+            .CurveTo((new Coord2(offsetX, offsetY + (separation - 10d) * scale),
+                    new Coord2(offsetX + 10d * scale, offsetY + (separation - 10d) * scale)),
+                new Coord2(offsetX + 10d * scale, offsetY + separation * scale)).Build();
+        if (reverseFirstPath) first = first.Reversed();
+        if (reverseSecondPath) second = second.Reversed();
+        var firstGraph = GraphPath<Coord2, int>.FromPath(first, 1);
+        var secondGraph = GraphPath<Coord2, int>.FromPath(second, 2);
+        var accuracy = 0.01d * scale;
+        var graph = reverse
+            ? secondGraph.Collide(firstGraph, accuracy)
+            : firstGraph.Collide(secondGraph, accuracy);
+
+        var reversedTraversal = caseName is "mid-crossing-first-reversed" or "mid-crossing-second-reversed" or "mid-crossing-both-reversed";
+        var suffix = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var fixture = reversedTraversal
+            ? $"graphpath-curved-matrix-{caseName}-0.3.1.csv"
+            : $"graphpath-curved-matrix-{caseName}-0.3.1-{suffix}.csv";
+        // At coordinates near 1e8, host-specific Rust ULP differences reach 1.49e-8.
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture,
+            caseName.EndsWith("1e8", StringComparison.Ordinal) ? 1e-7d : 1e-8d);
         Assert.All(graph.AllEdges(), edge => Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind));
         AssertFollowingEdgesAreConsistent(graph);
     }
@@ -1168,11 +1311,11 @@ public class GraphPathV031Tests
     }
 
     private static void AssertGraphMatchesPinnedOracle(GraphPath<Coord2, int> graph,
-        string windowsFixture, string linuxFixture)
+        string windowsFixture, string linuxFixture, double tolerance = 1e-8d)
     {
         var fixture = OperatingSystem.IsWindows() ? windowsFixture : linuxFixture;
         var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
-        var counts = lines[0].Split(',');
+        var counts = lines.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
         Assert.Equal(3, counts.Length);
         Assert.Equal((nuint)int.Parse(counts[1]), graph.NumPoints);
         Assert.Equal(int.Parse(counts[2]), graph.AllEdgeRefs().Count);
@@ -1187,8 +1330,8 @@ public class GraphPathV031Tests
             var expectedX = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
             var expectedY = double.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture);
             var actual = graph.PointPosition((nuint)pointIndex);
-            Assert.True(Math.Abs(actual.X - expectedX) <= 1e-8d, $"Point {pointIndex} X expected {expectedX:R}, got {actual.X:R}.");
-            Assert.True(Math.Abs(actual.Y - expectedY) <= 1e-8d, $"Point {pointIndex} Y expected {expectedY:R}, got {actual.Y:R}.");
+            Assert.True(Math.Abs(actual.X - expectedX) <= tolerance, $"Point {pointIndex} X expected {expectedX:R}, got {actual.X:R} (tolerance {tolerance:R}).");
+            Assert.True(Math.Abs(actual.Y - expectedY) <= tolerance, $"Point {pointIndex} Y expected {expectedY:R}, got {actual.Y:R} (tolerance {tolerance:R}).");
         }
 
         var expectedEdges = lines.Where(line => line.StartsWith("edge,", StringComparison.Ordinal))
@@ -1213,7 +1356,7 @@ public class GraphPathV031Tests
                 var actual = new[] { controls.Control1.X, controls.Control1.Y, controls.Control2.X, controls.Control2.Y };
                 Assert.Equal(expected.Length, actual.Length);
                 for (var coordinate = 0; coordinate < actual.Length; coordinate++)
-                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, 1e-8d);
+                    Assert.InRange(Math.Abs(actual[coordinate] - expected[coordinate]), 0d, tolerance);
                 if (fields.Length > 8)
                 {
                     var expectedFollowing = allEdgeRefs[int.Parse(fields[8])];
@@ -1231,4 +1374,82 @@ public class GraphPathV031Tests
             Assert.Equal(edge.EndPointIndex, following.StartPointIndex);
         }
     }
+
+    [Fact]
+    public void CombineOverlappingPointsHandlesLargeFanInAndNonTransitiveChains()
+    {
+        const string fixture = "graphpath-large-fanin-merge-0.3.1.csv";
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var inputFields = lines.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
+        const int pathCount = 17;
+        Assert.Equal(2 + pathCount * 5, inputFields.Length);
+        var paths = Enumerable.Range(0, pathCount).Select(index =>
+        {
+            var offset = 2 + index * 5;
+            var start = new Coord2(
+                double.Parse(inputFields[offset], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 1], System.Globalization.CultureInfo.InvariantCulture));
+            var end = new Coord2(
+                double.Parse(inputFields[offset + 2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 3], System.Globalization.CultureInfo.InvariantCulture));
+            var label = int.Parse(inputFields[offset + 4], System.Globalization.CultureInfo.InvariantCulture);
+            var path = BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+            return ((FloCurves.V0_3_1.Bezier.Path.IBezierPath<Coord2>)path, label);
+        }).ToArray();
+        var accuracy = double.Parse(inputFields[1], System.Globalization.CultureInfo.InvariantCulture);
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+
+        Assert.True(graph.CombineOverlappingPoints(accuracy));
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture);
+        AssertFollowingEdgesAreConsistent(graph);
+
+        Assert.Equal((nuint)34, graph.NumPoints);
+        Assert.Equal(34, graph.AllEdgeRefs().Count);
+        Assert.Equal(Enumerable.Range(101, 12), graph.EdgesForPoint(0).Select(edge => edge.Label));
+        Assert.Equal(new[] { 115, 116 }, graph.EdgesForPoint((nuint)28).Select(edge => edge.Label));
+    }
+
+    [Theory]
+    [InlineData("graphpath-merge-distribution-0.3.1.csv", 6)]
+    [InlineData("graphpath-merge-dense-distribution-0.3.1.csv", 8)]
+    [InlineData("graphpath-merge-signed-large-distribution-0.3.1", 19)]
+    [InlineData("graphpath-merge-diagonal-bands-0.3.1.csv", 6)]
+    [InlineData("graphpath-merge-concentric-0.3.1", 8)]
+    public void CombineOverlappingPointsMatchesSeededMultiClusterDistribution(string fixture, int expectedLargestFanIn)
+    {
+        if (fixture == "graphpath-merge-signed-large-distribution-0.3.1" ||
+            fixture == "graphpath-merge-concentric-0.3.1")
+            fixture += OperatingSystem.IsWindows() ? "-windows.csv" : "-linux.csv";
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture));
+        var inputFields = lines.Single(line => line.StartsWith("input,", StringComparison.Ordinal)).Split(',');
+        var pathCount = int.Parse(inputFields[2], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(pathCount > 200);
+        Assert.Equal(3 + pathCount * 5, inputFields.Length);
+        var paths = Enumerable.Range(0, pathCount).Select(index =>
+        {
+            var offset = 3 + index * 5;
+            var start = new Coord2(
+                double.Parse(inputFields[offset], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 1], System.Globalization.CultureInfo.InvariantCulture));
+            var end = new Coord2(
+                double.Parse(inputFields[offset + 2], System.Globalization.CultureInfo.InvariantCulture),
+                double.Parse(inputFields[offset + 3], System.Globalization.CultureInfo.InvariantCulture));
+            var label = int.Parse(inputFields[offset + 4], System.Globalization.CultureInfo.InvariantCulture);
+            var path = BezierPathBuilder<Coord2>.Start(start).LineTo(end).Build();
+            return ((FloCurves.V0_3_1.Bezier.Path.IBezierPath<Coord2>)path, label);
+        }).ToArray();
+        var accuracy = double.Parse(inputFields[1], System.Globalization.CultureInfo.InvariantCulture);
+        var graph = GraphPath<Coord2, int>.FromMergedPaths(paths);
+
+        Assert.True(graph.CombineOverlappingPoints(accuracy));
+        AssertGraphMatchesPinnedOracle(graph, fixture, fixture);
+        AssertFollowingEdgesAreConsistent(graph);
+        Assert.Equal((nuint)(pathCount * 2), graph.NumPoints);
+        Assert.Equal(pathCount * 2, graph.AllEdgeRefs().Count);
+        var outgoingCounts = Enumerable.Range(0, checked((int)graph.NumPoints))
+            .Select(index => graph.EdgesForPoint((nuint)index).Count())
+            .ToArray();
+        var largestFanIn = outgoingCounts.Max();
+        Assert.Equal(expectedLargestFanIn, largestFanIn);
+     }
 }

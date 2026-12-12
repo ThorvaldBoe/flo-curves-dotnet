@@ -20,6 +20,17 @@ public class DebugUtilitiesV080Tests
     }
 
     [Fact]
+    public void MultiSegmentPathDefinitionMatchesPinnedRustOutputExactly()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(1d, 2d))
+            .CurveTo((new Coord2(3d, 4d), new Coord2(5d, 6d)), new Coord2(7d, 8d))
+            .CurveTo((new Coord2(9d, 10d), new Coord2(11d, 12d)), new Coord2(13d, 14d))
+            .Build();
+
+        const string expected = "BezierPathBuilder::<SimpleBezierPath>::start(Coord2(1, 2))\n    .curve_to((Coord2(3, 4), Coord2(5, 6)), Coord2(7, 8))\n    .curve_to((Coord2(9, 10), Coord2(11, 12)), Coord2(13, 14))\n    .build()";
+        Assert.Equal(expected, BezierDebugUtilities.BezierPathToRustDefinition(path));
+    }
+    [Fact]
     public void GraphDiagnosticIncludesCategorizedEdgesAndRayAnnotations()
     {
         var path = BezierPathBuilder<Coord2>.Start(new(0d, 0d))

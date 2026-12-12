@@ -6,6 +6,8 @@ namespace FloCurves.V0_3_1.Bezier;
 /// <summary>Generic curve factory adapters for the pinned 0.3.1 offset and deformation APIs.</summary>
 public static partial class CurveOffset
 {
+    /// <summary>Offsets a curve represented by a caller-provided curve factory.</summary>
+    /// <exception cref="ArgumentException">The curve contains a non-finite coordinate.</exception>
     public static IReadOnlyList<TCurve> Offset<TCurve, TPoint>(TCurve curve, double initialOffset, double finalOffset)
         where TCurve : IBezierCurveFactory<TCurve, TPoint>
         where TPoint : struct, IVectorCoordinate2D<TPoint>

@@ -245,6 +245,19 @@ public class PointSolverV031Tests
         Assert.Null(BezierAlgorithms.SolveCurveForT(curve, new Coord2(100d, -100d)));
     }
 
+    [Theory]
+    [InlineData(1d, 5d)]
+    [InlineData(5d, 1d)]
+    public void GenericSolverFindsLineEndpointAtTOne(double startX, double startY)
+    {
+        var curve = new FloCurves.V0_3_1.Line.Line<Coord2>(new(startX, startY), new(3d, 3d)).ToBezierCurve();
+
+        var solved = BezierAlgorithms.SolveCurveForT(curve, new Coord2(3d, 3d));
+
+        Assert.NotNull(solved);
+        Assert.True(Math.Abs(solved!.Value - 1d) < 0.01d);
+    }
+
     private sealed class AlternateEvaluationCurve : FloCurves.V0_3_1.Bezier.IBezierCurve<AlternateEvaluationCurve, Coord2>
     {
         public AlternateEvaluationCurve(Coord2 startPoint, (Coord2 Control1, Coord2 Control2) controlPoints, Coord2 endPoint)

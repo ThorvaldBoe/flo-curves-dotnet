@@ -29,6 +29,20 @@ public class LineIntersectionRustOracleV080Tests
         AssertRayRay("ray-ray-near-parallel",
             new(0d, 0d), new(1d, 0d), new(0d, 1e-12d), new(1d, 0d));
 
+        foreach (var (name, delta) in new[]
+        {
+            ("below", Math.BitDecrement(2e-12d)),
+            ("equal", 2e-12d),
+            ("above", Math.BitIncrement(2e-12d))
+        })
+        {
+            var line = (Start: new Coord2(0d, 0d), End: new Coord2(1d, 0d));
+            var shallow = (Start: new Coord2(0d, delta / 2d), End: new Coord2(1d, -delta / 2d));
+            AssertLineLine($"line-line-divisor-{name}", line.Start, line.End, shallow.Start, shallow.End);
+            AssertLineRay($"line-ray-divisor-{name}", line.Start, line.End, shallow.Start, shallow.End);
+            AssertRayRay($"ray-ray-divisor-{name}", line.Start, line.End, shallow.Start, shallow.End);
+        }
+
         void AssertLineLine(string name, Coord2 a0, Coord2 a1, Coord2 b0, Coord2 b1)
             => AssertResult(name, LineOperations.TryLineIntersection(a0, a1, b0, b1, out var point), point);
 

@@ -44,6 +44,14 @@ fn emit(case_id: usize, center: Coord2, vertices: Vec<Coord2>) {
         }
     }
 
+    if case_id == 0 {
+        let contour = PathContour::from_path(paths.clone(), ContourSize(101, 101));
+        for &(x, y) in &[(10, 20), (50, 20), (90, 20), (10, 80), (50, 80), (90, 80)] {
+            let inside = contour_point_is_inside(&contour, ContourPosition(x, y));
+            println!("topology,{x},{y},{inside}");
+        }
+    }
+
     if case_id == 2 || case_id == 10 {
         let contour = PathContour::from_path(paths.clone(), ContourSize(101, 101));
         for &(x, y) in &[(20, 60), (80, 40)] {

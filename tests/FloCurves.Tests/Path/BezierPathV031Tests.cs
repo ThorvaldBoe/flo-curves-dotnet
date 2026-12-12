@@ -20,6 +20,8 @@ public class BezierPathV031Tests
         Assert.Equal(new Coord2(17d, 18d), curves[0].ControlPoints.Control2);
         Assert.Equal(new Coord2(19d, 20d), curves[0].EndPoint);
         Assert.Equal(new Coord2(19d, 20d), curves[1].StartPoint);
+        Assert.Equal(new Coord2(21d, 22d), curves[1].ControlPoints.Control1);
+        Assert.Equal(new Coord2(23d, 24d), curves[1].ControlPoints.Control2);
         Assert.Equal(new Coord2(25d, 26d), curves[1].EndPoint);
         Assert.Equal(path.StartPoint, Path031.BezierPath<Coord2>.FromPath(path).StartPoint);
         Assert.Empty(Path031.BezierPath<Coord2>.FromPoints(new(0d, 0d), Array.Empty<Path031.PathSegment<Coord2>>()).ToCurves());
@@ -192,6 +194,47 @@ public class BezierPathV031Tests
         Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(1d, 4d)));
         Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(5d, 20d)));
         Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(-5d, 5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(5d, -5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(20d, 5d)));
+        Assert.False(Path031.PathAlgorithms.ContainsPoint(square, new(3d, 20d)));
+    }
+
+    [Fact]
+    public void SquareVerticesAndAdjacentBoundaryPointsMatchPinned031RustOracle()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-contains-point-square-boundary-0.3.1.csv"));
+        var square = Path031.BezierPath<Coord2>.FromPoints(new(1d, 2d), new[]
+        {
+            new Path031.PathSegment<Coord2>(new(3d, 2d), new(6d, 2d), new(9d, 2d)),
+            new Path031.PathSegment<Coord2>(new(9d, 4d), new(9d, 6d), new(9d, 8d)),
+            new Path031.PathSegment<Coord2>(new(6d, 8d), new(3d, 8d), new(1d, 8d)),
+            new Path031.PathSegment<Coord2>(new(1d, 6d), new(1d, 4d), new(1d, 2d))
+        });
+
+        Assert.Equal(14, fixture.Length);
+        var mismatches = new List<string>();
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            Assert.Equal("point", fields[0]);
+            var x = double.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expected = bool.Parse(fields[3]);
+            var actual = Path031.PathAlgorithms.ContainsPoint(square, new Coord2(x, y));
+            if (expected != actual)
+            {
+                var hits = Path031.PathAlgorithms.IntersectsRay(square, new Coord2(9.01d, 8.01d), new Coord2(x, y));
+                mismatches.Add($"({x:R},{y:R}): Rust={expected}, C#={actual}, " +
+                    $"C# hits=[{string.Join("; ", hits.Select(hit => $"segment={hit.SegmentIndex},curveT={hit.CurveT:R},lineT={hit.LineT:R}"))}]");
+            }
+        }
+        var boundaryRayHit = Assert.Single(Path031.PathAlgorithms.IntersectsRay(square,
+            new Coord2(9.01d, 8.01d), new Coord2(5d, 8d)));
+        Assert.Equal((nuint)2, boundaryRayHit.SegmentIndex);
+        Assert.InRange(Math.Abs(boundaryRayHit.CurveT - 0.4549040912235224d), 0d, 1e-12d);
+        Assert.InRange(Math.Abs(boundaryRayHit.LineT - 0.9999999999999978d), 0d, 1e-12d);
+        Assert.Empty(mismatches);
     }
 
     [Fact]
@@ -221,6 +264,36 @@ public class BezierPathV031Tests
     }
 
     [Fact]
+    public void CubicCircleBoundaryAndNormalOffsetsMatchPinned031RustOracle()
+    {
+        const double handle = 2.2091389993231738d;
+        var circle = Path031.BezierPath<Coord2>.FromPoints(new(9d, 5d), new[]
+        {
+            new Path031.PathSegment<Coord2>(new(9d, 5d + handle), new(5d + handle, 9d), new(5d, 9d)),
+            new Path031.PathSegment<Coord2>(new(5d - handle, 9d), new(1d, 5d + handle), new(1d, 5d)),
+            new Path031.PathSegment<Coord2>(new(1d, 5d - handle), new(5d - handle, 1d), new(5d, 1d)),
+            new Path031.PathSegment<Coord2>(new(5d + handle, 1d), new(9d, 5d - handle), new(9d, 5d))
+        });
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-contains-point-cubic-circle-boundary-0.3.1.csv"));
+
+        Assert.Equal(24, fixture.Length);
+        var mismatches = new List<string>();
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            Assert.Equal("point", fields[0]);
+            var x = double.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expected = bool.Parse(fields[3]);
+            var actual = Path031.PathAlgorithms.ContainsPoint(circle, new Coord2(x, y));
+            if (expected != actual)
+                mismatches.Add($"({x:R},{y:R}): Rust={expected}, C#={actual}");
+        }
+        Assert.Empty(mismatches);
+    }
+
+    [Fact]
     public void HandlesBothLobesOfASelfCrossingFigureEight()
     {
         var figureEight = Path031.BezierPathBuilder<Coord2>.Start(new(0d, 0d))
@@ -238,6 +311,38 @@ public class BezierPathV031Tests
             .LineTo(new(2d, 2d)).LineTo(new(4d, 4d)).LineTo(new(0d, 4d)).LineTo(new(0d, 0d)).Build();
         Assert.True(Path031.PathAlgorithms.ContainsPoint(triangle, new(1d, 3d)));
         Assert.False(Path031.PathAlgorithms.ContainsPoint(triangle, new(2d, 2d)));
+    }
+
+    [Fact]
+    public void CShapeRepeatedYLedgedContainmentMatchesPinned031RustOracle()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-contains-point-cshape-0.3.1.csv"));
+        var vertices = new[]
+        {
+            new Coord2(0d, 0d), new(100d, 0d), new(100d, 20d), new(25d, 20d),
+            new(25d, 80d), new(100d, 80d), new(100d, 100d), new(0d, 100d)
+        };
+        var segments = Enumerable.Range(0, vertices.Length).Select(index =>
+        {
+            var start = vertices[index];
+            var end = vertices[(index + 1) % vertices.Length];
+            var delta = end - start;
+            return new Path031.PathSegment<Coord2>(
+                start + delta * (1d / 3d), start + delta * (2d / 3d), end);
+        });
+        var path = Path031.BezierPath<Coord2>.FromPoints(vertices[0], segments);
+
+        Assert.Equal(6, fixture.Length);
+        foreach (var line in fixture)
+        {
+            var fields = line.Split(',');
+            Assert.Equal("point", fields[0]);
+            var x = double.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
+            var y = double.Parse(fields[2], System.Globalization.CultureInfo.InvariantCulture);
+            var expected = bool.Parse(fields[3]);
+            Assert.Equal(expected, Path031.PathAlgorithms.ContainsPoint(path, new Coord2(x, y)));
+        }
     }
 
     private readonly struct PathFactoryCurve : Bezier031.IBezierCurveFactory<PathFactoryCurve, Coord2>

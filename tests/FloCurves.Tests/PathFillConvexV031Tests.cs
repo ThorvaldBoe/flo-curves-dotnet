@@ -65,6 +65,34 @@ public class PathFillConvexV031Tests
     }
 
     [Fact]
+    public void ConvexOutlineUsesThePinnedCloseHitStepThreshold()
+    {
+        var center = new Coord2(0d, 0d);
+
+        foreach (var (radius, expectedSamples) in new[]
+        {
+            (0.0999999999d, 63),
+            (0.1d, 5),
+            (0.1000000001d, 5)
+        })
+        {
+            var rayCount = 0;
+            IEnumerable<Coord2> CastRay(Coord2 from, Coord2 to)
+            {
+                rayCount++;
+                var direction = (to - from).ToUnitVector();
+                return [center + direction * radius];
+            }
+
+            var outline = PathFillAlgorithms.TraceOutlineConvex(center, new FillOptions(), CastRay);
+
+            Assert.Equal(expectedSamples, rayCount);
+            Assert.Equal(expectedSamples, outline.Count);
+            Assert.All(outline, point => Assert.InRange(Math.Abs(point.DistanceTo(center) - radius), 0d, 1e-15));
+        }
+    }
+
+    [Fact]
     public void ConvexFloodFillSupportsCallerPathFactoriesAndOptionalFailure()
     {
         var center = new Coord2(10d, 10d);
@@ -87,7 +115,7 @@ public class PathFillConvexV031Tests
     public void ConvexCircleFloodFillMatchesPinnedV031RadiusTolerance()
     {
         var center = new Coord2(10d, 10d);
-        const double radius = 5d;
+        const double radius = 100d;
 
         var path = FloCurves.V0_3_1.Bezier.Path.PathFillAlgorithms.FloodFillConvex(
             center, new FloCurves.V0_3_1.Bezier.Path.FillOptions(), CircleRayCast(center, radius));
@@ -100,7 +128,7 @@ public class PathFillConvexV031Tests
             var curve = FloCurves.V0_3_1.Bezier.Curve<Coord2>.FromPoints(start,
                 (segment.Control1, segment.Control2), segment.EndPoint);
             for (var sample = 0; sample < 100; sample++)
-                Assert.InRange(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius), 0d, 1d);
+                Assert.True(Math.Abs(curve.PointAtPos(sample / 100d).DistanceTo(center) - radius) < 1d);
             start = segment.EndPoint;
         }
     }

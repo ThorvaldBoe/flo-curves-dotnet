@@ -22,8 +22,8 @@ public class CurveGeometryV031Tests
             (new(-1.1875291d, 1.5d), new(1.5d, 2.5d)), new(2d, 3d));
         var bounds = curve.BoundingBox();
 
-        Assert.InRange(bounds.Min.DistanceTo(new Coord2(-0.3d, 1d)), 0d, 0.0001d);
-        Assert.InRange(bounds.Max.DistanceTo(new Coord2(2d, 3d)), 0d, 0.0001d);
+        Assert.True(bounds.Min.DistanceTo(new Coord2(-0.3d, 1d)) < 0.0001d);
+        Assert.True(bounds.Max.DistanceTo(new Coord2(2d, 3d)) < 0.0001d);
     }
 
     [Fact]

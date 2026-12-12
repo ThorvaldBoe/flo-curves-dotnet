@@ -1,0 +1,4 @@
+# LF-normalized SHA-256
+4B1948B4B12E953BB0AD9D88157CB31D506182DC0883179C5C36A00A92930C7D  tests/FloCurves.Tests/Fixtures/Generators/concave_gap_omission_oracle_080.rs
+93D2DFEFF3787C000C1CC9F0E6475F88F328CA9F41915C5F5BC6B857DE4A00DD  tests/FloCurves.Tests/Fixtures/concave-gap-omission-0.8.0-windows.csv
+C0F415CC5D820C15C6AB386BE708ADD0B1B09DFEAA4B1B485A71F4D915131D04  tests/FloCurves.Tests/Fixtures/concave-gap-omission-0.8.0-linux.csv

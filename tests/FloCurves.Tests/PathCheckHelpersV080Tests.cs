@@ -42,7 +42,7 @@ public class PathCheckHelpersV080Tests
         }
     }
 
-    private static void AssertPointsInOrder(
+    internal static void AssertPointsInOrder(
         BezierPath<Coord2> path,
         (Coord2 Control1, Coord2 Control2, Coord2 EndPoint)[] expected,
         double tolerance)

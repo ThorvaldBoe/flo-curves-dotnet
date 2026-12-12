@@ -1,0 +1,3 @@
+# LF-normalized SHA-256
+7F364771F1D30ED4EB3530AAB53439F837F223099337D0742F35C781E1D20EBC  tests/FloCurves.Tests/Fixtures/Generators/concave_doughnut_radial_boundary_seeds_oracle_080.rs
+5EFE99F65E09FD7453CA5120FA412E4E8B9525B548B0B51E3F82A4F7FDAA8127  tests/FloCurves.Tests/Fixtures/concave-doughnut-radial-boundary-seeds-0.8.0.csv

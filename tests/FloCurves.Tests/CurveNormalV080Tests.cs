@@ -109,4 +109,29 @@ public class CurveNormalV080Tests
         Assert.True(normal.X < 0d);
         Assert.True(Math.Abs(normal.Y) < 0.01d);
     }
+
+    [Fact]
+    public void GenericCurveNormalAndTangentHelpersAcceptNonBuiltInCurves()
+    {
+        var builtIn = Curve(new(0d, 1d), new(0.5d, 1.5d), new(1.5d, 2.5d), new(2d, 3d));
+        var generic = new GenericCurve(builtIn);
+        var expectedNormal = builtIn.NormalAtPos(0.5d);
+        var expectedTangent = builtIn.TangentAtPos(0.5d);
+
+        var actualNormal = CurveGeometryExtensions.NormalAtPos<GenericCurve, Coord2>(generic, 0.5d);
+        var actualTangent = CurveGeometryExtensions.TangentAtPos<GenericCurve, Coord2>(generic, 0.5d);
+        var tangentFactory = Tangent<Coord2>.From<GenericCurve>(generic).At(0.5d);
+
+        Assert.Equal(expectedNormal, actualNormal);
+        Assert.Equal(expectedTangent, actualTangent);
+        Assert.Equal(expectedTangent, tangentFactory);
+    }
+
+    private sealed class GenericCurve(Curve<Coord2> curve) : IBezierCurve<GenericCurve, Coord2>
+    {
+        public Coord2 StartPoint => curve.StartPoint;
+        public Coord2 EndPoint => curve.EndPoint;
+        public (Coord2 Control1, Coord2 Control2) ControlPoints => curve.ControlPoints;
+        public GenericCurve Clone() => this;
+    }
 }

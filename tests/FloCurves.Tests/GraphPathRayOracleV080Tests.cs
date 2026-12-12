@@ -8,7 +8,10 @@ public sealed class GraphPathRayOracleV080Tests
     [Fact]
     public void RayHitTuplesMatchPinnedRust080Oracle()
     {
-        var expected = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "graphpath-ray-hits-0.8.0.csv"));
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graphpath-ray-hits-0.8.0-windows.csv"
+            : "graphpath-ray-hits-0.8.0-linux.csv";
+        var expected = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var actual = new List<string>();
 
         var arch = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
@@ -32,6 +35,29 @@ public sealed class GraphPathRayOracleV080Tests
         var selfCrossingGraph = GraphPath<Coord2, int>.FromPath(selfCrossing, 0);
         selfCrossingGraph.SelfCollide(0.01d);
         AddCase(actual, "self_cross_multi_hit", selfCrossingGraph, new(0d, 3d), new(1d, 3d));
+
+        var firstCircle = GraphPath<Coord2, int>.FromPath(
+            new FloCurves.V0_8_0.Arc.Circle<Coord2>(new(5d, 5d), 4d).ToPath(), 1);
+        var secondCircle = GraphPath<Coord2, int>.FromPath(
+            new FloCurves.V0_8_0.Arc.Circle<Coord2>(new(12.9d, 5d), 4d).ToPath(), 2);
+        var curvedGraph = firstCircle.Collide(secondCircle, 0.01d);
+        var directions = new (string Name, double X, double Y)[]
+        {
+            ("h", 1d, 0d), ("v", 0d, 1d), ("d1", 1d, 1d), ("d2", 1d, -1d)
+        };
+        for (var pointIndex = 0; pointIndex < checked((int)curvedGraph.NumPoints); pointIndex++)
+        {
+            if (curvedGraph.EdgesForPoint((nuint)pointIndex).Count() < 2) continue;
+
+            var point = curvedGraph.PointPosition((nuint)pointIndex);
+            foreach (var (name, dx, dy) in directions)
+            foreach (var (side, sign) in new[] { ("neg", -1d), ("pos", 1d) })
+            {
+                var start = new Coord2(point.X + sign * dx * 2d, point.Y + sign * dy * 2d);
+                var end = new Coord2(point.X + sign * dx, point.Y + sign * dy);
+                AddCase(actual, $"curved_node{pointIndex}_{name}_{side}", curvedGraph, start, end);
+            }
+        }
 
         Assert.Equal(expected, actual);
     }

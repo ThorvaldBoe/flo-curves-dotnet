@@ -15,7 +15,14 @@ Both return `Bounds::from_min_max(Point::origin(), Point::origin())` when the pa
 
 The public `Bounds<Point: Coordinate>` stores its tuple fields privately and derives `Clone`, `Copy`, and `PartialEq`. It implements `Geo` and `BoundingBox`. The pair `(Point, Point)` also implements `BoundingBox` for `Point: Coordinate`; its `min` and `max` accessors normalize the pair componentwise, while `from_min_max` preserves the supplied pair. The `geo` module publicly re-exports these items.
 
-The two upstream path-bound tests build a radius-4 circle centered at `(5,5)`. The exact test checks both tight extrema within 0.1 of `(1,1)` and `(9,9)`; the fast test checks its bounds enclose those extrema.
+The exact tag has two active tests in `tests/bezier/path/bounds.rs`; both build a radius-4 circle centered at `(5,5)`:
+
+| Rust source test | Asserted behavior | C# coverage |
+| --- | --- | --- |
+| `circle_path_bounds` | Exact bounds' min and max are each within 0.1 of `(1,1)` and `(9,9)`. | `BezierPathV031Tests.CirclePathTightAndFastBoundsMatchPinnedFixtures` applies the same point-distance tolerance to `Min` and `Max`. |
+| `circle_path_fast_bounds` | Fast bounds enclose all four circle extrema, with componentwise `Min <= 1` and `Max >= 9`. | The same C# test checks all four componentwise enclosure assertions. |
+
+The source tests do not exercise generic result selection, empty paths, or multi-section union. Those additional contracts are directly covered in C# by `PathBoundingBoxUnionDispatchTests.V031PathBoundsUseCallerSelectedUnionOperation`, `BezierPathV031Tests.EmptyPathBoundsAreAtTheCoordinateOrigin`, `BezierPathV031Tests.CalculatesExactAndFastBoundsAcrossAllPathSegments`, and `PathBoundsOracleV031Tests.ExactAndFastPathBoundsMatchPinned031Matrix`.
 
 ## C# mapping and comparison
 
@@ -25,4 +32,6 @@ The C# `IBoundingBox<TSelf,TPoint>` requires static `FromMinMax` and read-only `
 
 `BezierPathConversions` aggregates the selected generic curve bounds in source order and calls the selected bounds type's `UnionBounds`; an empty path returns the selected type's origin box. The exact method uses tight cubic extrema, while the fast method uses the control hull. `BezierPathV031Tests` exercises multi-section tight and fast values, the circle bounds, and empty-path origin behavior. `TupleBezierPathV031Tests` covers both path bound methods and generic `Bounds<TPoint>` output. `PathBoundingBoxUnionDispatchTests` verifies custom output-type dispatch through concrete, tuple, and interface paths, including empty results.
 
-No public path-bounds item is missing and no behavior mismatch was found. C# has additional tuple-returning conveniences; the generic contracts, exact/fast selection, union dispatch, and empty-path result match the pinned baseline. No test addition or production change was warranted.
+No public path-bounds item is missing and no behavior mismatch was found. C# has additional tuple-returning conveniences; the generic contracts, exact/fast selection, union dispatch, and empty-path result match the pinned baseline.
+
+The added source-oracle matrix covers an open path translated and scaled from the existing multi-section test, the same path with reversed traversal, a closed rectangle, and a non-empty degenerate point curve. It compares all four coordinates for exact and fast bounds. Rust 0.3.1 returns `(100,-204)-(150,-185)` exact and `(100,-204)-(150,-180)` fast for both open traversals; the closed rectangle returns `(10,20)-(20,30)` for both; the degenerate curve returns `(7,-3)-(7,-3)` for both. C# matches all values within `1e-10`. The fixture was generated with Rust 1.100.1 from a disposable archive of tag commit `fccd933942532562557be2a61a706ebc0a1f1888`; the tag manifest pins `roots` 0.0.6. Fixture SHA-256: `748A56D67CBE751AB74047A6B3813981C0AA851E17E64C365E89EB9DCF2A09B9`.

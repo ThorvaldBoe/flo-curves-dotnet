@@ -63,8 +63,8 @@ public class CurveRayIntersectionFixturesV080Tests
             var hits = BezierAlgorithms.CurveIntersectsLine(LineCurve(fixture.CurveStart, fixture.CurveEnd),
                 (fixture.LineStart, fixture.LineEnd));
             var hit = Assert.Single(hits);
-            Assert.InRange(Math.Abs(hit.CurveT - fixture.ExpectedT), 0d, 0.01d);
-            Assert.InRange(hit.Point.DistanceTo(new Coord2(4d, 4d)), 0d, 0.01d);
+            Assert.True(Math.Abs(hit.CurveT - fixture.ExpectedT) < 0.01d);
+            Assert.True(hit.Point.DistanceTo(new Coord2(4d, 4d)) < 0.01d);
         }
     }
 
@@ -72,9 +72,9 @@ public class CurveRayIntersectionFixturesV080Tests
     {
         var hits = BezierAlgorithms.CurveIntersectsRay(curve, ray);
         Assert.Equal(2, hits.Count);
-        Assert.InRange(Math.Abs(hits[0].CurveT), 0d, 0.001d);
-        Assert.InRange(Math.Abs(hits[1].CurveT - 1d), 0d, 0.001d);
-        Assert.InRange(hits[0].Point.DistanceTo(first), 0d, 0.01d);
-        Assert.InRange(hits[1].Point.DistanceTo(last), 0d, 0.01d);
+        Assert.True(Math.Abs(hits[0].CurveT) < 0.001d);
+        Assert.True(Math.Abs(hits[1].CurveT - 1d) < 0.001d);
+        Assert.True(hits[0].Point.DistanceTo(first) < 0.01d);
+        Assert.True(hits[1].Point.DistanceTo(last) < 0.01d);
     }
 }

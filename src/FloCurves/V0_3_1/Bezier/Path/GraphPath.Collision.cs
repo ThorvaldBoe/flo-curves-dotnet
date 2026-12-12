@@ -33,7 +33,8 @@ public sealed partial class GraphPath<TPoint, TLabel>
 
     private bool DetectCollisions(int fromStart, int fromEnd, int toStart, int toEnd, double accuracy)
     {
-        if (!(accuracy > 0d) || !double.IsFinite(accuracy)) throw new ArgumentOutOfRangeException(nameof(accuracy));
+        // flo_curves 0.3.1 forwards accuracy directly to the clipping and point-merging
+        // operations; it does not validate its sign or finiteness.
         if (toStart < fromStart)
             return DetectCollisions(toStart, toEnd, fromStart, fromEnd, accuracy);
 
@@ -283,7 +284,10 @@ public sealed partial class GraphPath<TPoint, TLabel>
         {
             if (group.Count < 2) continue;
             var root = group[0];
-            points[root].Position = TPoint.FromComponents([key.X / multiplier, key.Y / multiplier]);
+            var rootPosition = points[root].Position;
+            points[root].Position = TPoint.FromComponents([
+                Math.Round(rootPosition.X * multiplier, MidpointRounding.AwayFromZero) / multiplier,
+                Math.Round(rootPosition.Y * multiplier, MidpointRounding.AwayFromZero) / multiplier]);
             foreach (var source in group.Skip(1))
             {
                 var edgeOffset = points[root].ForwardEdges.Count;

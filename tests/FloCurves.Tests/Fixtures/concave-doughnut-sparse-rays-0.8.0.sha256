@@ -1,0 +1,4 @@
+# Generator and fixture SHA-256
+ECC094EC218603158043DB5B165D94004779BA9835E16FF092AF49FFC9D3BD97  tests/FloCurves.Tests/Fixtures/Generators/concave_doughnut_sparse_rays_oracle_080.rs
+3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30  tests/FloCurves.Tests/Fixtures/concave-doughnut-sparse-rays-0.8.0-windows.csv
+EAA0B955B0E5D31D7234EC20AB25ABC846292AFAD81FDA4F29B733A762BA7C06  tests/FloCurves.Tests/Fixtures/concave-doughnut-sparse-rays-0.8.0-linux.csv

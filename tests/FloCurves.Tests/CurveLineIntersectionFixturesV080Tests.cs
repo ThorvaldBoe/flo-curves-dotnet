@@ -1,4 +1,5 @@
 using FloCurves.Geometry;
+using FloCurves.V0_8_0.Arc;
 using FloCurves.V0_8_0.Bezier;
 
 namespace FloCurves.Tests;
@@ -20,7 +21,7 @@ public class CurveLineIntersectionFixturesV080Tests
     {
         var hits = BezierAlgorithms.CurveIntersectsLine(CrossingLine(), (new(5d, 0d), new(5d, 10d)));
         var hit = Assert.Single(hits);
-        Assert.InRange(hit.Point.DistanceTo(new Coord2(5d, 5d)), 0d, 0.01d);
+        Assert.True(hit.Point.DistanceTo(new Coord2(5d, 5d)) < 0.01d);
     }
 
     [Fact]
@@ -28,7 +29,7 @@ public class CurveLineIntersectionFixturesV080Tests
     {
         var hits = BezierAlgorithms.CurveIntersectsLine(CrossingLine(), (new(0d, 5d), new(10d, 5d)));
         var hit = Assert.Single(hits);
-        Assert.InRange(hit.Point.DistanceTo(new Coord2(5d, 5d)), 0d, 0.01d);
+        Assert.True(hit.Point.DistanceTo(new Coord2(5d, 5d)) < 0.01d);
     }
 
     [Fact]
@@ -38,8 +39,8 @@ public class CurveLineIntersectionFixturesV080Tests
         var hits = BezierAlgorithms.CurveIntersectsLine(curve, (new(0d, 6d), new(8d, 4.4d)));
 
         Assert.Equal(2, hits.Count);
-        Assert.InRange(hits[0].Point.DistanceTo(new Coord2(0.260d, 5.948d)), 0d, 0.01d);
-        Assert.InRange(hits[1].Point.DistanceTo(new Coord2(5d, 5d)), 0d, 0.01d);
+        Assert.True(hits[0].Point.DistanceTo(new Coord2(0.260d, 5.948d)) < 0.01d);
+        Assert.True(hits[1].Point.DistanceTo(new Coord2(5d, 5d)) < 0.01d);
     }
 
     [Fact]
@@ -54,6 +55,30 @@ public class CurveLineIntersectionFixturesV080Tests
 
         AssertCoincidentRayHits(first, second);
         AssertCoincidentRayHits(second, first);
+    }
+
+    [Fact]
+    public void CloseToCircleIntersectionCountsStayWithinPinnedPerSegmentBounds()
+    {
+        var circleSegments = new Circle<Coord2>(new Coord2(2d, 2d), 2d).ToPath().ToCurves();
+        Assert.Equal(4, circleSegments.Length);
+
+        var closeToCircle = (new Coord2(0.2d, 1.1d), new Coord2(3.8d, 1.1d));
+        var closeToCircleCurve = LineCurve(closeToCircle.Item1, closeToCircle.Item2);
+        foreach (var segment in circleSegments)
+        {
+            Assert.True(BezierAlgorithms.CurveIntersectsRay(segment, closeToCircle).Count <= 1);
+            Assert.True(BezierAlgorithms.CurveIntersectsCurveClip(segment, closeToCircleCurve, 0.01d).Count <= 1);
+            Assert.True(BezierAlgorithms.CurveIntersectsCurveClip(closeToCircleCurve, segment, 0.01d).Count <= 1);
+        }
+
+        var justOutside = (new Coord2(3.8d, 1.1d), new Coord2(3.8d, 0.9d));
+        var justOutsideCurve = LineCurve(justOutside.Item1, justOutside.Item2);
+        foreach (var segment in circleSegments)
+        {
+            Assert.Empty(BezierAlgorithms.CurveIntersectsCurveClip(segment, justOutsideCurve, 0.01d));
+            Assert.Empty(BezierAlgorithms.CurveIntersectsCurveClip(justOutsideCurve, segment, 0.01d));
+        }
     }
 
     private static void AssertCoincidentRayHits(Curve<Coord2> curve, Curve<Coord2> rayCurve)

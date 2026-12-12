@@ -1,4 +1,5 @@
 using FloCurves.Geometry;
+using FloCurves.V0_8_0.Bezier;
 using FloCurves.V0_8_0.Bezier.Path;
 using System.Reflection;
 
@@ -51,6 +52,51 @@ public class GraphPathV080Tests
     }
 
     [Fact]
+    public void FromPathPreservesCubicForwardAndReverseEdgeControls()
+    {
+        var path = BezierPathBuilder<Coord2>.Start(new(10d, 11d))
+            .CurveTo((new(15d, 16d), new(17d, 18d)), new(19d, 20d))
+            .CurveTo((new(21d, 22d), new(23d, 24d)), new(25d, 26d))
+            .Build();
+        var graph = GraphPath<Coord2, int>.FromPath(path, 4);
+
+        Assert.Equal((nuint)3, graph.NumPoints);
+        Assert.Equal(3, graph.AllEdgeRefs().Count);
+
+        static void AssertEdge(
+            GraphEdge<Coord2, int> edge,
+            Coord2 start,
+            Coord2 end,
+            Coord2 control1,
+            Coord2 control2)
+        {
+            Assert.Equal(GraphPathEdgeKind.Uncategorised, edge.Kind);
+            Assert.Equal(4, edge.Label);
+            Assert.Equal(start, edge.StartPoint);
+            Assert.Equal(end, edge.EndPoint);
+            Assert.InRange(edge.ControlPoints.Control1.DistanceTo(control1), 0d, 1e-12d);
+            Assert.InRange(edge.ControlPoints.Control2.DistanceTo(control2), 0d, 1e-12d);
+        }
+
+        AssertEdge(graph.EdgesForPoint((nuint)0).Single(),
+            new(10d, 11d), new(19d, 20d), new(15d, 16d), new(17d, 18d));
+        AssertEdge(graph.EdgesForPoint((nuint)1).Single(),
+            new(19d, 20d), new(25d, 26d), new(21d, 22d), new(23d, 24d));
+        var closingEdge = graph.EdgesForPoint((nuint)2).Single();
+        Assert.Equal(GraphPathEdgeKind.Uncategorised, closingEdge.Kind);
+        Assert.Equal(4, closingEdge.Label);
+        Assert.Equal(new Coord2(25d, 26d), closingEdge.StartPoint);
+        Assert.Equal(new Coord2(10d, 11d), closingEdge.EndPoint);
+
+        AssertEdge(graph.ReverseEdgesForPoint((nuint)0).Single(),
+            new(10d, 11d), new(25d, 26d), new(19.9d, 20.9d), new(14.95d, 15.95d));
+        AssertEdge(graph.ReverseEdgesForPoint((nuint)1).Single(),
+            new(19d, 20d), new(10d, 11d), new(17d, 18d), new(15d, 16d));
+        AssertEdge(graph.ReverseEdgesForPoint((nuint)2).Single(),
+            new(25d, 26d), new(19d, 20d), new(23d, 24d), new(21d, 22d));
+    }
+
+    [Fact]
     public void CounterClockwiseInputIsReversedAndReverseTraversalCanContinue()
     {
         var path = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
@@ -62,7 +108,33 @@ public class GraphPathV080Tests
         Assert.True(firstReverse.IsReversed);
         Assert.Equal(new Coord2(0d, 0d), firstReverse.StartPoint);
         Assert.Equal(new Coord2(2d, 0d), firstReverse.EndPoint);
-        Assert.Equal(new Coord2(2d, 0d), graph.GetEdge(graph.FollowingEdgeRef(firstReverse.EdgeRef)).StartPoint);
+
+        var actual = new[]
+        {
+            (Name: "forward", Edge: graph.GetEdge(graph.AllEdgeRefs().First())),
+            (Name: "reverse", Edge: firstReverse),
+            (Name: "reverse_following", Edge: graph.GetEdge(graph.FollowingEdgeRef(firstReverse.EdgeRef)))
+        };
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "graph-following-edge-0.8.0.csv"));
+        Assert.Equal(actual.Length, fixture.Length);
+        for (var index = 0; index < actual.Length; index++)
+        {
+            var fields = fixture[index].Split(',');
+            var (name, edge) = actual[index];
+            Assert.Equal("edge", fields[0]);
+            Assert.Equal(name, fields[1]);
+            Assert.Equal(bool.Parse(fields[2]), edge.IsReversed);
+            Assert.Equal((nuint)int.Parse(fields[3], System.Globalization.CultureInfo.InvariantCulture), edge.StartPointIndex);
+            Assert.Equal((nuint)int.Parse(fields[4], System.Globalization.CultureInfo.InvariantCulture), edge.EndPointIndex);
+            Assert.Equal(int.Parse(fields[5], System.Globalization.CultureInfo.InvariantCulture), edge.Label);
+            var values = new[] { edge.StartPoint.X, edge.StartPoint.Y, edge.EndPoint.X, edge.EndPoint.Y };
+            for (var coordinate = 0; coordinate < values.Length; coordinate++)
+            {
+                var expected = double.Parse(fields[coordinate + 6], System.Globalization.CultureInfo.InvariantCulture);
+                Assert.InRange(Math.Abs(values[coordinate] - expected), 0d, 1e-12d);
+            }
+        }
     }
 
     [Fact]
@@ -224,6 +296,25 @@ public class GraphPathV080Tests
         AssertGraphMatchesPinnedOracle(graph,
             "graph-collide-circles-0.8.0-windows.csv",
             "graph-collide-circles-0.8.0-linux.csv");
+
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "graph-collide-circles-0.8.0-windows.csv"
+            : "graph-collide-circles-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var edgeRefs = graph.AllEdgeRefs().ToArray();
+        var followingRows = fixture.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, followingRows.Length);
+        for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+        {
+            Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][1], System.Globalization.CultureInfo.InvariantCulture));
+            var following = graph.FollowingEdgeRef(edgeRefs[edgeIndex]);
+            var actualIndex = Array.IndexOf(edgeRefs, following);
+            if (followingRows[edgeIndex][2] == "none")
+                Assert.Equal(-1, actualIndex);
+            else
+                Assert.Equal(int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture), actualIndex);
+        }
     }
 
     [Theory]
@@ -1621,9 +1712,11 @@ public class GraphPathV080Tests
             .Collide(GraphPath<Coord2, int>.FromPath(paths[thirdIndex], labels[thirdIndex]), 0.01d)
             .Collide(GraphPath<Coord2, int>.FromPath(paths[fourthIndex], labels[fourthIndex]), 0.01d);
 
-        AssertGraphMatchesPinnedOracle(graph,
-            $"graph-four-triangle-tie-{order}-0.8.0-windows.csv",
-            $"graph-four-triangle-tie-{order}-0.8.0-windows.csv");
+        var windowsFixture = $"graph-four-triangle-tie-{order}-0.8.0-windows.csv";
+        var linuxFixture = order == "3012"
+            ? $"graph-four-triangle-tie-{order}-0.8.0-linux.csv"
+            : windowsFixture;
+        AssertGraphMatchesPinnedOracle(graph, windowsFixture, linuxFixture);
     }
 
     [Theory]
@@ -1844,6 +1937,7 @@ public class GraphPathV080Tests
             new Coord2(5d, 5d), new Coord2(5d, 1d));
         AssertPathStarts(extracted[1], new Coord2(11d, 5d), new Coord2(15d, 5d),
             new Coord2(15d, 1d), new Coord2(11d, 1d));
+        Assert.True(extracted.All(path => path.ToCurves().Last().EndPoint.DistanceTo(path.StartPoint) < 0.001d));
     }
 
     [Fact]
@@ -1890,6 +1984,52 @@ public class GraphPathV080Tests
         }
     }
 
+    [Fact]
+    public void NonCollinearParabolaOverlapParameterMatrixMatchesPinnedRustGraphs()
+    {
+        var fixture = "graph-cubic-parabola-overlap-0.8.0.csv";
+        var records = new List<(string[] Header, List<string> Body)>();
+        foreach (var line in File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture)))
+        {
+            if (line.StartsWith("case,", StringComparison.Ordinal))
+                records.Add((line.Split(','), []));
+            else
+            {
+                Assert.NotEmpty(records);
+                records[^1].Body.Add(line);
+            }
+        }
+
+        Assert.Equal(8, records.Count);
+        var basePath = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .CurveTo((new(1d / 3d, 0d), new(2d / 3d, 1d / 3d)), new(1d, 1d))
+            .LineTo(new(0d, 1d)).LineTo(new(0d, 0d)).Build();
+
+        static double CurveY(double t) => t * t;
+        static double CurveDerivativeY(double t) => 2d * t;
+
+        foreach (var record in records)
+        {
+            Assert.Equal(6, record.Header.Length);
+            var startT = double.Parse(record.Header[2], System.Globalization.CultureInfo.InvariantCulture);
+            var endT = double.Parse(record.Header[3], System.Globalization.CultureInfo.InvariantCulture);
+            var delta = endT - startT;
+            var startY = CurveY(startT);
+            var endY = CurveY(endT);
+            var control1Y = startY + delta / 3d * CurveDerivativeY(startT);
+            var control2Y = endY - delta / 3d * CurveDerivativeY(endT);
+            var extension = BezierPathBuilder<Coord2>.Start(new(startT, startY))
+                .CurveTo((new(startT + delta / 3d, control1Y),
+                    new(startT + 2d * delta / 3d, control2Y)), new(endT, endY))
+                .LineTo(new(2d, 5d)).LineTo(new(-2d, 5d)).LineTo(new(startT, startY)).Build();
+            var graph = GraphPath<Coord2, int>.FromPath(basePath, 0)
+                .Collide(GraphPath<Coord2, int>.FromPath(extension, 1), 0.01d);
+
+            var graphLines = new[] { $"counts,{record.Header[4]},{record.Header[5]}" }
+                .Concat(record.Body).ToArray();
+            AssertGraphMatchesPinnedOracleLines(graph, graphLines);
+        }
+    }
     [Fact]
     public void NonCollinearInflectionCubicOverlapParameterMatrixMatchesPinnedRustGraphs()
     {
@@ -1989,6 +2129,21 @@ public class GraphPathV080Tests
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
                 Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
+
+            var edgeRefs = graph.AllEdgeRefs().ToArray();
+            var followingRows = record.Body.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+                .Select(line => line.Split(',')).ToArray();
+            Assert.Equal(edgeRefs.Length, followingRows.Length);
+            for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+            {
+                Assert.Equal(record.Header[1], followingRows[edgeIndex][1]);
+                Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture));
+                var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+                if (followingRows[edgeIndex][3] == "none")
+                    Assert.Equal(-1, actualFollowing);
+                else
+                    Assert.Equal(int.Parse(followingRows[edgeIndex][3], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+            }
         }
 
         static BezierPath<Coord2> CubicLoop(double x, double y, double width, double height, double depth)
@@ -1998,12 +2153,18 @@ public class GraphPathV080Tests
                 .LineTo(new(x + width, y - depth)).LineTo(new(x, y - depth)).LineTo(new(x, y)).Build();
     }
 
-    [Fact]
-    public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedRustGraphs(bool reverseOperands)
     {
-        var fixtureName = OperatingSystem.IsWindows()
-            ? "graphpath-irregular-cubic-matrix-0.8.0-windows.csv"
-            : "graphpath-irregular-cubic-matrix-0.8.0-linux.csv";
+        var fixtureName = reverseOperands && OperatingSystem.IsLinux()
+            ? "graphpath-irregular-cubic-matrix-0.8.0-reverse-linux.csv"
+            : reverseOperands
+                ? "graphpath-irregular-cubic-matrix-0.8.0-reverse-windows.csv"
+                : OperatingSystem.IsWindows()
+                    ? "graphpath-irregular-cubic-matrix-0.8.0-windows.csv"
+                    : "graphpath-irregular-cubic-matrix-0.8.0-linux.csv";
         var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var records = new List<(string[] Header, List<string> Body)>();
         foreach (var line in fixture)
@@ -2017,7 +2178,9 @@ public class GraphPathV080Tests
             }
         }
 
-        Assert.Equal(24, records.Count);
+        Assert.Equal(240, records.Count);
+        Assert.Equal(Enumerable.Range(0, 240).Select(caseId => caseId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            records.Select(record => record.Header[1]));
         foreach (var record in records)
         {
             Assert.Equal(80, record.Header.Length);
@@ -2028,8 +2191,11 @@ public class GraphPathV080Tests
             var secondPath = BuildIrregularLoop(values, 38);
             if (record.Header[2] == "1") firstPath = firstPath.Reversed();
             if (record.Header[3] == "1") secondPath = secondPath.Reversed();
-            var graph = GraphPath<Coord2, int>.FromPath(firstPath, 1)
-                .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
+            var graph = reverseOperands
+                ? GraphPath<Coord2, int>.FromPath(secondPath, 2)
+                    .Collide(GraphPath<Coord2, int>.FromPath(firstPath, 1), 0.01d)
+                : GraphPath<Coord2, int>.FromPath(firstPath, 1)
+                    .Collide(GraphPath<Coord2, int>.FromPath(secondPath, 2), 0.01d);
 
             var counts = record.Body.Single(line => line.StartsWith("counts,", StringComparison.Ordinal)).Split(',');
             var graphLines = new List<string> { $"counts,{counts[2]},{counts[3]}" };
@@ -2051,6 +2217,21 @@ public class GraphPathV080Tests
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
                 Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
+
+            var edgeRefs = graph.AllEdgeRefs().ToArray();
+            var followingRows = record.Body.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+                .Select(line => line.Split(',')).ToArray();
+            Assert.Equal(edgeRefs.Length, followingRows.Length);
+            for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+            {
+                Assert.Equal(record.Header[1], followingRows[edgeIndex][1]);
+                Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture));
+                var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+                if (followingRows[edgeIndex][3] == "none")
+                    Assert.Equal(-1, actualFollowing);
+                else
+                    Assert.Equal(int.Parse(followingRows[edgeIndex][3], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+            }
         }
 
         static BezierPath<Coord2> BuildIrregularLoop(double[] values, int offset)
@@ -2124,6 +2305,20 @@ public class GraphPathV080Tests
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
                 Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
+            var edgeRefs = graph.AllEdgeRefs().ToArray();
+            var followingRows = record.Body.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+                .Select(line => line.Split(',')).ToArray();
+            Assert.Equal(edgeRefs.Length, followingRows.Length);
+            for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+            {
+                Assert.Equal(record.Header[1], followingRows[edgeIndex][1]);
+                Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture));
+                var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+                if (followingRows[edgeIndex][3] == "none")
+                    Assert.Equal(-1, actualFollowing);
+                else
+                    Assert.Equal(int.Parse(followingRows[edgeIndex][3], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+            }
         }
     }
     [Fact]
@@ -2145,7 +2340,7 @@ public class GraphPathV080Tests
             }
         }
 
-        Assert.Equal(4, records.Count);
+        Assert.Equal(24, records.Count);
         foreach (var record in records)
         {
             Assert.Equal(84, record.Header.Length);
@@ -2187,6 +2382,20 @@ public class GraphPathV080Tests
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
                 Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
+            var edgeRefs = graph.AllEdgeRefs().ToArray();
+            var followingRows = record.Body.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+                .Select(line => line.Split(',')).ToArray();
+            Assert.Equal(edgeRefs.Length, followingRows.Length);
+            for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+            {
+                Assert.Equal(record.Header[1], followingRows[edgeIndex][1]);
+                Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture));
+                var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+                if (followingRows[edgeIndex][3] == "none")
+                    Assert.Equal(-1, actualFollowing);
+                else
+                    Assert.Equal(int.Parse(followingRows[edgeIndex][3], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+            }
         }
 
         static BezierPath<Coord2> BuildLoop(double[] values, int offset, double scale, double offsetX, double offsetY)
@@ -2260,6 +2469,21 @@ public class GraphPathV080Tests
                 .ToDictionary(group => group.Key, group => group.Select(fields => fields[9]).ToArray());
             foreach (var (startPoint, kinds) in expectedKinds)
                 Assert.Equal(kinds, graph.EdgesForPoint((nuint)startPoint).Select(edge => edge.Kind.ToString()));
+
+            var edgeRefs = graph.AllEdgeRefs().ToArray();
+            var followingRows = record.Body.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+                .Select(line => line.Split(',')).ToArray();
+            Assert.Equal(edgeRefs.Length, followingRows.Length);
+            for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+            {
+                Assert.Equal(record.Header[1], followingRows[edgeIndex][1]);
+                Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture));
+                var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+                if (followingRows[edgeIndex][3] == "none")
+                    Assert.Equal(-1, actualFollowing);
+                else
+                    Assert.Equal(int.Parse(followingRows[edgeIndex][3], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+            }
         }
 
         static BezierPath<Coord2> Rectangle(double x, double y, double width, double height, bool reverse)
@@ -2362,6 +2586,63 @@ public class GraphPathV080Tests
     }
 
     [Theory]
+    [InlineData(false, "graphpath-cubic-line-crossing-0.8.0.csv")]
+    [InlineData(true, "graphpath-cubic-line-crossing-reversed-0.8.0.csv")]
+    public void CubicLineCrossingMatchesPinnedRustGraphAndClipParameters(bool reverse, string fixtureName)
+    {
+        var arch = BezierPathBuilder<Coord2>.Start(new(0d, 0d))
+            .CurveTo((new(0d, 10d), new(10d, 10d)), new(10d, 0d)).Build();
+        var line = BezierPathBuilder<Coord2>.Start(new(-1d, 5d)).LineTo(new(11d, 5d)).Build();
+        var archCurve = arch.ToCurves().Single();
+        var lineCurve = line.ToCurves().Single();
+        var clips = reverse
+            ? BezierAlgorithms.CurveIntersectsCurveClip(lineCurve, archCurve, 0.01d)
+            : BezierAlgorithms.CurveIntersectsCurveClip(archCurve, lineCurve, 0.01d);
+        var archGraph = GraphPath<Coord2, int>.FromPath(arch, 1);
+        var lineGraph = GraphPath<Coord2, int>.FromPath(line, 2);
+        var graph = reverse ? lineGraph.Collide(archGraph, 0.01d) : archGraph.Collide(lineGraph, 0.01d);
+
+        var lines = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
+        var expectedHits = lines.Where(row => row.StartsWith("hit,", StringComparison.Ordinal))
+            .Select(row => row.Split(',')).ToArray();
+        Assert.Equal(expectedHits.Length, clips.Count);
+        for (var index = 0; index < clips.Count; index++)
+        {
+            var expected = expectedHits[index];
+            Assert.Equal(index, int.Parse(expected[1], System.Globalization.CultureInfo.InvariantCulture));
+            Assert.InRange(Math.Abs(clips[index].FirstT - double.Parse(expected[2], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+            Assert.InRange(Math.Abs(clips[index].SecondT - double.Parse(expected[3], System.Globalization.CultureInfo.InvariantCulture)), 0d, 1e-6d);
+        }
+
+        var graphWithoutKinds = lines.Where(row => !row.StartsWith("hit,", StringComparison.Ordinal)
+                && !row.StartsWith("following,", StringComparison.Ordinal))
+            .Select(row => row.StartsWith("edge,", StringComparison.Ordinal)
+                ? string.Join(',', row.Split(',').Take(8))
+                : row).ToArray();
+        AssertGraphMatchesPinnedOracleLines(graph, graphWithoutKinds);
+        var expectedKinds = lines.Where(row => row.StartsWith("edge,", StringComparison.Ordinal))
+            .Select(row => row.Split(','))
+            .GroupBy(fields => int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture))
+            .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
+        foreach (var (pointIndex, kinds) in expectedKinds)
+            Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+
+        var edgeRefs = graph.AllEdgeRefs().ToArray();
+        var followingRows = lines.Where(row => row.StartsWith("following,", StringComparison.Ordinal))
+            .Select(row => row.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, followingRows.Length);
+        for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+        {
+            Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][1], System.Globalization.CultureInfo.InvariantCulture));
+            var actualFollowing = Array.IndexOf(edgeRefs, graph.FollowingEdgeRef(edgeRefs[edgeIndex]));
+            if (followingRows[edgeIndex][2] == "none")
+                Assert.Equal(-1, actualFollowing);
+            else
+                Assert.Equal(int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture), actualFollowing);
+        }
+    }
+
+    [Theory]
     [InlineData(false, "graphpath-cubic-cubic-tangent-0.8.0.csv")]
     [InlineData(true, "graphpath-cubic-cubic-tangent-reversed-0.8.0.csv")]
     public void CubicCubicApexTangencyMatchesPinnedRustGraph(bool reverse, string fixtureName)
@@ -2392,6 +2673,21 @@ public class GraphPathV080Tests
             .ToDictionary(group => group.Key, group => group.Select(fields => fields[8]).ToArray());
         foreach (var (pointIndex, kinds) in expectedKinds)
             Assert.Equal(kinds, graph.EdgesForPoint((nuint)pointIndex).Select(edge => edge.Kind.ToString()));
+
+        var edgeRefs = graph.AllEdgeRefs().ToArray();
+        var followingRows = fixture.Where(line => line.StartsWith("following,", StringComparison.Ordinal))
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(edgeRefs.Length, followingRows.Length);
+        for (var edgeIndex = 0; edgeIndex < edgeRefs.Length; edgeIndex++)
+        {
+            Assert.Equal(edgeIndex, int.Parse(followingRows[edgeIndex][1], System.Globalization.CultureInfo.InvariantCulture));
+            var following = graph.FollowingEdgeRef(edgeRefs[edgeIndex]);
+            var actualIndex = Array.IndexOf(edgeRefs, following);
+            if (followingRows[edgeIndex][2] == "none")
+                Assert.Equal(-1, actualIndex);
+            else
+                Assert.Equal(int.Parse(followingRows[edgeIndex][2], System.Globalization.CultureInfo.InvariantCulture), actualIndex);
+        }
     }
     private static void AssertPathStarts(BezierPath<Coord2> path, params Coord2[] expected)
     {

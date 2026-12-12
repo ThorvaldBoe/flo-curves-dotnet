@@ -25,8 +25,32 @@ The pinned `ray.rs` pipeline screens edges by their signed control-point distanc
 
 An accepted hit is tagged `Intersection` when its normalized curve parameter is at the edge start (`curve_t <= 0`) and that graph point has more than one outgoing edge. Otherwise it is `SingleEdge`. Results sort by partial `LineT` comparison, treating unordered values as equal, then by edge start-point slot and edge slot. The 0.3.1 C# comparator uses the same keys and partial-comparison fallback; it does not use the distinct 0.8.0 overlap-aware or ray-direction-dependent tie rule.
 
+## Source-test crosswalk: tests/bezier/path/rays.rs
+
+The exact 0.3.1 file has 22 active tests and is declared by tests/bezier/path/mod.rs. Its assertion intent maps to the versioned C# cases as follows:
+
+| Active Rust test(s) | C# evidence |
+| --- | --- |
+| crossing_figure_of_8_intersection_from_inside; crossing_figure_of_8_intersection_from_inside_reversed | GraphPathRayBranchesV031Tests.FigureEightBranchProducesFourHitsFromInsideInEitherDirection. |
+| crossing_figure_of_8_intersection_from_inside_nearby | GraphPathRayBranchesV031Tests.FigureEightBranchKeepsEvenHitCountsAcrossPinnedNearbyRayOffsets. |
+| crossing_figure_of_8_intersection_collinear | GraphPathRayBranchesV031Tests.CollinearRayAlongFigureEightDiagonalHasNoHits. |
+| crossing_figure_of_8_intersection_from_outside | GraphPathRayBranchesV031Tests.RayThroughFigureEightJoinFromOutsideKeepsAnEvenHitCount. |
+| crossing_intersection_with_collinear_edge | GraphPathRayBranchesV031Tests.CollinearRayAcrossIntersectingTriangleEdgeKeepsTwoHits. |
+| ray_entering_triangle_through_apex_1; ray_entering_triangle_through_apex_2 | GraphPathRayApexV031Tests.RayEnteringTriangleThroughApexKeepsTwoHits; the parameterized C# case checks both pinned start directions. |
+| ray_entering_triangle_through_apex_3 | GraphPathRayApexV031Tests.RaysNearTriangleApexKeepTwoHitsAcrossPinnedOffsets. |
+| ray_hitting_tangent_at_point | GraphPathRayApexV031Tests.VerticalRayTangentToCurvedTriangleTipProducesNoHits. |
+| ray_hitting_intersection_bad | GraphPathRayApexV031Tests.PinnedNearCoincidentCurveRayFixtureFindsOneHitOnEachEdge. |
+| ray_hitting_start_and_end_of_line_1 through ray_hitting_start_and_end_of_line_4 | GraphPathRayApexV031Tests.RayAtLineStartAndEndVerticesKeepsTwoHits, over the four source endpoint variations. |
+| ray_hitting_start_and_end_of_curve_1; ray_hitting_start_and_end_of_curve_2 | GraphPathRayEndpointV031Tests.RayAtEndpointOfOutwardBowingCurveKeepsTwoHits; RayAtEndpointOfInwardBowingCurveKeepsTwoHits. |
+| ray_crossing_and_glancing | GraphPathRayGlancingV031Tests.CrossingThenNearCollinearGlanceHasEvenHitCount. |
+| ray_glancing_1; ray_glancing_1_reversed | GraphPathRayGlancingV031Tests.FirstGlancingFixtureKeepsEvenHitCountForEitherPathDirection. |
+| ray_glancing_2; ray_glancing_2_reversed | GraphPathRayGlancingV031Tests.SecondGlancingFixtureKeepsEvenHitsWithoutDuplicateHitsPerEdge. |
+
+The 22 source tests are represented by parameterized or fixture-backed C# cases; no distinct uncovered assertion was established in this file-level sweep. Private inline helper tests in src/bezier/path/ray.rs and the broader ray-angle/shape matrices remain separate from this integration-test crosswalk.
 ## Test coverage and findings
 
 The upstream inline `ray.rs` tests exercise collinear runs, vertex and glancing filtering, branches, and difficult paths before and after self-collision. C# coverage is distributed across `GraphPathV031Tests`, `GraphPathRayApexV031Tests`, `GraphPathRayBranchesV031Tests`, `GraphPathRayEndpointV031Tests`, `GraphPathRayGlancingV031Tests`, `GraphPathRectangleRaysV031Tests`, and `GraphPathTrickyRayV031Tests`. It checks misses, ordered square crossings and line parameters, exact corners, tangent/glancing suppression, collinear boundaries and seams, branch classification, curve endpoints, either path direction, and custom line parameterization. The generic-line regression covers the source-specific `PosForPoint` use at collinear exits.
 
-The public symbols, generic line constraint, result fields, intersection classification, and 0.3.1 ordering contract are represented in C#. No missing public member or confirmed remaining behavior mismatch was found in this bounded audit. `GraphPathRayTupleOracleV031Tests` now compares complete ordered hit tuples against a pinned Rust fixture for square crossings, a diagonal through square vertices, cubic two-hit and tangent cases, and a figure-eight branch. Other upstream inline stress cases continue to be represented by focused invariant tests rather than complete native tuple fixtures.
+The public symbols, generic line constraint, result fields, intersection classification, and 0.3.1 ordering contract are represented in C#. No missing public member or confirmed remaining behavior mismatch was found in this bounded audit. `GraphPathRayTupleOracleV031Tests` now compares complete ordered hit tuples against a pinned Rust fixture for square crossings, a diagonal through square vertices, cubic two-hit and tangent cases, and a figure-eight branch, plus the exact convex and concave collinear source geometries. The convex case emits zero hits; the concave run emits two ordered hits. Private helper-stage assertions remain distinct from these public end-to-end fixtures.
+
+The exact-tag inline tests in `src/bezier/path/ray.rs` are private helper tests. `raw_donut_collisions` only prints diagnostics and has no behavioral assertion. The convex and concave collinear tests assert intermediate helper results; their public end-to-end behavior maps to `GraphPathV031Tests.RayCollisionsSuppressesAConvexCollinearBoundary` and `RayCollisionsReportsConcaveCollinearRunExit`, which exercise the full C# pipeline. `concave_collision_breakdown` checks that its two intermediate hits survive each private stage; the public concave-run regression checks the emitted exit hit. The exact convex and concave source geometries now also have complete public `RayCollisions` tuple fixtures: the convex boundary emits zero hits, while the concave run emits two ordered hits. `interior_point_produces_four_collisions` is pinned by `GraphPathRayTupleOracleV031Tests.RepresentativeGraphRayHitsMatchPinnedRust031Tuples`, which reproduces the same polygon, `self_collide(0.01)`, and ray, then compares ordered hit classifications, edge ordinals, parameters, and positions to Rust. The eight-case fixture is byte-identical from Windows and Linux Rust 1.100.1 runs; its SHA-256 is `4914D6D687699315919FE946E993873E7E4434808EEED2B23948E2CA8CE66269`. See generator provenance in `tests/FloCurves.Tests/Fixtures/Generators/README.md`.

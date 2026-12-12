@@ -2,7 +2,29 @@ use flo_curves::*;
 use flo_curves::bezier::path::*;
 use rand::prelude::*;
 
-const CASES: usize = 24;
+const CASES_PER_SEED: usize = 48;
+const SEEDS: [[u8; 32]; 5] = [
+    [
+        160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175,
+        176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
+    ],
+    [
+        192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207,
+        208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
+    ],
+    [
+        224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239,
+        240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
+    ],
+    [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+        16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    [
+        32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+        48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
+    ],
+];
 const DIRECTIONS: [(f64, f64); 6] = [
     (1.0, 0.0),
     (0.5, 0.8660254037844386),
@@ -88,12 +110,10 @@ fn irregular_loop(cx: f64, cy: f64, rx: f64, ry: f64, rng: &mut StdRng) -> LoopS
 }
 
 fn main() {
-    let mut rng = StdRng::from_seed([
-        160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175,
-        176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
-    ]);
-
-    for case_id in 0..CASES {
+    for (seed_index, seed) in SEEDS.iter().enumerate() {
+      let mut rng = StdRng::from_seed(*seed);
+      for case_in_seed in 0..CASES_PER_SEED {
+        let case_id = seed_index * CASES_PER_SEED + case_in_seed;
         let center_x = rng.gen_range(-160_i32..160) as f64 / 4.0;
         let center_y = rng.gen_range(-160_i32..160) as f64 / 4.0;
         let rx1 = rng.gen_range(40_i32..81) as f64 / 4.0;
@@ -137,5 +157,18 @@ fn main() {
                     control1.0, control1.1, control2.0, control2.1, edge.kind());
             }
         }
+
+        // Canonical edge indices follow all_edge_refs() order. Resolve
+        // successors by equality without depending on GraphEdgeRef internals.
+        let edge_refs = graph.all_edge_refs().collect::<Vec<_>>();
+        for (edge_index, edge_ref) in edge_refs.iter().enumerate() {
+            let following_ref = graph.following_edge_ref(*edge_ref);
+            let following_index = edge_refs.iter().position(|candidate| *candidate == following_ref);
+            match following_index {
+                Some(index) => println!("following,{case_id},{edge_index},{index}"),
+                None => println!("following,{case_id},{edge_index},none"),
+            }
+        }
+      }
     }
 }

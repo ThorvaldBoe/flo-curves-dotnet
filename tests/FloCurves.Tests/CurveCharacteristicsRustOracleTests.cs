@@ -29,6 +29,29 @@ public class CurveCharacteristicsRustOracleTests
     }
 
     [Fact]
+    public void ReversedClassifierCorpusMatchesPinned031Rust()
+    {
+        var rows = ReadSharedRows("curve-characteristics-reversed-0.3.1.csv");
+        Assert.Equal(128, rows.Length);
+
+        foreach (var row in rows)
+        {
+            var curve = Curve031.FromPoints(Point(row, 1), (Point(row, 3), Point(row, 5)), Point(row, 7));
+            var category = Algorithms031.CharacterizeCurve(curve).ToString();
+            var features = Algorithms031.FeaturesForCurve(curve, 0.01d);
+
+            Assert.Equal(row[9], category);
+            Assert.Equal(row[10], features.Kind.ToString());
+            if (features.Kind == CurveFeatureKind.Loop)
+            {
+                Assert.True(Number(row[11]) <= Number(row[12]), $"Row {row[0]} Rust loop parameters are not ordered.");
+                Assert.True(features.FirstT <= features.SecondT, $"Row {row[0]} C# loop parameters are not ordered.");
+            }
+            AssertFeatureParameters(row, features.FirstT, features.SecondT, features.Kind.ToString(), curve.PointAtPos, 0.01d);
+        }
+    }
+
+    [Fact]
     public void RandomizedClassifierCorpusMatchesPinned080Rust()
     {
         var rows = ReadRows("curve-characteristics-0.8.0");
@@ -59,6 +82,17 @@ public class CurveCharacteristicsRustOracleTests
             })
             .ToArray();
     }
+
+    private static string[][] ReadSharedRows(string fixtureName)
+        => File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName))
+            .Skip(1)
+            .Select(line => line.Split(','))
+            .Select(fields =>
+            {
+                Assert.Equal(13, fields.Length);
+                return fields;
+            })
+            .ToArray();
 
     private static Coord2 Point(string[] row, int index)
         => new(Number(row[index]), Number(row[index + 1]));

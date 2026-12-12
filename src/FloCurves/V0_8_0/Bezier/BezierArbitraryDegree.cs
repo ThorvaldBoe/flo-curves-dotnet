@@ -103,13 +103,70 @@ internal static class BezierArbitraryDegree
                 continue;
             }
 
+            var endpointRoot = 0d;
+            var hasOneSidedZeroEndpoint = crossings == 1 && TryGetOneSidedZeroEndpointRoot(
+                section, static point => point.X, static point => point.Y, out endpointRoot);
+
             var (left, right) = Subdivide(0.5d, section);
+            if (hasOneSidedZeroEndpoint &&
+                (HasSameControlCoordinates(section, left) || HasSameControlCoordinates(section, right)))
+            {
+                // Return an exact one-sided crossing only after subdivision stops changing
+                // the control polygon. Earlier return changes finite source results.
+                roots.Add(endpointRoot);
+                continue;
+            }
+
             pending.Push(right);
             pending.Push(left);
         }
         return roots;
     }
 
+    internal static bool TryGetOneSidedZeroEndpointRoot<TPoint>(
+        IReadOnlyList<TPoint> points, Func<TPoint, double> xForPoint, Func<TPoint, double> yForPoint, out double rootX)
+    {
+        rootX = 0d;
+        if (points.Count == 0) return false;
+
+        if (yForPoint(points[0]) == 0d && AllRemainingControlsNonpositive(points, yForPoint, 1, points.Count))
+        {
+            rootX = xForPoint(points[0]);
+            return true;
+        }
+
+        var last = points.Count - 1;
+        if (yForPoint(points[last]) == 0d && AllRemainingControlsNonpositive(points, yForPoint, 0, last))
+        {
+            rootX = xForPoint(points[last]);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool AllRemainingControlsNonpositive<TPoint>(
+        IReadOnlyList<TPoint> points, Func<TPoint, double> yForPoint, int start, int end)
+    {
+        var hasNegativeControl = false;
+        for (var index = start; index < end; index++)
+        {
+            var y = yForPoint(points[index]);
+            if (y > 0d) return false;
+            hasNegativeControl |= y < 0d;
+        }
+
+        return hasNegativeControl;
+    }
+    private static bool HasSameControlCoordinates<TPoint>(IReadOnlyList<TPoint> first, IReadOnlyList<TPoint> second)
+        where TPoint : struct, IVectorCoordinate2D<TPoint>
+    {
+        if (first.Count != second.Count) return false;
+        for (var index = 0; index < first.Count; index++)
+            if (first[index].X != second[index].X || first[index].Y != second[index].Y)
+                return false;
+        return true;
+    }
     private static int CountXAxisCrossings<TPoint>(IReadOnlyList<TPoint> points) where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var crossings = 0;

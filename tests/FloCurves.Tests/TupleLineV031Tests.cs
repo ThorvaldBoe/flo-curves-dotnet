@@ -61,6 +61,9 @@ public class TupleLineV031Tests
         (Coord2 Start, Coord2 End) horizontal = (new(-2d, 5d), new(12d, 5d));
         var line = new Line031.Line<Coord2>(horizontal.Start, horizontal.End);
         Assert.Equal(line.Coefficients(), Line031.Line2DExtensions.Coefficients(horizontal));
+        Assert.Equal(line.UnnormalizedCoefficients(), Line031.Line2DExtensions.UnnormalizedCoefficients(horizontal));
+        Assert.Equal(line.Coefficients(), Line031.LineOperations.Coefficients(horizontal.Start, horizontal.End));
+        Assert.Equal(line.UnnormalizedCoefficients(), Line031.LineOperations.UnnormalizedCoefficients(horizontal.Start, horizontal.End));
         Assert.Equal(line.DistanceTo(new Coord2(4d, 3d)), Line031.Line2DExtensions.DistanceTo(horizontal, new Coord2(4d, 3d)));
         Assert.Equal(line.WhichSide(new Coord2(4d, 3d)), Line031.Line2DExtensions.WhichSide(horizontal, new Coord2(4d, 3d)));
 

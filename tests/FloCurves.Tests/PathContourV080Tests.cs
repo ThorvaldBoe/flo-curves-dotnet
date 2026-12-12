@@ -47,11 +47,11 @@ public class PathContourV080Tests
         foreach (var span in contour.InterceptsOnLine(y))
         {
             interceptCount++;
-            Assert.InRange(Math.Abs(new Coord2(span.Start, y).DistanceTo(center) - radius), 0d, 2d);
-            Assert.InRange(Math.Abs(new Coord2(span.End, y).DistanceTo(center) - radius), 0d, 2d);
+            Assert.True(Math.Abs(new Coord2(span.Start, y).DistanceTo(center) - radius) < 2d);
+            Assert.True(Math.Abs(new Coord2(span.End, y).DistanceTo(center) - radius) < 2d);
         }
 
-        Assert.InRange(interceptCount, 599, 602);
+        Assert.InRange(interceptCount, 600, 602);
     }
 
     [Fact]

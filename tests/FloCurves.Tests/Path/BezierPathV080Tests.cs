@@ -38,6 +38,8 @@ public class BezierPathV080Tests
         Assert.Equal(new Coord2(17d, 18d), curves[0].ControlPoints.Control2);
         Assert.Equal(new Coord2(19d, 20d), curves[0].EndPoint);
         Assert.Equal(new Coord2(19d, 20d), curves[1].StartPoint);
+        Assert.Equal(new Coord2(21d, 22d), curves[1].ControlPoints.Control1);
+        Assert.Equal(new Coord2(23d, 24d), curves[1].ControlPoints.Control2);
         Assert.Equal(new Coord2(25d, 26d), curves[1].EndPoint);
         Assert.Equal(path.StartPoint, Path080.BezierPath<Coord2>.FromPath(path).StartPoint);
         Assert.Empty(Path080.BezierPath<Coord2>.FromConnectedCurves(Array.Empty<FloCurves.V0_8_0.Bezier.Curve<Coord2>>()).Segments);
@@ -244,6 +246,9 @@ public class BezierPathV080Tests
         Assert.False(Path080.PathAlgorithms.ContainsPoint(square, new(5d, 2d)));
         Assert.False(Path080.PathAlgorithms.ContainsPoint(square, new(1d, 4d)));
         Assert.False(Path080.PathAlgorithms.ContainsPoint(square, new(5d, 20d)));
+        Assert.False(Path080.PathAlgorithms.ContainsPoint(square, new(5d, -5d)));
+        Assert.False(Path080.PathAlgorithms.ContainsPoint(square, new(20d, 5d)));
+        Assert.False(Path080.PathAlgorithms.ContainsPoint(square, new(3d, 20d)));
         Assert.False(Path080.PathAlgorithms.ContainsPoint(square, new(-5d, 5d)));
     }
 
@@ -259,11 +264,13 @@ public class BezierPathV080Tests
             new Path080.PathSegment<Coord2>(new(5d + handle, 1d), new(9d, 5d - handle), new(9d, 5d))
         });
         Assert.True(Path080.PathAlgorithms.ContainsPoint(circle, new(5d, 5d)));
+        Assert.True(Path080.PathAlgorithms.ContainsPoint(circle, new(3d, 4d)));
         Assert.True(Path080.PathAlgorithms.ContainsPoint(circle, new(7.5d, 7.5d)));
+        Assert.True(Path080.PathAlgorithms.ContainsPoint(circle, new(2.5d, 7.5d)));
         foreach (var point in new[]
         {
             new Coord2(8.8d, 5d), new(8.9d, 5d), new(8.99d, 5d), new(8.999d, 5d),
-            new(5d, 8.8d), new(5d, 8.9d), new(5d, 8.99d),
+            new(5d, 8.8d), new(5d, 8.9d), new(5d, 8.99d), new(5d, 8.999d),
             new(1.2d, 5d), new(1.1d, 5d), new(1.01d, 5d),
             new(5d, 1.2d), new(5d, 1.1d), new(5d, 1.01d)
         })

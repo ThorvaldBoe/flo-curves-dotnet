@@ -26,6 +26,8 @@ public static partial class CurveOffset
         => OffsetLmsSamplingCore<TCurve, TPoint>(curve,
             normalOffsetForT, tangentOffsetForT, subdivisions, maxError);
 
+    /// <summary>Adaptively samples and fits a variable offset curve.</summary>
+    /// <exception cref="InvalidOperationException">A required refinement metric overflows or the parameter interval cannot be split at binary64 precision.</exception>
     public static IReadOnlyList<TCurve>? OffsetLmsSubdivisions<TCurve, TPoint>(TCurve curve,
         Func<double, double> normalOffsetForT, Func<double, double> tangentOffsetForT,
         SubdivisionOffsetOptions options)
@@ -112,9 +114,12 @@ public static partial class CurveOffset
                 var (t2, (point2, _)) = samples[index + 1];
                 next.Add((t1, (point1, tangent1)));
                 var distance = point1.DistanceTo(point2);
+                if (double.IsPositiveInfinity(distance) && distance > options.MaxDistance)
+                    throw new InvalidOperationException("Adaptive offset subdivision cannot refine a segment because its sample distance overflowed.");
                 if (distance > options.MaxDistance)
                 {
                     var midT = (t1 + t2) / 2d;
+                    EnsureSubdivisionMidpointProgress(t1, t2, midT);
                     next.Add((midT, CalcOffsetPoint<TCurve, TPoint>(curve,
                         normalOffsetForT, tangentOffsetForT, midT)));
                     changed = true;
@@ -125,8 +130,12 @@ public static partial class CurveOffset
                     var mid = CalcOffsetPoint<TCurve, TPoint>(curve,
                         normalOffsetForT, tangentOffsetForT, midT);
                     var estimate = (point1 + point2) * 0.5d;
-                    if (estimate.DistanceTo(mid.Point) > options.MaxError)
+                    var midpointError = estimate.DistanceTo(mid.Point);
+                    if (double.IsPositiveInfinity(midpointError) && midpointError > options.MaxError)
+                        throw new InvalidOperationException("Adaptive offset subdivision cannot refine a segment because its midpoint error overflowed.");
+                    if (midpointError > options.MaxError)
                     {
+                        EnsureSubdivisionMidpointProgress(t1, t2, midT);
                         next.Add((midT, mid));
                         changed = true;
                     }
