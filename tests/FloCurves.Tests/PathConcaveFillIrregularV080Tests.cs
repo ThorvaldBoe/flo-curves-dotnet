@@ -604,8 +604,10 @@ public class PathConcaveFillIrregularV080Tests
             [new(89d, 23d), new(104d, 25d), new(108d, 35d), new(99d, 42d), new(88d, 37d)],
             [new(89d, 23d), new(104d, 25d), new(108d, 35d), new(99d, 42d), new(88d, 37d)]
         ];
-        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-duplicate-hole-tie-0.8.0-windows.csv"));
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "concave-duplicate-hole-tie-0.8.0-windows.csv"
+            : "concave-duplicate-hole-tie-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
 
         var loops = order == "ab"
             ? outerAndHoles

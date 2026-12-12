@@ -2556,3 +2556,7 @@ concave_circle_fills_oracle_080.rs serializes the upstream fill_concave_circle a
 | `concave_gap_omission_oracle_080.rs` (LF-normalized) | `4B1948B4B12E953BB0AD9D88157CB31D506182DC0883179C5C36A00A92930C7D` |
 | `concave-gap-omission-0.8.0-windows.csv` | `93D2DFEFF3787C000C1CC9F0E6475F88F328CA9F41915C5F5BC6B857DE4A00DD` |
 | `concave-gap-omission-0.8.0-linux.csv` | `C0F415CC5D820C15C6AB386BE708ADD0B1B09DFEAA4B1B485A71F4D915131D04` |
+
+## flo_curves 0.8.0 duplicate coincident-hole insertion tie
+
+`concave_duplicate_hole_tie_oracle_080.rs` serializes the upstream 0.8.0 concave-fill result for two identical holes in both insertion orders (`ab` and `ba`), including every ordered cubic and graph topology record. The network-disabled Linux Rust 1.100.1 Release run used the published crate source (archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). Its 280-row output is byte-identical to the Windows Rust fixture (SHA-256 `99A317A68297476E185D15488428867F3F1522054AF0CFA440ABB849FCBB29F8`). The C# differential selects the matching host fixture and compares path order, complete cubic geometry, and graph state. Native macOS remains unverified.
