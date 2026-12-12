@@ -6,9 +6,9 @@ The Rust baseline is the exact `0.3.1` tag at commit `fccd933942532562557be2a61a
 
 ## Pinned output and target comparison
 
-The 0.3.1 Rust generator replays both closed paths at collision accuracy `0.01` and records each case header, point/edge counts, ordered point coordinates, directed edge endpoints, labels, controls and kinds, plus successor indices obtained from the public following-edge API. `GraphPathIrregularCubicMatrixV031Tests.SeededIrregularSixCubicCollisionMatrixMatchesPinnedTagGraphs` reconstructs the same input headers in C# and compares all serialized graph fields for all 240 cases. The focused differential passes 1/1 on Windows with no C# mismatch.
+The 0.3.1 Rust generator replays both closed paths at collision accuracy `0.01` and records each case header, point/edge counts, ordered point coordinates, directed edge endpoints, labels, controls and kinds, plus successor indices obtained from the public following-edge API. `GraphPathIrregularCubicMatrixV031Tests.SeededIrregularSixCubicCollisionMatrixMatchesPinnedTagGraphs` reconstructs the same input headers in C# and compares all serialized graph fields for all 240 cases. The focused differential passes on Windows with no C# mismatch. Native Linux Rust output is now pinned separately, and the Linux C# run passes against that host-specific fixture.
 
-The 0.3.1 source count distribution is 80 cases with 12 points/12 edges, 155 with 14/16, and 5 with 16/20. On the same input, 0.8.0 has one 15/17 case; case 178 is 14/16 in 0.3.1 and 15/17 in 0.8.0. This is a source-version behavior difference, so the C# versions are checked against separate fixtures. Native Linux/macOS 0.3.1 output remains unverified.
+The 0.3.1 source count distribution is 80 cases with 12 points/12 edges, 155 with 14/16, and 5 with 16/20. On the same input, 0.8.0 has one 15/17 case; case 178 is 14/16 in 0.3.1 and 15/17 in 0.8.0. This is a source-version behavior difference, so the C# versions are checked against separate fixtures. Native Linux 0.3.1 output is now verified for this matrix; native macOS remains unverified.
 
 ## Reproduction
 

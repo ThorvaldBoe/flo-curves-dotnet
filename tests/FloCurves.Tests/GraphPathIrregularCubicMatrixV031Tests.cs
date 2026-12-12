@@ -11,12 +11,14 @@ public sealed class GraphPathIrregularCubicMatrixV031Tests
     [InlineData(true)]
     public void SeededIrregularSixCubicCollisionMatrixMatchesPinnedTagGraphs(bool reverseOperands)
     {
-        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            reverseOperands && OperatingSystem.IsLinux()
+        var fixtureName = reverseOperands
+            ? OperatingSystem.IsLinux()
                 ? "graphpath-irregular-cubic-matrix-0.3.1-reverse-linux.csv"
-                : reverseOperands
-                    ? "graphpath-irregular-cubic-matrix-0.3.1-reverse-windows.csv"
-                    : "graphpath-irregular-cubic-matrix-0.3.1-windows.csv"));
+                : "graphpath-irregular-cubic-matrix-0.3.1-reverse-windows.csv"
+            : OperatingSystem.IsLinux()
+                ? "graphpath-irregular-cubic-matrix-0.3.1-linux.csv"
+                : "graphpath-irregular-cubic-matrix-0.3.1-windows.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var records = new List<(string[] Header, List<string> Body)>();
         foreach (var line in fixture)
         {
