@@ -6,6 +6,71 @@ namespace FloCurves.Tests;
 public class PathFoundationAdversarialV080Tests
 {
     [Fact]
+    public void NonFiniteInputCoordinatesPreservePathOperationsAgainstPinnedRust()
+    {
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-foundation-nonfinite-input-0.8.0.csv"));
+        var rows = fixture.Select(line => line.Split(',')).ToArray();
+        var nan = double.NaN;
+        var inf = double.PositiveInfinity;
+        var ninf = double.NegativeInfinity;
+        var cases = new (string Name, Coord2 Start, PathSegment<Coord2> Segment)[]
+        {
+            ("nan-start", new(nan, 0d), new(new(1d, 2d), new(2d, 3d), new(3d, 4d))),
+            ("nan-control", new(0d, 0d), new(new(nan, 1d), new(2d, 3d), new(4d, 4d))),
+            ("nan-end", new(0d, 0d), new(new(1d, 2d), new(2d, 3d), new(nan, 4d))),
+            ("infinite-control", new(0d, 0d), new(new(inf, 1d), new(2d, 3d), new(4d, 4d))),
+            ("mixed-infinities", new(ninf, 0d), new(new(0d, inf), new(1d, ninf), new(1d, 0d)))
+        };
+
+        foreach (var (name, start, segment) in cases)
+        {
+            var path = BezierPath<Coord2>.FromPoints(start, [segment]);
+            AssertNonFiniteCurves(rows, name, "original", path.ToCurves());
+            AssertNonFiniteCurves(rows, name, "reversed", path.Reversed().ToCurves());
+
+            var exact = path.BoundingBox();
+            AssertNonFiniteBounds(rows, name, "exact", exact.Min, exact.Max);
+            var fast = path.FastBoundingBox();
+            AssertNonFiniteBounds(rows, name, "fast", fast.Min, fast.Max);
+
+            var winding = Assert.Single(rows.Where(row => row[0] == "winding" && row[1] == name));
+            Assert.Equal(bool.Parse(winding[2]), PathAlgorithms.IsClockwise(path));
+        }
+    }
+
+    private static void AssertNonFiniteCurves(string[][] rows, string name, string direction,
+        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves)
+    {
+        var expected = rows.Where(row => row[0] == "curve" && row[1] == name && row[2] == direction)
+            .OrderBy(row => int.Parse(row[3], CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(expected.Length, curves.Count);
+        for (var index = 0; index < curves.Count; index++)
+        {
+            Assert.Equal(index, int.Parse(expected[index][3], CultureInfo.InvariantCulture));
+            var curve = curves[index];
+            var actual = new[]
+            {
+                curve.StartPoint.X, curve.StartPoint.Y,
+                curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                curve.EndPoint.X, curve.EndPoint.Y
+            };
+            for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                AssertExtremeNear(ParseExtreme(expected[index][4 + coordinate]), actual[coordinate]);
+        }
+    }
+
+    private static void AssertNonFiniteBounds(string[][] rows, string name, string kind, Coord2 min, Coord2 max)
+    {
+        var expected = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == name && row[2] == kind));
+        AssertExtremeNear(ParseExtreme(expected[3]), min.X);
+        AssertExtremeNear(ParseExtreme(expected[4]), min.Y);
+        AssertExtremeNear(ParseExtreme(expected[5]), max.X);
+        AssertExtremeNear(ParseExtreme(expected[6]), max.Y);
+    }
+
+    [Fact]
     public void RepeatedAndNearCoincidentSegmentsPreservePathOperationsAtLargeTranslation()
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",

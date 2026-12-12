@@ -2564,3 +2564,12 @@ concave_circle_fills_oracle_080.rs serializes the upstream fill_concave_circle a
 ## flo_curves 0.8.0 narrow-channel fill GraphPath
 
 `concave_narrow_channel_graphpath_oracle_080.rs` records the exact source polygon with a 10-unit neck, the fill seeded at `(30,60)`, and complete merged GraphPath point and edge output. The generator was run twice in a network-disabled Linux Rust 1.100.1 Release container against the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8). Both 30-row runs matched each other and the Windows output row-for-row after newline normalization. Linux and Windows fixture SHA-256: `2953A75FDF81DEF3EAF4DE956BAAFC31CFA7CC51B575B61A53BBD92AF60E0CCA`. Generator SHA-256: `1F10AE06AE3B30610654A5451E666FCFF3A38C6621CC70DC7DD1770EDDBFD30D`. The C# test compares complete graph counts, points, edges, labels, and control geometry; native macOS remains unverified.
+
+## flo_curves 0.8.0 non-finite path-foundation inputs
+
+`path_foundation_nonfinite_input_oracle_080.rs` exercises five one-cubic paths containing NaN at the start, first control, or endpoint, positive infinity in a control, and mixed negative/positive infinities. For each path it serializes original and reversed cubic coordinates, exact and fast bounds, and winding. Rust 1.100.1 Release runs against the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) produce 30 rows. Windows/MSVC and network-disabled Linux outputs are byte-identical (SHA-256 `F2EF4D86428BBAF658F9F6E7660274AC6CD96347E8BCB07F1D952D759E1A2DDE`). The C# regression checks all ordered points, both bounds methods, and winding, including NaN/Infinity categories; focused tests pass on Windows and Linux.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `path_foundation_nonfinite_input_oracle_080.rs` (LF-normalized) | `D33AC344C671B104E395EBC017CCF1152ECB34897F31B944772E9A37E78A3F55` |
+| `path-foundation-nonfinite-input-0.8.0.csv` | `C22FED92ECAD5A076AC18BC40137BC1188FD9549650C68FC118512DF9766BD4B` |
