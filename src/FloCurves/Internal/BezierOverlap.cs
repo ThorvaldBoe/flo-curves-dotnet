@@ -22,7 +22,8 @@ internal static class BezierOverlap
         Func<TPoint, double?> solveCurve1, Func<TPoint, double?> solveCurve2,
         bool use080Behavior,
         Func<double, double, (TPoint Control1, TPoint Control2)>? sectionCurve1 = null,
-        Func<double, double, (TPoint Control1, TPoint Control2)>? sectionCurve2 = null)
+        Func<double, double, (TPoint Control1, TPoint Control2)>? sectionCurve2 = null,
+        Func<double, TPoint>? evaluateCurve1 = null)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var t2Start = 0d;
@@ -98,8 +99,8 @@ internal static class BezierOverlap
         if (use080Behavior && Math.Abs(t1Start - t1End) < 0.01d
             && (t1Start <= 0d || t1Start >= 1d || t1End <= 0d || t1End >= 1d))
         {
-            var firstStartPoint = EvaluateSection(start1, controls1, end1, t1Start);
-            var firstEndPoint = EvaluateSection(start1, controls1, end1, t1End);
+            var firstStartPoint = evaluateCurve1?.Invoke(t1Start) ?? EvaluateSection(start1, controls1, end1, t1Start);
+            var firstEndPoint = evaluateCurve1?.Invoke(t1End) ?? EvaluateSection(start1, controls1, end1, t1End);
             if (firstStartPoint.IsNearTo(firstEndPoint, SmallDistance)) return null;
         }
 

@@ -191,7 +191,8 @@ internal static class RealPolynomialRoots
         return [s + t - shift];
     }
 
-    private const double TwoThirdsPi = 2d * (Math.PI / 3d);
+    // Match roots 0.0.8: 2 * FRAC_PI_3 rounds one ULP differently from 2 * (PI / 3).
+    private const double TwoThirdsPi = 2.0943951023931957d;
 
     private static double RustCbrt(double value)
     {

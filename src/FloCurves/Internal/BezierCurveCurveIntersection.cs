@@ -20,6 +20,11 @@ internal static class BezierCurveCurveIntersection
         // Rust CurveSection stores t_c and t_m independently. Keep the interval length
         // instead of recovering it from rounded endpoints at every recursive clip.
         internal double TForT(double t) => t * TLength + TMin;
+        internal TPoint PointAtPos(double t)
+        {
+            var root = Root ?? new RootCurve<TPoint>(Start, Control1, Control2, End);
+            return CubicBezierCore.Basis(TForT(t), root.Start, root.Control1, root.Control2, root.End);
+        }
         internal double SectionTForOriginalT(double t) => (t - TMin) / TLength;
         internal double OriginalTMax => TLength + TMin;
         internal double HullLengthSquared
@@ -228,8 +233,19 @@ internal static class BezierCurveCurveIntersection
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (depth > MaximumSubdivisionDepth) return [];
-        var overlap = BezierOverlap.Find(first.Start, (first.Control1, first.Control2), first.End,
-            second.Start, (second.Control1, second.Control2), second.End, use080Behavior);
+        var overlap = use080Behavior
+            ? BezierOverlap.Find(first.Start, (first.Control1, first.Control2), first.End,
+                second.Start, (second.Control1, second.Control2), second.End,
+                point => BezierPointSolver.SolveCurveForT(first.Start, first.Control1, first.Control2, first.End,
+                    point, first.PointAtPos, 0.05d, use031Behavior: false),
+                point => BezierPointSolver.SolveCurveForT(second.Start, second.Control1, second.Control2, second.End,
+                    point, second.PointAtPos, 0.05d, use031Behavior: false),
+                use080Behavior: true,
+                (t1, t2) => SectionControls(first, t1, t2),
+                (t1, t2) => SectionControls(second, t1, t2),
+                first.PointAtPos)
+            : BezierOverlap.Find(first.Start, (first.Control1, first.Control2), first.End,
+                second.Start, (second.Control1, second.Control2), second.End, use080Behavior: false);
         if (overlap is { } overlapping)
         {
             var f1 = first.TForT(overlapping.First.Start);
@@ -250,7 +266,9 @@ internal static class BezierCurveCurveIntersection
                 var clip = Clip(second, first);
                 if (clip.Kind == ClipKind.None) return [];
                 if (clip.Kind == ClipKind.Linear)
+                {
                     return IntersectionsWithLinear(first, second, accuracy, use080Behavior, linearIsFirst: true);
+                }
                 second = second.Subsection(clip.Min, clip.Max);
                 secondLength = second.HullLengthSquared;
             }
@@ -262,7 +280,9 @@ internal static class BezierCurveCurveIntersection
                 var clip = Clip(first, second);
                 if (clip.Kind == ClipKind.None) return [];
                 if (clip.Kind == ClipKind.Linear)
+                {
                     return IntersectionsWithLinear(second, first, accuracy, use080Behavior, linearIsFirst: false);
+                }
                 first = first.Subsection(clip.Min, clip.Max);
                 firstLength = first.HullLengthSquared;
             }
@@ -280,13 +300,13 @@ internal static class BezierCurveCurveIntersection
                 {
                     var left = IntersectionsInner(first.Subsection(0d, 0.5d), second, accuracy, accuracySquared, use080Behavior, depth + 1);
                     var right = IntersectionsInner(first.Subsection(0.5d, 1d), second, accuracy, accuracySquared, use080Behavior, depth + 1);
-                    return Join(first, left, right, accuracySquared);
+                    return Join(first, left, right, accuracySquared, use080Behavior);
                 }
                 else
                 {
                     var left = IntersectionsInner(first, second.Subsection(0d, 0.5d), accuracy, accuracySquared, use080Behavior, depth + 1);
                     var right = IntersectionsInner(first, second.Subsection(0.5d, 1d), accuracy, accuracySquared, use080Behavior, depth + 1);
-                    return Join(first, left, right, accuracySquared);
+                    return Join(first, left, right, accuracySquared, use080Behavior);
                 }
             }
 
@@ -311,16 +331,31 @@ internal static class BezierCurveCurveIntersection
         return new(ClipKind.Some, chosen.Min, chosen.Max);
     }
 
+    private static (TPoint Control1, TPoint Control2) SectionControls<TPoint>(Span<TPoint> curve, double t1, double t2)
+        where TPoint : struct, ICoordinate<TPoint>
+    {
+        if (t2 < t1)
+        {
+            var controls = curve.Subsection(t2, t1);
+            return (controls.Control2, controls.Control1);
+        }
+        var section = curve.Subsection(t1, t2);
+        return (section.Control1, section.Control2);
+    }
+
     private static IReadOnlyList<(double FirstT, double SecondT)> IntersectionsWithLinear<TPoint>(Span<TPoint> linear, Span<TPoint> curved, double accuracy, bool use080Behavior, bool linearIsFirst)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         var hits = BezierLineIntersection.IntersectsRay(curved.Start, curved.Control1, curved.Control2, curved.End,
             linear.Start, linear.End, use080Behavior ? SmallDistance : 1e-8d, useRoots008: use080Behavior);
         var results = new List<(double FirstT, double SecondT)>();
+        Func<double, TPoint> pointAt = use080Behavior
+            ? linear.PointAtPos
+            : t => CubicBezierCore.Basis(t, linear.Start, linear.Control1, linear.Control2, linear.End);
         foreach (var hit in hits)
         {
             var tLinear = BezierPointSolver.SolveCurveForT(linear.Start, linear.Control1, linear.Control2, linear.End,
-                hit.Point, t => CubicBezierCore.Basis(t, linear.Start, linear.Control1, linear.Control2, linear.End),
+                hit.Point, pointAt,
                 use080Behavior ? accuracy : 0.05d, !use080Behavior);
             if (tLinear is { } localLinear)
                 results.Add(linearIsFirst
@@ -330,7 +365,7 @@ internal static class BezierCurveCurveIntersection
 
         if (use080Behavior && results.Count == 0 && hits.Count > 0 && linear.Start.IsNearTo(linear.End, 0.1d))
         {
-            var midpoint = CubicBezierCore.Basis(0.5d, linear.Start, linear.Control1, linear.Control2, linear.End);
+            var midpoint = pointAt(0.5d);
             foreach (var hit in hits)
                 if (hit.Point.IsNearTo(midpoint, CloseEnough))
                     results.Add(linearIsFirst
@@ -340,7 +375,7 @@ internal static class BezierCurveCurveIntersection
         return results;
     }
 
-    private static IReadOnlyList<(double FirstT, double SecondT)> Join<TPoint>(Span<TPoint> curve, IReadOnlyList<(double FirstT, double SecondT)> left, IReadOnlyList<(double FirstT, double SecondT)> right, double accuracySquared)
+    private static IReadOnlyList<(double FirstT, double SecondT)> Join<TPoint>(Span<TPoint> curve, IReadOnlyList<(double FirstT, double SecondT)> left, IReadOnlyList<(double FirstT, double SecondT)> right, double accuracySquared, bool use080Behavior)
         where TPoint : struct, IVectorCoordinate2D<TPoint>
     {
         if (left.Count == 0) return right;
@@ -350,8 +385,12 @@ internal static class BezierCurveCurveIntersection
         var same = Math.Abs(rightT - leftT) < 0.1d;
         if (same)
         {
-            var p1 = CubicBezierCore.Basis(leftT, curve.Start, curve.Control1, curve.Control2, curve.End);
-            var p2 = CubicBezierCore.Basis(rightT, curve.Start, curve.Control1, curve.Control2, curve.End);
+            var p1 = use080Behavior
+                ? curve.PointAtPos(leftT)
+                : CubicBezierCore.Basis(leftT, curve.Start, curve.Control1, curve.Control2, curve.End);
+            var p2 = use080Behavior
+                ? curve.PointAtPos(rightT)
+                : CubicBezierCore.Basis(rightT, curve.Start, curve.Control1, curve.Control2, curve.End);
             var delta = p2 - p1;
             same = delta.Dot(delta) <= accuracySquared * 2d;
         }

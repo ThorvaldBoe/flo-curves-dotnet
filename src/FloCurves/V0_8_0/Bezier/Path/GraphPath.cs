@@ -51,6 +51,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
         public TLabel Label { get; set; } = label;
         public int FollowingEdgeIndex { get; set; } = followingEdgeIndex;
         public GraphPathEdgeKind Kind { get; set; } = GraphPathEdgeKind.Uncategorised;
+        public (TPoint Min, TPoint Max)? CachedBounds { get; set; }
     }
 
     public GraphPath() { }
@@ -118,7 +119,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
             point.ConnectedFrom.AddRange(sourcePoint.ConnectedFrom.Select(index => index + offset));
             foreach (var edge in sourcePoint.ForwardEdges)
                 point.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex + offset,
-                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind });
+                    edge.Label, edge.FollowingEdgeIndex) { Kind = edge.Kind, CachedBounds = edge.CachedBounds });
             result.points.Add(point);
         }
         result.nextPathIndex += mergePath.nextPathIndex;
@@ -163,7 +164,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
         var firstPointCount = points.Count;
         var merged = Merge(collidePath);
         var collisions = new List<CollisionEvent>();
-        var firstEdges = CreateEdgeCandidates(merged.AllEdgeRefs().Where(edge => edge.StartIndex < firstPointCount));
+        var firstEdges = CreateEdgeCandidates(merged.AllEdgeRefs().Where(edge => edge.StartIndex < firstPointCount), merged);
         var secondEdges = CreateEdgeCandidates(collidePath.AllEdgeRefs().Select(edge => edge with { StartIndex = edge.StartIndex + firstPointCount }), merged);
 
         foreach (var (firstCandidate, secondCandidate) in SweepAgainst(firstEdges, secondEdges))
@@ -419,12 +420,23 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
         {
             var edge = graph.GetEdge(edgeRef);
             var controls = edge.ControlPoints;
-            var min = TPoint.FromSmallestComponents(edge.StartPoint, edge.EndPoint);
-            min = TPoint.FromSmallestComponents(min, controls.Control1);
-            min = TPoint.FromSmallestComponents(min, controls.Control2);
-            var max = TPoint.FromBiggestComponents(edge.StartPoint, edge.EndPoint);
-            max = TPoint.FromBiggestComponents(max, controls.Control1);
-            max = TPoint.FromBiggestComponents(max, controls.Control2);
+            var edgeData = graph.GetEdgeData(edgeRef);
+            TPoint min;
+            TPoint max;
+            if (edgeData.CachedBounds is { } cachedBounds)
+            {
+                (min, max) = cachedBounds;
+            }
+            else
+            {
+                min = TPoint.FromSmallestComponents(edge.StartPoint, edge.EndPoint);
+                min = TPoint.FromSmallestComponents(min, controls.Control1);
+                min = TPoint.FromSmallestComponents(min, controls.Control2);
+                max = TPoint.FromBiggestComponents(edge.StartPoint, edge.EndPoint);
+                max = TPoint.FromBiggestComponents(max, controls.Control1);
+                max = TPoint.FromBiggestComponents(max, controls.Control2);
+                edgeData.CachedBounds = (min, max);
+            }
             return new EdgeCandidate(edgeRef, edge.ToCurve(), min, max);
         }).OrderBy(candidate => candidate.Min.X,
             Comparer<double>.Create(FloCurves.Internal.RustFloatMath.PartialCompareOrEqual)).ToArray();
@@ -473,6 +485,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
                 int newEdgeIndex;
                 if (previousSegment is null)
                 {
+                    edgeData.CachedBounds = null;
                     edgeData.Control1 = controls.Control1;
                     edgeData.Control2 = controls.Control2;
                     edgeData.EndIndex = split.PointIndex;
@@ -751,7 +764,7 @@ public sealed partial class GraphPath<TPoint, TLabel> : IGeo<TPoint>
             point.ConnectedFrom.AddRange(sourcePoint.ConnectedFrom);
             foreach (var edge in sourcePoint.ForwardEdges)
                 point.ForwardEdges.Add(new EdgeData(edge.Control1, edge.Control2, edge.EndIndex,
-                    cloneLabel(edge.Label), edge.FollowingEdgeIndex) { Kind = edge.Kind });
+                    cloneLabel(edge.Label), edge.FollowingEdgeIndex) { Kind = edge.Kind, CachedBounds = edge.CachedBounds });
             clone.points.Add(point);
         }
         return clone;
