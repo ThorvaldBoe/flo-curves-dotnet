@@ -364,16 +364,20 @@ public class PathFoundationAdversarialV080Tests
         Verify("min_subnormal", double.Epsilon);
         Verify("sixteen_subnormal_steps", 16d * double.Epsilon);
         Verify("min_normal", Math.ScaleB(1d, -1022));
+        Verify("min_subnormal_mirror_x", double.Epsilon, -1d, 1d);
+        Verify("min_subnormal_mirror_y", double.Epsilon, 1d, -1d);
+        Verify("min_subnormal_rotate_180", double.Epsilon, -1d, -1d);
 
-        void Verify(string name, double scale)
+        void Verify(string name, double scale, double signX = 1d, double signY = 1d)
         {
-            var origin = Coord2.Origin;
+            var origin = new Coord2(signX * 0d, signY * 0d);
             var path = BezierPathBuilder<Coord2>.Start(origin)
                 .LineTo(origin)
-                .LineTo(new Coord2(scale, 0d))
-                .CurveTo((new Coord2(scale, scale), new Coord2(3d * scale, 2d * scale)),
-                    new Coord2(4d * scale, scale))
-                .LineTo(new Coord2(4d * scale, 0d))
+                .LineTo(new Coord2(signX * scale, signY * 0d))
+                .CurveTo((new Coord2(signX * scale, signY * scale),
+                    new Coord2(signX * 3d * scale, signY * 2d * scale)),
+                    new Coord2(signX * 4d * scale, signY * scale))
+                .LineTo(new Coord2(signX * 4d * scale, signY * 0d))
                 .LineTo(origin)
                 .Build();
 

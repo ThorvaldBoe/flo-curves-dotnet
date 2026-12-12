@@ -2464,9 +2464,9 @@ The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-s
 
 ## 0.8.0 subnormal path-foundation oracle
 
-`path_foundation_subnormal_oracle_080.rs` builds one closed five-segment path at three scales: the minimum positive subnormal (`f64::from_bits(1)`), sixteen subnormal steps, and the minimum positive normal (`f64::MIN_POSITIVE`). It records every original and reversed cubic, exact and fast bounds, and winding from the exact published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`; `roots` 0.0.8), using Rust 1.100.1/MSVC Release. The C# regression compares all numeric curve and bound values by binary64 bit pattern. Rust exact and fast Y bounds differ at every scale, and `is_clockwise` returns true despite subnormal area products. Linux and macOS oracles are unavailable, so the fixture is Windows-only for now.
+`path_foundation_subnormal_oracle_080.rs` builds one closed five-segment path at three scales: the minimum positive subnormal (`f64::from_bits(1)`), sixteen subnormal steps, and the minimum positive normal (`f64::MIN_POSITIVE`). It records every original and reversed cubic, exact and fast bounds, and winding from the exact published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`; `roots` 0.0.8), using Rust 1.100.1/MSVC Release. The C# regression compares all numeric curve and bound values by binary64 bit pattern. Three additional minimum-subnormal cases reflect X, reflect Y, or rotate both axes; Rust exact and fast Y bounds differ for all six profiles, reflected bounds preserve signed zero, and `is_clockwise` returns true even after the area products underflow. Linux and macOS oracles are unavailable, so the fixture is Windows-only for now.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `path_foundation_subnormal_oracle_080.rs` | `9405B2BF469B1EC0F98D059C46FF1EC89C5D7C50A2C8AACA295D7FB909894894` |
-| `path-foundation-subnormal-0.8.0-windows.csv` | `A5BD68BA082D8A9E701077AF538C819F0250B9D63D00C7DE2E8197603114E680` |
+| `path_foundation_subnormal_oracle_080.rs` | `0DD5D2678A12DB5C54E0BE76735FC8E8DDFDF0DB1C115A92FF57B8E4D4A70894` |
+| `path-foundation-subnormal-0.8.0-windows.csv` | `D4EE164E724F077BA0F2595E50E2CE2DBFF2653A92CEC022B32577B9F703F2F5` |
