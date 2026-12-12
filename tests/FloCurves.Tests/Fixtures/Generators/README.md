@@ -115,6 +115,14 @@ The generator was run with Rust 1.100.1 in offline release mode from a disposabl
 | Fixture | SHA-256 |
 | --- | --- |
 | `fit-cubic-0.3.1-rust.csv` | `902804ADF938BAA9E75540251DCEF298C0022660B93E65A30FB992972A3D25AC` |
+## flo_curves 0.8.0 direct cubic fitting
+
+`curve_fit_cubic_oracle_080.rs` runs the public `fit_curve_cubic` API with explicit endpoint tangent vectors for the same three inputs used by the 0.3.1 oracle: a two-point line, a smooth five-sample curve, and a seven-sample zigzag that recursively splits. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) returns 1, 4, and 6 ordered curves. The Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs are byte-identical; the C# differential compares each segment count and all start/control/end coordinates and passes 1/1 on both hosts. Full .NET 8 Release suites pass 1,954/1,954 on Windows and Linux with no skips.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_cubic_oracle_080.rs` (LF-normalized) | `555F033E91567D5E4DD374B2FB5C6357B60CC1A400CADD5F7D81475C80947ED5` |
+| `fit-cubic-0.8.0-rust.csv` | `694A588433DD674993F8AB9770CBD24A250E7A87D358E0D63F843D428E401AD8` |
 ## Self-intersection host check
 
 The pinned 0.8.0 Rust `find_self_intersection_point` oracle returns `(0.0, 1.0)` for `whole_curve_is_a_loop` on Windows and Linux. A C# Linux run exposed a clipper result containing only the shared split seam `(1.0, 0.0)`; C# now maps that seam-only result back to the closed curve's endpoint parameters. The focused test and complete 956-test C# suite pass on both Windows and Linux. The temporary oracle was run from an isolated exact-source archive; the upstream checkout was not modified. macOS remains unvalidated.
