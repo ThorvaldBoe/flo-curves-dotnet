@@ -51,7 +51,7 @@ public sealed class ConcaveFillSeedMatrixV080Tests
         ];
 
         AssertSeedMatrixMatchesPinnedRust("concave-c-shape-reversed-seeds-0.8.0",
-            expectedSeeds, vertices.Reverse().ToArray(), 9, sharedFixture: true);
+            expectedSeeds, vertices.Reverse().ToArray(), 9);
     }
 
     [Fact]

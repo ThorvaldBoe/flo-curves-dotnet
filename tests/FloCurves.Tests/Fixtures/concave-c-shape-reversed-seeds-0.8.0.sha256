@@ -1,0 +1,4 @@
+# LF-normalized SHA-256
+85A508EAFAC8A83B408E88D07CF60A8D34E0C1F934725D70B00957EFD2BFA1D0  tests/FloCurves.Tests/Fixtures/Generators/concave_c_shape_reversed_seed_oracle_080.rs
+016FEB96698F7960390215A85287A779571E0EB263EB7DE1DB0270CE7900C414  tests/FloCurves.Tests/Fixtures/concave-c-shape-reversed-seeds-0.8.0-windows.csv
+4B052D4A027CF0D723A211577B594FF224B5B6E29B95722208F2167190B1547B  tests/FloCurves.Tests/Fixtures/concave-c-shape-reversed-seeds-0.8.0-linux.csv
