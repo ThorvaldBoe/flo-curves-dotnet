@@ -98,6 +98,17 @@ public class CurveFittingRandomRustOracleTests
             inputFixture: "curve-fit-interior-clustered-profile-inputs.csv", expectedSampleCount: 257);
 
     [Fact]
+    public void V031IncreasingFrequencyChirpProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-frequency-chirp-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-frequency-chirp-inputs.csv", expectedSampleCount: 257);
+
+    [Fact]
+    public void V080IncreasingFrequencyChirpProfileMatchesPinnedRustOutput()
+        => AssertAdditionalProfileMatches("curve-fit-frequency-chirp-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
+            (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
+            inputFixture: "curve-fit-frequency-chirp-inputs.csv", expectedSampleCount: 257);
+    [Fact]
     public void V031LocalizedInflectionDensityProfileMatchesPinnedRustOutput()
         => AssertAdditionalProfileMatches("curve-fit-local-inflection-density-0.3.1-rust.csv", Fit031.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),

@@ -2276,3 +2276,17 @@ The analogous 0.8.0 reverse-order matrix now also has a native Linux Rust 1.100.
 | Fixture | SHA-256 |
 | --- | --- |
 | `graphpath-irregular-cubic-matrix-0.8.0-reverse-linux.csv` | `3FBA1F0A2CB01B38C2CA924832B5395A02B6D3DEFBE85F73669AAF4F2200CB21` |
+
+## flo_curves 0.3.1/0.8.0 increasing-frequency curve-fit profile
+
+`curve_fit_frequency_chirp_inputs.ps1` generates one 257-point input: `u=i/256`, `x=100u`, `y=20 sin(2π(2u+8u²))`, fitted with `max_error=0.25`. The instantaneous frequency increases from 2 to 18 cycles across the interval. `curve_fit_frequency_chirp_oracle.rs` reads this CSV and serializes every ordered fitted cubic. It was run with Rust 1.100.1 Release, offline, against the exact 0.3.1 tag source (commit `fccd933942532562557be2a61a706ebc0a1f1888`, roots 0.0.6) and the published 0.8.0 source archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`, embedded source commit `59e235e20cf1d2de919d257a9eead53f49671128`, roots 0.0.8). Outputs contain 95 and 92 curves, respectively. The two C# tests compare each version only to its own oracle and verify all start/control/end coordinates. Focused tests pass 2/2; native Linux/macOS Rust outputs are not yet pinned.
+
+SHA-256:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_frequency_chirp_inputs.ps1` | `5ACF0698D5AF6F8FC069CF3C7DEB22CFFC025619F47C6BCF451455B02C3B9091` |
+| `curve_fit_frequency_chirp_oracle.rs` | `BE8947B8B5C0A94590C4D7E6D3DF69AD73745BDEEC27F79CA0671845EAA52086` |
+| `curve-fit-frequency-chirp-inputs.csv` | `762309D6E88A06F1D86E8BC970284D1BA7486A955D17997DF1D2B9F1C9B989D3` |
+| `curve-fit-frequency-chirp-0.3.1-rust.csv` | `6D7A5440D84EB8179407F3F0F1973C3142B38A6104904F1F0F8BF42A70D6CD16` |
+| `curve-fit-frequency-chirp-0.8.0-rust.csv` | `C7737EEAACF5CBCD972D08823CF5F8E168839A22712507A471A392448FB5C35E` |
