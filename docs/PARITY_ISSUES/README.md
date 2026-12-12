@@ -307,3 +307,6 @@ Both 54-case versioned Linux Rust outputs were regenerated from the exact 0.3.1 
 ### 0.3.1 common-overlap GraphPath Linux fixtures - 2026-12-12
 
 Added exact-tag Linux source fixtures for all six insertion orders of the common-triple-overlap circle arrangement. Ordered graph structure matches Windows; only tiny coordinate deltas remain, all within `1.38e-14`. The focused test passes on Windows/Linux. Issue count remains 14 (6 open, 8 resolved), with rough overall parity about 95%.
+### Full Windows/Linux Release checkpoint - 2026-12-12
+
+After the latest host-specific fixture and test-gate updates, the full .NET 8 Release suite passes 1,938/1,938 on Windows and 1,938/1,938 on Linux, with no skips or failures. The issue register remains 14 notes (6 open, 8 resolved), Phase 1 remains complete, and rough overall flo_curves parity remains about 95%. Remaining work is broader behavior coverage and native macOS validation, including the separately documented zero-width stroke behavior.
