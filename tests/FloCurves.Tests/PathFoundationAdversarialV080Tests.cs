@@ -354,11 +354,12 @@ public class PathFoundationAdversarialV080Tests
         }
     }
 
-    [WindowsOnlyFact]
+    [WindowsLinuxFact]
     public void SubnormalAndMinimumNormalScalesPreservePathOperationsExactly()
     {
+        var host = OperatingSystem.IsLinux() ? "linux" : "windows";
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "path-foundation-subnormal-0.8.0-windows.csv");
+            $"path-foundation-subnormal-0.8.0-{host}.csv");
         var rows = File.ReadAllLines(fixturePath).Select(line => line.Split(',')).ToArray();
 
         Verify("min_subnormal", double.Epsilon);

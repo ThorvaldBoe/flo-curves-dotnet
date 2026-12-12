@@ -2465,12 +2465,13 @@ The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-s
 
 ## 0.8.0 subnormal path-foundation oracle
 
-`path_foundation_subnormal_oracle_080.rs` builds one closed five-segment path at three scales: the minimum positive subnormal (`f64::from_bits(1)`), sixteen subnormal steps, and the minimum positive normal (`f64::MIN_POSITIVE`). It records every original and reversed cubic, exact and fast bounds, and winding from the exact published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`; `roots` 0.0.8), using Rust 1.100.1/MSVC Release. The C# regression compares all numeric curve and bound values by binary64 bit pattern. Three additional minimum-subnormal cases reflect X, reflect Y, or rotate both axes; Rust exact and fast Y bounds differ for all six profiles, reflected bounds preserve signed zero, and `is_clockwise` returns true even after the area products underflow. Linux and macOS oracles are unavailable, so the fixture is Windows-only for now.
+`path_foundation_subnormal_oracle_080.rs` builds one closed five-segment path at three scales: the minimum positive subnormal (`f64::from_bits(1)`), sixteen subnormal steps, and the minimum positive normal (`f64::MIN_POSITIVE`). It records every original and reversed cubic, exact and fast bounds, and winding from the exact published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`; `roots` 0.0.8), using Rust 1.100.1/MSVC Release. The C# regression compares all numeric curve and bound values by binary64 bit pattern. Three additional minimum-subnormal cases reflect X, reflect Y, or rotate both axes; Rust exact and fast Y bounds differ for all six profiles, reflected bounds preserve signed zero, and `is_clockwise` returns true even after the area products underflow. The network-disabled Linux Rust 1.100.1 Release output is byte-identical to Windows after LF normalization (79 rows; fixture SHA-256 `D4EE164E724F077BA0F2595E50E2CE2DBFF2653A92CEC022B32577B9F703F2F5`). The C# regression selects a host-specific fixture and runs on Windows and Linux; native macOS remains unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | `path_foundation_subnormal_oracle_080.rs` | `0DD5D2678A12DB5C54E0BE76735FC8E8DDFDF0DB1C115A92FF57B8E4D4A70894` |
 | `path-foundation-subnormal-0.8.0-windows.csv` | `D4EE164E724F077BA0F2595E50E2CE2DBFF2653A92CEC022B32577B9F703F2F5` |
+| `path-foundation-subnormal-0.8.0-linux.csv` | `D4EE164E724F077BA0F2595E50E2CE2DBFF2653A92CEC022B32577B9F703F2F5` |
 
 ## Subnormal curve-fitting profile for both baselines
 
