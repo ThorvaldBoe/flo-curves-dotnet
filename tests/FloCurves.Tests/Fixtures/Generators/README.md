@@ -2567,9 +2567,9 @@ concave_circle_fills_oracle_080.rs serializes the upstream fill_concave_circle a
 
 ## flo_curves 0.8.0 non-finite path-foundation inputs
 
-`path_foundation_nonfinite_input_oracle_080.rs` exercises five one-cubic paths containing NaN at the start, first control, or endpoint, positive infinity in a control, and mixed negative/positive infinities. For each path it serializes original and reversed cubic coordinates, exact and fast bounds, and winding. Rust 1.100.1 Release runs against the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) produce 30 rows. Windows/MSVC and network-disabled Linux outputs are byte-identical (SHA-256 `F2EF4D86428BBAF658F9F6E7660274AC6CD96347E8BCB07F1D952D759E1A2DDE`). The C# regression checks all ordered points, both bounds methods, and winding, including NaN/Infinity categories; focused tests pass on Windows and Linux.
+`path_foundation_nonfinite_input_oracle_080.rs` covers a 24-case single-fault matrix: each of NaN, positive infinity, and negative infinity is placed independently in all eight scalar coordinate slots (start X/Y, both control-point X/Y pairs, endpoint X/Y) of one cubic. Five additional cases retain selected multi-fault patterns, for 29 paths total. For each path it serializes original and reversed cubic coordinates, exact and fast bounds, and winding. Rust 1.100.1 Release runs against the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8) produce 174 rows. Windows/MSVC and network-disabled Linux outputs are byte-identical (SHA-256 `8787C8B634293631697AE055F581E283C79BA4732CB7070892454C0F6F277EB3`). The C# regression checks all ordered points, both bounds methods, and winding, including NaN/Infinity categories; focused tests pass 1/1 on Windows and Linux.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `path_foundation_nonfinite_input_oracle_080.rs` (LF-normalized) | `D33AC344C671B104E395EBC017CCF1152ECB34897F31B944772E9A37E78A3F55` |
-| `path-foundation-nonfinite-input-0.8.0.csv` | `C22FED92ECAD5A076AC18BC40137BC1188FD9549650C68FC118512DF9766BD4B` |
+| `path_foundation_nonfinite_input_oracle_080.rs` (LF-normalized) | `7AEB2AD1F5851A02AB4CDC1704FDE23E2358665559E5D628CEC6AD795A7766BC` |
+| `path-foundation-nonfinite-input-0.8.0.csv` | `8787C8B634293631697AE055F581E283C79BA4732CB7070892454C0F6F277EB3` |

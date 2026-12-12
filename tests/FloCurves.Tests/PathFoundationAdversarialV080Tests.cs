@@ -14,7 +14,7 @@ public class PathFoundationAdversarialV080Tests
         var nan = double.NaN;
         var inf = double.PositiveInfinity;
         var ninf = double.NegativeInfinity;
-        var cases = new (string Name, Coord2 Start, PathSegment<Coord2> Segment)[]
+        var cases = new List<(string Name, Coord2 Start, PathSegment<Coord2> Segment)>
         {
             ("nan-start", new(nan, 0d), new(new(1d, 2d), new(2d, 3d), new(3d, 4d))),
             ("nan-control", new(0d, 0d), new(new(nan, 1d), new(2d, 3d), new(4d, 4d))),
@@ -22,6 +22,25 @@ public class PathFoundationAdversarialV080Tests
             ("infinite-control", new(0d, 0d), new(new(inf, 1d), new(2d, 3d), new(4d, 4d))),
             ("mixed-infinities", new(ninf, 0d), new(new(0d, inf), new(1d, ninf), new(1d, 0d)))
         };
+
+        var specialValues = new[] { ("nan", nan), ("posinf", inf), ("neginf", ninf) };
+        for (var slot = 0; slot < 8; slot++)
+        {
+            foreach (var (label, value) in specialValues)
+            {
+                var coordinates = new[] { 0d, 0d, 1d, 2d, 2d, 3d, 3d, 4d };
+                coordinates[slot] = value;
+                cases.Add((
+                    $"slot-{slot}-{label}",
+                    new(coordinates[0], coordinates[1]),
+                    new(
+                        new(coordinates[2], coordinates[3]),
+                        new(coordinates[4], coordinates[5]),
+                        new(coordinates[6], coordinates[7]))));
+            }
+        }
+        Assert.Equal(29, cases.Count);
+        Assert.Equal(174, rows.Length);
 
         foreach (var (name, start, segment) in cases)
         {

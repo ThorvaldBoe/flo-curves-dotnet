@@ -40,12 +40,29 @@ fn main() {
     let nan = f64::NAN;
     let inf = f64::INFINITY;
     let ninf = f64::NEG_INFINITY;
-    let cases: Vec<(&str, SimpleBezierPath)> = vec![
-        ("nan-start", (Coord2(nan, 0.0), vec![(Coord2(1.0, 2.0), Coord2(2.0, 3.0), Coord2(3.0, 4.0))])),
-        ("nan-control", (Coord2(0.0, 0.0), vec![(Coord2(nan, 1.0), Coord2(2.0, 3.0), Coord2(4.0, 4.0))])),
-        ("nan-end", (Coord2(0.0, 0.0), vec![(Coord2(1.0, 2.0), Coord2(2.0, 3.0), Coord2(nan, 4.0))])),
-        ("infinite-control", (Coord2(0.0, 0.0), vec![(Coord2(inf, 1.0), Coord2(2.0, 3.0), Coord2(4.0, 4.0))])),
-        ("mixed-infinities", (Coord2(ninf, 0.0), vec![(Coord2(0.0, inf), Coord2(1.0, ninf), Coord2(1.0, 0.0))])),
+    let mut cases: Vec<(String, SimpleBezierPath)> = vec![
+        ("nan-start".to_string(), (Coord2(nan, 0.0), vec![(Coord2(1.0, 2.0), Coord2(2.0, 3.0), Coord2(3.0, 4.0))])),
+        ("nan-control".to_string(), (Coord2(0.0, 0.0), vec![(Coord2(nan, 1.0), Coord2(2.0, 3.0), Coord2(4.0, 4.0))])),
+        ("nan-end".to_string(), (Coord2(0.0, 0.0), vec![(Coord2(1.0, 2.0), Coord2(2.0, 3.0), Coord2(nan, 4.0))])),
+        ("infinite-control".to_string(), (Coord2(0.0, 0.0), vec![(Coord2(inf, 1.0), Coord2(2.0, 3.0), Coord2(4.0, 4.0))])),
+        ("mixed-infinities".to_string(), (Coord2(ninf, 0.0), vec![(Coord2(0.0, inf), Coord2(1.0, ninf), Coord2(1.0, 0.0))])),
     ];
-    for (name, path) in cases { emit_case(name, &path); }
+    let special = [("nan", nan), ("posinf", inf), ("neginf", ninf)];
+    for slot in 0..8 {
+        for (label, value) in special {
+            let mut coordinates = [0.0, 0.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0];
+            coordinates[slot] = value;
+            let name = format!("slot-{slot}-{label}");
+            let path = (
+                Coord2(coordinates[0], coordinates[1]),
+                vec![(
+                    Coord2(coordinates[2], coordinates[3]),
+                    Coord2(coordinates[4], coordinates[5]),
+                    Coord2(coordinates[6], coordinates[7]),
+                )],
+            );
+            cases.push((name, path));
+        }
+    }
+    for (name, path) in cases { emit_case(&name, &path); }
 }
