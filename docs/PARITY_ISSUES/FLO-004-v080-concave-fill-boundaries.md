@@ -97,4 +97,11 @@ Upgraded the C# translation of the upstream fill_doughnut_with_extra_holes case 
 | Artifact | SHA-256 |
 | --- | --- |
 | concave_doughnut_sparse_rays_oracle_080.rs | ECC094EC218603158043DB5B165D94004779BA9835E16FF092AF49FFC9D3BD97 |
-| concave-doughnut-sparse-rays-0.8.0-windows.csv | 3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30 |
+| concave-doughnut-sparse-rays-0.8.0-windows.csv | 3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30 |### Centered and offset circle-fill full-geometry oracle — 2026-12-12
+
+Upgraded the upstream fill_concave_circle and fill_concave_circle_offset translations from radial tolerance checks to a complete ordered-curve differential. The exact published 0.8.0 archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8) returns one five-cubic path for each seed, at the center and one unit to the right. C# matches every ordered cubic coordinate within 1e-6 and all five PathContour queries. The Rust generator reproduced the Windows fixture on repeat. Native Linux/macOS Rust output is not available for these cases, so exact fixture comparisons run on Windows; the radial assertions continue to run on all hosts.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| concave_circle_fills_oracle_080.rs | CEA54F8CD545D31F55FD273E7D64A1E5ACCA7EEE8BB9B06DE6DE8EE9B3B02F56 |
+| concave-circle-fills-0.8.0-windows.csv | 54446D7BD80BB70916305A64A9FBCD91FE79486CA13245D89519A1E23C88F716 |

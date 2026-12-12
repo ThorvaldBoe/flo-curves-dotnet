@@ -2519,4 +2519,11 @@ concave_doughnut_sparse_rays_oracle_080.rs reproduces the upstream fill_doughnut
 | Artifact | SHA-256 |
 | --- | --- |
 | concave_doughnut_sparse_rays_oracle_080.rs | ECC094EC218603158043DB5B165D94004779BA9835E16FF092AF49FFC9D3BD97 |
-| concave-doughnut-sparse-rays-0.8.0-windows.csv | 3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30 |
+| concave-doughnut-sparse-rays-0.8.0-windows.csv | 3958072D3CE571FA913081412A932E1AB92EAC4B2026659267BD5797D52BBD30 |## flo_curves 0.8.0 centered and offset circle fills
+
+concave_circle_fills_oracle_080.rs serializes the upstream fill_concave_circle and fill_concave_circle_offset cases using the exact published 0.8.0 archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). It records the centered seed and the one-unit offset seed, all ordered cubic coordinates, and five contour queries per fill. Each exact Rust 1.100.1/MSVC Release output has one path with five curves. The generator reproduces the checked-in Windows fixture on repeat; C# compares full geometry on Windows and retains the source radial checks on other hosts.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| concave_circle_fills_oracle_080.rs | CEA54F8CD545D31F55FD273E7D64A1E5ACCA7EEE8BB9B06DE6DE8EE9B3B02F56 |
+| concave-circle-fills-0.8.0-windows.csv | 54446D7BD80BB70916305A64A9FBCD91FE79486CA13245D89519A1E23C88F716 |
