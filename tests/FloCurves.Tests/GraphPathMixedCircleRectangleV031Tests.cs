@@ -8,10 +8,10 @@ public sealed class GraphPathMixedCircleRectangleV031Tests
 {
     private static readonly int[] Labels = [11, 22, 33, 44];
 
-    [Fact]
+    [WindowsLinuxFact]
     public void MixedCircleAndRectanglePathsMatchPinnedRustForEveryInsertionOrder()
     {
-        var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
         var fixture = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
             $"graphpath-mixed-circle-rectangle-permutations-0.3.1-{platform}.csv");
         var cases = SplitCases(File.ReadAllLines(fixture));
