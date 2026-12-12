@@ -2473,11 +2473,11 @@ The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-s
 
 ## Subnormal curve-fitting profile for both baselines
 
-`curve_fit_subnormal_profile_oracle_031.rs` was run from exact `flo_curves` tag 0.3.1 commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6). `curve_fit_subnormal_profile_oracle_080.rs` was run from the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8). Each generator fits the same nine-point two-turn profile at minimum subnormal, sixteen subnormal steps, and minimum normal scale with `max_error=0`. Both exact baselines return one cubic per profile with NaN controls and finite endpoints. The fixtures are deliberately kept separate by baseline even though these particular outputs are byte-identical. The C# tests compare all finite coordinates by binary64 bits and NaN coordinates by category. Windows/MSVC Rust 1.100.1 Release is the only host oracle currently available; native Linux/macOS output remains unverified.
+`curve_fit_subnormal_profile_oracle_031.rs` was run from exact `flo_curves` tag 0.3.1 commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6). `curve_fit_subnormal_profile_oracle_080.rs` was run from the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8). Each generator fits the same nine-point two-turn profile at minimum subnormal, sixteen subnormal steps, and minimum normal scale, in both forward and reversed order, with `max_error=0` (six cases per baseline). Both exact baselines return one cubic for each scale/direction case with NaN controls and finite endpoints; reversing the input swaps the endpoints. The fixtures are deliberately kept separate by baseline even though these particular outputs are byte-identical. The C# tests compare all finite coordinates by binary64 bits and NaN coordinates by category. Windows/MSVC Rust 1.100.1 Release is the only host oracle currently available; native Linux/macOS output remains unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `curve_fit_subnormal_profile_oracle_031.rs` | `0DC1587D0080A4CBE7CB74AB92213F6140CD65DF4486ECE860B92307F655AAF5` |
-| `curve_fit_subnormal_profile_oracle_080.rs` | `0DC1587D0080A4CBE7CB74AB92213F6140CD65DF4486ECE860B92307F655AAF5` |
-| `curve-fit-subnormal-profile-0.3.1-rust.csv` | `AE9288DDCBCE92C096F74C301B1C3E09A17136FE8E3FBEF724BF316D8946BB72` |
-| `curve-fit-subnormal-profile-0.8.0-rust.csv` | `AE9288DDCBCE92C096F74C301B1C3E09A17136FE8E3FBEF724BF316D8946BB72` |
+| `curve_fit_subnormal_profile_oracle_031.rs` | `722E6A121E21B28101474581A47F0BB8B7B592A1E4EB7D538CC49ECA9F2B9B63` |
+| `curve_fit_subnormal_profile_oracle_080.rs` | `722E6A121E21B28101474581A47F0BB8B7B592A1E4EB7D538CC49ECA9F2B9B63` |
+| `curve-fit-subnormal-profile-0.3.1-rust.csv` | `3BEFF4C81977E2C65BCF73F8E362BE51DC001F3B67662B6D50E338E0880D495A` |
+| `curve-fit-subnormal-profile-0.8.0-rust.csv` | `3BEFF4C81977E2C65BCF73F8E362BE51DC001F3B67662B6D50E338E0880D495A` |

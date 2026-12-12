@@ -19,11 +19,14 @@ public sealed class CurveFitSubnormalOracleTests
         AssertMatches("curve-fit-subnormal-profile-0.8.0-rust.csv", Fit080.FitCurve<Coord2>,
             curve => (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
-    private static readonly (string Name, double Scale)[] Profiles =
+    private static readonly (string Name, double Scale, bool Reverse)[] Profiles =
     [
-        ("min_subnormal", double.Epsilon),
-        ("sixteen_subnormal_steps", 16d * double.Epsilon),
-        ("min_normal", Math.ScaleB(1d, -1022))
+        ("min_subnormal_forward", double.Epsilon, false),
+        ("min_subnormal_reversed", double.Epsilon, true),
+        ("sixteen_subnormal_steps_forward", 16d * double.Epsilon, false),
+        ("sixteen_subnormal_steps_reversed", 16d * double.Epsilon, true),
+        ("min_normal_forward", Math.ScaleB(1d, -1022), false),
+        ("min_normal_reversed", Math.ScaleB(1d, -1022), true)
     ];
 
     private static readonly (double X, double Y)[] Shape =
@@ -38,11 +41,12 @@ public sealed class CurveFitSubnormalOracleTests
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
         var rows = File.ReadAllLines(fixturePath).Skip(1).Select(line => line.Split(',')).ToArray();
-        Assert.Equal(3, Profiles.Length);
+        Assert.Equal(6, Profiles.Length);
 
         foreach (var profile in Profiles)
         {
             var samples = Shape.Select(point => new Coord2(point.X * profile.Scale, point.Y * profile.Scale)).ToArray();
+            if (profile.Reverse) Array.Reverse(samples);
             var curves = Assert.IsAssignableFrom<IReadOnlyList<TCurve>>(fit(samples, 0d));
             var expected = rows.Where(row => row[0] == profile.Name).ToArray();
             Assert.Single(curves);
@@ -61,13 +65,9 @@ public sealed class CurveFitSubnormalOracleTests
             {
                 var expectedValue = double.Parse(row[index + 2], CultureInfo.InvariantCulture);
                 if (double.IsNaN(expectedValue))
-                {
                     Assert.True(double.IsNaN(actual[index]), $"{profile.Name} coordinate {index}: expected NaN, got {actual[index]:R}");
-                }
                 else
-                {
                     Assert.Equal(BitConverter.DoubleToInt64Bits(expectedValue), BitConverter.DoubleToInt64Bits(actual[index]));
-                }
             }
         }
     }
