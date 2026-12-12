@@ -263,3 +263,7 @@ FLO-009 now pins four one-ULP perturbations at one smooth point and the two figu
 ### Six-way GraphPath parity resolution — 2026-12-12
 
 The shared fat-line convex-hull calculation now matches Rust's multiplication-by-one-third operation order. Cases 82, 90, and 617 are re-enabled, and both versioned six-way matrices pass all 720 insertion orders with full ordered-graph comparisons. The complete Windows .NET 8 Release suite passes 1,935/1,935. Phase 1 remains complete; the register has 14 issue notes (6 open, 8 resolved), and the nonbinding overall parity estimate moves from about 94.5% to about 95%. Wider distributions and native macOS validation remain open.
+
+### Linux figure-eight differential checkpoint — 2026-12-12
+
+FLO-009 now runs the exhaustive 0.8.0 figure-eight seam sweep, four repeated-sample variants, and four one-ULP variants on both Windows and Linux using host-specific Rust fixtures. All three focused tests pass on each host; the Linux Rust outputs preserve topology and curve counts while differing slightly in floating-point coordinates. The full Windows suite passes 1,938/1,938; Linux passes 1,936 with two existing platform-specific skips and no failures. The issue register remains 14 notes (6 open, 8 resolved): this adds cross-host evidence but does not close FLO-009. The rough overall parity estimate remains about 95%; broader loop families and native macOS validation remain open.

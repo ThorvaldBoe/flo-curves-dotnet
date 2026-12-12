@@ -2407,3 +2407,13 @@ The 0.3.1 oracle uses tag commit `fccd933942532562557be2a61a706ebc0a1f1888` with
 | `curve-fit-block-boundary-inputs.csv` | `FEBC281BFC7F60EBE82B5F8393E3DD1EE2D9651D63F4C6C8EF3F08BE95C40AE2` |
 | `curve-fit-block-boundary-0.3.1-rust.csv` | `2D33A76F583E2275B6BF8FD5E530BDD9D491D33616D9223484A2F3AE9B736FF0` |
 | `curve-fit-block-boundary-0.8.0-rust.csv` | `CE09E9F451702BFF0A565915FD41FC9465C8A61B3E5361379BE62C2813ED447F` |
+
+## Linux figure-eight loop edge-case outputs
+
+The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-sample cases, and four one-ULP perturbations were regenerated with Rust 1.100.1 Release on native Linux using the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8). Each Linux fixture preserves the Windows row structure and curve counts, but small host floating-point differences require separate expected outputs. The three C# differentials pass on Linux and Windows. The complete Windows suite passes 1,938/1,938; Linux passes 1,936 with two existing platform-specific skips and no failures. Native macOS output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve-fit-loop-figure-eight-seam-rotations-0.8.0-linux.csv` (68,905 rows) | `2B4A12A8BFF0E2993AC6C922FC43C414945A78D1376D272A173C2FA0796006DA` |
+| `curve-fit-loop-figure-eight-interior-duplicates-0.8.0-linux.csv` (1,077 rows) | `560DCE4EA269D8236E8CC4B2AAF50A991FEA13F6C8B4FAC098E97FCA5AEE6488` |
+| `curve-fit-loop-figure-eight-ulp-perturbations-0.8.0-linux.csv` (2,101 rows) | `8B95B564B76270FB41C14A92BF1E37E871F1A47EC0211348B4B436D0185946B6` |

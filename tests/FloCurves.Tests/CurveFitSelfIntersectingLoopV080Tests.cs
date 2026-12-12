@@ -41,6 +41,13 @@ public class CurveFitSelfIntersectingLoopV080Tests
 
     private static double Parse(string text) => double.Parse(text, CultureInfo.InvariantCulture);
     private static Coord2 Point(string[] row, int start) => new(Parse(row[start]), Parse(row[start + 1]));
+    private static string FigureEightFixture(string windowsFixtureName)
+    {
+        var fixtureName = OperatingSystem.IsLinux()
+            ? windowsFixtureName.Replace(".csv", "-linux.csv", StringComparison.Ordinal)
+            : windowsFixtureName;
+        return System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
+    }
 
     private static void AssertPoint(Coord2 expected, Coord2 actual, int index, string part)
     {
@@ -79,11 +86,10 @@ public class CurveFitSelfIntersectingLoopV080Tests
         }
     }
 
-    [WindowsOnlyFact]
+    [Fact]
     public void FigureEightMatchesPinnedRustAcrossEverySeamRotation()
     {
-        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "curve-fit-loop-figure-eight-seam-rotations-0.8.0.csv");
+        var fixturePath = FigureEightFixture("curve-fit-loop-figure-eight-seam-rotations-0.8.0.csv");
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var rotationRows = rows.Where(row => row[0] == "rotation").ToArray();
         Assert.Equal(Enumerable.Range(0, 256), rotationRows.Select(row => int.Parse(row[1], CultureInfo.InvariantCulture)));
@@ -120,11 +126,10 @@ public class CurveFitSelfIntersectingLoopV080Tests
         }
     }
 
-    [WindowsOnlyFact]
+    [Fact]
     public void FigureEightInteriorDuplicateSamplesMatchPinnedRustOutput()
     {
-        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "curve-fit-loop-figure-eight-interior-duplicates-0.8.0.csv");
+        var fixturePath = FigureEightFixture("curve-fit-loop-figure-eight-interior-duplicates-0.8.0.csv");
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var cases = new Dictionary<string, int>(StringComparer.Ordinal)
         {
@@ -167,11 +172,10 @@ public class CurveFitSelfIntersectingLoopV080Tests
         }
     }
 
-    [WindowsOnlyFact]
+    [Fact]
     public void FigureEightOneUlpPerturbationsMatchPinnedRustOutput()
     {
-        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "curve-fit-loop-figure-eight-ulp-perturbations-0.8.0.csv");
+        var fixturePath = FigureEightFixture("curve-fit-loop-figure-eight-ulp-perturbations-0.8.0.csv");
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var perturbations = new Dictionary<string, (int Index, char Axis, bool Up)[]>(StringComparer.Ordinal)
         {
