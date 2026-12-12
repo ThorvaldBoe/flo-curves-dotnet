@@ -2502,4 +2502,14 @@ curve_fit_near_cusp_reversed_profile_inputs.ps1 reverses the 257 source rows in 
 | curve_fit_near_cusp_reversed_oracle.rs | BE8947B8B5C0A94590C4D7E6D3DF69AD73745BDEEC27F79CA0671845EAA52086 |
 | curve-fit-near-cusp-reversed-profile-inputs.csv | CDD61B62F5E3C11E581C85D032B0437A672CEB8D33740EA585EB7316A77242A3 |
 | curve-fit-near-cusp-reversed-profile-0.3.1-rust.csv | 0F921087167D162ADB389A25014014232289CC86CA2585922A32271F30724067 |
-| curve-fit-near-cusp-reversed-profile-0.8.0-rust.csv | C988AD8B8A4D133CD561B3D5C57E3B1BB1CD4BE308853B2CFF24DE9CAB5F8030 |
+| curve-fit-near-cusp-reversed-profile-0.8.0-rust.csv | C988AD8B8A4D133CD561B3D5C57E3B1BB1CD4BE308853B2CFF24DE9CAB5F8030 |## Cusp between sampled input points
+
+curve_fit_off_sample_cusp_profile_inputs.ps1 emits 256 uniformly spaced parameter samples of the same semicubical cusp used by the near-cusp profile, with max_error=0.15. The even sample count places the cusp between the two samples adjacent to the origin. curve_fit_off_sample_cusp_oracle.rs records complete ordered fit output. Run separately against exact tag 0.3.1 (commit fccd933942532562557be2a61a706ebc0a1f1888; roots 0.0.6) and published 0.8.0 (archive SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). The baselines return 7 and 11 cubics respectively. The focused C# tests compare every ordered curve; Windows is currently the only native Rust host oracle for this case.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| curve_fit_off_sample_cusp_profile_inputs.ps1 | 9A4C398A02B6C251BD01110595E8C7900B7D4D93895A05EA3919ED121AB9317E |
+| curve_fit_off_sample_cusp_oracle.rs | BE8947B8B5C0A94590C4D7E6D3DF69AD73745BDEEC27F79CA0671845EAA52086 |
+| curve-fit-off-sample-cusp-profile-inputs.csv | 9ECA04B5D798DDF85137A870CF0CEDC3ABBF3D37F5F01F6019AF316E1158DF82 |
+| curve-fit-off-sample-cusp-profile-0.3.1-rust.csv | 266C6620C29C0E40604B20DA5CAFF6E30F2DBD7286089D859418DD11E0E993B0 |
+| curve-fit-off-sample-cusp-profile-0.8.0-rust.csv | FBB501D0ECFC463369113A23AC0EFD2ED236BB0776DDC8353F32FB83C8897F42 |

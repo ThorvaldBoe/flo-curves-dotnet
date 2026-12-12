@@ -145,4 +145,14 @@ Added versioned differentials for the same 257-point semicubical cusp profile tr
 | curve_fit_near_cusp_reversed_oracle.rs | BE8947B8B5C0A94590C4D7E6D3DF69AD73745BDEEC27F79CA0671845EAA52086 |
 | curve-fit-near-cusp-reversed-profile-inputs.csv | CDD61B62F5E3C11E581C85D032B0437A672CEB8D33740EA585EB7316A77242A3 |
 | curve-fit-near-cusp-reversed-profile-0.3.1-rust.csv | 0F921087167D162ADB389A25014014232289CC86CA2585922A32271F30724067 |
-| curve-fit-near-cusp-reversed-profile-0.8.0-rust.csv | C988AD8B8A4D133CD561B3D5C57E3B1BB1CD4BE308853B2CFF24DE9CAB5F8030 |
+| curve-fit-near-cusp-reversed-profile-0.8.0-rust.csv | C988AD8B8A4D133CD561B3D5C57E3B1BB1CD4BE308853B2CFF24DE9CAB5F8030 |### Cusp between input samples — 2026-12-12
+
+Added versioned differentials for the same semicubical cusp with 256 uniformly spaced parameter samples, so the cusp at the origin lies between adjacent samples instead of appearing as an exact input point. With max_error=0.15, the exact 0.3.1 tag returns 7 ordered cubics and the published 0.8.0 archive returns 11; the corresponding 257-sample profile that includes the cusp returns 7 and 13. Each C# fitter matches every ordered start, control, and endpoint against its own Windows/MSVC Rust 1.100.1 output. The input generator and both Rust outputs reproduce their fixtures byte-for-byte on repeated runs. Native Linux/macOS Rust output is not available for this case, so its tests are Windows-only. This bounded comparison confirms baseline-sensitive response to sample placement around a cusp; it does not imply a geometric error guarantee.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| curve_fit_off_sample_cusp_profile_inputs.ps1 | 9A4C398A02B6C251BD01110595E8C7900B7D4D93895A05EA3919ED121AB9317E |
+| curve_fit_off_sample_cusp_oracle.rs | BE8947B8B5C0A94590C4D7E6D3DF69AD73745BDEEC27F79CA0671845EAA52086 |
+| curve-fit-off-sample-cusp-profile-inputs.csv | 9ECA04B5D798DDF85137A870CF0CEDC3ABBF3D37F5F01F6019AF316E1158DF82 |
+| curve-fit-off-sample-cusp-profile-0.3.1-rust.csv | 266C6620C29C0E40604B20DA5CAFF6E30F2DBD7286089D859418DD11E0E993B0 |
+| curve-fit-off-sample-cusp-profile-0.8.0-rust.csv | FBB501D0ECFC463369113A23AC0EFD2ED236BB0776DDC8353F32FB83C8897F42 |
