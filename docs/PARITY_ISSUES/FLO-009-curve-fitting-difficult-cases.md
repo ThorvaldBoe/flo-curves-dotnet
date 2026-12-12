@@ -156,3 +156,7 @@ Added versioned differentials for the same semicubical cusp with 256 uniformly s
 | curve-fit-off-sample-cusp-profile-inputs.csv | 9ECA04B5D798DDF85137A870CF0CEDC3ABBF3D37F5F01F6019AF316E1158DF82 |
 | curve-fit-off-sample-cusp-profile-0.3.1-rust.csv | 266C6620C29C0E40604B20DA5CAFF6E30F2DBD7286089D859418DD11E0E993B0 |
 | curve-fit-off-sample-cusp-profile-0.8.0-rust.csv | FBB501D0ECFC463369113A23AC0EFD2ED236BB0776DDC8353F32FB83C8897F42 |
+
+### Reversed traversal near-cusp host parity — 2026-12-12
+
+Ran the existing 257-sample reversed semicubical cusp profile against both exact baselines in Rust 1.100.1 Linux Release containers. The 0.3.1 tag returns seven cubics and the published 0.8.0 archive returns thirteen. Every ordered coordinate matches the corresponding Windows oracle exactly after LF normalization. The two C# differentials now run on both Windows and Linux with host-selected fixtures. This closes cross-host verification for this specific reversed profile; native macOS and broader profile coverage remain open.
