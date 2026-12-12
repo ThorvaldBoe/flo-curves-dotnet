@@ -148,6 +148,74 @@ public class PathConcaveFillV080Tests
     }
 
     [Fact]
+    public void ConcaveDoughnutRadialBoundarySeedsMatchPinnedRust()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "concave-doughnut-radial-boundary-seeds-0.8.0.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var cases = rows.Where(row => row[0] == "case").ToArray();
+        Assert.Equal(6, cases.Length);
+
+        var center = new Coord2(10d, 10d);
+        var outer = CircleRayCast(center, 100d);
+        var inner = CircleRayCast(center, 50d);
+        IEnumerable<RayCollision<Coord2, int>> Doughnut(Coord2 from, Coord2 to)
+            => outer(from, to).Concat(inner(from, to));
+
+        foreach (var caseRow in cases)
+        {
+            var name = caseRow[1];
+            var seed = new Coord2(double.Parse(caseRow[2], CultureInfo.InvariantCulture),
+                double.Parse(caseRow[3], CultureInfo.InvariantCulture));
+            var paths = PathConcaveFillAlgorithms.FloodFillConcave(seed, new FillSettings(), Doughnut);
+            Assert.NotNull(paths);
+            Assert.Equal(int.Parse(caseRow[4], CultureInfo.InvariantCulture), paths!.Count);
+
+            var pathRows = rows.Where(row => row[0] == "path" && row[1] == name)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(paths.Count, pathRows.Length);
+            for (var pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+            {
+                var curves = paths[pathIndex].ToCurves().ToArray();
+                var expectedCurves = rows.Where(row => row[0] == "curve" && row[1] == name &&
+                        int.Parse(row[2], CultureInfo.InvariantCulture) == pathIndex)
+                    .OrderBy(row => int.Parse(row[3], CultureInfo.InvariantCulture)).ToArray();
+                Assert.Equal(int.Parse(pathRows[pathIndex][3], CultureInfo.InvariantCulture), curves.Length);
+                Assert.Equal(expectedCurves.Length, curves.Length);
+                for (var curveIndex = 0; curveIndex < curves.Length; curveIndex++)
+                {
+                    var curve = curves[curveIndex];
+                    var control = curve.ControlPoints;
+                    var actual = new[]
+                    {
+                        curve.StartPoint.X, curve.StartPoint.Y,
+                        control.Control1.X, control.Control1.Y,
+                        control.Control2.X, control.Control2.Y,
+                        curve.EndPoint.X, curve.EndPoint.Y
+                    };
+                    Assert.Equal(curveIndex, int.Parse(expectedCurves[curveIndex][3], CultureInfo.InvariantCulture));
+                    var expectedValues = expectedCurves[curveIndex].Skip(4)
+                        .Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray();
+                    Assert.Equal(actual.Length, expectedValues.Length);
+                    for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                        Assert.InRange(Math.Abs(actual[coordinate] - expectedValues[coordinate]), 0d, 1e-6d);
+                }
+            }
+
+            var contour = PathContour<Coord2>.FromPath(paths, new ContourSize(211, 211));
+            var topology = rows.Where(row => row[0] == "topology" && row[1] == name).ToArray();
+            Assert.Equal(5, topology.Length);
+            foreach (var row in topology)
+            {
+                var x = int.Parse(row[2], CultureInfo.InvariantCulture);
+                var y = int.Parse(row[3], CultureInfo.InvariantCulture);
+                Assert.Equal(bool.Parse(row[4]),
+                    ContourQueries.PointIsInside(contour, new ContourPosition(x, y)));
+            }
+        }
+    }
+
+    [Fact]
     public void ConcaveDoughnutSeedInsideHoleMatchesPinnedRustOutput()
     {
         var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
