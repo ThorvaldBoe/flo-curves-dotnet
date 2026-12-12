@@ -9,12 +9,12 @@ namespace FloCurves.Tests;
 
 public sealed class CurveFitUnderflowBoundaryTests
 {
-    [WindowsOnlyFact]
+    [WindowsLinuxFact]
     public void V031FitCurveTracksThePinnedUnderflowBoundary() =>
         AssertMatches("curve-fit-underflow-boundary-0.3.1-rust.csv", Fit031.FitCurve<Coord2>,
             curve => (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
 
-    [WindowsOnlyFact]
+    [WindowsLinuxFact]
     public void V080FitCurveTracksItsPinnedUnderflowBoundary() =>
         AssertMatches("curve-fit-underflow-boundary-0.8.0-rust.csv", Fit080.FitCurve<Coord2>,
             curve => (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint));
