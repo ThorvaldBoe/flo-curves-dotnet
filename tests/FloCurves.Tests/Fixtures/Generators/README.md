@@ -108,23 +108,23 @@ The long 201-point case pins the baselines' different batch boundaries and outpu
 
 ## flo_curves 0.3.1 direct cubic fitting
 
-`curve_fit_cubic_oracle_031.rs` calls the public `fit_curve_cubic` API with explicit endpoint tangents for eleven cases: the two-point line, smooth five-sample fit, and recursive seven-sample zigzag, plus eight zigzag tangent variants covering zero at either or both endpoints, 0.01×/10× magnitude, reversed directions, chord-aligned vectors, and perpendicular vectors. The 0.3.1 oracle returns 54 ordered curves across 11 cases; the C# test compares every ordered segment and all eight start/control/end coordinates per segment. Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs are byte-identical.
+`curve_fit_cubic_oracle_031.rs` calls the public `fit_curve_cubic` API with explicit endpoint tangents for seventeen cases: the two-point line, smooth five-sample fit, recursive seven-sample zigzag, eight tangent variants, and six tolerance variants (zero, small and ordinary positive, positive infinity, NaN, and smallest positive). The exact tag returns 83 ordered curves; the C# test compares every ordered segment and all eight start/control/end coordinates per segment. Rust 1.100.1 Windows/MSVC and Linux outputs are byte-identical after line-ending normalization.
 
 The generator was run with Rust 1.100.1 in offline release mode from a disposable `git archive` of exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and roots 0.0.6. The upstream checkout was not modified.
 
 | Fixture | SHA-256 |
 | --- | --- |
-| `curve_fit_cubic_oracle_031.rs` (LF-normalized) | `F8A209ADAF38536641E11B6B365C9BE01CF3BE3A4B0DD5E8A2523010AF9BEC52` |
-| `fit-cubic-0.3.1-rust.csv` | `C13B0676DCAAC4FFE1E03346AB89AD7132FDF14FF8345F432895F8A0B9B85DAF` |
+| `curve_fit_cubic_oracle_031.rs` (LF-normalized) | `EC854EDCD7A24E98A40AA34F6C584C21CF6E7CAC282E75122B064DF0C78D81B6` |
+| `fit-cubic-0.3.1-rust.csv` | `8EB854E003BC7D5BF80743BCB7A8887B2F9DE3907508C501775D8DB778CD2844` |
 
 ## flo_curves 0.8.0 direct cubic fitting
 
-`curve_fit_cubic_oracle_080.rs` uses the same eleven explicit-tangent cases as 0.3.1. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) returns 58 ordered curves across the cases. Segment counts differ from 0.3.1, so each release keeps its own fixture. The Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs are byte-identical; the C# differential compares all ordered segments and coordinates and passes on both hosts. Full .NET 8 Release suites pass 1,962/1,962 on Windows and Linux with no skips.
+`curve_fit_cubic_oracle_080.rs` uses the same seventeen explicit-tangent and tolerance cases as 0.3.1. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) returns 89 ordered curves across the cases. Segment counts differ from 0.3.1, so each release keeps its own fixture. Rust 1.100.1 Windows/MSVC and Linux outputs are byte-identical after line-ending normalization; the C# differential compares all ordered segments and coordinates and passes.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `curve_fit_cubic_oracle_080.rs` (LF-normalized) | `F8A209ADAF38536641E11B6B365C9BE01CF3BE3A4B0DD5E8A2523010AF9BEC52` |
-| `fit-cubic-0.8.0-rust.csv` | `3A87731578AFDFEA2C0040EEF87726B28ED244C0FE18923C8FF8BCC51379AFFB` |
+| `curve_fit_cubic_oracle_080.rs` (LF-normalized) | `EC854EDCD7A24E98A40AA34F6C584C21CF6E7CAC282E75122B064DF0C78D81B6` |
+| `fit-cubic-0.8.0-rust.csv` | `30217B3C88F94A84E6C7C5DF78BCE6A8E2AAEBBF4663E1B1BEAA294A28B12417` |
 
 ## Self-intersection host check
 

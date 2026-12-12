@@ -66,6 +66,25 @@ public class CurveFittingV0_3_1Tests
     }
 
     [Fact]
+    public void FactoryFitFromPointsMatchesTheMappedVisionCortexCall()
+    {
+        var points = new[]
+        {
+            new Coord2(0d, 0d), new Coord2(8d, 18d), new Coord2(16d, 31d),
+            new Coord2(24d, 34d), new Coord2(32d, 29d), new Coord2(40d, 15d), new Coord2(48d, 1d)
+        };
+
+        var builtIn = Fitting.FitCurve<Coord2>(points, 0.75d)!;
+        var throughFactory = FitFromPoints<FactoryCurve>(points, 0.75d)!;
+
+        AssertEquivalent(builtIn, throughFactory);
+    }
+
+    private static IReadOnlyList<TCurve>? FitFromPoints<TCurve>(IReadOnlyList<Coord2> points, double maxError)
+        where TCurve : FloCurves.V0_3_1.Bezier.IBezierCurveFactory<TCurve, Coord2>
+        => TCurve.FitFromPoints(points, maxError);
+
+    [Fact]
     public void DirectCubicFitRejectsZeroAndOneInputPoints()
     {
         var startTangent = new Coord2(1d, 0d);

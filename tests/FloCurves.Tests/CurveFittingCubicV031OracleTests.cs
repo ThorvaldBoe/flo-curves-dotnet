@@ -69,6 +69,12 @@ public class CurveFittingCubicV031OracleTests
         yield return new object[] { 8, Zigzag(), new Coord2(-0.2d, -0.98d), new Coord2(-0.2d, 0.98d), 0.01d };
         yield return new object[] { 9, Zigzag(), new Coord2(1d, 0d), new Coord2(-1d, 0d), 0.01d };
         yield return new object[] { 10, Zigzag(), new Coord2(0d, 1d), new Coord2(0d, -1d), 0.01d };
+        yield return new object[] { 11, Zigzag(), new Coord2(0.2d, 0.98d), new Coord2(0.2d, -0.98d), 0d };
+        yield return new object[] { 12, Zigzag(), new Coord2(0.2d, 0.98d), new Coord2(0.2d, -0.98d), 0.001d };
+        yield return new object[] { 13, Zigzag(), new Coord2(0.2d, 0.98d), new Coord2(0.2d, -0.98d), 0.1d };
+        yield return new object[] { 14, Zigzag(), new Coord2(0.2d, 0.98d), new Coord2(0.2d, -0.98d), double.PositiveInfinity };
+        yield return new object[] { 15, Zigzag(), new Coord2(0.2d, 0.98d), new Coord2(0.2d, -0.98d), double.NaN };
+        yield return new object[] { 16, Zigzag(), new Coord2(0.2d, 0.98d), new Coord2(0.2d, -0.98d), double.Epsilon };
     }
 
     private static Coord2[] Zigzag() => [

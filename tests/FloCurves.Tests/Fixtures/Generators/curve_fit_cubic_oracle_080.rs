@@ -17,7 +17,13 @@ fn inputs() -> Vec<(Vec<Coord2>, Coord2, Coord2, f64)> {
         (zigzag.clone(), Coord2(2.0, 9.8), Coord2(2.0, -9.8), 0.01),
         (zigzag.clone(), Coord2(-0.2, -0.98), Coord2(-0.2, 0.98), 0.01),
         (zigzag.clone(), Coord2(1.0, 0.0), Coord2(-1.0, 0.0), 0.01),
-        (zigzag, Coord2(0.0, 1.0), Coord2(0.0, -1.0), 0.01),
+        (zigzag.clone(), Coord2(0.0, 1.0), Coord2(0.0, -1.0), 0.01),
+        (zigzag.clone(), Coord2(0.2, 0.98), Coord2(0.2, -0.98), 0.0),
+        (zigzag.clone(), Coord2(0.2, 0.98), Coord2(0.2, -0.98), 0.001),
+        (zigzag.clone(), Coord2(0.2, 0.98), Coord2(0.2, -0.98), 0.1),
+        (zigzag.clone(), Coord2(0.2, 0.98), Coord2(0.2, -0.98), f64::INFINITY),
+        (zigzag.clone(), Coord2(0.2, 0.98), Coord2(0.2, -0.98), f64::NAN),
+        (zigzag, Coord2(0.2, 0.98), Coord2(0.2, -0.98), f64::from_bits(1)),
     ]
 }
 
