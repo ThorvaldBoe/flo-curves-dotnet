@@ -2481,3 +2481,14 @@ The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-s
 | `curve_fit_subnormal_profile_oracle_080.rs` | `722E6A121E21B28101474581A47F0BB8B7B592A1E4EB7D538CC49ECA9F2B9B63` |
 | `curve-fit-subnormal-profile-0.3.1-rust.csv` | `3BEFF4C81977E2C65BCF73F8E362BE51DC001F3B67662B6D50E338E0880D495A` |
 | `curve-fit-subnormal-profile-0.8.0-rust.csv` | `3BEFF4C81977E2C65BCF73F8E362BE51DC001F3B67662B6D50E338E0880D495A` |
+
+## Curve-fit underflow boundary sweep
+
+curve_fit_underflow_boundary_oracle_031.rs and curve_fit_underflow_boundary_oracle_080.rs use the same nine-point two-turn profile at 13 scales around the subnormal fitting transition, with max_error=0. The first runs against exact tag 0.3.1 (fccd933942532562557be2a61a706ebc0a1f1888; roots 0.0.6); the second uses the published 0.8.0 archive (SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; embedded source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). Both exact Rust 1.100.1/MSVC Release generators were re-run offline; each output is byte-identical to its tracked fixture. Counts diverge at 2^-536 (3 versus 2) and 2^-537 (2 versus 1), so fixtures stay version-specific. C# checks all ordered curves; Windows is currently the only native Rust host oracle.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| curve_fit_underflow_boundary_oracle_031.rs | EE3DCFB69EFA17670364B8E609FD71364211338456469AEB83F9890FF7E5F54B |
+| curve_fit_underflow_boundary_oracle_080.rs | EE3DCFB69EFA17670364B8E609FD71364211338456469AEB83F9890FF7E5F54B |
+| curve-fit-underflow-boundary-0.3.1-rust.csv | 66E77C334D9390A31B4328B6C84FB95F1707F04045C2BB4A81454033DF408BD9 |
+| curve-fit-underflow-boundary-0.8.0-rust.csv | D6146E03030A19E010D86CED9CCCC0F8F4451E12D759C9033FBA0BB20E82B853 |

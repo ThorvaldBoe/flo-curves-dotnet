@@ -1,0 +1,13 @@
+use flo_curves::{Coord2, Coordinate2D};
+use flo_curves::bezier::{fit_curve, BezierCurve, Curve};
+fn emit(name:&str, points:&[Coord2]) {
+    let curves=fit_curve::<Curve<Coord2>>(points,0.0).expect("fit result");
+    println!("case,{name},{}",curves.len());
+    for (i,c) in curves.iter().enumerate() { let (a,b)=c.control_points(); let s=c.start_point(); let e=c.end_point(); println!("curve,{name},{i},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e}",s.x(),s.y(),a.x(),a.y(),b.x(),b.y(),e.x(),e.y()); }
+}
+fn main() {
+    let eps=f64::from_bits(1);
+    let cases=[("pow2_m500",2.0_f64.powi(-500)),("pow2_m510",2.0_f64.powi(-510)),("pow2_m511",2.0_f64.powi(-511)),("pow2_m512",2.0_f64.powi(-512)),("pow2_m520",2.0_f64.powi(-520)),("pow2_m530",2.0_f64.powi(-530)),("pow2_m536",2.0_f64.powi(-536)),("pow2_m537",2.0_f64.powi(-537)),("pow2_m538",2.0_f64.powi(-538)),("pow2_m540",2.0_f64.powi(-540)),("pow2_m550",2.0_f64.powi(-550)),("min_normal",f64::MIN_POSITIVE),("min_subnormal",eps)];
+    let xy=[(0.0,0.0),(1.0,1.0),(2.0,2.0),(3.0,2.0),(4.0,1.0),(5.0,0.0),(6.0,-1.0),(7.0,-1.0),(8.0,0.0)];
+    for (name,scale) in cases { let points=xy.iter().map(|(x,y)|Coord2(x*scale,y*scale)).collect::<Vec<_>>(); emit(name,&points); }
+}

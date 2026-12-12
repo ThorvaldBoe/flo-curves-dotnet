@@ -124,3 +124,14 @@ Ran the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` and pu
 ### Subnormal and minimum-normal fit profiles — 2026-12-12
 
 Added `CurveFitSubnormalOracleTests.V031SubnormalProfilesMatchPinnedRustByExactCoordinateBits` and its 0.8.0 counterpart for nine ordered samples shaped around two turns at three scales (minimum positive subnormal, sixteen subnormal steps, and minimum normal), in both forward and reversed order, with `max_error=0`. The 0.3.1 oracle was generated from the exact tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (roots 0.0.6); the 0.8.0 oracle used the published archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8). Each baseline returns one cubic for all six scale/direction cases: both controls are NaN, while the start and end coordinates are finite; reversing the input swaps the endpoints. The two version-specific Rust fixtures happen to be byte-identical for these inputs, but remain separate; each C# version compares its own output with exact finite-coordinate bits and NaN categories. Both focused tests pass on Windows. Native Linux/macOS output is unavailable, so these cases are Windows-only and do not close the broader fitting audit.
+
+### Subnormal curve-fit underflow boundary sweep — 2026-12-12
+
+Added CurveFitUnderflowBoundaryTests for the same nine-point two-turn profile at 13 scales: powers of two from 2^-500 through 2^-550 around the observed transition, minimum normal, and minimum subnormal, with max_error=0. The exact 0.3.1 tag returns 6, 6, 6, 6, 6, 6, 3, 2, 1, 1, 1, 1, and 1 curves; the published 0.8.0 archive returns 6, 6, 6, 6, 6, 6, 2, 1, 1, 1, 1, 1, and 1. This pins a version-specific underflow transition at 2^-536 and 2^-537; the outputs must remain separate by baseline. C# compares all ordered cubic coordinates to each exact Windows/MSVC Rust 1.100.1 output, with NaNs checked by category, signed zeros by bits, and other finite values within 8 ULP. Both focused C# tests pass on Windows. Native Linux/macOS Rust output is unavailable, so this matrix is Windows-only and does not close the broader fitting audit.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| curve_fit_underflow_boundary_oracle_031.rs | EE3DCFB69EFA17670364B8E609FD71364211338456469AEB83F9890FF7E5F54B |
+| curve_fit_underflow_boundary_oracle_080.rs | EE3DCFB69EFA17670364B8E609FD71364211338456469AEB83F9890FF7E5F54B |
+| curve-fit-underflow-boundary-0.3.1-rust.csv | 66E77C334D9390A31B4328B6C84FB95F1707F04045C2BB4A81454033DF408BD9 |
+| curve-fit-underflow-boundary-0.8.0-rust.csv | D6146E03030A19E010D86CED9CCCC0F8F4451E12D759C9033FBA0BB20E82B853 |
