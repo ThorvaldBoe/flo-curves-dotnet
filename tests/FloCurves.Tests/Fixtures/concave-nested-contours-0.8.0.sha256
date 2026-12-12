@@ -1,0 +1,4 @@
+# LF-normalized generator and raw fixture SHA-256
+FA9B5425EC0C081187D9D0AC1EED7C950BFAE903DF4AE7CCC2317D0005306EAB  tests/FloCurves.Tests/Fixtures/Generators/concave_nested_contours_seed_oracle_080.rs
+6B67ED23CB66448D3CC7F3C7BA5A70CBDE9A20F7B4ED2E5A65E6652D60D40CD5  tests/FloCurves.Tests/Fixtures/concave-nested-contours-0.8.0-windows.csv
+2BD66348C62A9CC8B7A139FB9FE6D44FC3E50BC534F15AD39BCECDF5AC36963E  tests/FloCurves.Tests/Fixtures/concave-nested-contours-0.8.0-linux.csv

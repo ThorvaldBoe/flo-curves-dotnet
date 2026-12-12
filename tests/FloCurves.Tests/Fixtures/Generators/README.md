@@ -2455,12 +2455,13 @@ The exhaustive 0.8.0 figure-eight seam-rotation matrix, four repeated-interior-s
 
 ## 0.8.0 nested alternating concave-contour seed matrix
 
-`concave_nested_contours_seed_oracle_080.rs` runs eight seed positions against four nested axis-aligned rectangular loops (outer contour, hole, island, inner hole) using the exact published `flo_curves` 0.8.0 archive, embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`, `roots` 0.0.8, and Rust 1.100.1/MSVC Release. Seven seeds return 12 paths and 138 ordered cubics total; an exact inner-hole vertex returns no paths. The 72 contour queries are recorded as source behavior. The focused C# differential compares all ordered cubics and every query. Native Linux Rust output has not been generated because Docker is unavailable and WSL access is denied; the fixture is Windows-only until a Linux oracle is recorded.
+`concave_nested_contours_seed_oracle_080.rs` runs eight seed positions against four nested axis-aligned rectangular loops (outer contour, hole, island, inner hole) using the exact published `flo_curves` 0.8.0 archive, embedded source commit `59e235e20cf1d2de919d257aeead53f49671128`, `roots` 0.0.8, and Rust 1.100.1/MSVC Release. Seven seeds return 12 paths and 138 ordered cubics total; an exact inner-hole vertex returns no paths. The 72 contour queries are recorded as source behavior. The focused C# differential compares all ordered cubics and every query against host-specific Windows/Linux fixtures. Network-disabled Linux Rust 1.100.1 Release output reproduces on repeat; all 230 rows preserve case/path/curve order and all 72 contour answers. Thirty coordinate fields differ from Windows by at most `5.684341886080801e-13`. Native macOS output remains unverified.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `concave_nested_contours_seed_oracle_080.rs` | `4B22EEE7BCA93B80C2A39BD1B043B4948C98E6F0AC362E98194D65AFCED4B525` |
+| `concave_nested_contours_seed_oracle_080.rs` (LF-normalized) | `FA9B5425EC0C081187D9D0AC1EED7C950BFAE903DF4AE7CCC2317D0005306EAB` |
 | `concave-nested-contours-0.8.0-windows.csv` | `6B67ED23CB66448D3CC7F3C7BA5A70CBDE9A20F7B4ED2E5A65E6652D60D40CD5` |
+| `concave-nested-contours-0.8.0-linux.csv` | `2BD66348C62A9CC8B7A139FB9FE6D44FC3E50BC534F15AD39BCECDF5AC36963E` |
 
 ## 0.8.0 subnormal path-foundation oracle
 

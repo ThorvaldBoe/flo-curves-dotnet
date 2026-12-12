@@ -516,7 +516,7 @@ public sealed class ConcaveFillSeedMatrixV080Tests
             expectedSeeds, vertices, 13, contourSize: 121);
     }
 
-    [WindowsOnlyFact]
+    [WindowsLinuxFact]
     public void SeedsAcrossFourNestedAlternatingContoursMatchPinnedRust()
     {
         var expectedSeeds = new Dictionary<string, Coord2>(StringComparer.Ordinal)
