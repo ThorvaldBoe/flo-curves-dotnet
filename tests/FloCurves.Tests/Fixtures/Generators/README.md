@@ -2257,3 +2257,9 @@ The finite constant-width +1.7e308 adaptive subdivision probe has no bounded Rus
 | `stroke_zero_width_subnormal_oracle_080.rs` (LF-normalized) | `8DEF87D3633F6846FCD08EA0F88E6D3E7FA683BBAD426A7E80D767BFDDBF476B` |
 | `path-stroke-zero-width-subnormal-0.8.0.csv` | `CA447B1F14CD814546437855A5147C27FC065C7DF88A9B8CA268029EEC390D3A` |
 | `path-stroke-zero-width-subnormal-0.8.0-linux.csv` | `541049C276E52FA2F4B8F0738F23F907538BF06D298C6364F6FB1CADB1DAD25B` |
+
+The reverse-order matrix now also has a native Linux Rust 1.100.1 Release fixture generated from exact 0.3.1 source tag `fccd933942532562557be2a61a706ebc0a1f1888` with `roots` 0.0.6. All 10,770 output rows retain the same keys, graph counts, edge order, labels, kinds, and successor links as Windows. 314 numeric coordinate fields differ, by at most `4.2632564145606e-14`; `GraphPathIrregularCubicMatrixV031Tests` passes 2/2 on Windows and Linux and selects the host-specific reverse fixture. Native macOS remains unverified.
+
+| Fixture | SHA-256 |
+| --- | --- |
+| `graphpath-irregular-cubic-matrix-0.3.1-reverse-linux.csv` | `$hash` |
