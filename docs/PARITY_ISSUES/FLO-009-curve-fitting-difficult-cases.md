@@ -135,3 +135,14 @@ Added CurveFitUnderflowBoundaryTests for the same nine-point two-turn profile at
 | curve_fit_underflow_boundary_oracle_080.rs | 5378E3F12A2971E94C58FC70AA6A68DFC144F83CEAE09D14D1F035D8B6AC3362 |
 | curve-fit-underflow-boundary-0.3.1-rust.csv | 8814072B3EB084862069D2E6C6FFF92C6E772D18A14A7679D99C083A83FC1807 |
 | curve-fit-underflow-boundary-0.8.0-rust.csv | 761AEBA0D8684D42FBF7DFAE832803E49AF929C09AF5D672D096C20C9831BB2C |
+### Reversed traversal of the near-cusp profile — 2026-12-12
+
+Added versioned differentials for the same 257-point semicubical cusp profile traversed in reverse order, with samples reindexed from 0 through 256 and max_error=0.15. The exact 0.3.1 tag and published 0.8.0 archive each return the same number of curves as the forward case (7 and 13 respectively), but reverse output is not obtained by reversing the forward cubic list and swapping endpoints/controls: 52 of 56 paired coordinates differ for 0.3.1 (maximum absolute delta 14.4700650125742), and 100 of 104 differ for 0.8.0 (maximum delta 3.4833668396459). Both C# regressions match all ordered start/control/end values against their own exact Windows/MSVC Rust 1.100.1 output. The reversed input generator reproduces its 257-row fixture byte-for-byte, and both oracle generators reproduce their checked-in outputs on a second run. Native Linux/macOS Rust output is not available for this reversed profile; the tests remain Windows-only. No C# mismatch was found; this bounded case documents traversal-sensitive fitting behavior but does not establish general parity.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| curve_fit_near_cusp_reversed_profile_inputs.ps1 | B636F92EA48836FBE4FF7FFEC28C4494FDB741C5D2604150D9E77EC142DDC8EF |
+| curve_fit_near_cusp_reversed_oracle.rs | BE8947B8B5C0A94590C4D7E6D3DF69AD73745BDEEC27F79CA0671845EAA52086 |
+| curve-fit-near-cusp-reversed-profile-inputs.csv | CDD61B62F5E3C11E581C85D032B0437A672CEB8D33740EA585EB7316A77242A3 |
+| curve-fit-near-cusp-reversed-profile-0.3.1-rust.csv | 0F921087167D162ADB389A25014014232289CC86CA2585922A32271F30724067 |
+| curve-fit-near-cusp-reversed-profile-0.8.0-rust.csv | C988AD8B8A4D133CD561B3D5C57E3B1BB1CD4BE308853B2CFF24DE9CAB5F8030 |

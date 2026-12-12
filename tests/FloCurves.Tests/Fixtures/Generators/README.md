@@ -2492,3 +2492,14 @@ curve_fit_underflow_boundary_oracle_031.rs and curve_fit_underflow_boundary_orac
 | curve_fit_underflow_boundary_oracle_080.rs | 5378E3F12A2971E94C58FC70AA6A68DFC144F83CEAE09D14D1F035D8B6AC3362 |
 | curve-fit-underflow-boundary-0.3.1-rust.csv | 8814072B3EB084862069D2E6C6FFF92C6E772D18A14A7679D99C083A83FC1807 |
 | curve-fit-underflow-boundary-0.8.0-rust.csv | 761AEBA0D8684D42FBF7DFAE832803E49AF929C09AF5D672D096C20C9831BB2C |
+## Reversed traversal of the near-cusp fitting profile
+
+curve_fit_near_cusp_reversed_profile_inputs.ps1 reverses the 257 source rows in curve-fit-near-cusp-profile-inputs.csv and reindexes the samples without changing max_error or the round-trip coordinate text. curve_fit_near_cusp_reversed_oracle.rs is the shared ordered fit-output serializer. Run independently against exact tag 0.3.1 (commit fccd933942532562557be2a61a706ebc0a1f1888; roots 0.0.6) and published 0.8.0 (archive SHA-256 09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841; source commit 59e235e20cf1d2de919d257aeead53f49671128; roots 0.0.8). Both Rust 1.100.1/MSVC Release runs return 7 and 13 curves respectively and reproduce the checked-in outputs byte-for-byte on a second run. The focused C# differentials pass on Windows. Native Linux/macOS output is unavailable for this reverse traversal.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| curve_fit_near_cusp_reversed_profile_inputs.ps1 | B636F92EA48836FBE4FF7FFEC28C4494FDB741C5D2604150D9E77EC142DDC8EF |
+| curve_fit_near_cusp_reversed_oracle.rs | BE8947B8B5C0A94590C4D7E6D3DF69AD73745BDEEC27F79CA0671845EAA52086 |
+| curve-fit-near-cusp-reversed-profile-inputs.csv | CDD61B62F5E3C11E581C85D032B0437A672CEB8D33740EA585EB7316A77242A3 |
+| curve-fit-near-cusp-reversed-profile-0.3.1-rust.csv | 0F921087167D162ADB389A25014014232289CC86CA2585922A32271F30724067 |
+| curve-fit-near-cusp-reversed-profile-0.8.0-rust.csv | C988AD8B8A4D133CD561B3D5C57E3B1BB1CD4BE308853B2CFF24DE9CAB5F8030 |
