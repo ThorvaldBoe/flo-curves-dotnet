@@ -103,8 +103,10 @@ public class PathConcaveFillIrregularV080Tests
 
         var graph = GraphPath<Coord2, int>.FromMergedPaths(paths!.Select((path, index) =>
             (Path: (IBezierPath<Coord2>)path, Label: index)));
-        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
-            "concave-narrow-channel-graphpath-0.8.0-windows.csv"));
+        var fixtureName = OperatingSystem.IsWindows()
+            ? "concave-narrow-channel-graphpath-0.8.0-windows.csv"
+            : "concave-narrow-channel-graphpath-0.8.0-linux.csv";
+        var fixture = File.ReadAllLines(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName));
         var expectedFillPathCount = int.Parse(
             Assert.Single(fixture.Where(line => line.StartsWith("fill_paths,", StringComparison.Ordinal))).Split(',')[1],
             System.Globalization.CultureInfo.InvariantCulture);
