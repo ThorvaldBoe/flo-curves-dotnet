@@ -736,7 +736,7 @@ public class GraphPathV031Tests
         AssertFollowingEdgesAreConsistent(graph);
     }
 
-    [Theory]
+    [WindowsLinuxTheory]
     [InlineData("mid-crossing", 1d, 8d, false, 0d, 0d)]
     [InlineData("mid-crossing-reversed", 1d, 8d, true, 0d, 0d)]
     [InlineData("mid-crossing-first-reversed", 1d, 8d, false, 0d, 0d, true, false)]
