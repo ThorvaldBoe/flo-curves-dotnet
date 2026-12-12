@@ -104,8 +104,42 @@ public class PathFoundationAdversarialV080Tests
                     true));
             }
         }
-        Assert.Equal(137, cases.Count);
-        Assert.Equal(1110, rows.Length);
+        foreach (var segmentCount in new[] { 4, 5 })
+        {
+            var coordinates = new double[2 + 6 * segmentCount];
+            for (var segment = 0; segment < segmentCount; segment++)
+            {
+                var offset = 2 + 6 * segment;
+                coordinates[offset] = 1d + 3d * segment;
+                coordinates[offset + 1] = 2d + 3d * segment;
+                coordinates[offset + 2] = 2d + 3d * segment;
+                coordinates[offset + 3] = 3d + 3d * segment;
+                coordinates[offset + 4] = 3d + 3d * segment;
+                coordinates[offset + 5] = 4d + 3d * segment;
+            }
+            for (var slot = 0; slot < coordinates.Length; slot++)
+            {
+                foreach (var (label, value) in specialValues)
+                {
+                    var input = (double[])coordinates.Clone();
+                    input[slot] = value;
+                    var segments = Enumerable.Range(0, segmentCount).Select(segment =>
+                    {
+                        var offset = 2 + 6 * segment;
+                        return new PathSegment<Coord2>(
+                            new(input[offset], input[offset + 1]),
+                            new(input[offset + 2], input[offset + 3]),
+                            new(input[offset + 4], input[offset + 5]));
+                    }).ToArray();
+                    cases.Add((
+                        $"long-{segmentCount}-segment-slot-{slot}-{label}",
+                        new(input[0], input[1]), segments, false, false));
+                }
+            }
+        }
+        Assert.Equal(311, cases.Count);
+        Assert.Equal(3390, rows.Length);
+
 
         foreach (var (name, start, segments, buildWithLine, addFinalLine) in cases)
         {

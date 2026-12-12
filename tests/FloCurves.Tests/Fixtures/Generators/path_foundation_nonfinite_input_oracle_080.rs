@@ -118,5 +118,32 @@ fn main() {
             cases.push((name, path));
         }
     }
+    for segment_count in [4, 5] {
+        let mut base = vec![0.0f64; 2 + 6 * segment_count];
+        for segment in 0..segment_count {
+            let offset = 2 + 6 * segment;
+            base[offset] = (1 + 3 * segment) as f64;
+            base[offset + 1] = (2 + 3 * segment) as f64;
+            base[offset + 2] = (2 + 3 * segment) as f64;
+            base[offset + 3] = (3 + 3 * segment) as f64;
+            base[offset + 4] = (3 + 3 * segment) as f64;
+            base[offset + 5] = (4 + 3 * segment) as f64;
+        }
+        for slot in 0..base.len() {
+            for (label, value) in special {
+                let mut coordinates = base.clone();
+                coordinates[slot] = value;
+                let name = format!("long-{segment_count}-segment-slot-{slot}-{label}");
+                let start = Coord2(coordinates[0], coordinates[1]);
+                let segments = (0..segment_count).map(|segment| {
+                    let offset = 2 + 6 * segment;
+                    (Coord2(coordinates[offset], coordinates[offset + 1]),
+                     Coord2(coordinates[offset + 2], coordinates[offset + 3]),
+                     Coord2(coordinates[offset + 4], coordinates[offset + 5]))
+                }).collect();
+                cases.push((name, (start, segments)));
+            }
+        }
+    }
     for (name, path) in cases { emit_case(&name, &path); }
 }
