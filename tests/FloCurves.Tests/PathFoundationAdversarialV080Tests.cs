@@ -14,13 +14,13 @@ public class PathFoundationAdversarialV080Tests
         var nan = double.NaN;
         var inf = double.PositiveInfinity;
         var ninf = double.NegativeInfinity;
-        var cases = new List<(string Name, Coord2 Start, PathSegment<Coord2>[] Segments)>
+        var cases = new List<(string Name, Coord2 Start, PathSegment<Coord2>[] Segments, bool BuildWithLine)>
         {
-            ("nan-start", new(nan, 0d), [new(new(1d, 2d), new(2d, 3d), new(3d, 4d))]),
-            ("nan-control", new(0d, 0d), [new(new(nan, 1d), new(2d, 3d), new(4d, 4d))]),
-            ("nan-end", new(0d, 0d), [new(new(1d, 2d), new(2d, 3d), new(nan, 4d))]),
-            ("infinite-control", new(0d, 0d), [new(new(inf, 1d), new(2d, 3d), new(4d, 4d))]),
-            ("mixed-infinities", new(ninf, 0d), [new(new(0d, inf), new(1d, ninf), new(1d, 0d))])
+            ("nan-start", new(nan, 0d), [new(new(1d, 2d), new(2d, 3d), new(3d, 4d))], false),
+            ("nan-control", new(0d, 0d), [new(new(nan, 1d), new(2d, 3d), new(4d, 4d))], false),
+            ("nan-end", new(0d, 0d), [new(new(1d, 2d), new(2d, 3d), new(nan, 4d))], false),
+            ("infinite-control", new(0d, 0d), [new(new(inf, 1d), new(2d, 3d), new(4d, 4d))], false),
+            ("mixed-infinities", new(ninf, 0d), [new(new(0d, inf), new(1d, ninf), new(1d, 0d))], false)
         };
 
         var specialValues = new[] { ("nan", nan), ("posinf", inf), ("neginf", ninf) };
@@ -36,7 +36,8 @@ public class PathFoundationAdversarialV080Tests
                     [new(
                         new(coordinates[2], coordinates[3]),
                         new(coordinates[4], coordinates[5]),
-                        new(coordinates[6], coordinates[7]))]));
+                        new(coordinates[6], coordinates[7]))],
+                    false));
             }
         }
         for (var slot = 0; slot < 14; slot++)
@@ -57,15 +58,39 @@ public class PathFoundationAdversarialV080Tests
                             new(coordinates[8], coordinates[9]),
                             new(coordinates[10], coordinates[11]),
                             new(coordinates[12], coordinates[13]))
-                    ]));
+                    ],
+                    false));
             }
         }
-        Assert.Equal(71, cases.Count);
-        Assert.Equal(510, rows.Length);
-
-        foreach (var (name, start, segments) in cases)
+        for (var slot = 0; slot < 10; slot++)
         {
-            var path = BezierPath<Coord2>.FromPoints(start, segments);
+            foreach (var (label, value) in specialValues)
+            {
+                var coordinates = new[] { 0d, 0d, 1d, 2d, 2d, 3d, 4d, 5d, 6d, 7d };
+                coordinates[slot] = value;
+                cases.Add((
+                    $"builder-line-curve-slot-{slot}-{label}",
+                    new(coordinates[0], coordinates[1]),
+                    [
+                        new(new(coordinates[0], coordinates[1]), new(coordinates[0], coordinates[1]),
+                            new(coordinates[2], coordinates[3])),
+                        new(new(coordinates[4], coordinates[5]), new(coordinates[6], coordinates[7]),
+                            new(coordinates[8], coordinates[9]))
+                    ],
+                    true));
+            }
+        }
+        Assert.Equal(101, cases.Count);
+        Assert.Equal(750, rows.Length);
+
+        foreach (var (name, start, segments, buildWithLine) in cases)
+        {
+            var path = buildWithLine
+                ? BezierPathBuilder<Coord2>.Start(start)
+                    .LineTo(segments[0].EndPoint)
+                    .CurveTo((segments[1].Control1, segments[1].Control2), segments[1].EndPoint)
+                    .Build()
+                : BezierPath<Coord2>.FromPoints(start, segments);
             AssertNonFiniteCurves(rows, name, "original", path.ToCurves());
             AssertNonFiniteCurves(rows, name, "reversed", path.Reversed().ToCurves());
 
