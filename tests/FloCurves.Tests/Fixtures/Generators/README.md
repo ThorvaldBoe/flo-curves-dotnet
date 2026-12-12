@@ -2207,22 +2207,23 @@ These Rust 1.100.1 outputs were generated with networking disabled in the cached
 | `curve-fit-adversarial-reversed-0.8.0-rust.csv` | `DB25C27DE20810420922B1C927848B322E3B7B6CB2B35138031D7C4CE7798671` |
 ## 0.8.0 closed-loop fitter seam rotations
 
-`curve_fit_loop_seam_rotation_oracle_080.rs` generates the existing three-lobed cosine-clustered closed loop and rotates its seam to 35 positions: every eighth sample from 0 through 248, plus offsets 1, 31, and 127. Each case has 257 ordered inputs including the repeated closing point and is fitted with `fit_curve_loop` at `max_error=0.2`, for 8,995 input rows total. The published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257aeead53f49671128`; roots 0.0.8) returns 346 ordered cubics in total. The original seam offsets 1, 31, 64, and 127 return 9, 10, 8, and 10 cubics, respectively. The C# test compares every ordered start, control, and endpoint for all 35 positions and passes. Native Linux Rust 1.100.1 preserves every row and curve count; 707 numeric fields differ from Windows by at most `4.2632564145606e-14`, so the test selects a Linux-specific fixture. Native macOS remains unverified.
+`curve_fit_loop_seam_rotation_oracle_080.rs` generates the existing three-lobed cosine-clustered closed loop and rotates its seam through all 256 unique sample vertices. Each case has 257 ordered inputs including the repeated closing point and is fitted with `fit_curve_loop` at `max_error=0.2`, for 65,792 input rows total. The generator uses the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8); the Windows and Linux fixtures each contain 68,836 rows and 2,531 ordered cubics. The C# test compares every ordered start, control, and endpoint across all 256 rotations and passes on Windows and Linux using host-specific fixtures. Native Linux Rust 1.100.1 preserves the full row structure and per-rotation curve counts. Across hosts, 5,285 numeric fields differ; 40 fields at rotation 28 account for the large divergence, with a maximum delta of `0.74812418472120612`; the other 5,245 differences are at most `1.4210854715202e-13`. Native macOS remains unverified.
 
 | Artifact | SHA-256 (LF-normalized) |
 | --- | --- |
-| `curve_fit_loop_seam_rotation_oracle_080.rs` | `CE7BC3D38271C4D54E825AC66FC7534B22CE5B4B0257C6C3859BFBC18036A2BA` |
-| `curve-fit-loop-seam-rotations-0.8.0.csv` | `2EDB557C3A8629064E407E58FBAF16E65F2BB54AE02CD08780FE2044873A9BD5` |
-| `curve-fit-loop-seam-rotations-0.8.0-linux.csv` | `0AD3C50D5530B6C451C1D0CE416DE61FE0A5449EA43DA80C1C25139B3D123856` |
+| `curve_fit_loop_seam_rotation_oracle_080.rs` | `3E9129A84A15F4B257E5AC8EB1504AB1F14649FCEB6AD35A26BDFB4479999C7A` |
+| `curve-fit-loop-seam-rotations-0.8.0.csv` | `3F0AF8CEFD006CDA15704285E98200EDED33477A6637113AF423452E388D70FC` |
+| `curve-fit-loop-seam-rotations-0.8.0-linux.csv` | `0CF640066065EAE83F5C31D74919E3DF29D68F246B68E8121040BDE3A737D687` |
 
-### Exhaustive Windows seam sweep — 2026-12-12
+### Exhaustive Windows/Linux seam sweep — 2026-12-12
 
-The generator now covers all 256 unique sample vertices. The Windows fixture contains 68,836 rows: 65,792 inputs, 2,531 fitted cubics, and 256 `fit_counts` plus 256 rotation records. Exact source is the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8), Rust 1.100.1/MSVC Release. The fixture was regenerated twice with identical bytes, and the focused Windows C# test passes. The Linux fixture above intentionally remains the prior 35-position run; the other 221 positions still need native Linux oracle output.
+The generator now covers all 256 unique sample vertices. The Windows fixture contains 68,836 rows: 65,792 inputs, 2,531 fitted cubics, and 256 `fit_counts` plus 256 rotation records. Exact source is the published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8), Rust 1.100.1/MSVC Release. The fixture was regenerated twice with identical bytes, and the focused Windows C# test passes. The full 256-position Linux fixture now covers the remaining 221 rotations with host-specific expected values.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | `curve_fit_loop_seam_rotation_oracle_080.rs` (LF-normalized) | `3E9129A84A15F4B257E5AC8EB1504AB1F14649FCEB6AD35A26BDFB4479999C7A` |
 | `curve-fit-loop-seam-rotations-0.8.0.csv` (Windows, exhaustive) | `3F0AF8CEFD006CDA15704285E98200EDED33477A6637113AF423452E388D70FC` |
+| `curve-fit-loop-seam-rotations-0.8.0-linux.csv` (Linux, exhaustive) | `0CF640066065EAE83F5C31D74919E3DF29D68F246B68E8121040BDE3A737D687` |
 
 ## 0.8.0 figure-eight closed-loop seam rotations
 

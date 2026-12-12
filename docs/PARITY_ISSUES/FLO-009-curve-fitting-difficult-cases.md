@@ -85,7 +85,7 @@ Added a 257-sample smooth chirp `x=100u`, `y=20sin(2π(2u+8u²))` with uniform `
 
 ### Exhaustive closed-loop seam rotations — 2026-12-12
 
-Expanded the 0.8.0 three-lobed closed-loop seam sweep from 35 selected positions to all 256 unique sample vertices. Each rotation includes all 257 samples including the repeated close point; the exact published archive generates 68,836 rows, comprising 65,792 input samples and 2,531 ordered fitted cubics. The C# test compares every start, control, and endpoint for every seam placement and passes 1/1 on Windows. The generator reproduces the fixture byte-for-byte. Linux retains its independently generated 35-position fixture; native Linux output for the other 221 positions is not verified because Docker and WSL are unavailable in this environment. This closes the finite seam-position sweep only for the Windows oracle; other loop profiles, broader fitting families, and native macOS remain open.
+Expanded the 0.8.0 three-lobed closed-loop seam sweep from 35 selected positions to all 256 unique sample vertices. Each rotation includes all 257 samples including the repeated close point; the exact published archive generates 68,836 rows, comprising 65,792 input samples and 2,531 ordered fitted cubics. The C# test compares every start, control, and endpoint for all 256 seam placements and passes on Windows and Linux against host-specific fixtures. The Linux Rust 1.100.1 generator was rerun twice byte-for-byte. Row structure and fitted-curve counts agree across hosts, but rotation 28 has a numeric curve-coordinate difference up to `0.74812418472120612`; the other 5,245 differing numeric fields are at most `1.4210854715202e-13`. Native macOS and broader fitting families remain open.
 
 ### Exhaustive figure-eight seam rotations — 2026-12-12
 
@@ -113,3 +113,6 @@ Native Rust 1.100.1 Release output is now pinned for the full 256-position seam 
 ### Exhaustive figure-eight Linux oracle recheck - 2026-12-12
 
 Regenerated all 256 seam rotations from the exact published 0.8.0 archive in the network-disabled Rust 1.100.1 Linux container. All 68,905 rows and 757,955 fields match the checked-in Linux fixture after line-ending normalization. The full self-intersecting-loop test class is now explicitly limited to Windows/Linux, where host-specific fixtures are selected; native macOS remains open. Issue count stays 14 (6 open, 8 resolved), and rough overall parity remains about 95%.
+### Full Linux three-lobed seam matrix - 2026-12-12
+
+Generated and twice-reproduced all 256 Linux seam rotations from the published 0.8.0 archive. The 68,836-row Linux fixture preserves every per-rotation curve count and row shape; host numeric outputs differ in 5,285 fields, with a maximum `0.74812418472120612` at rotation 28. The C# differential now runs the complete matrix on Windows and Linux with host-specific fixtures. Native macOS remains open.

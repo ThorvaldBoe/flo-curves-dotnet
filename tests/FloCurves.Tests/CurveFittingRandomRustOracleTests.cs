@@ -169,7 +169,7 @@ public class CurveFittingRandomRustOracleTests
         => AssertAdditionalProfileMatches("curve-fit-dual-feature-reversed-0.8.0-rust.csv", Fit080.FitCurve<Coord2>, curve =>
             (curve.StartPoint, curve.ControlPoints.Control1, curve.ControlPoints.Control2, curve.EndPoint),
             inputFixture: "curve-fit-dual-feature-reversed-inputs.csv", expectedSampleCount: 257);
-    [Fact]
+    [WindowsLinuxFact]
     public void V080ClosedLoopSeamRotationsMatchPinnedRustOutputs()
     {
         var fixtureName = OperatingSystem.IsLinux()
@@ -179,9 +179,7 @@ public class CurveFittingRandomRustOracleTests
             fixtureName);
         var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
         var rotationRows = rows.Where(row => row[0] == "rotation").ToArray();
-        var expectedRotations = OperatingSystem.IsLinux()
-            ? Enumerable.Range(0, 32).Select(index => index * 8).Concat(new[] { 1, 31, 127 }).Order().ToArray()
-            : Enumerable.Range(0, 256).ToArray();
+        var expectedRotations = Enumerable.Range(0, 256).ToArray();
         Assert.Equal(expectedRotations, rotationRows.Select(row => int.Parse(row[1], CultureInfo.InvariantCulture)));
 
         foreach (var rotationRow in rotationRows)
