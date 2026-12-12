@@ -1963,6 +1963,17 @@ The exact-tag 0.3.1 and published-archive 0.8.0 generators were also run twice e
 | `curve-fit-threshold-boundary-0.3.1-rust.csv` | `6185F54835720647E03F1FF7F381DF986B0B7315844DA9F168997DF201CB50F0` |
 | `curve-fit-threshold-boundary-0.8.0-rust.csv` | `BC80897402EFAC1D1B06D16DD604D839CED1F87E433B5C4C1A64181685FCC68D` |
 
+## Curve-fit tolerance edge cases
+
+`curve_fit_tolerance_edges_oracle.rs` runs the same nine ordered samples of `x=i`, `y=0.08i²+0.003i³` through public `fit_curve` with eight tolerances: negative finite, negative zero, positive zero, ordinary positive finite, negative infinity, positive infinity, NaN, and the smallest positive binary64 value. This extends the existing positive threshold-boundary profile without duplicating its eight ordinary positive tolerances. Rust 1.100.1 was run against the exact 0.3.1 tag commit `fccd933942532562557be2a61a706ebc0a1f1888` (`roots` 0.0.6) and published 0.8.0 archive SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841` (source commit `59e235e20cf1d2de919d257a9eead53f49671128`; `roots` 0.0.8). Both baselines panic for negative finite, negative infinity, and NaN on this profile; the target regression checks that these inputs fail rather than asserting an exception-type mapping. The other five cases compare every ordered start, control, and endpoint against the appropriate baseline. Zero and positive infinity show version-specific output geometry, so the versions keep separate fixtures.
+
+Windows/MSVC and network-disabled Linux Rust 1.100.1 outputs are identical for both versions after line-ending normalization. The focused C# differentials pass 2/2 on Windows and Linux. The full .NET 8 Release suites pass 1,953/1,953 on both hosts with no skips. Native macOS output remains unverified.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `curve_fit_tolerance_edges_oracle.rs` (LF-normalized) | `E0AB8A29B95FAFF446A63E8EEF1CF4F2605D00F365D9DD5064E1D8FD04301EA0` |
+| `curve-fit-tolerance-edges-0.3.1-rust.csv` | `FF6FEEE01FF5C7580C896F6AF3464E6ECE92CBD8D18B9FF26CA189D5E253CB5E` |
+| `curve-fit-tolerance-edges-0.8.0-rust.csv` | `18A0C98087A6CA8122AC9C5BB7675F3F02E3B7A1C8841D01EDBF027F153E793D` |
 ## 0.8.0 path at huge finite translation
 
 `path_foundation_huge_finite_translation_oracle_080.rs` builds the five-segment closed path used by `PathFoundationAdversarialV080Tests.OneUlpSegmentPreservesPathOperationsAtHugeFiniteTranslation`. Its origin is `(1e150,-1e150)`; the first nonzero line advances exactly one representable binary64 value in x, and subsequent cubic and closing segments span several dozen ULPs. The output records original and reversed curves, exact and fast bounds, and winding. C# compares ordered coordinates within eight ULPs and checks both bound variants and winding.
