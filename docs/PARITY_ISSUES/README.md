@@ -258,3 +258,7 @@ FLO-009 now has four exact 0.8.0 cases for repeated samples inside a self-inters
 ### One-ULP loop-vertex checkpoint — 2026-12-12
 
 FLO-009 now pins four one-ULP perturbations at one smooth point and the two figure-eight crossings; every case returns ten cubics and the C# differential matches. The exact Windows generator reproduces the fixture. Linux Rust output remains unavailable for these cases. Issue count stays 13 notes, 6 open and 7 resolved; rough parity estimate moves from about 94% to about 94.5%.
+
+### Six-way GraphPath parity resolution — 2026-12-12
+
+The shared fat-line convex-hull calculation now matches Rust's multiplication-by-one-third operation order. Cases 82, 90, and 617 are re-enabled, and both versioned six-way matrices pass all 720 insertion orders with full ordered-graph comparisons. The complete Windows .NET 8 Release suite passes 1,935/1,935. Phase 1 remains complete; the register has 14 issue notes (6 open, 8 resolved), and the nonbinding overall parity estimate moves from about 94.5% to about 95%. Wider distributions and native macOS validation remain open.
