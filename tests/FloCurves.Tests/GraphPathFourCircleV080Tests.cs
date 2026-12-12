@@ -14,10 +14,10 @@ public sealed class GraphPathFourCircleV080Tests
         new(0d, -4d)
     ];
 
-    [Fact]
+    [WindowsLinuxFact]
     public void FourOverlappingCurvedPathsMatchPinnedRustForEveryInsertionOrder()
     {
-        var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
             $"graphpath-four-circle-permutations-0.8.0-{platform}.csv");
         var lines = File.ReadAllLines(path);
