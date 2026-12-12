@@ -300,6 +300,60 @@ public class PathFoundationAdversarialV080Tests
         Assert.Equal(bool.Parse(windingRow[1]), PathAlgorithms.IsClockwise(path));
     }
 
+    [Fact]
+    public void ExactMaximumFiniteCoordinatesPreservePathOperations()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-foundation-double-max-0.8.0.csv");
+        var rows = File.ReadAllLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var max = double.MaxValue;
+        var ulp = max - Math.BitDecrement(max);
+
+        Verify("positive_max_adjacent", AdjacentPath(max, -ulp));
+        Verify("negative_max_adjacent", AdjacentPath(-max, ulp));
+
+        var oppositeSigns = BezierPathBuilder<Coord2>.Start(new Coord2(max, 0d))
+            .LineTo(new Coord2(max, 0d))
+            .LineTo(new Coord2(-max, 1d))
+            .LineTo(new Coord2(-max, -1d))
+            .LineTo(new Coord2(max, 0d))
+            .Build();
+        Verify("opposite_extreme_signs", oppositeSigns);
+
+        void Verify(string name, BezierPath<Coord2> path)
+        {
+            AssertExtremeCurves(rows, $"{name}_original", path.ToCurves());
+            AssertExtremeCurves(rows, $"{name}_reversed", path.Reversed().ToCurves());
+
+            foreach (var label in new[] { "exact", "fast" })
+            {
+                var expected = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == name && row[2] == label));
+                var bounds = label == "exact" ? path.BoundingBox() : path.FastBoundingBox();
+                AssertExtremeNear(ParseExtreme(expected[3]), bounds.Min.X);
+                AssertExtremeNear(ParseExtreme(expected[4]), bounds.Min.Y);
+                AssertExtremeNear(ParseExtreme(expected[5]), bounds.Max.X);
+                AssertExtremeNear(ParseExtreme(expected[6]), bounds.Max.Y);
+            }
+
+            var winding = Assert.Single(rows.Where(row => row[0] == "winding" && row[1] == name));
+            Assert.Equal(bool.Parse(winding[2]), PathAlgorithms.IsClockwise(path));
+        }
+
+        static BezierPath<Coord2> AdjacentPath(double originX, double step)
+        {
+            var origin = new Coord2(originX, 0d);
+            return BezierPathBuilder<Coord2>.Start(origin)
+                .LineTo(origin)
+                .LineTo(new Coord2(originX + step, 1e-16d))
+                .CurveTo((new Coord2(originX + 2d * step, 2e-16d),
+                    new Coord2(originX + 4d * step, 4e-16d)),
+                    new Coord2(originX + 5d * step, 2e-16d))
+                .LineTo(new Coord2(originX + 6d * step, 1e-16d))
+                .LineTo(origin)
+                .Build();
+        }
+    }
+
     private static void AssertCurveRows(string[][] rows, string name,
         IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves, double tolerance = 1e-6d)
     {
@@ -342,9 +396,43 @@ public class PathFoundationAdversarialV080Tests
                 curve.EndPoint.X, curve.EndPoint.Y
             };
             for (var coordinate = 0; coordinate < actual.Length; coordinate++)
-                AssertHugeNear(Parse(expected[index][coordinate + 3]), actual[coordinate]);
+                AssertExtremeNear(ParseExtreme(expected[index][coordinate + 3]), actual[coordinate]);
         }
     }
+
+    private static void AssertExtremeNear(double expected, double actual)
+    {
+        if (double.IsNaN(expected))
+        {
+            Assert.True(double.IsNaN(actual), $"Expected NaN, actual {actual:R}");
+            return;
+        }
+        if (double.IsInfinity(expected))
+        {
+            Assert.Equal(expected, actual);
+            return;
+        }
+        Assert.False(double.IsNaN(actual) || double.IsInfinity(actual),
+            $"Expected finite {expected:R}, actual {actual:R}");
+        var expectedMagnitude = Math.Abs(expected);
+        var actualMagnitude = Math.Abs(actual);
+        var expectedUlp = expectedMagnitude == 0d
+            ? double.Epsilon
+            : expectedMagnitude - Math.BitDecrement(expectedMagnitude);
+        var actualUlp = actualMagnitude == 0d
+            ? double.Epsilon
+            : actualMagnitude - Math.BitDecrement(actualMagnitude);
+        var tolerance = 8d * Math.Max(expectedUlp, actualUlp);
+        Assert.True(Math.Abs(expected - actual) <= tolerance,
+            $"Expected {expected:R}, actual {actual:R}, tolerance {tolerance:R}");
+    }
+
+    private static double ParseExtreme(string value) => value switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        _ => Parse(value)
+    };
 
     private static void AssertHugeNear(double expected, double actual)
     {
@@ -353,6 +441,28 @@ public class PathFoundationAdversarialV080Tests
         var tolerance = 8d * Math.Max(expectedUlp, actualUlp);
         Assert.True(Math.Abs(expected - actual) <= tolerance,
             $"Expected {expected:R}, actual {actual:R}, tolerance {tolerance:R}");
+    }
+
+    private static void AssertExtremeCurves(string[][] rows, string name,
+        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves)
+    {
+        var expected = rows.Where(row => row[0] == "curve" && row[1] == name)
+            .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(expected.Length, curves.Count);
+        for (var index = 0; index < curves.Count; index++)
+        {
+            Assert.Equal(index, int.Parse(expected[index][2], CultureInfo.InvariantCulture));
+            var curve = curves[index];
+            var actual = new[]
+            {
+                curve.StartPoint.X, curve.StartPoint.Y,
+                curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                curve.EndPoint.X, curve.EndPoint.Y
+            };
+            for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                AssertExtremeNear(ParseExtreme(expected[index][coordinate + 3]), actual[coordinate]);
+        }
     }
 
     private static double Parse(string value) => double.Parse(value, CultureInfo.InvariantCulture);

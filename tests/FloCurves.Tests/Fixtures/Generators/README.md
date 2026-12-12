@@ -2348,3 +2348,12 @@ SHA-256:
 | `concave-spiral-seeds-0.8.0-linux.csv` | `C467E683D1AF3735982B90B7B4E7504D4BF81572B2A8556A41AE59262752B61D` |
 
 The separate host fixtures retain the tiny floating-point differences instead of averaging values.
+
+## 0.8.0 exact-maximum path foundation matrix
+
+`path_foundation_double_max_oracle_080.rs` builds three paths from the exact published `flo_curves` 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) with Rust 1.100.1/MSVC Release. Two paths start at `+f64::MAX` and `-f64::MAX` and step one ULP inward; the third spans the finite endpoints of opposite sign. The generator records all original/reversed curves, exact and fast bounds, and winding. The 38-row output contains 28 curves, six bound records, and three winding records. In the cross-sign path, line conversion emits infinite controls; exact bounds return NaN X extrema and fast bounds return `-inf`/`inf`. The C# regression explicitly checks special-value categories and signs. Native Linux Rust output is not available for this matrix.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `path_foundation_double_max_oracle_080.rs` (LF-normalized) | `80E714D2F5A96A83988086443D03A722947FB920EF34FDC2AE46AD701500956B` |
+| `path-foundation-double-max-0.8.0.csv` (Windows) | `EC21BEDA1BD5FD9324EC990846A353D3DE992766DFAFF70E606FA937D6ABFB52` |
