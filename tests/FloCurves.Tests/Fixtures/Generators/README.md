@@ -2247,3 +2247,13 @@ The finite constant-width +1.7e308 adaptive subdivision probe has no bounded Rus
 | `fit_curve_loop_figure_eight_offset_seam_oracle_080.rs` (LF-normalized) | `47DB4994965BE39701D7FF8B644AF0629ABCC512A742BAA160C9BED7BF97A90C` |
 | `curve-fit-loop-figure-eight-offset-seam-0.8.0.csv` | `6279A78D86FC5D906CA070FA36E77999DFB8AB5635E0494C331C17226342EBA5` |
 | `curve-fit-loop-figure-eight-offset-seam-0.8.0-linux.csv` | `CF7EEA7FBF2BC7857568DF8844911FF2E8AE8D05FBE5299B9B486D6BC0A2973D` |
+
+## flo_curves 0.8.0 lower subnormal-scale zero-width stroke
+
+`stroke_zero_width_subnormal_oracle_080.rs` applies zero-width `stroke_path` to the standard cubic arch at scales `1e-163`, `1e-164`, and `1e-165`. The exact published archive returns one path with four ordered segments at each scale; segments 0 and 2 contain NaN controls. Windows/MSVC and Linux Rust 1.100.1 Release outputs are byte-identical across all 19 rows. The focused C# regression compares every coordinate and NaN status against the selected host fixture. These discrete samples do not establish a monotonic underflow threshold; ordinary-scale terminal behavior and native macOS remain unresolved.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `stroke_zero_width_subnormal_oracle_080.rs` (LF-normalized) | `8DEF87D3633F6846FCD08EA0F88E6D3E7FA683BBAD426A7E80D767BFDDBF476B` |
+| `path-stroke-zero-width-subnormal-0.8.0.csv` | `CA447B1F14CD814546437855A5147C27FC065C7DF88A9B8CA268029EEC390D3A` |
+| `path-stroke-zero-width-subnormal-0.8.0-linux.csv` | `541049C276E52FA2F4B8F0738F23F907538BF06D298C6364F6FB1CADB1DAD25B` |
