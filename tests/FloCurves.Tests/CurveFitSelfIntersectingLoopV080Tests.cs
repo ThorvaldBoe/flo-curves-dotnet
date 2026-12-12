@@ -119,6 +119,53 @@ public class CurveFitSelfIntersectingLoopV080Tests
             }
         }
     }
+
+    [WindowsOnlyFact]
+    public void FigureEightInteriorDuplicateSamplesMatchPinnedRustOutput()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "curve-fit-loop-figure-eight-interior-duplicates-0.8.0.csv");
+        var rows = File.ReadLines(fixturePath).Select(line => line.Split(',')).ToArray();
+        var cases = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["smooth_interior"] = 1,
+            ["first_crossing"] = 1,
+            ["second_crossing"] = 1,
+            ["both_crossings"] = 2
+        };
+        var caseRows = rows.Where(row => row[0] == "case").ToArray();
+        Assert.Equal(cases.Keys.Order(), caseRows.Select(row => row[1]).Order());
+
+        foreach (var (name, duplicateCount) in cases)
+        {
+            var caseRow = Assert.Single(caseRows.Where(row => row[1] == name));
+            var inputRows = rows.Where(row => row[0] == "input" && row[1] == name)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(int.Parse(caseRow[2], CultureInfo.InvariantCulture), inputRows.Length);
+            Assert.Equal(257 + duplicateCount, inputRows.Length);
+            var samples = inputRows.Select(row => new Coord2(Parse(row[3]), Parse(row[4]))).ToArray();
+            Assert.Equal(samples[0], samples[^1]);
+            var repeatedAdjacentPairs = Enumerable.Range(0, samples.Length - 1)
+                .Count(index => samples[index] == samples[index + 1]);
+            Assert.Equal(duplicateCount, repeatedAdjacentPairs);
+
+            var countRow = Assert.Single(rows.Where(row => row[0] == "fit_counts" && row[1] == name));
+            var expected = rows.Where(row => row[0] == "curve" && row[1] == name)
+                .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(expected.Length, int.Parse(countRow[2], CultureInfo.InvariantCulture));
+            var actual = Assert.IsAssignableFrom<IReadOnlyList<Curve080>>(
+                Fit080.FitCurveLoop<Coord2>(samples, 0.2d));
+            Assert.Equal(expected.Length, actual.Count);
+            for (var index = 0; index < actual.Count; index++)
+            {
+                Assert.Equal(index, int.Parse(expected[index][2], CultureInfo.InvariantCulture));
+                AssertPoint(Point(expected[index], 3), actual[index].StartPoint, index, "start");
+                AssertPoint(Point(expected[index], 5), actual[index].ControlPoints.Control1, index, "control1");
+                AssertPoint(Point(expected[index], 7), actual[index].ControlPoints.Control2, index, "control2");
+                AssertPoint(Point(expected[index], 9), actual[index].EndPoint, index, "end");
+            }
+        }
+    }
 }
 
 public sealed class WindowsOnlyFactAttribute : FactAttribute

@@ -2357,3 +2357,11 @@ The separate host fixtures retain the tiny floating-point differences instead of
 | --- | --- |
 | `path_foundation_double_max_oracle_080.rs` (LF-normalized) | `80E714D2F5A96A83988086443D03A722947FB920EF34FDC2AE46AD701500956B` |
 | `path-foundation-double-max-0.8.0.csv` (Windows) | `EC21BEDA1BD5FD9324EC990846A353D3DE992766DFAFF70E606FA937D6ABFB52` |
+## 0.8.0 self-intersecting loop with repeated interior samples
+
+`fit_curve_loop_figure_eight_interior_duplicates_oracle_080.rs` duplicates a smooth interior sample, each of the figure-eight's two crossing vertices independently, and both crossing vertices together. The four closed inputs contain 258, 258, 258, and 259 samples. The exact published 0.8.0 archive (SHA-256 `09185b48758f5ae32e6927210f428dfa9ba5810e389562a8c7d653bc94337841`; source commit `59e235e20cf1d2de919d257a9eead53f49671128`; roots 0.0.8) with Rust 1.100.1/MSVC Release returns 9, 9, 9, and 8 cubics. The C# regression checks multiplicity and all ordered cubic coordinates; focused Windows test passes 1/1. Native Linux oracle output is unavailable, and the exhaustive test is Windows-only.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `fit_curve_loop_figure_eight_interior_duplicates_oracle_080.rs` (LF-normalized) | `96CA35BB9690BCC9CB107965B854C22C353D9129A3223CC74888193DDA7DCD54` |
+| `curve-fit-loop-figure-eight-interior-duplicates-0.8.0.csv` (Windows) | `9614C9D6D8861774BECE5AEA6445EAEDEAA1A11330F03588EFB4A400FEB6CF3B` |
