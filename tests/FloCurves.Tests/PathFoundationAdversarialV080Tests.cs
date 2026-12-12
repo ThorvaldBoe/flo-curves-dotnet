@@ -354,6 +354,73 @@ public class PathFoundationAdversarialV080Tests
         }
     }
 
+    [WindowsOnlyFact]
+    public void SubnormalAndMinimumNormalScalesPreservePathOperationsExactly()
+    {
+        var fixturePath = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
+            "path-foundation-subnormal-0.8.0-windows.csv");
+        var rows = File.ReadAllLines(fixturePath).Select(line => line.Split(',')).ToArray();
+
+        Verify("min_subnormal", double.Epsilon);
+        Verify("sixteen_subnormal_steps", 16d * double.Epsilon);
+        Verify("min_normal", Math.ScaleB(1d, -1022));
+
+        void Verify(string name, double scale)
+        {
+            var origin = Coord2.Origin;
+            var path = BezierPathBuilder<Coord2>.Start(origin)
+                .LineTo(origin)
+                .LineTo(new Coord2(scale, 0d))
+                .CurveTo((new Coord2(scale, scale), new Coord2(3d * scale, 2d * scale)),
+                    new Coord2(4d * scale, scale))
+                .LineTo(new Coord2(4d * scale, 0d))
+                .LineTo(origin)
+                .Build();
+
+            Assert.Equal(5, path.Segments.Count);
+            AssertExactCurveRows(rows, $"{name}_original", path.ToCurves());
+            AssertExactCurveRows(rows, $"{name}_reversed", path.Reversed().ToCurves());
+
+            foreach (var label in new[] { "exact", "fast" })
+            {
+                var expected = Assert.Single(rows.Where(row => row[0] == "bounds" && row[1] == name && row[2] == label));
+                var bounds = label == "exact" ? path.BoundingBox() : path.FastBoundingBox();
+                AssertExactBits(Parse(expected[3]), bounds.Min.X);
+                AssertExactBits(Parse(expected[4]), bounds.Min.Y);
+                AssertExactBits(Parse(expected[5]), bounds.Max.X);
+                AssertExactBits(Parse(expected[6]), bounds.Max.Y);
+            }
+
+            var winding = Assert.Single(rows.Where(row => row[0] == "winding" && row[1] == name));
+            Assert.Equal(bool.Parse(winding[2]), PathAlgorithms.IsClockwise(path));
+        }
+    }
+
+    private static void AssertExactCurveRows(string[][] rows, string name,
+        IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves)
+    {
+        var expected = rows.Where(row => row[0] == "curve" && row[1] == name)
+            .OrderBy(row => int.Parse(row[2], CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(5, expected.Length);
+        Assert.Equal(expected.Length, curves.Count);
+        for (var index = 0; index < curves.Count; index++)
+        {
+            Assert.Equal(index, int.Parse(expected[index][2], CultureInfo.InvariantCulture));
+            var curve = curves[index];
+            var actual = new[]
+            {
+                curve.StartPoint.X, curve.StartPoint.Y,
+                curve.ControlPoints.Control1.X, curve.ControlPoints.Control1.Y,
+                curve.ControlPoints.Control2.X, curve.ControlPoints.Control2.Y,
+                curve.EndPoint.X, curve.EndPoint.Y
+            };
+            for (var coordinate = 0; coordinate < actual.Length; coordinate++)
+                AssertExactBits(Parse(expected[index][coordinate + 3]), actual[coordinate]);
+        }
+    }
+
+    private static void AssertExactBits(double expected, double actual) =>
+        Assert.Equal(BitConverter.DoubleToInt64Bits(expected), BitConverter.DoubleToInt64Bits(actual));
     private static void AssertCurveRows(string[][] rows, string name,
         IReadOnlyList<FloCurves.V0_8_0.Bezier.Curve<Coord2>> curves, double tolerance = 1e-6d)
     {
