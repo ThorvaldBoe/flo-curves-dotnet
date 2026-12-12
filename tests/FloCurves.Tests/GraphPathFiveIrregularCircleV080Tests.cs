@@ -15,10 +15,10 @@ public sealed class GraphPathFiveIrregularCircleV080Tests
         new(-5d, -5d)
     ];
 
-    [Fact]
+    [WindowsLinuxFact]
     public void FiveIrregularCurvedPathsMatchPinnedRustForEveryInsertionOrder()
     {
-        var platform = OperatingSystem.IsWindows() ? "windows" : "linux";
+        var platform = OperatingSystem.IsLinux() ? "linux" : "windows";
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures",
             $"graphpath-five-irregular-circle-permutations-0.8.0-{platform}.csv");
         var lines = File.ReadAllLines(path);
