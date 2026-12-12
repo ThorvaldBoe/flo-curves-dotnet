@@ -127,11 +127,11 @@ Added `CurveFitSubnormalOracleTests.V031SubnormalProfilesMatchPinnedRustByExactC
 
 ### Subnormal curve-fit underflow boundary sweep — 2026-12-12
 
-Added CurveFitUnderflowBoundaryTests for the same nine-point two-turn profile at 13 scales: powers of two from 2^-500 through 2^-550 around the observed transition, minimum normal, and minimum subnormal, with max_error=0. The exact 0.3.1 tag returns 6, 6, 6, 6, 6, 6, 3, 2, 1, 1, 1, 1, and 1 curves; the published 0.8.0 archive returns 6, 6, 6, 6, 6, 6, 2, 1, 1, 1, 1, 1, and 1. This pins a version-specific underflow transition at 2^-536 and 2^-537; the outputs must remain separate by baseline. C# compares all ordered cubic coordinates to each exact Windows/MSVC Rust 1.100.1 output, with NaNs checked by category, signed zeros by bits, and other finite values within 8 ULP. Both focused C# tests pass on Windows. Native Linux/macOS Rust output is unavailable, so this matrix is Windows-only and does not close the broader fitting audit.
+Added CurveFitUnderflowBoundaryTests for the same nine-point two-turn profile at 18 scales: selected powers 2^-500, 2^-510 through 2^-512, 2^-520, 2^-530 through 2^-538, and 2^-540 and 2^-550, plus minimum normal and minimum subnormal, with max_error=0. In profile order, the exact 0.3.1 tag returns 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 4, 3, 2, 1, 1, 1, 1, and 1 curves; the published 0.8.0 archive returns 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 2, 1, 1, 1, 1, 1, and 1. The versioned counts first diverge at 2^-534 and continue to differ through 2^-537, so outputs must remain separate by baseline. C# compares all ordered cubic coordinates to each exact Windows/MSVC Rust 1.100.1 output, with NaNs checked by category, signed zeros by bits, and other finite values within 8 ULP. Both focused C# tests pass on Windows. Native Linux/macOS Rust output is unavailable, so this matrix is Windows-only and does not close the broader fitting audit.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| curve_fit_underflow_boundary_oracle_031.rs | EE3DCFB69EFA17670364B8E609FD71364211338456469AEB83F9890FF7E5F54B |
-| curve_fit_underflow_boundary_oracle_080.rs | EE3DCFB69EFA17670364B8E609FD71364211338456469AEB83F9890FF7E5F54B |
-| curve-fit-underflow-boundary-0.3.1-rust.csv | 66E77C334D9390A31B4328B6C84FB95F1707F04045C2BB4A81454033DF408BD9 |
-| curve-fit-underflow-boundary-0.8.0-rust.csv | D6146E03030A19E010D86CED9CCCC0F8F4451E12D759C9033FBA0BB20E82B853 |
+| curve_fit_underflow_boundary_oracle_031.rs | 943AE2FFFCD8581CF1E6F016DA9BBDDC2FD3357946156EBD72AB2D5F152A460B |
+| curve_fit_underflow_boundary_oracle_080.rs | 943AE2FFFCD8581CF1E6F016DA9BBDDC2FD3357946156EBD72AB2D5F152A460B |
+| curve-fit-underflow-boundary-0.3.1-rust.csv | 5B8E461F975974204FC640D3EAB717AFAAA39DA5458653E93BFE34DF9D011F92 |
+| curve-fit-underflow-boundary-0.8.0-rust.csv | 7D00004D4B7237F2CBC73EC19285B3BA27E167A3FA1F541BCDF55BBA06E0F790 |
