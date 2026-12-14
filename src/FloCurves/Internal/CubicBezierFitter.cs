@@ -95,7 +95,8 @@ internal static class CubicBezierFitter
     }
 
     internal static List<TCurve> FitFactory<TCurve, TPoint>(
-        IReadOnlyList<TPoint> points, TPoint startTangent, TPoint endTangent, double maxError)
+        IReadOnlyList<TPoint> points, TPoint startTangent, TPoint endTangent, double maxError,
+        bool useV081Refinement = false)
         where TCurve : FloCurves.V0_8_0.Bezier.IBezierCurveFactory<TCurve, TPoint>
         where TPoint : struct, ICoordinate<TPoint>
     {
@@ -109,25 +110,29 @@ internal static class CubicBezierFitter
 
         var chords = Chords(points);
         var curve = GenerateFactory<TCurve, TPoint>(points, chords, startTangent, endTangent);
-        chords = ReparameterizeFactory(points, chords, curve);
+        chords = ReparameterizeFactory(points, chords, curve, clampToUnitInterval: useV081Refinement);
         curve = GenerateFactory<TCurve, TPoint>(points, chords, startTangent, endTangent);
         var (error, split) = MaxErrorFactory(points, chords, curve);
-        if (error > maxError && error < maxError * 4d)
+        if (useV081Refinement ? error > maxError : error > maxError && error < maxError * 4d)
         {
-            for (var iteration = 1; iteration < 4; iteration++)
+            var lastError = error;
+            var iterationLimit = useV081Refinement ? 8 : 4;
+            for (var iteration = 1; iteration < iterationLimit; iteration++)
             {
-                chords = ReparameterizeFactory(points, chords, curve);
+                chords = ReparameterizeFactory(points, chords, curve, clampToUnitInterval: useV081Refinement);
                 curve = GenerateFactory<TCurve, TPoint>(points, chords, startTangent, endTangent);
                 (error, split) = MaxErrorFactory(points, chords, curve);
+                if (useV081Refinement && error / lastError > 0.95d) break;
                 if (error <= maxError) break;
+                lastError = error;
             }
         }
 
         if (error <= maxError) return [curve];
         var centerTangent = (((points[split - 1] - points[split])
             + (points[split] - points[split + 1])) * 0.5d).ToUnitVector();
-        var left = FitFactory<TCurve, TPoint>(points.Take(split + 1).ToArray(), startTangent, centerTangent, maxError);
-        left.AddRange(FitFactory<TCurve, TPoint>(points.Skip(split).ToArray(), centerTangent * -1d, endTangent, maxError));
+        var left = FitFactory<TCurve, TPoint>(points.Take(split + 1).ToArray(), startTangent, centerTangent, maxError, useV081Refinement);
+        left.AddRange(FitFactory<TCurve, TPoint>(points.Skip(split).ToArray(), centerTangent * -1d, endTangent, maxError, useV081Refinement));
         return left;
     }
 
@@ -157,7 +162,7 @@ internal static class CubicBezierFitter
     }
 
     private static List<double> ReparameterizeFactory<TCurve, TPoint>(IReadOnlyList<TPoint> points,
-        IReadOnlyList<double> chords, TCurve curve)
+        IReadOnlyList<double> chords, TCurve curve, bool clampToUnitInterval = false)
         where TCurve : FloCurves.V0_8_0.Bezier.IBezierCurve<TCurve, TPoint>
         where TPoint : struct, ICoordinate<TPoint>
     {
@@ -179,13 +184,15 @@ internal static class CubicBezierFitter
             var delta = qt - points[index];
             var numerator = delta.Dot(qnt);
             var denominator = qnt.Dot(qnt) + delta.Dot(qnnt);
-            result.Add(denominator == 0d ? t : t - numerator / denominator);
+            var nextT = denominator == 0d ? t : t - numerator / denominator;
+            result.Add(clampToUnitInterval ? Math.Clamp(nextT, 0d, 1d) : nextT);
         }
         return result;
     }
 
     internal static List<(TPoint Start, TPoint Control1, TPoint Control2, TPoint End)> Fit<TPoint>(
-        IReadOnlyList<TPoint> points, TPoint startTangent, TPoint endTangent, double maxError)
+        IReadOnlyList<TPoint> points, TPoint startTangent, TPoint endTangent, double maxError,
+        bool useV081Refinement = false)
         where TPoint : struct, ICoordinate<TPoint>
     {
         if (points.Count < 2) throw new ArgumentException("At least two points are required.", nameof(points));
@@ -197,17 +204,21 @@ internal static class CubicBezierFitter
 
         var chords = Chords(points);
         var curve = Generate(points, chords, startTangent, endTangent);
-        chords = Reparameterize(points, chords, curve);
+        chords = Reparameterize(points, chords, curve, clampToUnitInterval: useV081Refinement);
         curve = Generate(points, chords, startTangent, endTangent);
         var (error, split) = MaxError(points, chords, curve);
-        if (error > maxError && error < maxError * 4d)
+        if (useV081Refinement ? error > maxError : error > maxError && error < maxError * 4d)
         {
-            for (var iteration = 1; iteration < 4; iteration++)
+            var lastError = error;
+            var iterationLimit = useV081Refinement ? 8 : 4;
+            for (var iteration = 1; iteration < iterationLimit; iteration++)
             {
-                chords = Reparameterize(points, chords, curve);
+                chords = Reparameterize(points, chords, curve, clampToUnitInterval: useV081Refinement);
                 curve = Generate(points, chords, startTangent, endTangent);
                 (error, split) = MaxError(points, chords, curve);
+                if (useV081Refinement && error / lastError > 0.95d) break;
                 if (error <= maxError) break;
+                lastError = error;
             }
         }
         if (error <= maxError) return [curve];
@@ -215,9 +226,9 @@ internal static class CubicBezierFitter
         var centerTangent = (((points[split - 1] - points[split])
             + (points[split] - points[split + 1])) * 0.5d).ToUnitVector();
         var left = Fit(points.Take(split + 1).ToArray(), startTangent, centerTangent,
-            maxError);
+            maxError, useV081Refinement);
         var right = Fit(points.Skip(split).ToArray(), centerTangent * -1d, endTangent,
-            maxError);
+            maxError, useV081Refinement);
         left.AddRange(right);
         return left;
     }
@@ -288,7 +299,7 @@ internal static class CubicBezierFitter
     }
 
     private static List<double> Reparameterize<TPoint>(IReadOnlyList<TPoint> points, IReadOnlyList<double> chords,
-        (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) curve) where TPoint : struct, ICoordinate<TPoint>
+        (TPoint Start, TPoint Control1, TPoint Control2, TPoint End) curve, bool clampToUnitInterval = false) where TPoint : struct, ICoordinate<TPoint>
     {
         var firstDerivative = (curve.Control1 - curve.Start) * 3d;
         var secondDerivative = (curve.Control2 - curve.Control1) * 3d;
@@ -306,6 +317,7 @@ internal static class CubicBezierFitter
             var numerator = delta.Dot(qdt);
             var denominator = qdt.Dot(qdt) + delta.Dot(qddt);
             var reparameterizedT = denominator == 0d ? t : t - numerator / denominator;
+            if (clampToUnitInterval) reparameterizedT = Math.Clamp(reparameterizedT, 0d, 1d);
             result.Add(reparameterizedT);
         }
         return result;
