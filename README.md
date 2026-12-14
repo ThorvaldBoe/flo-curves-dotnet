@@ -45,4 +45,4 @@ dotnet test FloCurves.slnx --configuration Release
 
 The current Release suite passes 1,969 tests on .NET 10. The extensive parity notes and historical .NET 8 snapshots are kept in the [porting plan](https://github.com/ThorvaldBoe/flo-curves-dotnet/blob/main/PORTING_PLAN.md).
 
-License: Apache-2.0. See [LICENSE](https://github.com/ThorvaldBoe/flo-curves-dotnet/blob/main/LICENSE).
+Package license expression: `Apache-2.0 AND BSD-2-Clause`. The BSD-2-Clause notice applies to adapted root-solving routines and is included in the package. See [LICENSE](https://github.com/ThorvaldBoe/flo-curves-dotnet/blob/main/LICENSE) and [third-party notices](https://github.com/ThorvaldBoe/flo-curves-dotnet/blob/main/THIRD_PARTY_NOTICES.md).
