@@ -18,6 +18,7 @@
     <None Include="../../README.md" Pack="true" PackagePath="README.md" />
     <None Include="../../THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="THIRD_PARTY_NOTICES.md" />
     <None Include="../../LICENSE" Pack="true" PackagePath="LICENSE" />
+    <None Include="../../LICENSES/roots-BSD-2-Clause.txt" Pack="true" PackagePath="LICENSES/roots-BSD-2-Clause.txt" />
   </ItemGroup>
 
 </Project>
