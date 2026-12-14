@@ -1,9 +1,48 @@
-# flo-curves-dotnet
+# FloCurves.NET
 
-Independent C# porting project for [Logicalshift/flo_curves](https://github.com/Logicalshift/flo_curves).
+An independent .NET 10 port of [Logicalshift/flo_curves](https://github.com/Logicalshift/flo_curves). The library provides coordinate, line, Bézier, path arithmetic, rasterization, and vectorization APIs.
 
-The target preserves two Rust behavior baselines: 0.3.1 and the 0.8.0 crate release source commit. The port covers coordinate, line, Bézier, path arithmetic and graph, rasterization, and vectorization APIs across the two versioned namespaces. As of 2026-12-12, the full Windows and Linux .NET 8 Release suites pass 1,962/1,962 with no skips. The Phase 1 issue inventory is complete; 14 parity notes are tracked, with 6 open and 8 resolved. Overall parity is roughly estimated at 95%, with native macOS output and broader behavior coverage remaining. Linux Rust 0.8.0 Release outputs for the dumbbell, E-comb, and radial-star seed matrices preserve topology and match within 2.71e-13; debug builds also trip a source `debug_assert` for odd scanline intercepts on some of those seeds (see FLO-004). Seven FLO-009 difficult open-curve fit profiles have byte-identical Rust Release outputs on Windows/Linux for both baselines. The fitter coverage now includes two host-specific, oracle-checked self-intersecting closed-loop cases: 257-sample figure-eight profiles place their crossings at the loop seam and at interior samples; each produces ten ordered cubics and is compared across Windows/Linux Rust and C#. These are added regression cases, not newly identified mismatches. The H-bridge and asymmetric three-lobe fills have host-specific Linux Rust fixtures for sub-tolerance rounding; the 0.8.0 clockwise loop fitter has a host-specific Linux oracle. All six FLO-011 path-foundation profiles now have byte-identical Linux/Windows Rust Release outputs; the focused C# path-foundation class passes 6/6 on both hosts. The non-finite path matrix now covers 311 inputs through five connected segments (3,390 rows) with byte-identical Windows/Linux Rust outputs and a passing C# differential on both. See [PORTING_PLAN.md](PORTING_PLAN.md) for pinned commits, known version differences, licensing evidence, QA scope, and milestones. A partial pinned-source API comparison is in [docs/API_DIFFERENCES.md](docs/API_DIFFERENCES.md).
+## Package status
 
-Current runtime target: .NET 10. The full Windows Release suite passes 1,969/1,969 tests on SDK 10.0.401 / .NET 10.0.12 (2026-12-14). The .NET 8 counts above are historical parity snapshots.
+The candidate package is `FloCurves.NET 0.1.0-preview.1`. It has been built and validated from the coordinated local NuGet feed, but has not been published to nuget.org yet.
 
-License profile: Apache-2.0. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Planned package reference:
+
+```xml
+<PackageReference Include="FloCurves.NET" Version="0.1.0-preview.1" />
+```
+
+## Quick start: fit a cubic Bézier path
+
+The shared VisionCortex/VTracer consumer surface uses the published flo_curves 0.8.1 fitting behavior:
+
+```csharp
+using FloCurves;
+using FloCurves.Geometry;
+using FloCurves.V0_8_1.Bezier;
+
+Coord2[] points =
+[
+    new(0, 0),
+    new(1, 1),
+    new(2, 0)
+];
+
+var curves = CurveFitting.FitCurveCubic(
+    points,
+    startTangent: new Coord2(1, 1),
+    endTangent: new Coord2(1, -1),
+    maxError: 0.1);
+```
+
+The port keeps the 0.3.1 and 0.8.0 source baselines in versioned namespaces for compatibility and comparison. The consumer-required 0.8.1 fitting API is exposed in `FloCurves.V0_8_1`. Behavior differences and known parity limits are recorded in the [API audits](https://github.com/ThorvaldBoe/flo-curves-dotnet/tree/main/docs) and [third-party notices](https://github.com/ThorvaldBoe/flo-curves-dotnet/blob/main/THIRD_PARTY_NOTICES.md).
+
+## Build and validate from source
+
+```powershell
+dotnet test FloCurves.slnx --configuration Release
+```
+
+The current Release suite passes 1,969 tests on .NET 10. The extensive parity notes and historical .NET 8 snapshots are kept in the [porting plan](https://github.com/ThorvaldBoe/flo-curves-dotnet/blob/main/PORTING_PLAN.md).
+
+License: Apache-2.0. See [LICENSE](https://github.com/ThorvaldBoe/flo-curves-dotnet/blob/main/LICENSE).
