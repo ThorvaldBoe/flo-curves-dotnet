@@ -8,7 +8,7 @@
     <Version>0.1.0-preview.1</Version>
     <Authors>Flo Curves.NET contributors</Authors>
     <Description>.NET port of the flo_curves Bézier and path geometry library.</Description>
-    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageLicenseExpression>Apache-2.0 AND BSD-2-Clause</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/ThorvaldBoe/flo-curves-dotnet</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
