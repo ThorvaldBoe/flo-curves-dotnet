@@ -9,7 +9,7 @@ Full upstream parity work is paused. The published flo_curves 0.8.1 release has 
 
 ## NuGet packaging — 2026-12-14
 
-`FloCurves.NET` is configured as `0.1.0-preview.1` for local-feed validation. Its package declares `Apache-2.0` and includes the project README, license text, and `THIRD_PARTY_NOTICES.md`. The `net10.0` package was created successfully; its Release suite passes 1,969/1,969. VisionCortex.NET consumes it as its `0.8.1` API dependency. It has not been published.
+`FloCurves.NET` is configured as `0.1.0-preview.1` for local-feed validation. Its package declares `Apache-2.0 AND BSD-2-Clause` because it includes adapted root-solving routines; the package includes both license texts, the project README, and `THIRD_PARTY_NOTICES.md`. The `net10.0` package was created successfully; its Release suite passes 1,969/1,969. VisionCortex.NET consumes it as its `0.8.1` API dependency. It has not been published.
 
 Current runtime status: all Flow Curves library, test, and probe projects target `net10.0`; the Release suite passes 1,969/1,969 on SDK 10.0.401 / .NET 10.0.12 (2026-12-14). Historical .NET 8 snapshots below are retained as dated validation records.
 
