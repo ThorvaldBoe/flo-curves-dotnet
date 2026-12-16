@@ -4,9 +4,9 @@ An independent .NET 10 port of [Logicalshift/flo_curves](https://github.com/Logi
 
 ## Package status
 
-The candidate package is `FloCurves.NET 0.1.0-preview.1`. It has been built and validated from the coordinated local NuGet feed, but has not been published to nuget.org yet.
+[FloCurves.NET 0.1.0-preview.1](https://www.nuget.org/packages/FloCurves.NET/0.1.0-preview.1) is published on NuGet.org. The preview API may change.
 
-Planned package reference:
+Package reference:
 
 ```xml
 <PackageReference Include="FloCurves.NET" Version="0.1.0-preview.1" />
